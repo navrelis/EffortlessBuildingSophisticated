@@ -59,7 +59,15 @@ public final class FabricClientEvents {
     }
 
     private static void registerLifecycleEvents() {
-        ClientTickEvents.START_CLIENT_TICK.register(client -> ClientEvents.onClientTickPre());
+        ClientTickEvents.START_CLIENT_TICK.register(client -> {
+            // AFTER_CLIENT_WORLD_CHANGE only fires for a new world, not on disconnect: release the old world on the
+            // first client tick without one (the DISCONNECT event may run on the network thread)
+            if (client.level == null && lastWorld != null) {
+                sophisticated.building.create.events.ClientEvents.onUnloadWorld(lastWorld);
+                lastWorld = null;
+            }
+            ClientEvents.onClientTickPre();
+        });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ClientEvents.onClientTickPost();

@@ -21,6 +21,8 @@ of 5.1.2 load unchanged. Nothing network-related changed. No speed-up was measur
 * **Building Upgrade check (server, with Sophisticated Backpacks).** The check every 10 ticks now looks through the
   player's backpacks once instead of twice to get the upgrade's tier and block limit. It runs as often as before
   and sends the same values at the same time.
+* **Fabric: old world released after leaving.** After you leave a world or server, the mod no longer keeps a
+  reference to that world until you join the next one; it lets go of it on the next client tick.
 
 ## Requirements
 
