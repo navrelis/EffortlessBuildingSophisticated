@@ -8,6 +8,28 @@ version. This file summarises them; `README.md`'s support matrix lists every jar
 range, minimum loader version and Sophisticated Backpacks support. (4.3.0 was the working name of this
 release while it was built; it was never published, so everything since 4.2.1 is 5.0.0.)
 
+## 5.1.3 — Less repeated work on 1.21.1, Fabric releases the old client world
+
+Only the Minecraft 1.21.1 jars change (Fabric, NeoForge and Forge for 1.21.1, plus the Forge jar for 1.21); every
+other Minecraft version stays on 5.1.2. The mod does less repeated work for the block preview, the material list and
+the server's Building Upgrade check. What you see, what gets placed or broken and what the server sends stay the same
+as in 5.1.2. No speed gain was measured. Nothing to migrate: worlds and configs of 5.1.2 load unchanged and no config
+entries were added or changed. Nothing network-related changed, so 5.1.2 and 5.1.3 jars of 1.21.1 can be mixed between
+client and server. Full notes are in `mc/1.21.1`'s `changelog/PATCH_NOTES_5.1.3.md`.
+
+### Changes
+
+* **Block preview outline.** The preview is still worked out again every tick. The outline around the previewed
+  blocks is now built again only when the previewed positions changed; while they stay the same, the finished outline
+  is reused. The list of previewed positions is also copied fewer times per tick.
+* **Material list on the HUD.** The list of needed items is now counted at most once per tick (and once per click),
+  instead of on every frame.
+* **Building Upgrade check (server, with Sophisticated Backpacks).** The check every 10 ticks now looks through the
+  player's backpacks once instead of twice to get the upgrade's tier and block limit. It runs as often as before and
+  sends the same values at the same time.
+* **Fabric: old client world released after leaving.** After you leave a world or server, the mod no longer keeps a
+  reference to the client's copy of that world until you join the next one; it lets go of it on the next client tick.
+
 ## 5.1.2 — One version for every jar, Forge 1.19.4 data pack fix
 
 Every jar of every Minecraft version and loader is now 5.1.2, so all files of the mod share one version number (before,

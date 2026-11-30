@@ -556,7 +556,7 @@ Mouse: **right-click** places / sets points, **left-click** breaks / cancels a p
 
 ## 13. Supported versions and compatibility
 
-One jar per Minecraft version and loader; the file name says both: `sophisticatedbuilding-<loader>-<minecraft>-<version>.jar`, where the version is 5.1.2 for every jar of every Minecraft version and loader. Install it on the client **and** the server; since 5.1.0 they need the same version. Worlds and configs of 5.0.x load unchanged.
+One jar per Minecraft version and loader; the file name says both: `sophisticatedbuilding-<loader>-<minecraft>-<version>.jar`, where the version is 5.1.3 for the Minecraft 1.21.1 jars (Fabric, NeoForge and Forge for 1.21.1, plus the Forge jar for 1.21) and 5.1.2 for every other jar. Install it on the client **and** the server; since 5.1.0 they need the same version (5.1.2 and 5.1.3 of the 1.21.1 jars can be mixed). Worlds and configs of 5.0.x load unchanged.
 
 | Minecraft | Fabric | NeoForge | Forge | Backpacks integration | Java |
 |---|---|---|---|---|---|
