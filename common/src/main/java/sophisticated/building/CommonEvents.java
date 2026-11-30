@@ -297,8 +297,9 @@ public final class CommonEvents {
         }
 
         try {
-            int tier = Services.backpacks().getBuildingUpgradeTier(player);
-            int maxBlocks = Services.backpacks().getMaxBlocksForPlayer(player);
+            int[] state = Services.backpacks().getBuildingUpgradeState(player);
+            int tier = state[0];
+            int maxBlocks = state[1];
 
             int[] last = LAST_UPGRADE_STATE.get(player.getUUID());
             if (!force && last != null && last[0] == tier && last[1] == maxBlocks) {

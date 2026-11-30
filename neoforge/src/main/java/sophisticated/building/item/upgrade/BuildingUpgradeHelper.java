@@ -201,14 +201,14 @@ public class BuildingUpgradeHelper {
     }
 
     /**
-     * Gets the maximum blocks allowed for a player based on their best building upgrade.
-     * 
+     * Gets the tier and the maximum blocks of the player's best building upgrade, from one scan.
+     *
      * @param player The player to check
-     * @return The max blocks allowed, or 0 if no building upgrade found
+     * @return {tier (1-5), max blocks}, or {0, 0} if no building upgrade found
      */
-    public static int getMaxBlocksForPlayer(Player player) {
+    public static int[] getBuildingUpgradeState(Player player) {
         BuildingUpgradeWrapper wrapper = findBestBuildingUpgrade(player);
-        return wrapper != null ? wrapper.getMaxBlocks() : 0;
+        return wrapper != null ? new int[] { wrapper.getTier(), wrapper.getMaxBlocks() } : new int[] { 0, 0 };
     }
 
     /**
@@ -318,16 +318,5 @@ public class BuildingUpgradeHelper {
      */
     public static boolean hasBuildingUpgrade(Player player) {
         return findBestBuildingUpgrade(player) != null;
-    }
-
-    /**
-     * Gets the tier of the player's best building upgrade.
-     * 
-     * @param player The player to check
-     * @return The upgrade tier (1-5), or 0 if no upgrade
-     */
-    public static int getBuildingUpgradeTier(Player player) {
-        BuildingUpgradeWrapper wrapper = findBestBuildingUpgrade(player);
-        return wrapper != null ? wrapper.getTier() : 0;
     }
 }
