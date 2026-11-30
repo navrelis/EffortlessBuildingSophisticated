@@ -27,6 +27,8 @@ public class BlockSet extends HashMap<BlockPos, BlockEntry> implements Iterable<
     public BlockPos firstPos;
     public BlockPos lastPos;
     public boolean skipFirst;
+    //Raised by the owner whenever it may change the set or its entries, so readers can cache values derived from them
+    private int changeCount;
 
     public BlockSet() {
         super();
@@ -68,6 +70,14 @@ public class BlockSet extends HashMap<BlockPos, BlockEntry> implements Iterable<
         } else {
             if (logging) SophisticatedBuilding.log("BlockSet already contains block at " + blockEntry.blockPos);
         }
+    }
+
+    public int getChangeCount() {
+        return changeCount;
+    }
+
+    public void markChanged() {
+        changeCount++;
     }
 
     public HashSet<BlockPos> getCoordinates() {

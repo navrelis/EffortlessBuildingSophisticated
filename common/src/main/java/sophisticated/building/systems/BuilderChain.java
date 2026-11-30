@@ -85,6 +85,7 @@ public class BuilderChain {
     private BreakToolHelper.BreakPlan lastBreakPlan;
 
     public void onRightClick() {
+        blocks.markChanged();
         var mc = Minecraft.getInstance();
         var player = mc.player;
         var world = mc.level;
@@ -140,6 +141,7 @@ public class BuilderChain {
     }
 
     public void onLeftClick() {
+        blocks.markChanged();
 
         if (abilitiesState == AbilitiesState.NONE || buildingState == BuildingState.PLACING) {
             cancel();
@@ -232,7 +234,8 @@ public class BuilderChain {
     public void onTick() {
         // Tick the BlockSet cooldown for rate-limited logging
         BlockSet.ClientSide.tickCooldown();
-        
+        blocks.markChanged();
+
         var mc = Minecraft.getInstance();
         var player = mc.player;
         var world = mc.level;
