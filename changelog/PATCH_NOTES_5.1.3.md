@@ -16,13 +16,14 @@ of 5.1.2 load unchanged. Nothing network-related changed. No speed-up was measur
 * **Block preview outline.** The preview is still worked out again every tick. The outline around the previewed
   blocks is now built again only when the previewed positions changed; while they stay the same, the finished outline
   is reused. The list of previewed positions is also copied fewer times per tick.
-* **Material list on the HUD.** The list of needed items is now counted again only when the previewed blocks changed
-  (at most once per tick), not on every frame.
+* **Material list on the HUD.** The list of needed items is now counted at most once per tick (and once per click),
+  instead of on every frame.
 * **Building Upgrade check (server, with Sophisticated Backpacks).** The check every 10 ticks now looks through the
   player's backpacks once instead of twice to get the upgrade's tier and block limit. It runs as often as before
   and sends the same values at the same time.
-* **Fabric: old world released after leaving.** After you leave a world or server, the mod no longer keeps a
-  reference to that world until you join the next one; it lets go of it on the next client tick.
+* **Fabric: old client world released after leaving.** After you leave a world or server, the mod no longer keeps
+  a reference to the client's copy of that world until you join the next one; it lets go of it on the next client
+  tick.
 
 ## Requirements
 
