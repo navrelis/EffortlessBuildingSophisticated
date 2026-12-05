@@ -63,7 +63,6 @@ public class RadialMenu extends Screen {
 
 	private final int whiteTextColor = 0xffffffff;
 	private final int watermarkTextColor = 0x88888888;
-	private final int descriptionTextColor = 0xdd888888;
 	private final int optionTextColor = 0xeeeeeeff;
 
 	private final double ringInnerEdge = 30;
@@ -72,7 +71,6 @@ public class RadialMenu extends Screen {
 	private final double textDistance = 75;
 	private final double buttonDistance = 105;
 	private final float fadeSpeed = 0.3f;
-	private final int buildModeDescriptionHeight = 100;
 	private final int actionDescriptionWidth = 200;
 	// Space above an option row's first button for its label, and kept free at the bottom right for the power level text
 	private static final double OPTION_LABEL_HEADROOM = 14;
@@ -496,10 +494,6 @@ public class RadialMenu extends Screen {
 				}
 
 				guiGraphics.drawString(font, text, (int) middleX + fixed_x, (int) middleY + fixed_y, whiteTextColor);
-
-				//Draw description
-				text = I18n.get(menuRegion.mode.getDescriptionKey());
-				guiGraphics.drawString(font, text, (int) ((int) middleX - font.width(text) / 2f), (int) middleY + buildModeDescriptionHeight, descriptionTextColor);
 			}
 		}
 
