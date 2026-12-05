@@ -62,23 +62,6 @@
   "sophisticatedbuilding.mode.terrain_mound": "Terrain Mound",
 
 
-  "sophisticatedbuilding.modedescription.normal": "Disable mod and use vanilla placement rules",
-  "sophisticatedbuilding.modedescription.normal_plus": "Like vanilla, but with increased reach and placement preview",
-  "sophisticatedbuilding.modedescription.line": "",
-  "sophisticatedbuilding.modedescription.wall": "",
-  "sophisticatedbuilding.modedescription.floor": "",
-  "sophisticatedbuilding.modedescription.diagonal_line": "",
-  "sophisticatedbuilding.modedescription.diagonal_wall": "",
-  "sophisticatedbuilding.modedescription.slope_floor": "",
-  "sophisticatedbuilding.modedescription.cube": "",
-  "sophisticatedbuilding.modedescription.circle": "",
-  "sophisticatedbuilding.modedescription.cylinder": "",
-  "sophisticatedbuilding.modedescription.sphere": "",
-  "sophisticatedbuilding.modedescription.pyramid": "Build a pyramid with a rectangular base. Click to set one corner, drag to set the opposite corner, then set the height.",
-  "sophisticatedbuilding.modedescription.cone": "Build a cone with a circular base. Click to set the center/corner, drag to set the radius, then set the height.",
-  "sophisticatedbuilding.modedescription.terrain_mound": "Build natural-looking terrain shapes. Click to set center, drag to set radius, then set the maximum height. Switch between Mound, Slope, Flat, Mountain, and Wall shapes.",
-
-
   "sophisticatedbuilding.action.undo": "Undo",
   "sophisticatedbuilding.action.redo": "Redo",
   "sophisticatedbuilding.action.open_modifier_settings": "Open Modifier Settings",
