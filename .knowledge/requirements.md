@@ -80,3 +80,4 @@ for the version. Backpacks integration only where SB exists for that loader+vers
   building upgrades keep the original base plate, only a better centre block; randomizer bags redo without dice/top;
   reach upgrades new design.
 - Art round 3 (user, directly with art-concept): building upgrades (round 2 stone-brick centre), compressed blocks, bag design A approved; logo A redrawn (64px grid, rounded cursor) - pending; reach upgrades: pick A (plate+block+arrow) or B (blueprint).
+- Art round 5 (user): logo A nameless, no cursor = final; reach upgrades without plate, pick E/F/G (72679cc).
