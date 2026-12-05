@@ -168,3 +168,5 @@ build + unit tests verified. Open: finish verification, 5.0.1 release material, 
 | C1 | Credits/license fix on main + 17 branches | no "Requioss"; LGPL-3.0-only everywhere | - | Sonnet | short | `README.md`, `LICENSE.txt`, `gradle/shared.properties` per branch | 1 | done (merged main + 17 branches) |
 | P1 | mc/26.3 port (Fabric, NeoForge, Forge) | builds, unit tests, gametests green; 5.2.0 jars | - | Sonnet | long | new branch | 1 | in progress |
 | U1 | CurseForge 26.3 upload | after name decision | P1 | lead | short | - | 2 | blocked (user: name first) |
+| A1 | Art concept: new logo + item textures (randomizer bags, building/reach upgrades, upgrade template, compressed blocks) | concept doc + preview sheet for user approval; no textures replaced yet | - | Opus (user asked) | short | `docs/art-concept/**` | 1 | in progress |
+| W1 | Remove the text that pops up above the hotbar for some wheel modes (pyramid, mound), all branches | text gone, builds green | - | Sonnet | short | radial/HUD code per branch | 1 | in progress |
