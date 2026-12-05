@@ -71,3 +71,8 @@ for the version. Backpacks integration only where SB exists for that loader+vers
 - Better tools lower the cost only a little. Building Upgrade lowers the cooldown 5% per tier, 25% at tier 5.
 - No XP cost. Keep the existing block cap (maxBlocksPlacedAtOnce). No lag: no extra block scan.
 - All 17 branches as 5.2.0, push to GitHub; CurseForge upload approved by the user (2026-12-05, "dont forget to upload to github and curseforge").
+
+## Session 2026-12-05 (later): credits, 26.3, name
+- Fix credits/license: author "Requios" (not "Requioss"), one license wording everywhere.
+- New branch mc/26.3 for Fabric, NeoForge, Forge (5.2.0).
+- No CurseForge upload until the user decided the mod's name (user asked for a naming recommendation).

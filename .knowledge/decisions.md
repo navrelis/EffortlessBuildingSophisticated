@@ -77,3 +77,5 @@
 - Durability multiplier default 5 -> 2. Reason: 5x stopped netherite tools after ~400 blocks; user: think from the player's side.
 - Cost comes from the estimate the server already makes (estimateBreak / estimateReplaceMining loop every block once). Reason: no extra scan, no lag.
 - New config section/keys so the new defaults (incl. enabled = true) reach existing installs instead of their saved old values. Reason: saved config files keep old defaults.
+- (2026-12-05) License = LGPL-3.0-only everywhere (mod_license, README, LICENSE.txt notice). Reason: mod_license and README already say -only; upstream ships plain LGPL-3.0 text with no "or later" grant, so a fork must not widen it.
+- (2026-12-05) mc/26.3 cut from mc/26.2; versions from official sources (Forge 66.1.8 recommended; Fabric API 0.160.6+26.3 / loader 0.19.5 and NeoForge 26.3.0.1-beta seen upstream, worker checks for newer). SB integration only if an SB 26.3 file exists.
