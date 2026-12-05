@@ -94,6 +94,7 @@ newest Forge for that Minecraft version at research time. "official" = Mojang na
 | 1.21.11 | 61.2.1 | FG 7.0.40 + Gradle 9.5.0 | official | `mc/1.21.11` `forge/` |
 | 26.1 / 26.1.1 / 26.1.2 | 64.1.3, minimum 62.0.9 (one jar for all three) | FG 7.0.40 + Gradle 9.5.0, no mappings line | n/a | `mc/26.1.2` `forge/` |
 | 26.2 | 65.1.3 | FG 7.0.40 + Gradle 9.5.0, no mappings line | n/a | `mc/26.2` `forge/` |
+| 26.3 | 66.1.9 | FG 7.0.41, no mappings line | n/a | `mc/26.3` `forge/` |
 
 Forge game test support differs: Forge 37 (1.17.1) has no game test server launch target and Forge 38 (1.18) no game
 test integration at all (`net.minecraftforge.gametest` and the game test server start with Forge 39), and Forge 55
@@ -111,7 +112,7 @@ ModDevGradle 2.0.147, Gradle 9.2.1 (26.x needs Gradle >=9.1, Java 25; NeoForge n
 - 1.21: 21.0.167 (the `mc/1.21.1` jar is compiled against 21.1.251 and declares 21.0.167 as its minimum, run on
   both). 1.21.1: 21.1.251. 1.21.4: 21.4.157. 1.21.5: 21.5.98. 1.21.8: 21.8.54. 1.21.10: 21.10.64. 1.21.11: 21.11.45.
 - 26.1 / 26.1.1: beta-only releases (26.1.0.19-beta / 26.1.1.15-beta). 26.1.2: 26.1.2.109.
-  26.2: 26.2.0.88.
+  26.2: 26.2.0.88. 26.3: 26.3.0.119 (MDG 2.0.149).
 - Parchment in the NeoForge builds: 2024.04.14 (1.20.4), 2024.11.17 (1.21.1), 2025.03.23 (1.21.4), 2025.06.15
   (1.21.5), 2025.09.14 (1.21.8), 2025.10.12 (1.21.10), 2025.12.20 (1.21.11); none for 26.x.
 
@@ -132,7 +133,7 @@ versions.
   1.18.2 `0.77.0+1.18.2`; 1.19 `0.58.0+1.19`; 1.19.1 `0.58.5+1.19.1`; 1.19.2 `0.77.0+1.19.2`;
   1.20.1 `0.92.12+1.20.1`; 1.20.4 `0.97.3+1.20.4`; 1.21 `0.102.0+1.21`; 1.21.1 `0.116.17+1.21.1`;
   1.21.4 `0.119.4`; 1.21.5 `0.128.2`; 1.21.8 `0.136.1`; 1.21.10 `0.138.4`; 1.21.11 `0.141.6`;
-  26.1.x `0.155.3+26.1.2` (tagged for 26.1, 26.1.1, and 26.1.2 alike); 26.2 `0.161.0+26.2`. The `mc/1.16.5` Fabric jar requires 0.42.0+1.16 also on 1.16.4 (it declares `~1.16.2`).
+  26.1.x `0.155.3+26.1.2` (tagged for 26.1, 26.1.1, and 26.1.2 alike); 26.2 `0.161.0+26.2`; 26.3 `0.169.0+26.3` (Loader 0.20.1, Loom 1.19.7). The `mc/1.16.5` Fabric jar requires 0.42.0+1.16 also on 1.16.4 (it declares `~1.16.2`).
 - Fabric API's mod id: the builds up to 0.58.x (1.16.x–1.18.1, 1.19, 1.19.1) are the mod `fabric`; the 0.77.0 builds
   (1.18.2, 1.19.2) and later are `fabric-api` and also provide `fabric`. So `fabric.mod.json` depends on `fabric` on
   1.16.3–1.18.1 and on `mc/1.19.2` (whose jar also runs on 1.19 and 1.19.1: `"fabric": ">=0.58.0"`), and on
@@ -235,6 +236,12 @@ full changelog of every vanilla or loader change in that version.
 - **26.1.2**: NeoForge renames `BlockEvent.BreakEvent` to `BreakBlockEvent` (see the merge-verdict
   note above — this is why NeoForge support for the 26.1.x line starts at 26.1.2).
 - **26.2**: `MultiBufferSource` and `Tesselator` removed outright (Vulkan rendering backend).
+- **26.3**: GLFW replaced by SDL3 (`InputConstants.KEY_*` are scancodes, `Type.KEYBOARD`, SDL mouse
+  state; SDL left mouse button is 1); `blaze3d.pipeline` moved to `renderpearl.api.pipeline`, and a LINES pipeline
+  needs an explicit `ColorTargetState.DEFAULT`; core shaders use `#version 330`, `#include` and layout locations;
+  `VertexRecorder#setUv3`, `PoseStack#rotate`, `swing(hand, anim, false)`, `placeItemBackInInventory(stack,
+  SERVER_ONLY)`. NeoForge: `ModConfig.Type` COMMON -> LOCAL, SERVER -> SYNCED (files `-local.toml` / `-synced.toml`
+  in the global `config/`), `ItemHandlerHelper` replaced by vanilla. Forge 66: pack format 121.
 
 ## Gotchas
 

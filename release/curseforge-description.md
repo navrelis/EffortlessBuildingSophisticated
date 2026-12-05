@@ -4,7 +4,7 @@
 
 **Sophisticated Building is a stability-focused, feature-rich fork of Effortless Building, tailored for large-scale survival builds.** Pick a build mode, click two or three points, check the live preview, and a whole line, wall, floor, cube, circle, sphere, pyramid, cone or natural-looking hill is placed at once. Mirror, radial-mirror and array your builds, swap blocks with replace modes, and undo anything with Ctrl+Z.
 
-It runs on **every Minecraft version from 1.16.3 to 26.2**, on **Fabric, NeoForge and Forge** wherever the loader exists for that version, and it is fair in Survival: every block costs its item, mass breaking uses your tools, durability and hunger, and undo refunds exactly what it should. With the optional **[Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks)** integration, a Building Upgrade feeds your builds straight from your backpacks.
+It runs on **every Minecraft version from 1.16.3 to 26.3**, on **Fabric, NeoForge and Forge** wherever the loader exists for that version, and it is fair in Survival: every block costs its item, mass breaking uses your tools, durability and hunger, and undo refunds exactly what it should. With the optional **[Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks)** integration, a Building Upgrade feeds your builds straight from your backpacks.
 
 ![Radial menu with all build modes](https://media.forgecdn.net/attachments/1975/950/01-radial-menu-png.png)
 
@@ -429,7 +429,7 @@ Survival mass breaking also uses the tools stored in a backpack that has an **en
 
 | Loader | Minecraft versions with integration |
 |---|---|
-| NeoForge | every NeoForge version: 1.20.4, 1.21/1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1/26.1.1, 26.1.2, 26.2, and 1.20.1 through the Forge jar |
+| NeoForge | every NeoForge version: 1.20.4, 1.21/1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1/26.1.1, 26.1.2, 26.2, 26.3, and 1.20.1 through the Forge jar |
 | Forge | 1.16.3, 1.16.4, 1.16.5, 1.17.1, 1.18, 1.18.1, 1.18.2, 1.19/1.19.1, 1.19.2, 1.20.1 |
 | Fabric (unofficial Fabric port of Sophisticated Backpacks) | 1.19.2, 1.19.4 (beta builds), 1.20.1, 1.20.4, 1.21.1 |
 
@@ -565,6 +565,7 @@ One jar per Minecraft version and loader; the file name says both: `sophisticate
 
 | Minecraft | Fabric | NeoForge | Forge | Backpacks integration | Java |
 |---|---|---|---|---|---|
+| 26.3 | yes | yes | yes | NeoForge | 25 |
 | 26.2 | yes | yes | yes | NeoForge | 25 |
 | 26.1.2 | yes (jar for 26.1 - 26.1.2) | yes | yes (jar for 26.1 - 26.1.2) | NeoForge | 25 |
 | 26.1, 26.1.1 | the 26.1.2 jar | own jar (NeoForge beta builds) | the 26.1.2 jar | NeoForge | 25 |

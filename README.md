@@ -69,6 +69,9 @@ SB mean the official builds.
 
 | Branch | Folder | Minecraft | Requires (minimum) | SB |
 |---|---|---|---|---|
+| `mc/26.3` | `fabric` | 26.3 | Fabric Loader 0.20.1, Fabric API 0.169.0 | - |
+| | `neoforge` | 26.3 | NeoForge 26.3.0.119 | yes (Backpacks 3.26.23+, Core 1.5.44+) |
+| | `forge` | 26.3 | Forge 66.1.9 | - |
 | `mc/26.2` | `fabric` | 26.2 | Fabric Loader 0.19.5, Fabric API 0.161.0 | - |
 | | `neoforge` | 26.2 | NeoForge 26.2.0.88 | yes (Backpacks 3.26.2+, Core 1.5.0+) |
 | | `forge` | 26.2 | Forge 65.1.3 | - |
