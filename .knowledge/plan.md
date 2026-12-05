@@ -158,6 +158,6 @@ build + unit tests verified. Open: finish verification, 5.0.1 release material, 
 ## 5.2.0 balance rework (2026-12-05, lead #1)
 | ID | Task | Definition of done | Depends | Model | Size | Files | Wave | Status |
 |----|------|--------------------|---------|-------|------|-------|------|--------|
-| R1 | mc/1.21.1: block-weighted cooldown + hunger, tool/upgrade reductions, new defaults (on) | decisions 5.2.0 formula; unit tests + gametests green on fabric; all loaders build | - | Sonnet | long | `common/**` balance + config + tests, `fabric/src/gametest/**`, docs | 1 | in progress |
-| R2 | Port R1 to the 16 other branches | each branch builds, unit tests (+ gametests where present) green | R1 | Sonnet x3 | long | per branch | 2 | open |
+| R1 | mc/1.21.1: block-weighted cooldown + hunger, tool/upgrade reductions, new defaults (on) | decisions 5.2.0 formula; unit tests + gametests green on fabric; all loaders build | - | Sonnet | long | `common/**` balance + config + tests, `fabric/src/gametest/**`, docs | 1 | done (458339d on mc/1.21.1; 4 loaders build) |
+| R2 | Port R1 to the 16 other branches | each branch builds, unit tests (+ gametests where present) green | R1 | Sonnet x3 | long | per branch | 2 | in progress (1.21.4 done 9f3430a; 15 branches: 4 proposed cards) |
 | R3 | 5.2.0 notes, bump 17 branches, push (no upload) | jars 5.2.0, pushed | R2 | lead + Sonnet | short | release docs | 3 | open |
