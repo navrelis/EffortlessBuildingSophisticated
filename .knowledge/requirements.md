@@ -63,3 +63,11 @@ for the version. Backpacks integration only where SB exists for that loader+vers
   (2026-09-25): Forge 1.16.3-1.20.1, NeoForge 1.20.1-26.2 (incl. 26.1, 26.1.1), Fabric port 1.19.2, 1.19.4 (beta only),
   1.20.1, 1.20.4, 1.21.1. New: mc/1.19.4 (Fabric with SB beta, Forge 45 without SB); NeoForge jar for 26.1/26.1.1.
 - Always test with Sophisticated Backpacks + Building Upgrade where SB exists; test fast; fix bugs when encountered.
+
+## Session 2026-12-05: 5.2.0 gentler, block-based balance (Discord: "cooldown is fixed")
+- Balanced breaking ON by default (server + singleplayer client). Rewarding QoL tool, player-friendly, not annoying.
+- Cooldown scales with the blocks of the operation: about 90 s for 2048 normal blocks (cap 90 s), scaled down linearly; 10 blocks only a couple of seconds.
+- Harder blocks cost more (cooldown + hunger). Hunger for 2048 blocks: soft/stone about half the bar, hard blocks at most a full bar.
+- Better tools lower the cost only a little. Building Upgrade lowers the cooldown 5% per tier, 25% at tier 5.
+- No XP cost. Keep the existing block cap (maxBlocksPlacedAtOnce). No lag: no extra block scan.
+- All 17 branches as 5.2.0, push to GitHub; no CurseForge/Modrinth upload until the user tested in-game.

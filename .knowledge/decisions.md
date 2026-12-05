@@ -67,3 +67,13 @@
 - 5.1.1 only for mc/1.16.5 (3 jars), uploaded with -JarDir; the fix is client-side (packet registration), server unchanged. Reason: only branch with the bug; precedent 5.0.2.
 - 1.19.4 Forge pack fix released as 5.1.2 (user choice), only the Forge jar uploaded (Fabric 1.19.4 jar unchanged, stays 5.1.0 on CurseForge; branch source says 5.1.2). Reason: only the Forge jar changed; 5.1.1 was already used for 1.16.5.
 - 5.1.2 on every jar (user: one version everywhere). Reason: user wants a single version number across all files; no code change except Forge 1.19.4; 1.16.5 trio re-uploaded as 5.1.2 (5.1.1 files stay as older files).
+
+## 5.2.0 balance rework (2026-12-05)
+- Block weight w = clamp(hardness / 1.5, 0.1, 3.0) (stone = 1, deepslate 2, obsidian 3). Reason: "harder blocks cost like the seconds to break them", bounded so obsidian is not punishing.
+- Tool reduction r = clamp(0.05 * log2(speed / 4), 0, 0.20), speed = tool destroy speed on the block + (eff > 0 ? eff^2 + 1 : 0). Iron ~3%, netherite+Eff V ~16%. Reason: user: tools shorten it "only a little".
+- Cooldown = min(90 s, 2 s + 43 ms * sum(w * (1 - r))) * (1 - 0.05 * upgradeTier). Stone: 10 blocks 2.4 s, 64 blocks 4.7 s, 2048 blocks ~88 s. Reason: user's ~90 s for 2048, scaled down linearly.
+- Escalation per use kept in code but default step 0 (off). Reason: block weighting already prices big work; flat escalation was the complaint.
+- Hunger per block = 0.02 * min(w, 2) * (1 - r): 2048 stone ~41 exhaustion (~half bar), 2048 hard ~82 (~full bar). Reason: user's numbers.
+- Durability multiplier default 5 -> 2. Reason: 5x stopped netherite tools after ~400 blocks; user: think from the player's side.
+- Cost comes from the estimate the server already makes (estimateBreak / estimateReplaceMining loop every block once). Reason: no extra scan, no lag.
+- New config section/keys so the new defaults (incl. enabled = true) reach existing installs instead of their saved old values. Reason: saved config files keep old defaults.

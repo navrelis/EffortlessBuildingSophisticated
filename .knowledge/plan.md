@@ -154,3 +154,10 @@ build + unit tests verified. Open: finish verification, 5.0.1 release material, 
 | K7 | mc/1.19.4 Forge pack.mcmeta keys (Forge 45: forge:server_data_pack_format; data pack was TOO_NEW) | Sonnet/lead | short | done: fix 2bda9e7 (full test 7 pass/0 fail, client 16/16); user chose 5.1.2: release 6c35ea7 on mc/1.19.4, Forge jar only uploaded (CF file id 9256239), tags v5.1.2+1.19.4 / v5.1.2 |
 | K9 | 5.1.2 on every jar: notes (Sonnet), bump 16 branches, doc repair (Sonnet), jar CRC compare, commit/push, dry run, upload 47, tags | lead + Sonnet | long | done: CF log 221 entries, tags v5.1.2+<mc> on 17 branches |
 | K8 | report.md + incremental graph refresh + final push | lead/Sonnet | short | done: report.md, graph refresh (5253 nodes, b7a5b8e), status board pushed |
+
+## 5.2.0 balance rework (2026-12-05, lead #1)
+| ID | Task | Definition of done | Depends | Model | Size | Files | Wave | Status |
+|----|------|--------------------|---------|-------|------|-------|------|--------|
+| R1 | mc/1.21.1: block-weighted cooldown + hunger, tool/upgrade reductions, new defaults (on) | decisions 5.2.0 formula; unit tests + gametests green on fabric; all loaders build | - | Sonnet | long | `common/**` balance + config + tests, `fabric/src/gametest/**`, docs | 1 | in progress |
+| R2 | Port R1 to the 16 other branches | each branch builds, unit tests (+ gametests where present) green | R1 | Sonnet x3 | long | per branch | 2 | open |
+| R3 | 5.2.0 notes, bump 17 branches, push (no upload) | jars 5.2.0, pushed | R2 | lead + Sonnet | short | release docs | 3 | open |
