@@ -1,12 +1,12 @@
-# Sophisticated Building - Minecraft 26.2
+# Sophisticated Building - Minecraft 26.3
 
-This branch (`mc/26.2`) holds Sophisticated Building for Minecraft 26.2 on Fabric, NeoForge and Forge. It was ported
-from `mc/26.1.2` and keeps its layout: loader-neutral code lives once in `common/`, and every loader folder is a
+This branch (`mc/26.3`) holds Sophisticated Building for Minecraft 26.3 on Fabric, NeoForge and Forge. It was ported
+from `mc/26.2` and keeps its layout: loader-neutral code lives once in `common/`, and every loader folder is a
 standalone Gradle build that compiles `common/` together with its own sources into one mod jar.
 
-The jars declare exactly Minecraft 26.2, the only version they were run on (26.2 removed `MultiBufferSource` and
-`Tesselator` and reversed the depth buffer, so the 26.1.x jars cannot draw the previews on it; Sophisticated
-Backpacks for NeoForge 26.2 itself requires Minecraft 26.2).
+The jars declare exactly Minecraft 26.3, the only version they were run on (26.3 replaced GLFW with SDL3 and moved
+the render pipeline API to `com.mojang.renderpearl`, so the 26.2 jars cannot run on it; Sophisticated Backpacks for
+NeoForge 26.3 itself requires Minecraft 26.3).
 
 ## Layout
 
@@ -20,12 +20,12 @@ common/                    loader-neutral code and assets, no build of its own
   src/smoketest              in-game smoke test harness (dev only, see TESTING.md)
   src/smoketestBackpacks     Sophisticated Backpacks fixture of the harness (NeoForge only)
 fabric/                    Fabric build (Loom): entry points, platform services, JSON config backend, GameTests
-                           (src/gametest); no backpack integration (no Sophisticated Backpacks for Fabric 26.2)
+                           (src/gametest); no backpack integration (no Sophisticated Backpacks for Fabric 26.3)
 neoforge/                  NeoForge build (ModDevGradle): entry points, platform services, ModConfigSpec configs,
                            power level attachment, Sophisticated Backpacks integration (official build) with Curios fallback
 forge/                     Forge build (ForgeGradle 7): entry points, platform services, ForgeConfigSpec configs,
                            power level capability, level render mixin (Forge mixin config); no backpack integration
-                           (no Sophisticated Backpacks for Forge 26.2)
+                           (no Sophisticated Backpacks for Forge 26.3)
 changelog/                 patch notes
 build-all.ps1              builds every loader folder in turn
 ```
@@ -45,14 +45,14 @@ Since Minecraft 26.2 they record their vertices and submit them to the level's `
 
 | | Fabric | NeoForge | Forge |
 |---|---|---|---|
-| Loader (built against) | Loader 0.19.5, Fabric API 0.161.0+26.2 | 26.2.0.88 | 65.1.3 |
-| Minimum declared | Loader 0.19.5, Fabric API 0.161.0 | 26.2.0.88; Backpacks 3.26.2, Core 1.5.0 (optional) | 65.1.3 |
-| Minecraft declared | 26.2 | [26.2] | [26.2] |
-| Build plugin, Gradle | Loom 1.18.2 (`fabric-loom`, no remapping), Gradle 9.8.0 | ModDevGradle 2.0.147, Gradle 9.2.1 | ForgeGradle 7.0.40, Gradle 9.5.0 |
-| Sophisticated Backpacks | none | Backpacks 26.2-3.26.2.2154, Core 26.2-1.5.0.2337 (Modrinth maven) | none |
+| Loader (built against) | Loader 0.20.1, Fabric API 0.169.0+26.3 | 26.3.0.119 | 66.1.9 |
+| Minimum declared | Loader 0.20.1, Fabric API 0.169.0 | 26.3.0.119; Backpacks 3.26.23, Core 1.5.44 (optional) | 66.1.9 |
+| Minecraft declared | 26.3 | [26.3] | [26.3] |
+| Build plugin, Gradle | Loom 1.19.7 (`fabric-loom`, no remapping), Gradle 9.8.0 | ModDevGradle 2.0.149, Gradle 9.2.1 | ForgeGradle 7.0.41, Gradle 9.5.0 |
+| Sophisticated Backpacks | none | Backpacks 26.3-3.26.23.2266, Core 26.3-1.5.44.2512 (Modrinth maven) | none |
 
 No mappings: Minecraft ships unobfuscated since 26.1. Java 25 (also the Gradle JVM: `JAVA_HOME` must be a JDK 25).
-Curios 16.0.0+26.2 (NeoForge, compile only and in the smoke runtime).
+Curios 17.0.2+26.3 (NeoForge, compile only and in the smoke runtime).
 
 ## Differences to mc/1.21.1
 
@@ -163,6 +163,22 @@ Curios 16.0.0+26.2 (NeoForge, compile only and in the smoke runtime).
   overload that calls it; overriding the new overload failed on Forge 62 with an `AbstractMethodError` (found by the
   26.1 client run). `pack.mcmeta` declares the Forge 64 MDK's range, `min_format` `[101, 1]` .. `max_format` 101
   (26.1 to 26.1.2 data packs are 101.1).
+* **Minecraft 26.3:**
+  - SDL3 replaces GLFW: key mappings take SDL scancodes (`InputConstants.KEY_*`, type `InputConstants.Type.KEYBOARD`,
+    was `KEYSYM`/`SCANCODE` with GLFW key codes), `InputConstants.isKeyDown(int)` has no window argument, and the
+    bound-mouse-button fallback reads `SDL_GetMouseState` (SDL buttons are numbered from 1). Numpad minus has no
+    `InputConstants` constant: `SDLScancode.SDL_SCANCODE_KP_MINUS`.
+  - The render pipeline API moved to `com.mojang.renderpearl.api.pipeline` (`RenderPipeline`, `BlendFunction`,
+    `BlendFactor`, `ColorTargetState`, `DepthStencilState`, `CompareOp`); `VertexConsumer#setUv3` (recorded and
+    replayed by `VertexRecorder`); `PoseStack#rotate(Quaternionfc)` (was `mulPose`).
+  - `LivingEntity#swing(hand, SwingAnimation, boolean)`: placing swings with the held item's interact animation,
+    breaking with its attack animation; `Inventory#placeItemBackInInventory(stack, Prediction.SERVER_ONLY)`; broken ice
+    turns into water above `BlockTags.ICE_MELTS_WHEN_DESTROYED_ABOVE` or a liquid (as vanilla, was `blocksMotion()`);
+    `GuiGraphicsExtractor#tooltip` takes one more flag (`false`, the vanilla default).
+  - NeoForge 26.3 (FML 12): config types `LOCAL` (was `COMMON`) and `SYNCED` (was `SERVER`); `ItemHandlerHelper` is
+    gone, items are given with the vanilla `placeItemBackInInventory`.
+  - Forge 66: `pack.mcmeta` declares `min_format` .. `max_format` 121 (26.3 data packs are 121.0, Forge's own pack
+    declares the same).
 * **Minecraft 26.2:**
   - `MultiBufferSource` and `Tesselator` are gone: nothing is drawn immediately during the level render any more,
     geometry is submitted to the level's `SubmitNodeCollector` while the frame is collected and drawn by the game in

@@ -1,17 +1,17 @@
-# Testing Sophisticated Building 26.2
+# Testing Sophisticated Building 26.3
 
 Three layers, from fast to real:
 
 | Layer | Command (in a loader folder) | What it proves |
 |---|---|---|
-| Unit tests | `gradlew build` | Pure logic in `common/src/test` (150 tests on Fabric incl. its config tests, 136 on NeoForge and Forge) |
+| Unit tests | `gradlew build` | Pure logic in `common/src/test` (162 tests on Fabric incl. its config tests, 147 on NeoForge and Forge) |
 | Fabric GameTests | `gradlew runGametest` | 48 server-side building rules (`fabric/src/gametest`; the run reports 49 with vanilla's `minecraft:always_pass`), incl. balanced survival breaking (`BalancedBreakingGameTest`) |
 | **In-game smoke tests** | `gradlew runSmokeClient` / `gradlew runSmokeServer` | The mod works in a real game on this loader, including the Sophisticated Backpacks (SB) integration on NeoForge |
 
 `gradlew build` compiles the smoke harness (so it cannot rot) but never runs it. The harness is dev-only: it lives in
 its own source set, is loaded only by the smoke runs, and never ends up in the mod jar.
 
-On Minecraft 26.2 only NeoForge has Sophisticated Backpacks (official build); Fabric and Forge have none, so their
+On Minecraft 26.3 only NeoForge has Sophisticated Backpacks (official build); Fabric and Forge have none, so their
 smoke runs have no `sb.*` checks and do not compile the SB fixture.
 
 ## Running the smoke tests
@@ -65,7 +65,7 @@ deleted when the task starts.
 - A skipped check has `"passed": true`, `"skipped": true` and a detail starting with `SKIPPED:`.
 - Checks named `sb.*` are Sophisticated Backpacks checks. A loader build that ships the SB integration
   (`META-INF/services/sophisticated.building.platform.services.IBackpackIntegration`) must report passing `sb.*` checks;
-  on 26.2 that is NeoForge only. Fabric and Forge 26.2 have no SB and report none.
+  on 26.3 that is NeoForge only. Fabric and Forge 26.3 have no SB and report none.
 - The file is rewritten after every check (atomically), so a crash or a kill still leaves the checks done so far.
 
 ## Scenarios
@@ -396,6 +396,28 @@ Since R2 (player settings editor, bag title fit, radial layout) the checks also 
 - Unchanged and working: `ServerScenarios`, `VanillaFakePlayers`, the loader glue,
   `SophisticatedBackpacksFixture` (SB 26.2-3.26.2.2154 / Core 26.2-1.5.0.2337 API identical), Curios glue
   (Curios 16.0.0+26.2), the 1.21.1 `smoketest_empty.nbt`.
+
+### What the 26.2 -> 26.3 adoption changed
+
+- 26.3 replaced GLFW with SDL3: `ClientWindow` stops SDL from queueing input, drop and focus events
+  (`SDL_SetEventEnabled`, was removing the GLFW callbacks), releases a grabbed mouse with
+  `SDL_SetWindowRelativeMouseMode`, makes the window unfocusable with `SDL_SetWindowFocusable(false)` (was
+  `WS_EX_NOACTIVATE` through the Win32 handle) and moves it with the SDL display API. `SmokeWindowHints` sets
+  `SDL_HINT_WINDOW_ACTIVATE_WHEN_SHOWN`/`_RAISED` to 0 (was the GLFW FOCUSED/FOCUS_ON_SHOW hints); the loaders'
+  `SmokeWindowMixin` sets them at the head of `Window#createWindow` (Fabric, NeoForge) or before Forge 66's
+  `ImmediateWindowHandler.setupMinecraftWindow(int, int, String, Supplier)`.
+- `ClientDriver`/`GuiScenarios` press keys by SDL scancode (`InputConstants.KEY_*`, `KeyEvent(scancode, SDL keycode, 0)`)
+  and click with `InputConstants.MOUSE_BUTTON_LEFT`/`PRESS`/`RELEASE`.
+- Forge harness mod: `loaderVersion="[66,)"`, `pack.mcmeta` `min_format` .. `max_format` 121 (26.3 data packs are 121.0).
+- `SophisticatedBackpacksFixture` unchanged against SB 26.3-3.26.23.2266 / Core 26.3-1.5.44.2512, Curios 17.0.2+26.3.
+
+## Findings (26.3)
+
+- 2026-12-05, Gradle on JDK 25: `gradlew build` Fabric 162 / NeoForge 147 / Forge 147 tests, 0 failures; Fabric
+  `runGametest` "All 49 required tests passed"; `runSmokeServer` Fabric 7 (`server.refused_place_not_charged`
+  skipped), NeoForge 16 (`sb.worn_backpack` skipped), Forge 7 checks, all passing.
+- `runSmokeClient` not run (no game clients in this port): the SDL harness changes and the client-side rendering on
+  26.3 are unverified in a real client.
 
 ## Findings (26.2)
 
