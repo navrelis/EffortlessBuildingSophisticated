@@ -65,7 +65,7 @@ public final class BalancedBreaking {
     public static BalanceCooldown.Settings settings() {
         ServerConfig.BalancedBreaking config = ServerConfig.balancedBreaking;
         return BalanceRules.settings(config.cooldownBaseSeconds.get(), config.cooldownWindowMinutes.get(), config.cooldownFreeUses.get(),
-                config.cooldownStepSeconds.get(), config.cooldownMaxSeconds.get(), 0);
+                config.cooldownStepSeconds.get(), config.cooldownMaxSeconds.get(), config.cooldownMillisPerBlock.get());
     }
 
     /**
