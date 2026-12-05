@@ -19,3 +19,10 @@ Source: the mc/1.21.4 port 9f3430a (itself the 1.21.1 merge 458339d), cherry-pic
 ## Open points
 - TESTING.md unit test counts (150/136) were not updated, as on 1.21.1 (real counts now 162 fabric, 147 neoforge/forge on 1.21.5).
 - No background tasks left running (both build tasks completed).
+
+# Task 2: 5.2.0 release texts on main - done
+Branch docs/release-5.2.0 (worktree ../port-121x-main), commit 28f536b.
+- CHANGELOG.md: new top section "5.2.0 — Block-based balanced breaking, on by default" (changes, config BalancedBreaking2, tests incl. the 1.16.x end stone note), from mc/1.21.1 PATCH_NOTES_5.2.0.md.
+- release/curseforge-changelog-5.2.0.md: new, 5.1.3 style, with the cooldown table.
+- release/curseforge-description.md: feature bullet, section 7 balanced breaking (who decides, durability 2, hunger 0.02 weighted, block-based cooldown, tools/upgrade, escalation off), player settings row (ON), config table (BalancedBreaking2, 12 options), client key balancedBreakingEnabled, version paragraph (5.2.0 everywhere), FAQ entry.
+- Text only, no build. Open points: "48 jars / 17 branches" taken from the lead's brief, not recounted; the CurseForge table names deepslate (1.16.x has end stone, mentioned only in CHANGELOG.md).
