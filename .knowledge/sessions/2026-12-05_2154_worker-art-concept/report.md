@@ -35,3 +35,4 @@ Changed: logo/logo_A_400, logo_A_named_400, icon_A_128 (64x64 grid redraw, real 
 Evidence: scratch art3.py -> "ok (1760, 1268)"; checked visually at 8x and 1x. Not checked in-game.
 - Round 3b: cursor redrawn rounded/softer (user feedback); logo PNGs + preview regenerated.
 - Round 4: chibi 45-degree cursor, round-1 lettering back, reach options C/D (A/B removed). Script art4.py -> ok (1760, 1268).
+- Round 5: cursor removed, nameless logo only, reach options E/F/G without plate (C/D removed). art5.py -> ok (1760, 1268).
