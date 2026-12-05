@@ -1,1 +1,1 @@
-e5f1a4f763b34b4bf03debaf222d311dd83478c46ab5fa10d84a3ba6eb1843e9  sophisticatedbuilding-forge-1.18.1-5.1.2.jar
+f427820bfbb4797daed6b3b0029b8d9993f5e29eb4050247a62e4db8737bb314  sophisticatedbuilding-forge-1.18.1-5.2.0.jar
