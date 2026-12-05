@@ -53,8 +53,4 @@ public enum BuildModeEnum {
         return "sophisticatedbuilding.mode." + name;
     }
 
-    public String getDescriptionKey() {
-        return "sophisticatedbuilding.modedescription." + name;
-    }
-
 }
