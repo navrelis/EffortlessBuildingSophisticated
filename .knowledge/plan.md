@@ -170,3 +170,4 @@ build + unit tests verified. Open: finish verification, 5.0.1 release material, 
 | U1 | CurseForge 26.3 upload | after name decision | P1 | lead | short | - | 2 | blocked (user: name first) |
 | A1 | Art concept: new logo + item textures (randomizer bags, building/reach upgrades, upgrade template, compressed blocks) | concept doc + preview sheet for user approval; no textures replaced yet | - | Opus (user asked) | short | `docs/art-concept/**` | 1 | in review (user picks) |
 | W1 | Remove the text that pops up above the hotbar for some wheel modes (pyramid, mound), all branches | text gone, builds green | - | Sonnet | short | radial/HUD code per branch | 1 | done (merged 17 branches) |
+| A2 | Fable art: 5 versions each of reach, building, compressed, logo | docs/art-fable preview for user pick | A1 | Fable (user asked) | short | `docs/art-fable/**` | 1 | proposed (card) |

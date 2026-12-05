@@ -81,3 +81,4 @@ for the version. Backpacks integration only where SB exists for that loader+vers
   reach upgrades new design.
 - Art round 3 (user, directly with art-concept): building upgrades (round 2 stone-brick centre), compressed blocks, bag design A approved; logo A redrawn (64px grid, rounded cursor) - pending; reach upgrades: pick A (plate+block+arrow) or B (blueprint).
 - Art round 5 (user): logo A nameless, no cursor = final; reach upgrades without plate, pick E/F/G (72679cc).
+- Art (user via art-concept, 2026-12-05): reach E/F/G rejected. User wants a FRESH worker on Fable 5.2 (claude-fable-5-2): 5 versions each of reach upgrades, building upgrades (original plate, centre only), compressed blocks, logo (nameless, no cursor). Proposed as card art-fable. art-concept stopped.
