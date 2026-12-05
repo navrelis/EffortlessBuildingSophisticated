@@ -116,51 +116,72 @@ public class ServerConfig {
         public final ConfigValue<Integer> cooldownFreeUses;
         public final ConfigValue<Integer> cooldownStepSeconds;
         public final ConfigValue<Integer> cooldownMaxSeconds;
+        public final ConfigValue<Integer> cooldownMillisPerBlock;
+        public final ConfigValue<Integer> maxToolReductionPercent;
+        public final ConfigValue<Integer> upgradeReductionPercentPerTier;
 
         public BalancedBreaking(IConfigBuilder builder) {
             builder.comment("Balanced survival breaking: build-mode mass breaking and the mining of survival replace cost survival players more",
-                            "tool durability and hunger, and each such operation starts an escalating cooldown. Operations that mine a single",
-                            "block and creative players are never affected; placing is never affected.")
-                    .push("BalancedBreaking");
+                            "tool durability and hunger, and each such operation starts a cooldown that grows with the number and hardness",
+                            "of the mined blocks. Better tools and the Building Upgrade shorten it a little. Operations that mine a single",
+                            "block and creative players are never affected; placing is never affected.",
+                            "(This section replaces the old BalancedBreaking section of 5.1, whose values are no longer read.)")
+                    .push("BalancedBreaking2");
 
             enabled = builder
-                    .comment("Force balanced breaking for all players on this server.",
-                            "In singleplayer (and on a LAN world you host) each player can also switch it on in the player settings (client config).")
-                    .define("enabled", false);
+                    .comment("Balanced breaking for all players. Dedicated servers only; in singleplayer and on LAN worlds the host's client",
+                            "setting (player settings, client config Gameplay.balancedBreakingEnabled) decides and this switch is ignored.")
+                    .define("enabled", true);
 
             durabilityMultiplier = builder
                     .comment("Durability uses each mined block costs the tool (vanilla: 1). Unbreaking reduces it like vanilla.",
                             "With SurvivalBreaking.stopBeforeToolBreaks a tool is only used while it has more uses left than this.")
-                    .defineInRange("durabilityMultiplier", 5, 1, 20);
+                    .defineInRange("durabilityMultiplier", 2, 1, 20);
 
             exhaustionPerBlock = builder
-                    .comment("Hunger exhaustion per mined block, used instead of SurvivalBreaking.exhaustionPerBlock (4.0 exhaustion = 1 food point).")
-                    .defineInRange("exhaustionPerBlock", 0.075, 0.0, 1.0);
+                    .comment("Hunger exhaustion per mined stone block, used instead of SurvivalBreaking.exhaustionPerBlock (4.0 exhaustion = 1 food point).",
+                            "Scaled per block like the cooldown: softer blocks cost less, harder ones up to twice this; better tools a little less.")
+                    .defineInRange("exhaustionPerBlock", 0.02, 0.0, 1.0);
 
             minFoodLevel = builder
                     .comment("A balanced operation is refused while the player's food level (0-20, two per shank) is below this. 0 = never refused.")
                     .defineInRange("minFoodLevel", 7, 0, 20);
 
             cooldownBaseSeconds = builder
-                    .comment("Cooldown after a balanced operation, in real-time seconds. Real time: it also runs while the player is offline",
-                            "or the server is stopped, and survives relog, restart, death and respawn.")
-                    .defineInRange("cooldownBaseSeconds", 15, 0, 3600);
+                    .comment("Cooldown every balanced operation starts with, in real-time seconds. Real time: it also runs while the player",
+                            "is offline or the server is stopped, and survives relog, restart, death and respawn.")
+                    .defineInRange("cooldownBaseSeconds", 2, 0, 3600);
+
+            cooldownMillisPerBlock = builder
+                    .comment("Milliseconds each mined block adds to the cooldown. A stone block counts 1; a block counts its hardness / 1.5,",
+                            "at least 0.1 and at most 3 (dirt about 0.33, deepslate 2, obsidian 3). Example with the defaults and an iron",
+                            "pickaxe: 10 stone about 2.4 s, 64 stone about 4.7 s, 2048 stone about 88 s.")
+                    .defineInRange("cooldownMillisPerBlock", 43, 0, 10000);
+
+            cooldownMaxSeconds = builder
+                    .comment("Longest cooldown, in seconds (never shorter than the base cooldown).")
+                    .defineInRange("cooldownMaxSeconds", 90, 0, 86400);
+
+            maxToolReductionPercent = builder
+                    .comment("Most a fast tool takes off each block's cooldown and hunger, in percent. A tool takes 5 % per doubling of",
+                            "its mining speed (Efficiency included) above a stone pickaxe: iron about 3 %, diamond 5 %, netherite with Efficiency V about 15 %.")
+                    .defineInRange("maxToolReductionPercent", 20, 0, 90);
+
+            upgradeReductionPercentPerTier = builder
+                    .comment("Percent the Building Upgrade of Sophisticated Backpacks takes off the cooldown per tier (tier 5 with 5: 25 % shorter).")
+                    .defineInRange("upgradeReductionPercentPerTier", 5, 0, 20);
 
             cooldownWindowMinutes = builder
                     .comment("Rolling window, in minutes, in which the balanced operations of a player are counted for the escalation.")
                     .defineInRange("cooldownWindowMinutes", 30, 1, 1440);
 
             cooldownFreeUses = builder
-                    .comment("Operations within the window that only get the base cooldown.")
+                    .comment("Operations within the window that get no escalation.")
                     .defineInRange("cooldownFreeUses", 10, 0, 1000);
 
             cooldownStepSeconds = builder
-                    .comment("Seconds added to the cooldown for every operation within the window beyond the free ones.")
-                    .defineInRange("cooldownStepSeconds", 5, 0, 3600);
-
-            cooldownMaxSeconds = builder
-                    .comment("Longest cooldown, in seconds (never shorter than the base cooldown).")
-                    .defineInRange("cooldownMaxSeconds", 120, 0, 86400);
+                    .comment("Escalation: seconds added to the cooldown for every operation within the window beyond the free ones. 0 = off.")
+                    .defineInRange("cooldownStepSeconds", 0, 0, 3600);
 
             builder.pop();
         }

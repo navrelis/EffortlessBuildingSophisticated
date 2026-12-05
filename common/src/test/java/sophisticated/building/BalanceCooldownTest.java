@@ -233,6 +233,36 @@ class BalanceCooldownTest {
 		assertFalse(c.isCoolingDown(1_000_001L, DEFAULTS));
 	}
 
+	@Test
+	void recordUseWithCostAddsMillisPerBlockAndEscalation() {
+		BalanceCooldown.Settings s = new BalanceCooldown.Settings(2 * SECOND, 30 * MINUTE, 1, 5 * SECOND, 90 * SECOND, 43);
+		BalanceCooldown c = new BalanceCooldown();
+		long now = 10_000_000L;
+		assertEquals(2_000L + 430L, c.recordUse(now, s, 10.0, 1.0));
+		assertEquals(now + 2_430L, c.getCooldownEndMillis());
+		// second use in the window: one step beyond the one free use; tier factor 0.5 applies last
+		assertEquals(Math.round((2_000L + 430L + 5_000L) * 0.5), c.recordUse(now + 1, s, 10.0, 0.5));
+		assertEquals(2, c.usesInWindow(now + 1, s.windowMillis));
+	}
+
+	@Test
+	void recordUseWithComputedCooldown() {
+		BalanceCooldown c = new BalanceCooldown();
+		long now = 10_000_000L;
+		assertEquals(1_234L, c.recordUse(now, 30 * MINUTE, 1_234L));
+		assertEquals(1_234L, c.remainingMillis(now, DEFAULTS));
+		assertEquals(1, c.usesInWindow(now, 30 * MINUTE));
+		assertEquals(0L, c.recordUse(now + 1, 30 * MINUTE, 0L));
+		assertFalse(c.isCoolingDown(now + 1, DEFAULTS));
+	}
+
+	@Test
+	void negativeCostAndFactorNeverGoBelowZero() {
+		BalanceCooldown.Settings s = new BalanceCooldown.Settings(2 * SECOND, 30 * MINUTE, 10, 0, 90 * SECOND, 43);
+		assertEquals(2_000L, BalanceCooldown.cooldownFor(1, -100.0, 1.0, s));
+		assertEquals(0L, BalanceCooldown.cooldownFor(1, 10.0, -1.0, s));
+	}
+
 	private static int MAX_PLUS_TEN() {
 		return BalanceCooldown.MAX_STORED_USES + 10;
 	}
