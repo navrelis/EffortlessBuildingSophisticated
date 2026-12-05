@@ -1,5 +1,6 @@
 package sophisticated.building.smoketest.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -407,7 +408,7 @@ final class ClientScenarios {
         d.clientRun(() -> {
             AbstractWidget addMirror = widget((ModifiersScreen) d.mc.gui.screen(), "addMirrorButton");
             d.mc.gui.screen().mouseClicked(new MouseButtonEvent(addMirror.getX() + addMirror.getWidth() / 2.0, addMirror.getY() + addMirror.getHeight() / 2.0,
-                    new MouseButtonInfo(0, 0)), false);
+                    new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
         });
         Mirror mirror = d.client(() -> {
             List<BaseModifier> list = SophisticatedBuildingClient.BUILD_MODIFIERS.getModifierSettingsList();

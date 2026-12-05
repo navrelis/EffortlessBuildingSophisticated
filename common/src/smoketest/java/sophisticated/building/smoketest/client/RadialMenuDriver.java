@@ -108,7 +108,7 @@ final class RadialMenuDriver {
             RadialMenu menu = RadialMenu.instance;
             double x = menu.width / 2.0 + getDouble("accumulatedMouseX");
             double y = menu.height / 2.0 + getDouble("accumulatedMouseY");
-            menu.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0)), false);
+            menu.mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
             KeyMapping.set(key, false);
         });
         d.clientRun(restoreKey);

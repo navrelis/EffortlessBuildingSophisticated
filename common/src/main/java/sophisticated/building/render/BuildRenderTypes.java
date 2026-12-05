@@ -1,5 +1,6 @@
 package sophisticated.building.render;
 
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
@@ -26,6 +27,8 @@ public final class BuildRenderTypes {
 	/** Lines of the vanilla line shader (camera-facing quads); every vertex needs the line direction as normal. */
 	private static final RenderPipeline LINES_PIPELINE = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
 			.withLocation(Identifier.fromNamespaceAndPath(SophisticatedBuilding.MODID, "pipeline/lines"))
+			// 26.3: the lines snippet has no colour target any more (vanilla LINES adds the default one)
+			.withColorTargetState(ColorTargetState.DEFAULT)
 			.withDepthStencilState(Optional.empty())
 			.build();
 
