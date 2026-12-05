@@ -129,8 +129,8 @@ public class ServerConfig {
                     .push("BalancedBreaking2");
 
             enabled = builder
-                    .comment("Balanced breaking for all players on this server. Set to false to turn it off.",
-                            "In singleplayer (and on a LAN world you host) it is also on while the player settings (client config) have it on.")
+                    .comment("Balanced breaking for all players. Dedicated servers only; in singleplayer and on LAN worlds the host's client",
+                            "setting (player settings, client config Gameplay.balancedBreakingEnabled) decides and this switch is ignored.")
                     .define("enabled", true);
 
             durabilityMultiplier = builder

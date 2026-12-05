@@ -121,7 +121,8 @@ public class ClientConfig {
             balancedBreaking = builder
                     .comment("Use balanced survival breaking in singleplayer (and on a LAN world you host): build-mode mass breaking",
                             "and survival replace cost more tool durability and hunger and have a cooldown that grows with the mined blocks,",
-                            "tuned in the server config (section BalancedBreaking2). On a server only the server's config decides.")
+                            "tuned in the server config (section BalancedBreaking2). In those worlds this setting alone decides (the server config's",
+                            "switch is ignored); on a dedicated server only the server's config decides.")
                     .define("balancedBreakingEnabled", true);
 
             builder.pop();

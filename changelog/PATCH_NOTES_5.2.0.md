@@ -51,3 +51,7 @@ The server config section is now `BalancedBreaking2`, so every world picks up th
 | `cooldownStepSeconds` | 0 | 0 - 3600 |
 
 The client toggle is now `Gameplay.balancedBreakingEnabled`, default on.
+
+**Who decides:** on a dedicated server only the server config's `enabled` counts. In singleplayer and on a LAN world
+you host, only the host's toggle in the player settings counts (the server config's `enabled` is ignored there), so a
+singleplayer player can always switch it off. In 5.1 either one switched it on.

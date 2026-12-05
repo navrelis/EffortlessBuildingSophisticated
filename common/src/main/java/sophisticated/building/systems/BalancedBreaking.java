@@ -42,7 +42,9 @@ public final class BalancedBreaking {
 
     /** Whether balanced breaking is on for the players of this server (see {@link BalanceRules#isEnabled}). */
     public static boolean isEnabled(@Nullable MinecraftServer server) {
-        boolean dedicated = server == null || server.isDedicatedServer();
+        //Only an integrated server has a host (its singleplayer profile, kept when opened to LAN). A game test server
+        //has none (though not "dedicated" either), so like a dedicated server it follows the server config.
+        boolean dedicated = server == null || !server.isSingleplayer();
         return BalanceRules.isEnabled(ServerConfig.balancedBreaking.enabled.get(), dedicated, hostClientSetting);
     }
 

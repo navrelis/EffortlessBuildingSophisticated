@@ -21,10 +21,11 @@ public final class BalanceRules {
 
 	/**
 	 * Whether balanced breaking is on for the players of a server. A dedicated server only follows its server config;
-	 * an integrated server (singleplayer, a LAN world) also follows the host's client toggle.
+	 * an integrated server (singleplayer, a LAN world) only follows the host's client toggle, its server config is
+	 * ignored there, so the host can always switch it off.
 	 */
 	public static boolean isEnabled(boolean serverConfigEnabled, boolean dedicatedServer, boolean hostClientSetting) {
-		return serverConfigEnabled || (!dedicatedServer && hostClientSetting);
+		return dedicatedServer ? serverConfigEnabled : hostClientSetting;
 	}
 
 	/** Whether an operation that mines {@code minedBlocks} blocks is balanced: never in creative, never for one block. */

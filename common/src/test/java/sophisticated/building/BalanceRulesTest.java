@@ -19,10 +19,10 @@ class BalanceRulesTest {
 	}
 
 	@Test
-	void integratedServerFollowsServerConfigOrHostToggle() {
+	void integratedServerOnlyFollowsTheHostToggle() {
 		assertFalse(BalanceRules.isEnabled(false, false, false));
 		assertTrue(BalanceRules.isEnabled(false, false, true));
-		assertTrue(BalanceRules.isEnabled(true, false, false));
+		assertFalse(BalanceRules.isEnabled(true, false, false), "the host's toggle off wins over the server config");
 		assertTrue(BalanceRules.isEnabled(true, false, true));
 	}
 
