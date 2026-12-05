@@ -42,7 +42,9 @@ public final class BalancedBreaking {
 
     /** Whether balanced breaking is on for the players of this server (see {@link BalanceRules#isEnabled}). */
     public static boolean isEnabled(@Nullable MinecraftServer server) {
-        boolean dedicated = server == null || server.isDedicatedServer();
+        //Only an integrated server has a host (its singleplayer profile, kept when opened to LAN). A game test server
+        //has none (though not "dedicated" either), so like a dedicated server it follows the server config.
+        boolean dedicated = server == null || !server.isSingleplayer();
         return BalanceRules.isEnabled(ServerConfig.balancedBreaking.enabled.get(), dedicated, hostClientSetting);
     }
 
@@ -56,7 +58,7 @@ public final class BalancedBreaking {
         return BalanceRules.usesPerBlock(balanced, balanced ? ServerConfig.balancedBreaking.durabilityMultiplier.get() : 1);
     }
 
-    /** Hunger exhaustion of one mined block. */
+    /** Hunger exhaustion of one mined (stone) block; balanced, it is scaled per block by {@link sophisticated.building.utilities.BreakToolHelper#balanceHungerFactor}. */
     public static float exhaustionPerBlock(boolean balanced) {
         return balanced ? ServerConfig.balancedBreaking.exhaustionPerBlock.get().floatValue()
                 : ServerConfig.survivalBreaking.exhaustionPerBlock.get().floatValue();
@@ -65,15 +67,16 @@ public final class BalancedBreaking {
     public static BalanceCooldown.Settings settings() {
         ServerConfig.BalancedBreaking config = ServerConfig.balancedBreaking;
         return BalanceRules.settings(config.cooldownBaseSeconds.get(), config.cooldownWindowMinutes.get(), config.cooldownFreeUses.get(),
-                config.cooldownStepSeconds.get(), config.cooldownMaxSeconds.get());
+                config.cooldownStepSeconds.get(), config.cooldownMaxSeconds.get(), config.cooldownMillisPerBlock.get());
     }
 
     /**
      * A balanced operation arrived: refused (with an action bar message, and the client's pending outline dropped)
      * while the cooldown runs or the player is too hungry; otherwise it counts as one use, which starts the next
-     * cooldown at once. Checked and recorded when the request arrives, never when it is applied.
+     * cooldown at once: longer with the block {@code cost} of the operation (see {@link BalanceRules#blockCost}),
+     * shorter with the player's Building Upgrade tier. Checked and recorded when the request arrives, never when it is applied.
      */
-    public static boolean tryStart(Player player, boolean placing) {
+    public static boolean tryStart(Player player, boolean placing, double cost) {
         long now = System.currentTimeMillis();
         BalanceCooldown.Settings settings = settings();
         BalanceCooldown cooldown = load(player);
@@ -90,7 +93,9 @@ public final class BalancedBreaking {
             return false;
         }
 
-        cooldown.recordUse(now, settings);
+        int tier = Services.backpacks().getBuildingUpgradeState(player)[0];
+        double upgradeFactor = BalanceRules.upgradeFactor(tier, ServerConfig.balancedBreaking.upgradeReductionPercentPerTier.get() / 100.0);
+        cooldown.recordUse(now, settings, cost, upgradeFactor);
         save(player, cooldown);
         sendState(player, BalanceStatePacket.REFUSED_NONE);
         return true;

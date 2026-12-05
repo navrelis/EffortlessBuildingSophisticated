@@ -458,14 +458,14 @@ final class GuiScenarios {
     /**
      * The Gameplay section of the player settings (5.1.0): the balanced breaking row sits below the visuals and
      * performance rows, so the list is scrolled with the mouse wheel; a click on its toggle flips
-     * {@code ClientConfig.gameplay.balancedBreaking}, and the integrated server's {@code BalancedBreaking.isEnabled} follows
+     * {@code ClientConfig.gameplay.balancedBreaking} (key balancedBreakingEnabled), and the integrated server's {@code BalancedBreaking.isEnabled} follows
      * (the client writes the host toggle every client tick). A second click flips it back, Done closes the screen.
      */
     String balancedSettingsToggle() {
         ConfigValue<Boolean> balanced = ClientConfig.gameplay.balancedBreaking;
         boolean before = d.client(balanced::get);
         try {
-            d.waitUntilServer("BalancedBreaking.isEnabled to be " + before + " before the click (the server config switch must be off)", 40, server -> BalancedBreaking.isEnabled(server) == before);
+            d.waitUntilServer("BalancedBreaking.isEnabled to be " + before + " before the click", 40, server -> BalancedBreaking.isEnabled(server) == before);
             radial.open();
             radial.hoverButton(ModeOptions.ActionEnum.OPEN_PLAYER_SETTINGS);
             radial.clickAndRelease();
@@ -499,7 +499,7 @@ final class GuiScenarios {
             d.clickAt(done.x(), done.y());
             d.waitUntil("Done to close the player settings", 40, () -> d.mc.screen == null);
             return "Player settings, Gameplay section: the balanced breaking row was scrolled into view with the mouse wheel, a click on its toggle flipped "
-                    + "ClientConfig Gameplay.balancedBreaking " + before + " -> " + !before + " (label '" + shown + "') and BalancedBreaking.isEnabled(server) followed; "
+                    + "ClientConfig Gameplay.balancedBreakingEnabled " + before + " -> " + !before + " (label '" + shown + "') and BalancedBreaking.isEnabled(server) followed; "
                     + "a second click flipped it back, Done closed the screen";
         } finally {
             d.clientRun(() -> {
