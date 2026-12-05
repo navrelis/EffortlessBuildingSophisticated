@@ -34,7 +34,8 @@ public class BlockPlacerHelper {
     /**
      * @param balanced part of a balanced operation ({@link BalancedBreaking}): the block costs the tool the durability
      *                 multiplier in uses (the vanilla {@code mineBlock} use plus the rest through the vanilla damage
-     *                 API, so Unbreaking and tool breaking behave like vanilla) and the balanced exhaustion.
+     *                 API, so Unbreaking and tool breaking behave like vanilla) and the balanced exhaustion, scaled by
+     *                 the block's hardness and the tool ({@link BreakToolHelper#balanceHungerFactor}).
      */
     public static boolean breakBlock(Player player, BlockEntry blockEntry, @Nullable List<BreakToolHelper.ToolSlot> candidates, boolean balanced) {
         if (candidates == null || player.isCreative()) {
@@ -57,6 +58,8 @@ public class BlockPlacerHelper {
         }
 
         ItemStack tool = selectedSlot == null ? ItemStack.EMPTY : selectedSlot.get().copy();
+        //Balanced hunger scales with the block's hardness and the tool, read before the block is gone
+        double hungerFactor = balanced ? BreakToolHelper.balanceHungerFactor(level, blockEntry.blockPos, state, tool) : 1.0;
 
         boolean brokeBlock = BlockHelper.destroyBlockAs(level, blockEntry.blockPos, player, tool, 0f,
                 stack -> ItemHandlerHelper.giveItemToPlayer(player, stack));
@@ -69,7 +72,7 @@ public class BlockPlacerHelper {
                 }
                 selectedSlot.set(tool);
             }
-            player.causeFoodExhaustion(BalancedBreaking.exhaustionPerBlock(balanced));
+            player.causeFoodExhaustion((float) (BalancedBreaking.exhaustionPerBlock(balanced) * hungerFactor));
         }
 
         return brokeBlock;
