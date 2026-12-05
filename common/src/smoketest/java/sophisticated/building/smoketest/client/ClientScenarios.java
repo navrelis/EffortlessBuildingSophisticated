@@ -43,6 +43,7 @@ import sophisticated.building.smoketest.SmokeReport;
 import sophisticated.building.smoketest.SmokeTest;
 import sophisticated.building.smoketest.backpack.SmokeAccessorySlots;
 import sophisticated.building.smoketest.backpack.SmokeBackpacks;
+import sophisticated.building.systems.BalancedBreaking;
 import sophisticated.building.systems.BuildSettings;
 import sophisticated.building.systems.BuilderChain;
 import sophisticated.building.utilities.BlockEntry;
@@ -740,7 +741,8 @@ final class ClientScenarios {
 
         int damage = d.server(server -> backpacks.find(ClientDriver.serverPlayer(server).getInventory().getItem(1), Items.DIAMOND_PICKAXE).getDamageValue());
         int cobblestone = serverCount(Items.COBBLESTONE);
-        expectEquals("damage of the pickaxe in the backpack", LINE_LENGTH, damage);
+        //Balanced breaking is on by default: each block costs the durability multiplier
+        expectEquals("damage of the pickaxe in the backpack", LINE_LENGTH * BalancedBreaking.usesPerBlock(true), damage);
         expectEquals("cobblestone dropped into the inventory", LINE_LENGTH, cobblestone);
         return "Survival mass break of " + LINE_LENGTH + " stone with only a stick in hand used the diamond pickaxe from the Tool Swapper backpack (damage "
                 + damage + "), drops in the inventory (" + cobblestone + " cobblestone)";

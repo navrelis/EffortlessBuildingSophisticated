@@ -5,8 +5,9 @@ import java.util.Arrays;
 import java.util.Iterator;
 
 /**
- * Pure cooldown logic for balanced survival breaking: every accepted mass-break is a "use", and
- * the cooldown escalates with the number of uses inside a rolling real-time window. No Minecraft
+ * Pure cooldown logic for balanced survival breaking: every accepted mass-break is a "use" whose
+ * cooldown grows with its block cost (see {@link BalanceRules#blockCost}) and, when a step is set,
+ * with the number of uses inside a rolling real-time window. No Minecraft
  * imports and no config access so this class is directly unit-testable (see
  * {@code BalanceCooldownTest}). All times are epoch milliseconds. Keep Java 8 compatible.
  */
@@ -22,8 +23,15 @@ public final class BalanceCooldown {
 		public final long stepMillis;
 		public final long maxMillis;
 		public final int freeUses;
+		/** Milliseconds one unit of block cost adds (one stone block is about 1 unit). */
+		public final double millisPerBlock;
 
 		public Settings(long baseMillis, long windowMillis, int freeUses, long stepMillis, long maxMillis) {
+			this(baseMillis, windowMillis, freeUses, stepMillis, maxMillis, 0.0);
+		}
+
+		public Settings(long baseMillis, long windowMillis, int freeUses, long stepMillis, long maxMillis, double millisPerBlock) {
+			this.millisPerBlock = millisPerBlock;
 			this.baseMillis = baseMillis;
 			this.windowMillis = windowMillis;
 			this.freeUses = freeUses;
@@ -39,20 +47,27 @@ public final class BalanceCooldown {
 	public BalanceCooldown() {
 	}
 
-	/** Cooldown for n uses in the window. n &lt;= 0 behaves like n = 1. */
+	/** Cooldown for n uses in the window of an operation without block cost. n &lt;= 0 behaves like n = 1. */
 	public static long cooldownFor(int usesInWindow, Settings settings) {
+		return cooldownFor(usesInWindow, 0.0, 1.0, settings);
+	}
+
+	/**
+	 * Cooldown of an operation: min(max, base + cost * millisPerBlock + escalation) * upgradeFactor. The escalation is
+	 * the step for every use in the window (n, this one included) beyond the free ones; n &lt;= 0 behaves like n = 1.
+	 * Before the upgrade factor it is never below the base, so a maximum below the base cannot cut it short.
+	 */
+	public static long cooldownFor(int usesInWindow, double cost, double upgradeFactor, Settings settings) {
 		int n = Math.max(1, usesInWindow);
-		long result = settings.baseMillis;
-		if (n > settings.freeUses) {
-			result = settings.baseMillis + (long) (n - settings.freeUses) * settings.stepMillis;
-		}
+		long escalation = n > settings.freeUses ? (long) (n - settings.freeUses) * settings.stepMillis : 0L;
+		long result = settings.baseMillis + Math.round(Math.max(0.0, cost) * settings.millisPerBlock) + escalation;
 		if (result > settings.maxMillis) {
 			result = settings.maxMillis;
 		}
 		if (result < settings.baseMillis) {
 			result = settings.baseMillis;
 		}
-		return result;
+		return Math.max(0L, Math.round(result * Math.max(0.0, upgradeFactor)));
 	}
 
 	/** Removes uses with timestamp &lt;= now - windowMillis, and uses with timestamp &gt; now (clock moved back). */
@@ -78,14 +93,27 @@ public final class BalanceCooldown {
 	 * this one); returns the cooldown in ms.
 	 */
 	public long recordUse(long nowMillis, Settings settings) {
-		prune(nowMillis, settings.windowMillis);
+		return recordUse(nowMillis, settings, 0.0, 1.0);
+	}
+
+	/**
+	 * Records an operation of the given block cost at now (see {@link #cooldownFor(int, double, double, Settings)});
+	 * returns its cooldown in ms.
+	 */
+	public long recordUse(long nowMillis, Settings settings, double cost, double upgradeFactor) {
+		int n = Math.min(MAX_STORED_USES, usesInWindow(nowMillis, settings.windowMillis) + 1);
+		return recordUse(nowMillis, settings.windowMillis, cooldownFor(n, cost, upgradeFactor, settings));
+	}
+
+	/** Records a use at now (pruning the window) with an already computed cooldown; returns it. */
+	public long recordUse(long nowMillis, long windowMillis, long cooldownMillis) {
+		prune(nowMillis, windowMillis);
 		uses.addLast(nowMillis);
 		while (uses.size() > MAX_STORED_USES) {
 			uses.removeFirst();
 		}
-		long cooldown = cooldownFor(uses.size(), settings);
-		cooldownEndMillis = nowMillis + cooldown;
-		return cooldown;
+		cooldownEndMillis = nowMillis + cooldownMillis;
+		return cooldownMillis;
 	}
 
 	/**
