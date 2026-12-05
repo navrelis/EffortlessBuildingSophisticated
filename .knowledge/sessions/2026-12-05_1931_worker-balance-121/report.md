@@ -28,3 +28,15 @@ Open points:
   toggle check, tool swapper damage x multiplier). Smoke server/client refusal checks now set cooldownBaseSeconds 60.
 - PATCH_NOTES_5.2.0.md has no artifacts/requirements section; lead fills when bumping.
 - No background tasks left running.
+
+## Review fixes (lead #1)
+- f1c2e8d: BalanceRules.isEnabled = dedicated ? server config : host toggle. "Integrated" is now `server.isSingleplayer()`
+  (host profile, kept on LAN) instead of `!isDedicatedServer()`: GameTestServer reports isDedicatedServer()=false but has no
+  host, so game test / smoke servers still follow the server config (gametests unchanged). BalanceRulesTest covers all 4
+  combos per side; ServerConfig/ClientConfig comments, tooltip, notes, GuiScenarios (server-switch override removed) updated.
+- fabric `gradlew test`: 169 tests, 0 failed; `runGametest`: All 48 required tests passed (same measured cooldowns).
+- NeoForge old config: build/smoketest/server-run/config/sophisticatedbuilding-server.toml with only the old [BalancedBreaking]
+  (enabled=false, x5, 15 s) -> runSmokeServer PASSED 16/16; log "is not correct. Correcting" (WARN, no error), backup
+  sophisticatedbuilding-server-1.toml.bak, file rewritten with [BalancedBreaking2] enabled=true, multiplier 2, base 2, old section gone.
+- fabric `runSmokeClient`: PASSED 27 checks, 0 failed, 0 skipped (client.balanced_breaking: 5 stone cost 10 = 5 x 2).
+- Not re-run after the fix: neoforge/forge/forge-1.21 `build` (only common logic/comments changed; fabric compiled). No background tasks running.
