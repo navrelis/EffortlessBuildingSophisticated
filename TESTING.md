@@ -5,7 +5,7 @@ Three layers, from fast to real:
 | Layer | Command (in a loader folder) | What it proves |
 |---|---|---|
 | Unit tests | `gradlew build` | Pure logic in `common/src/test` (150 tests on Fabric incl. its config tests, 136 on Forge) |
-| Fabric server tests | `gradlew runGametest` | 46 server-side building rules (`fabric/src/gametest`, the game tests of the other branches), incl. balanced survival breaking (`BalancedBreakingGameTest`) |
+| Fabric server tests | `gradlew runGametest` | 47 server-side building rules (`fabric/src/gametest`, the game tests of the other branches), incl. balanced survival breaking (`BalancedBreakingGameTest`) |
 | **In-game smoke tests** | `gradlew runSmokeClient` / `gradlew runSmokeServer` | The mod works in a real game on this loader, on Forge including the Sophisticated Backpacks (SB) integration |
 
 `gradlew build` compiles the smoke harness and the server tests (so they cannot rot) but never runs them. The harness is
@@ -150,7 +150,7 @@ to the packets' server handlers.
 | `server.merge_undo_refund` | Survival merges (+1 snow layer, +1 sea pickle; no candles before Minecraft 1.17) cost one item each; undo puts both blocks back without mining and gives the items back, redo charges them again |
 | `server.refused_place_not_charged` | Forge: the block place event refuses 2 of a 5 block line (as a protection mod would): only the 3 placed planks are charged and undo gives back exactly those. Skipped on Fabric (no place event; the server test `ChargeGameTest` covers refused placements) |
 | `server.request_limits` | A crafted request the server must refuse with the survival power level limits (a start 60 blocks above the player, a line whose clicks are 20 blocks apart): nothing placed or charged; a normal 5 block line right after is placed |
-| `server.balanced_breaking` | Balanced breaking switched on in the server config: a 3 stone break costs the iron pickaxe 3 x the durability multiplier and starts a cooldown in the persistent data, a second break during it is refused; the cooldown comes back after a save/load into a new player object and after `restoreFrom` (respawn, the loader's clone event) |
+| `server.balanced_breaking` | Balanced breaking switched on in the server config: a 3 stone break costs the iron pickaxe 3 x the durability multiplier and starts a cooldown in the persistent data, a second break during it is refused (`cooldownBaseSeconds` 60 for the scenario); the cooldown comes back after a save/load into a new player object and after `restoreFrom` (respawn, the loader's clone event) |
 | `sb.upgrade_supplies_blocks`, `sb.disabled_upgrade_ignored`, `sb.tier_cap`, `sb.tool_swapper_tools`, `sb.worn_backpack_chest`, `sb.worn_backpack` | Forge only: as on the client, server side (`sb.tool_swapper_tools` skipped, see above) |
 | `server.no_mod_errors` | As on the client |
 
