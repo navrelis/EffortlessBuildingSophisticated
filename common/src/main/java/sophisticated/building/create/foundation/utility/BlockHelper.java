@@ -148,7 +148,7 @@ public class BlockHelper {
 					return false;
 
 				BlockState blockstate = world.getBlockState(pos.below());
-				if (blockstate.blocksMotion() || blockstate.liquid())
+				if (blockstate.is(BlockTags.ICE_MELTS_WHEN_DESTROYED_ABOVE) || blockstate.liquid())
 					world.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
 				if (player != null)
 					Services.BLOCK_EVENTS.afterBlockBroken(world, pos, state, blockEntity, player);

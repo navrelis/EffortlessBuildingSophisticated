@@ -21,7 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLKeyboard;
 import sophisticated.building.platform.ClientServices;
 import sophisticated.building.smoketest.SmokeReport;
 import sophisticated.building.smoketest.SmokeTest;
@@ -316,14 +316,14 @@ public final class ClientDriver {
 
     /**
      * A left click at GUI coordinates: moves the pointer there, then presses and releases the button through
-     * MouseHandler, exactly what GLFW's mouse button callback does (loader screen events included).
+     * MouseHandler, exactly what the game does for an SDL mouse button event (loader screen events included).
      */
     public void clickAt(double guiX, double guiY) {
         clientRun(() -> {
             pointNow(guiX, guiY);
-            mouseButton(GLFW.GLFW_MOUSE_BUTTON_LEFT, GLFW.GLFW_PRESS);
+            mouseButton(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.PRESS);
         });
-        clientRun(() -> mouseButton(GLFW.GLFW_MOUSE_BUTTON_LEFT, GLFW.GLFW_RELEASE));
+        clientRun(() -> mouseButton(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.RELEASE));
     }
 
     /** Turns the mouse wheel (positive = away from the player) with the pointer at GUI coordinates, through MouseHandler. */
@@ -347,26 +347,26 @@ public final class ClientDriver {
     public void dragTo(double fromX, double fromY, double toX, double toY) {
         clientRun(() -> {
             pointNow(fromX, fromY);
-            mouseButton(GLFW.GLFW_MOUSE_BUTTON_LEFT, GLFW.GLFW_PRESS);
+            mouseButton(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.PRESS);
         });
         clientRun(() -> {
             pointNow(toX, toY);
             if (mc.gui.screen() != null) {
                 mc.gui.screen().mouseMoved(toX, toY);
-                mc.gui.screen().mouseDragged(new MouseButtonEvent(toX, toY, new MouseButtonInfo(GLFW.GLFW_MOUSE_BUTTON_LEFT, 0)), toX - fromX, toY - fromY);
+                mc.gui.screen().mouseDragged(new MouseButtonEvent(toX, toY, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), toX - fromX, toY - fromY);
             }
         });
-        clientRun(() -> mouseButton(GLFW.GLFW_MOUSE_BUTTON_LEFT, GLFW.GLFW_RELEASE));
+        clientRun(() -> mouseButton(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.RELEASE));
     }
 
     /**
-     * Presses and releases a keyboard key through KeyboardHandler, what GLFW's key callback does (private since the
-     * 1.21.9 input records: {@code keyPress(long window, int action, KeyEvent)}).
+     * Presses and releases a keyboard key through KeyboardHandler, what the game does for an SDL key event (public since 26.3, private since the
+     * 1.21.9 input records until 26.2: {@code keyPress(long window, int action, KeyEvent)}; the key is an SDL scancode).
      */
-    public void pressKey(int glfwKey) {
-        KeyEvent event = new KeyEvent(glfwKey, GLFW.glfwGetKeyScancode(glfwKey), 0);
-        clientRun(() -> keyboardKey(GLFW.GLFW_PRESS, event));
-        clientRun(() -> keyboardKey(GLFW.GLFW_RELEASE, event));
+    public void pressKey(int scancode) {
+        KeyEvent event = new KeyEvent(scancode, SDLKeyboard.SDL_GetKeyFromScancode(scancode, (short) 0, false), 0);
+        clientRun(() -> keyboardKey(InputConstants.PRESS, event));
+        clientRun(() -> keyboardKey(InputConstants.RELEASE, event));
     }
 
     private void keyboardKey(int action, KeyEvent event) {

@@ -30,7 +30,7 @@ public interface IClientHelper {
      * in-game key and, with {@code controlModifier}, binds the Ctrl key modifier to it; Fabric has
      * no key modifiers, see {@link #isControlModifierSatisfied()}.
      *
-     * @param keyCode a GLFW key code, or {@code InputConstants.UNKNOWN.getValue()} for unbound
+     * @param keyCode an SDL scancode ({@code InputConstants.KEY_*}), or {@code InputConstants.UNKNOWN.getValue()} for unbound
      */
     KeyMapping createKeyMapping(String name, int keyCode, boolean controlModifier, KeyMapping.Category category);
 

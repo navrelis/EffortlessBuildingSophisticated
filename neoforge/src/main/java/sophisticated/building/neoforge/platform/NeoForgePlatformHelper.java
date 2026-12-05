@@ -15,7 +15,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLLoader;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.minecraft.util.Prediction;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.attachment.PowerLevel;
@@ -118,6 +118,7 @@ public final class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public void giveItemToPlayer(Player player, ItemStack stack) {
-        ItemHandlerHelper.giveItemToPlayer(player, stack);
+        // NeoForge 26.3 removed ItemHandlerHelper#giveItemToPlayer: the vanilla equivalent (inventory, else dropped)
+        player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
     }
 }

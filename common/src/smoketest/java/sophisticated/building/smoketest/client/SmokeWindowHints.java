@@ -1,13 +1,13 @@
 package sophisticated.building.smoketest.client;
 
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLHints;
 import sophisticated.building.smoketest.SmokeTest;
 
 /**
- * GLFW hints for the smoke client's game window, set by each loader's harness mixin (SmokeWindowMixin) right before the
- * window is created, after the game's own hints: the window is created without the focus and does not take it when
- * shown, so a smoke run never takes the keyboard focus from the user. An unfocused window never grabs the mouse;
- * {@link ClientWindow} keeps it that way for the rest of the run.
+ * SDL hints for the smoke client's game window, set by each loader's harness mixin (SmokeWindowMixin) right before the
+ * window is created: the window does not take the focus when shown or raised, so a smoke run never takes the keyboard
+ * focus from the user. An unfocused window never grabs the mouse; {@link ClientWindow} keeps it that way for the rest
+ * of the run.
  */
 public final class SmokeWindowHints {
 
@@ -16,7 +16,7 @@ public final class SmokeWindowHints {
 
     public static void beforeWindowCreation() {
         if (!SmokeTest.isClientMode()) return;
-        GLFW.glfwWindowHint(GLFW.GLFW_FOCUSED, GLFW.GLFW_FALSE);
-        GLFW.glfwWindowHint(GLFW.GLFW_FOCUS_ON_SHOW, GLFW.GLFW_FALSE);
+        SDLHints.SDL_SetHint(SDLHints.SDL_HINT_WINDOW_ACTIVATE_WHEN_SHOWN, "0");
+        SDLHints.SDL_SetHint(SDLHints.SDL_HINT_WINDOW_ACTIVATE_WHEN_RAISED, "0");
     }
 }

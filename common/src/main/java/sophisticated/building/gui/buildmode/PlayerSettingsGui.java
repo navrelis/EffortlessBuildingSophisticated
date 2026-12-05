@@ -15,7 +15,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import sophisticated.building.ClientConfig;
 import sophisticated.building.ClientEvents;
 import sophisticated.building.SophisticatedBuildingClient;
@@ -132,7 +132,7 @@ public class PlayerSettingsGui extends Screen {
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		// The screen's own key closes it again, like the modifier settings key
-		if (event.key() != GLFW.GLFW_KEY_UNKNOWN && ClientServices.CLIENT.matchesKey(ClientEvents.keyBindings[ClientEvents.PLAYER_SETTINGS_KEY], event)) {
+		if (event.key() != InputConstants.UNKNOWN.getValue() && ClientServices.CLIENT.matchesKey(ClientEvents.keyBindings[ClientEvents.PLAYER_SETTINGS_KEY], event)) {
 			onClose();
 			return true;
 		}
@@ -359,9 +359,9 @@ public class PlayerSettingsGui extends Screen {
 			@Override
 			public boolean keyPressed(KeyEvent event) {
 				int keyCode = event.key();
-				if (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT) {
+				if (keyCode == InputConstants.KEY_LEFT || keyCode == InputConstants.KEY_RIGHT) {
 					double current = config.get().doubleValue();
-					double next = values.snap(current + (keyCode == GLFW.GLFW_KEY_LEFT ? -values.step() : values.step()));
+					double next = values.snap(current + (keyCode == InputConstants.KEY_LEFT ? -values.step() : values.step()));
 					value = Mth.clamp(values.positionOf(next), 0, 1);
 					applyValue();
 					return true;

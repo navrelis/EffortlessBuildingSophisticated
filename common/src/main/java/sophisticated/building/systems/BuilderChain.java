@@ -130,7 +130,7 @@ public class BuilderChain {
                     ClientBreakCountdown.addPendingPlacement(new BlockSet(blocks), minedPositions);
                 }
                 ClientBlockUtilities.playSoundIfFurtherThanNormal(player, blocks.getLastBlockEntry(), false);
-                player.swing(InteractionHand.MAIN_HAND);
+                player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getInteractAnimation(), false);
 
                 long placeTime = player.level().getGameTime();
                 if (blocks.size() > 1) placeTime += ClientConfig.visuals.appearAnimationLength.get();
@@ -196,7 +196,7 @@ public class BuilderChain {
                 }
 
                 ClientBlockUtilities.playSoundIfFurtherThanNormal(player, blocks.getLastBlockEntry(), true);
-                player.swing(InteractionHand.MAIN_HAND);
+                player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false);
 
                 if (player.isCreative()) {
                     // Creative breaking is instant server-side; keep the immediate dissolve animation.

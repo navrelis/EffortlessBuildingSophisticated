@@ -25,7 +25,7 @@ public final class FabricClientHelper implements IClientHelper {
 
     @Override
     public KeyMapping createKeyMapping(String name, int keyCode, boolean controlModifier, KeyMapping.Category category) {
-        return new KeyMapping(name, InputConstants.Type.KEYSYM, keyCode, category);
+        return new KeyMapping(name, InputConstants.Type.KEYBOARD, keyCode, category);
     }
 
     @Override

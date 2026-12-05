@@ -21,7 +21,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.HitResult;
-import org.lwjgl.glfw.GLFW;
 import sophisticated.building.AllIcons;
 import sophisticated.building.ClientConfig;
 import sophisticated.building.ClientEvents;
@@ -421,8 +420,8 @@ final class GuiScenarios {
             String file = expectOnDisk(String.valueOf(!flagBefore), String.valueOf(appearTarget));
 
             // The key (unbound by default; bound for the test) opens the screen, Reset restores the defaults, the key closes it
-            bindKey(settingsKey, GLFW.GLFW_KEY_F7);
-            d.pressKey(GLFW.GLFW_KEY_F7);
+            bindKey(settingsKey, InputConstants.KEY_F7);
+            d.pressKey(InputConstants.KEY_F7);
             PlayerSettingsGui again = waitForSettingsScreen("the Open Player Settings key");
             if (!d.client(() -> settingRow(again, "appearAnimationLength").widget().getMessage().getString()).startsWith(appearTarget + " ")) {
                 throw new AssertionError("The reopened screen does not show the saved Appear Animation value " + appearTarget);
@@ -431,7 +430,7 @@ final class GuiScenarios {
             d.clickAt(reset.x(), reset.y());
             d.waitUntil("Reset to defaults to restore both values", 20,
                     () -> onlyWhenBuilding.get().equals(onlyWhenBuilding.getDefault()) && appear.get().equals(appear.getDefault()));
-            d.pressKey(GLFW.GLFW_KEY_F7);
+            d.pressKey(InputConstants.KEY_F7);
             d.waitUntil("the Open Player Settings key to close the screen again", 40, () -> d.mc.gui.screen() == null);
             expectOnDisk(String.valueOf(onlyWhenBuilding.getDefault()), String.valueOf(appear.getDefault()));
 
@@ -468,8 +467,8 @@ final class GuiScenarios {
         throw new AssertionError("PlayerSettingsGui has no row for " + key);
     }
 
-    private void bindKey(KeyMapping mapping, int glfwKey) {
-        d.clientRun(() -> bindKeyNow(mapping, InputConstants.Type.KEYSYM.getOrCreate(glfwKey)));
+    private void bindKey(KeyMapping mapping, int scancode) {
+        d.clientRun(() -> bindKeyNow(mapping, InputConstants.Type.KEYBOARD.getOrCreate(scancode)));
     }
 
     private static void bindKeyNow(KeyMapping mapping, InputConstants.Key key) {
@@ -660,7 +659,7 @@ final class GuiScenarios {
 
     /** Escape, as a player closes a screen; for a menu the server closes it too. */
     private void closeScreen(String what) {
-        d.pressKey(GLFW.GLFW_KEY_ESCAPE);
+        d.pressKey(InputConstants.KEY_ESCAPE);
         d.waitUntil("the " + what + " to close on Escape", 40, () -> d.mc.gui.screen() == null);
         d.waitUntilServer("the server to close the " + what + "'s menu", 40, server -> {
             ServerPlayer player = ClientDriver.serverPlayer(server);

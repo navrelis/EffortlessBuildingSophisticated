@@ -1,7 +1,6 @@
 package sophisticated.building;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -21,7 +20,7 @@ import sophisticated.building.gui.buildmode.RadialMenu;
 import sophisticated.building.gui.buildmodifier.ModifiersScreen;
 import sophisticated.building.platform.ClientServices;
 import sophisticated.building.systems.BalancedBreaking;
-import org.lwjgl.glfw.GLFW;
+import sophisticated.building.create.AllKeys;
 
 /**
  * Client event logic shared by the loaders. The loader projects register {@link #keyBindings} and
@@ -41,10 +40,10 @@ public class ClientEvents {
     // Static initializer to set up keybindings
     static {
         keyBindings = new KeyMapping[7];
-        keyBindings[0] = ClientServices.CLIENT.createKeyMapping("key.sophisticatedbuilding.mode.desc", GLFW.GLFW_KEY_LEFT_ALT, false, KEY_CATEGORY);
-        keyBindings[1] = ClientServices.CLIENT.createKeyMapping("key.sophisticatedbuilding.hud.desc", GLFW.GLFW_KEY_KP_ADD, false, KEY_CATEGORY);
-        keyBindings[2] = ClientServices.CLIENT.createKeyMapping("key.sophisticatedbuilding.undo.desc", GLFW.GLFW_KEY_Z, true, KEY_CATEGORY);
-        keyBindings[3] = ClientServices.CLIENT.createKeyMapping("key.sophisticatedbuilding.redo.desc", GLFW.GLFW_KEY_Y, true, KEY_CATEGORY);
+        keyBindings[0] = ClientServices.CLIENT.createKeyMapping("key.sophisticatedbuilding.mode.desc", InputConstants.KEY_LALT, false, KEY_CATEGORY);
+        keyBindings[1] = ClientServices.CLIENT.createKeyMapping("key.sophisticatedbuilding.hud.desc", InputConstants.KEY_ADD, false, KEY_CATEGORY);
+        keyBindings[2] = ClientServices.CLIENT.createKeyMapping("key.sophisticatedbuilding.undo.desc", InputConstants.KEY_Z, true, KEY_CATEGORY);
+        keyBindings[3] = ClientServices.CLIENT.createKeyMapping("key.sophisticatedbuilding.redo.desc", InputConstants.KEY_Y, true, KEY_CATEGORY);
         keyBindings[4] = ClientServices.CLIENT.createKeyMapping("key.sophisticatedbuilding.previous_build_mode.desc", InputConstants.UNKNOWN.getValue(), false, KEY_CATEGORY);
         keyBindings[5] = ClientServices.CLIENT.createKeyMapping("key.sophisticatedbuilding.disable_build_mode_toggle.desc", InputConstants.UNKNOWN.getValue(), false, KEY_CATEGORY);
         keyBindings[PLAYER_SETTINGS_KEY] = ClientServices.CLIENT.createKeyMapping("key.sophisticatedbuilding.player_settings.desc", InputConstants.UNKNOWN.getValue(), false, KEY_CATEGORY);
@@ -224,14 +223,13 @@ public class ClientEvents {
 
         // KeyMapping#isDown can briefly desync while a screen is open (e.g. ALT, since opening a
         // screen on Fabric warps the OS cursor). Fall back to the actually bound key/button rather
-        // than a hard-coded GLFW_KEY_LEFT_ALT, so a rebound radial key still works.
+        // than a hard-coded left ALT key, so a rebound radial key still works.
         InputConstants.Key boundKey = ClientServices.CLIENT.getBoundKey(keyMapping);
-        Window window = Minecraft.getInstance().getWindow();
         if (boundKey.getType() == InputConstants.Type.MOUSE) {
-            return GLFW.glfwGetMouseButton(window.handle(), boundKey.getValue()) == GLFW.GLFW_PRESS;
+            return AllKeys.isMouseButtonDown(boundKey.getValue());
         }
-        if (boundKey.getType() == InputConstants.Type.KEYSYM || boundKey.getType() == InputConstants.Type.SCANCODE) {
-            return InputConstants.isKeyDown(window, boundKey.getValue());
+        if (boundKey.getType() == InputConstants.Type.KEYBOARD) {
+            return InputConstants.isKeyDown(boundKey.getValue());
         }
 
         return false;

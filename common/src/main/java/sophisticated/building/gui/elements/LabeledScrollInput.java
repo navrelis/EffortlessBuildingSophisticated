@@ -14,7 +14,8 @@ import sophisticated.building.create.foundation.utility.Lang;
 import sophisticated.building.create.AllKeys;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix3x2fStack;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.sdl.SDLScancode;
 
 /**
  * Extended ScrollInput with keyboard support for Minecraft 1.21.1+
@@ -111,33 +112,33 @@ public class LabeledScrollInput extends ScrollInput {
         int largeStep = shiftStep * 5; // For PageUp/PageDown
         
         switch (event.key()) {
-            case GLFW.GLFW_KEY_UP:
-            case GLFW.GLFW_KEY_RIGHT:
-            case GLFW.GLFW_KEY_KP_ADD:
-            case GLFW.GLFW_KEY_EQUAL: // + key (shift+= on US keyboards)
+            case InputConstants.KEY_UP:
+            case InputConstants.KEY_RIGHT:
+            case InputConstants.KEY_ADD:
+            case InputConstants.KEY_EQUALS: // + key (shift+= on US keyboards)
                 state += stepSize;
                 break;
                 
-            case GLFW.GLFW_KEY_DOWN:
-            case GLFW.GLFW_KEY_LEFT:
-            case GLFW.GLFW_KEY_KP_SUBTRACT:
-            case GLFW.GLFW_KEY_MINUS:
+            case InputConstants.KEY_DOWN:
+            case InputConstants.KEY_LEFT:
+            case SDLScancode.SDL_SCANCODE_KP_MINUS:
+            case InputConstants.KEY_MINUS:
                 state -= stepSize;
                 break;
                 
-            case GLFW.GLFW_KEY_PAGE_UP:
+            case InputConstants.KEY_PAGEUP:
                 state += largeStep;
                 break;
                 
-            case GLFW.GLFW_KEY_PAGE_DOWN:
+            case InputConstants.KEY_PAGEDOWN:
                 state -= largeStep;
                 break;
                 
-            case GLFW.GLFW_KEY_HOME:
+            case InputConstants.KEY_HOME:
                 state = min;
                 break;
                 
-            case GLFW.GLFW_KEY_END:
+            case InputConstants.KEY_END:
                 state = max - 1;
                 break;
                 

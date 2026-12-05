@@ -9,14 +9,14 @@ import sophisticated.building.smoketest.client.SmokeWindowHints;
 
 /**
  * Smoke client only (harness mod, never in the release jar): the game window is created without taking the focus from
- * the user ({@link SmokeWindowHints}, set right before glfwCreateWindow, after the game's own hints). Since 26.1 the
- * window is created in the static {@code Window#createGlfwWindow}, no longer in the constructor.
+ * the user ({@link SmokeWindowHints}, set right before {@code Window#createWindow}
+ * creates the SDL window; 26.3+, the static {@code Window#createGlfwWindow} until 26.2).
  */
 @Mixin(Window.class)
 abstract class SmokeWindowMixin {
 
-    @Inject(method = "createGlfwWindow", at = @At(value = "INVOKE", target = "Lorg/lwjgl/glfw/GLFW;glfwCreateWindow(IILjava/lang/CharSequence;JJ)J", remap = false))
-    private static void sophisticatedbuilding_smoketest$createWithoutFocus(CallbackInfoReturnable<Long> cir) {
+    @Inject(method = "createWindow", at = @At("HEAD"))
+    private void sophisticatedbuilding_smoketest$createWithoutFocus(CallbackInfoReturnable<Long> cir) {
         SmokeWindowHints.beforeWindowCreation();
     }
 }

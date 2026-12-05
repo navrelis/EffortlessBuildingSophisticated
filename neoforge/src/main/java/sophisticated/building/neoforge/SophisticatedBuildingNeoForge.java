@@ -36,8 +36,8 @@ public class SophisticatedBuildingNeoForge {
         NeoForgeAttachments.register(modEventBus);
 
         // Register config
-        container.registerConfig(ModConfig.Type.COMMON, (ModConfigSpec) CommonConfig.spec);
-        container.registerConfig(ModConfig.Type.SERVER, (ModConfigSpec) ServerConfig.spec);
+        container.registerConfig(ModConfig.Type.LOCAL, (ModConfigSpec) CommonConfig.spec);
+        container.registerConfig(ModConfig.Type.SYNCED, (ModConfigSpec) ServerConfig.spec);
         if (dist.isClient()) {
             container.registerConfig(ModConfig.Type.CLIENT, (ModConfigSpec) ClientConfig.spec);
             container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);

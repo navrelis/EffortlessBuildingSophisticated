@@ -9,7 +9,7 @@ import sophisticated.building.smoketest.client.SmokeWindowHints;
 
 /**
  * Smoke client only (harness mod, never in the release jar): the game window is created without taking the focus from
- * the user ({@link SmokeWindowHints}, set right before FML's ImmediateWindowHandler creates it, after the game's own
+ * the user ({@link SmokeWindowHints}, set right before FML's ImmediateWindowHandler creates it; SDL window
  * hints). The smoke client task turns FML's early loading window off (config/fml.toml earlyWindowControl = false,
  * ../gradle/smoketest.gradle), so the window is created here and not before any mod code runs.
  * {@code unsafe = true} is required because Mixin 0.8.3+ refuses callback injections into a constructor before RETURN.
@@ -17,7 +17,7 @@ import sophisticated.building.smoketest.client.SmokeWindowHints;
 @Mixin(Window.class)
 abstract class SmokeWindowMixin {
 
-    @Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fml/loading/ImmediateWindowHandler;setupMinecraftWindow(IILjava/lang/String;JLjava/util/function/Supplier;)J", remap = false, unsafe = true))
+    @Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fml/loading/ImmediateWindowHandler;setupMinecraftWindow(IILjava/lang/String;Ljava/util/function/Supplier;)J", remap = false, unsafe = true))
     private void sophisticatedbuilding_smoketest$createWithoutFocus(CallbackInfo ci) {
         SmokeWindowHints.beforeWindowCreation();
     }

@@ -266,7 +266,7 @@ public class OmegaRandomizerBagScreen extends AbstractContainerScreen<OmegaRando
 			// one deferred tooltip per frame (the item tooltip), so this one is drawn now, in a stratum above the badges.
 			guiGraphics.nextStratum();
 			guiGraphics.tooltip(font, hoveredTooltip.stream().map(line -> ClientTooltipComponent.create(line.getVisualOrderText())).toList(),
-				mouseX + 12, mouseY + 24, DefaultTooltipPositioner.INSTANCE, null);
+				mouseX + 12, mouseY + 24, DefaultTooltipPositioner.INSTANCE, null, false);
 		}
 	}
 }

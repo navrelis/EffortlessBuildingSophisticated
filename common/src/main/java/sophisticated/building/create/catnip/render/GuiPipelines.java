@@ -1,6 +1,6 @@
 package sophisticated.building.create.catnip.render;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import sophisticated.building.SophisticatedBuilding;

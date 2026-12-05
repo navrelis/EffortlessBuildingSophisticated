@@ -2,6 +2,7 @@ package sophisticated.building.fabric.platform;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.util.Prediction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -95,6 +96,6 @@ public final class FabricPlatformHelper implements IPlatformHelper {
         if (stack.isEmpty()) {
             return;
         }
-        player.getInventory().placeItemBackInInventory(stack);
+        player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
     }
 }

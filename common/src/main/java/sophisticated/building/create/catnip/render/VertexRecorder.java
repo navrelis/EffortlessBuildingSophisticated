@@ -20,9 +20,10 @@ public class VertexRecorder implements VertexConsumer {
 	private static final int UV2 = 1 << 3;
 	private static final int NORMAL = 1 << 4;
 	private static final int LINE_WIDTH = 1 << 5;
+	private static final int UV3 = 1 << 6;
 
-	/** x, y, z, u, v, normal x, y, z, line width */
-	private static final int FLOATS = 9;
+	/** x, y, z, u, v, normal x, y, z, line width, uv3 u, v */
+	private static final int FLOATS = 11;
 	/** set attributes, colour (ARGB), uv1 (overlay), uv2 (light) */
 	private static final int INTS = 4;
 
@@ -57,6 +58,8 @@ public class VertexRecorder implements VertexConsumer {
 				consumer.setNormal(floats[f + 5], floats[f + 6], floats[f + 7]);
 			if ((set & LINE_WIDTH) != 0)
 				consumer.setLineWidth(floats[f + 8]);
+			if ((set & UV3) != 0)
+				consumer.setUv3(floats[f + 9], floats[f + 10]);
 		}
 	}
 
@@ -104,6 +107,14 @@ public class VertexRecorder implements VertexConsumer {
 	@Override
 	public VertexConsumer setUv2(int u, int v) {
 		ints[current(UV2) * INTS + 3] = (u & 0xFFFF) | (v << 16);
+		return this;
+	}
+
+	@Override
+	public VertexConsumer setUv3(float u, float v) {
+		int f = current(UV3) * FLOATS;
+		floats[f + 9] = u;
+		floats[f + 10] = v;
 		return this;
 	}
 
