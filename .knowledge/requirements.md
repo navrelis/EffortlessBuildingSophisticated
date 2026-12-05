@@ -79,3 +79,4 @@ for the version. Backpacks integration only where SB exists for that loader+vers
 - Art feedback (2026-12-05): compressed blocks approved; logo = variant A (named + nameless), iterate more detail;
   building upgrades keep the original base plate, only a better centre block; randomizer bags redo without dice/top;
   reach upgrades new design.
+- Art round 3 (user, directly with art-concept): building upgrades (round 2 stone-brick centre), compressed blocks, bag design A approved; logo A redrawn (64px grid, rounded cursor) - pending; reach upgrades: pick A (plate+block+arrow) or B (blueprint).
