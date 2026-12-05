@@ -279,6 +279,38 @@ class ConfigSpecTest {
     }
 
     @Test
+    void oldBalancedBreakingSectionLoadsAndTheNewDefaultsApply(@TempDir Path dir) throws IOException {
+        try {
+            // A 5.1 server config: the old section (balanced breaking off, multiplier 5), no BalancedBreaking2 yet
+            JsonObject old = new JsonParser().parse(serverSpec().toFileJson()).getAsJsonObject();
+            old.remove("BalancedBreaking2");
+            JsonObject oldSection = new JsonObject();
+            oldSection.addProperty("enabled", false);
+            oldSection.addProperty("durabilityMultiplier", 5);
+            oldSection.addProperty("cooldownBaseSeconds", 15);
+            old.add("BalancedBreaking", oldSection);
+            Path file = dir.resolve(serverSpec().getFileName());
+            Files.writeString(file, old.toString());
+
+            ConfigSpec.LoadResult result = serverSpec().load(old.toString());
+            assertTrue(result.parsed());
+            assertTrue(result.warnings().isEmpty());
+            assertTrue(result.missingKeys());
+
+            ConfigFile.load(serverSpec(), dir, LOGGER);
+            assertTrue(ServerConfig.balancedBreaking.enabled.get());
+            assertEquals(2, ServerConfig.balancedBreaking.durabilityMultiplier.get());
+            assertEquals(2, ServerConfig.balancedBreaking.cooldownBaseSeconds.get());
+            assertEquals(43, ServerConfig.balancedBreaking.cooldownMillisPerBlock.get());
+            JsonObject rewritten = new JsonParser().parse(Files.readString(file)).getAsJsonObject();
+            assertTrue(rewritten.getAsJsonObject("BalancedBreaking2").get("enabled").getAsBoolean());
+            assertFalse(rewritten.has("BalancedBreaking"));
+        } finally {
+            serverSpec().resetToDefaults();
+        }
+    }
+
+    @Test
     void whitelistIsNeverSyncedAndKeepsLocalValue() {
         try {
             simple(ServerConfig.validation.whitelist).set(List.of("SecretAdmin"));

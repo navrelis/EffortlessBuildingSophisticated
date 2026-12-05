@@ -117,6 +117,9 @@ public final class GameTestSupport {
             scope.reset(ServerConfig.balancedBreaking.cooldownFreeUses);
             scope.reset(ServerConfig.balancedBreaking.cooldownStepSeconds);
             scope.reset(ServerConfig.balancedBreaking.cooldownMaxSeconds);
+            scope.reset(ServerConfig.balancedBreaking.cooldownMillisPerBlock);
+            scope.reset(ServerConfig.balancedBreaking.maxToolReductionPercent);
+            scope.reset(ServerConfig.balancedBreaking.upgradeReductionPercentPerTier);
             return scope;
         }
 

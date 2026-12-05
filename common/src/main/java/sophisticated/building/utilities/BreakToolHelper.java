@@ -7,6 +7,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import sophisticated.building.ServerConfig;
@@ -278,6 +280,23 @@ public class BreakToolHelper {
 		float toolSpeed = tool.isEmpty() ? 1f : tool.getDestroySpeed(state);
 		boolean correct = !state.requiresCorrectToolForDrops() || tool.isCorrectToolForDrops(state);
 		return ToolSelector.estimateBreakTicks(hardness, toolSpeed, correct);
+	}
+
+	/** Balanced breaking: what mining this block with this tool (empty = hand) adds to the operation's cooldown cost. */
+	public static double balanceCost(Level level, BlockPos pos, BlockState state, ItemStack tool) {
+		return BalanceRules.blockCost(BalanceRules.blockWeight(state.getDestroySpeed(level, pos)), balanceToolReduction(level, state, tool));
+	}
+
+	/** Balanced breaking: the factor on the exhaustion per block for mining this block with this tool (empty = hand). */
+	public static double balanceHungerFactor(Level level, BlockPos pos, BlockState state, ItemStack tool) {
+		return BalanceRules.hungerFactor(BalanceRules.blockWeight(state.getDestroySpeed(level, pos)), balanceToolReduction(level, state, tool));
+	}
+
+	private static double balanceToolReduction(Level level, BlockState state, ItemStack tool) {
+		float speed = tool.isEmpty() ? 1f : tool.getDestroySpeed(state);
+		int efficiency = tool.isEmpty() ? 0 : EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_EFFICIENCY, tool);
+		return BalanceRules.toolReduction(BalanceRules.toolSpeed(speed, efficiency),
+				ServerConfig.balancedBreaking.maxToolReductionPercent.get() / 100.0);
 	}
 
 	/** The outcome of planning a client-side breaking preview: which tools will be used how many
