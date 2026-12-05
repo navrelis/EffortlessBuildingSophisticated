@@ -70,8 +70,8 @@ public class ServerBlockPlacer {
         MiningEstimate estimate = estimateReplaceMining(player, blocks, 1);
         boolean balanced = BalancedBreaking.appliesTo(player, estimate.blocks());
         if (balanced) {
-            if (!BalancedBreaking.tryStart(player, true)) return null;
             estimate = estimateReplaceMining(player, blocks, BalancedBreaking.usesPerBlock(true));
+            if (!BalancedBreaking.tryStart(player, true, estimate.cost())) return null;
         }
         if (estimate.blocks() == 0) return new ReplaceSchedule(clientPlaceTime, balanced);
 
@@ -83,8 +83,8 @@ public class ServerBlockPlacer {
         return new ReplaceSchedule(placeTime, balanced);
     }
 
-    //blocks: the blocks a tool can mine; ticks: their estimated mining time
-    private record MiningEstimate(int blocks, int ticks) {}
+    //blocks: the blocks a tool can mine; ticks: their estimated mining time; cost: their balanced cooldown cost
+    private record MiningEstimate(int blocks, int ticks, double cost) {}
 
     //The blocks a survival placement has to mine first, with the tool rule of usesNeeded durability uses per block
     private static MiningEstimate estimateReplaceMining(Player player, BlockSet blocks, int usesNeeded) {
@@ -92,6 +92,7 @@ public class ServerBlockPlacer {
         List<BreakToolHelper.ToolSlot> candidates = BreakToolHelper.collectCandidates(player);
         int totalTicks = 0;
         int replaceCount = 0;
+        double cost = 0;
         for (BlockEntry block : blocks) {
             if (blocks.isSkipped(block)) continue;
             if (BlockUtilities.isNullOrAir(block.newBlockState)) continue;
@@ -105,8 +106,9 @@ public class ServerBlockPlacer {
             replaceCount++;
             var tool = selected == null ? ItemStack.EMPTY : selected.get();
             totalTicks += BreakToolHelper.estimateBreakTicks(level, block.blockPos, state, tool);
+            cost += BreakToolHelper.balanceCost(level, block.blockPos, state, tool);
         }
-        return new MiningEstimate(replaceCount, totalTicks);
+        return new MiningEstimate(replaceCount, totalTicks, cost);
     }
     
     public void tick() {
@@ -153,13 +155,13 @@ public class ServerBlockPlacer {
         if (!validateBlockSet(player, blocks)) return;
         if (!validateRequest(player, blocks)) return;
 
-        //Breaking 2+ blocks is a balanced operation when balanced breaking is on: checked (cooldown, hunger) and
-        //counted now, and estimated again with its tool rule
+        //Breaking 2+ blocks is a balanced operation when balanced breaking is on: estimated again with its tool rule,
+        //then checked (cooldown, hunger) and counted now with the cost of its blocks
         BreakEstimate estimate = estimateBreak(player, blocks, 1);
         boolean balanced = BalancedBreaking.appliesTo(player, estimate.breakable());
         if (balanced) {
-            if (!BalancedBreaking.tryStart(player, false)) return;
             estimate = estimateBreak(player, blocks, BalancedBreaking.usesPerBlock(true));
+            if (!BalancedBreaking.tryStart(player, false, estimate.cost())) return;
         }
         int delay = ToolSelector.capDelay(estimate.ticks(), ServerConfig.survivalBreaking.maxDelayTicks.get());
 
@@ -172,8 +174,9 @@ public class ServerBlockPlacer {
         }
     }
 
-    //blockCount: the blocks of the request; breakable: those a tool (or the hand) can break; ticks: their mining time
-    private record BreakEstimate(int blockCount, int breakable, int ticks) {}
+    //blockCount: the blocks of the request; breakable: those a tool (or the hand) can break; ticks: their mining time;
+    //cost: the balanced cooldown cost of the breakable ones
+    private record BreakEstimate(int blockCount, int breakable, int ticks, double cost) {}
 
     //A survival break request, with the tool rule of usesNeeded durability uses per block
     private static BreakEstimate estimateBreak(Player player, BlockSet blocks, int usesNeeded) {
@@ -181,6 +184,7 @@ public class ServerBlockPlacer {
         int totalTicks = 0;
         int blockCount = 0;
         int breakable = 0;
+        double cost = 0;
         for (BlockEntry block : blocks) {
             if (blocks.isSkipped(block)) continue;
             blockCount++;
@@ -192,8 +196,9 @@ public class ServerBlockPlacer {
 
             var tool = selected == null ? net.minecraft.world.item.ItemStack.EMPTY : selected.get();
             totalTicks += BreakToolHelper.estimateBreakTicks(player.level, block.blockPos, state, tool);
+            if (!state.isAir()) cost += BreakToolHelper.balanceCost(player.level, block.blockPos, state, tool);
         }
-        return new BreakEstimate(blockCount, breakable, totalTicks);
+        return new BreakEstimate(blockCount, breakable, totalTicks, cost);
     }
 
     public void applyBlockSet(Player player, BlockSet blocks) {
