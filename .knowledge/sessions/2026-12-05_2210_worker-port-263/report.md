@@ -80,7 +80,7 @@ db15c04 port: fix 26.3 API changes
 
 ### Left
 
-- Commit the fixes above. The commit was blocked at the limit, so the edits are uncommitted. Run `git add -A common fabric neoforge forge/src`, then commit.
+- The fixes above are committed ("fix(26.3): client smoke fixes and report"). The commit has no Co-Authored-By trailer: Handoffer only allowed a simple message.
 - Rebuild the release jars, then commit them by explicit paths: release.ps1 (without -NoBuild, since mod_authors changed), then git add the 3 jars and SHA256SUMS.
 - Re-run `gradlew build` on all loaders after the shader/pipeline changes (smoke runs compiled them; unit tests not re-run).
 - Update TESTING.md Findings (26.3) with the client counts and the 3 fixes; send the lead the ≤12-line report.
