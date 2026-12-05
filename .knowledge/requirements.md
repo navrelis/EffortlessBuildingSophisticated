@@ -70,4 +70,4 @@ for the version. Backpacks integration only where SB exists for that loader+vers
 - Harder blocks cost more (cooldown + hunger). Hunger for 2048 blocks: soft/stone about half the bar, hard blocks at most a full bar.
 - Better tools lower the cost only a little. Building Upgrade lowers the cooldown 5% per tier, 25% at tier 5.
 - No XP cost. Keep the existing block cap (maxBlocksPlacedAtOnce). No lag: no extra block scan.
-- All 17 branches as 5.2.0, push to GitHub; no CurseForge/Modrinth upload until the user tested in-game.
+- All 17 branches as 5.2.0, push to GitHub; CurseForge upload approved by the user (2026-12-05, "dont forget to upload to github and curseforge").
