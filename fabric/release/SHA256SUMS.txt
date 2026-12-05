@@ -1,1 +1,1 @@
-efbe4fa0c7f98d0093d4cd965f00bd0cc161ad35011819ac6116e8c0659c7cf8  sophisticatedbuilding-fabric-1.21.8-5.1.2.jar
+9d8b21c939113a3114a671067cf609b57494362eacdf919a923ec11e8bcc405e  sophisticatedbuilding-fabric-1.21.8-5.2.0.jar
