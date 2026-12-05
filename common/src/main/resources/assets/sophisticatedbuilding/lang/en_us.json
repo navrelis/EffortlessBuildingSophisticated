@@ -266,7 +266,7 @@
   "sophisticatedbuilding.player_settings.maxMiniBlockPreviews": "Max Mini Previews",
   "sophisticatedbuilding.player_settings.maxMiniBlockPreviews.tooltip": "Maximum number of mini block previews to render. Mini previews show block rotation inside the ghost outline. 0 = no limit.",
   "sophisticatedbuilding.player_settings.balancedBreaking": "Balanced Breaking",
-  "sophisticatedbuilding.player_settings.balancedBreaking.tooltip": "Singleplayer and LAN worlds you host: build-mode mass breaking and survival replace cost more tool durability and hunger and have an escalating cooldown (tuned in the server config, section BalancedBreaking). Breaking a single block is never affected. On a server only the server's config decides.",
+  "sophisticatedbuilding.player_settings.balancedBreaking.tooltip": "Singleplayer and LAN worlds you host: build-mode mass breaking and survival replace cost more tool durability and hunger and have a cooldown that grows with the number and hardness of the mined blocks (tuned in the server config, section BalancedBreaking2, which has it on by default). Breaking a single block is never affected. On a server only the server's config decides.",
   "sophisticatedbuilding.player_settings.value.blocks": "%s blocks",
   "sophisticatedbuilding.player_settings.value.ticks": "%s ticks (%s s)",
   "sophisticatedbuilding.player_settings.value.percent": "%s%%",

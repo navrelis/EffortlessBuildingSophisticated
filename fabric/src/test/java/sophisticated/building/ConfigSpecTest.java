@@ -304,6 +304,7 @@ class ConfigSpecTest {
             assertEquals(43, ServerConfig.balancedBreaking.cooldownMillisPerBlock.get());
             JsonObject rewritten = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
             assertTrue(rewritten.getAsJsonObject("BalancedBreaking2").get("enabled").getAsBoolean());
+            assertFalse(rewritten.has("BalancedBreaking"));
         } finally {
             serverSpec().resetToDefaults();
         }

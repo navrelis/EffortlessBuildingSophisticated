@@ -27,6 +27,7 @@ import org.lwjgl.glfw.GLFW;
 import sophisticated.building.AllIcons;
 import sophisticated.building.ClientConfig;
 import sophisticated.building.ClientEvents;
+import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.SophisticatedBuildingClient;
 import sophisticated.building.buildmode.BuildModeEnum;
@@ -458,14 +459,17 @@ final class GuiScenarios {
     /**
      * The Gameplay section of the player settings (5.1.0): the balanced breaking row sits below the visuals and
      * performance rows, so the list is scrolled with the mouse wheel; a click on its toggle flips
-     * {@code ClientConfig.gameplay.balancedBreaking}, and the integrated server's {@code BalancedBreaking.isEnabled} follows
+     * {@code ClientConfig.gameplay.balancedBreaking} (key balancedBreakingEnabled), and, with the server config switch off, the integrated server's {@code BalancedBreaking.isEnabled} follows
      * (the client writes the host toggle every client tick). A second click flips it back, Done closes the screen.
      */
     String balancedSettingsToggle() {
         ConfigValue<Boolean> balanced = ClientConfig.gameplay.balancedBreaking;
         boolean before = d.client(balanced::get);
+        //Balanced breaking is on in the server config by default; off, the host toggle alone decides
+        boolean serverBefore = ServerConfig.balancedBreaking.enabled.get();
+        ServerConfig.balancedBreaking.enabled.set(false);
         try {
-            d.waitUntilServer("BalancedBreaking.isEnabled to be " + before + " before the click (the server config switch must be off)", 40, server -> BalancedBreaking.isEnabled(server) == before);
+            d.waitUntilServer("BalancedBreaking.isEnabled to be " + before + " before the click (the server config switch is off)", 40, server -> BalancedBreaking.isEnabled(server) == before);
             radial.open();
             radial.hoverButton(ModeOptions.ActionEnum.OPEN_PLAYER_SETTINGS);
             radial.clickAndRelease();
@@ -499,11 +503,12 @@ final class GuiScenarios {
             d.clickAt(done.x(), done.y());
             d.waitUntil("Done to close the player settings", 40, () -> d.mc.screen == null);
             return "Player settings, Gameplay section: the balanced breaking row was scrolled into view with the mouse wheel, a click on its toggle flipped "
-                    + "ClientConfig Gameplay.balancedBreaking " + before + " -> " + !before + " (label '" + shown + "') and BalancedBreaking.isEnabled(server) followed; "
+                    + "ClientConfig Gameplay.balancedBreakingEnabled " + before + " -> " + !before + " (label '" + shown + "') and BalancedBreaking.isEnabled(server) followed; "
                     + "a second click flipped it back, Done closed the screen";
         } finally {
             d.clientRun(() -> {
                 if (d.mc.screen != null) d.mc.setScreen(null);
+                ServerConfig.balancedBreaking.enabled.set(serverBefore);
                 if (balanced.get() != before) {
                     balanced.set(before);
                     ClientConfig.save();

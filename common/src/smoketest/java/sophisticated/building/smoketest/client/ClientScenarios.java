@@ -669,7 +669,7 @@ final class ClientScenarios {
     }
 
     /**
-     * Balanced survival breaking (5.1.0), through the host toggle of the client config: a mass break in survival costs
+     * Balanced survival breaking (5.1.0, on by default since 5.2.0), through the host toggle of the client config: a mass break in survival costs
      * the tool {@code durabilityMultiplier} uses per block, the server tells the client about the cooldown (HUD), and
      * a second break during the cooldown is refused with a message and leaves the blocks alone.
      */
@@ -679,9 +679,12 @@ final class ClientScenarios {
         Vec3 positionBefore = d.server(server -> ClientDriver.serverPlayer(server).position());
         boolean settingBefore = d.client(() -> ClientConfig.gameplay.balancedBreaking.get());
         int multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
+        //A long cooldown, so the second break surely falls into it (the default for a short line is a few seconds)
+        int baseBefore = ServerConfig.balancedBreaking.cooldownBaseSeconds.get();
         BlockPos start = lane(0);
         List<BlockPos> line = row(start, LINE_LENGTH);
         try {
+            ServerConfig.balancedBreaking.cooldownBaseSeconds.set(60);
             enterSurvival();
             d.serverRun(server -> {
                 ServerPlayer player = ClientDriver.serverPlayer(server);
@@ -745,6 +748,7 @@ final class ClientScenarios {
                 KeyMapping.releaseAll();
                 SophisticatedBuildingClient.BUILDER_CHAIN.cancel();
                 ClientConfig.gameplay.balancedBreaking.set(settingBefore);
+                ServerConfig.balancedBreaking.cooldownBaseSeconds.set(baseBefore);
             });
             d.serverRun(server -> {
                 clearCooldown(ClientDriver.serverPlayer(server));
@@ -967,7 +971,8 @@ final class ClientScenarios {
 
         int damage = d.server(server -> backpacks.find(ClientDriver.serverPlayer(server).getInventory().getItem(1), Items.DIAMOND_PICKAXE).getDamageValue());
         int cobblestone = serverCount(Items.COBBLESTONE);
-        expectEquals("damage of the pickaxe in the backpack", LINE_LENGTH, damage);
+        //Balanced breaking is on by default: each block costs the durability multiplier
+        expectEquals("damage of the pickaxe in the backpack", LINE_LENGTH * BalancedBreaking.usesPerBlock(true), damage);
         expectEquals("cobblestone dropped into the inventory", LINE_LENGTH, cobblestone);
         return "Survival mass break of " + LINE_LENGTH + " stone with only a stick in hand used the diamond pickaxe from the Tool Swapper backpack (damage "
                 + damage + "), drops in the inventory (" + cobblestone + " cobblestone)";
