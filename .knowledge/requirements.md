@@ -76,3 +76,6 @@ for the version. Backpacks integration only where SB exists for that loader+vers
 - Fix credits/license: author "Requios" (not "Requioss"), one license wording everywhere.
 - New branch mc/26.3 for Fabric, NeoForge, Forge (5.2.0).
 - No CurseForge upload until the user decided the mod's name (user asked for a naming recommendation).
+- Art feedback (2026-12-05): compressed blocks approved; logo = variant A (named + nameless), iterate more detail;
+  building upgrades keep the original base plate, only a better centre block; randomizer bags redo without dice/top;
+  reach upgrades new design.
