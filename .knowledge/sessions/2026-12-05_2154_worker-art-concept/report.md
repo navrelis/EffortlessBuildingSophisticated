@@ -19,3 +19,10 @@ Open points:
 - Bag GUIs left unchanged (optional tier line proposed).
 - Untracked fabric/ forge/ neoforge/ dirs in the worktree predate this task; not touched.
 No background tasks started.
+
+# Round 2 (lead feedback)
+Changed: docs/art-concept/CONCEPT.md, preview.png (1760x1516), items/building_upgrade_* (original plate, new centre),
+items/*randomizerbag_{A,B}.png, items/reachupgrade{1,2,3}_{A,B}.png, logo/logo_A_400, logo_A_named_400, icon_A_128.
+Removed: logo B files, the round-1 bag/reach PNGs. The compressed blocks are unchanged (approved).
+Evidence: scratch art2.py -> "ok (1760, 1516)"; checked visually at 8x; `git status` shows only docs/art-concept + this report.
+Open: not checked in-game; the choices between A and B are listed in CONCEPT.md.
