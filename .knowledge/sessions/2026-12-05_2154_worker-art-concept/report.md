@@ -26,3 +26,11 @@ items/*randomizerbag_{A,B}.png, items/reachupgrade{1,2,3}_{A,B}.png, logo/logo_A
 Removed: logo B files, the round-1 bag/reach PNGs. The compressed blocks are unchanged (approved).
 Evidence: scratch art2.py -> "ok (1760, 1516)"; checked visually at 8x; `git status` shows only docs/art-concept + this report.
 Open: not checked in-game; the choices between A and B are listed in CONCEPT.md.
+
+# Round 3 (user feedback in this session)
+User: building upgrades OK, compressed OK, bags design A approved; logo idea liked but needs more quality, cursor did
+not read as an arrow; reach upgrades (both) ugly.
+Changed: logo/logo_A_400, logo_A_named_400, icon_A_128 (64x64 grid redraw, real mouse pointer), items/reachupgrade{1,2,3}_{A,B}
+(A = original plate + block + arrow, B = blueprint), preview.png (1760x1268), CONCEPT.md.
+Evidence: scratch art3.py -> "ok (1760, 1268)"; checked visually at 8x and 1x. Not checked in-game.
+- Round 3b: cursor redrawn rounded/softer (user feedback); logo PNGs + preview regenerated.
