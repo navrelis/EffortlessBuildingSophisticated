@@ -228,6 +228,9 @@ public final class ServerScenarios {
         String check = "server.balanced_breaking";
         boolean wasEnabled = ServerConfig.balancedBreaking.enabled.get();
         ServerConfig.balancedBreaking.enabled.set(true);
+        //A long cooldown, so the second break surely falls into it (the default for 3 stone is about 2 s)
+        int baseBefore = ServerConfig.balancedBreaking.cooldownBaseSeconds.get();
+        ServerConfig.balancedBreaking.cooldownBaseSeconds.set(60);
         int multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
         ServerPlayer player = player(helper);
         player.getInventory().setItem(0, new ItemStack(Items.IRON_PICKAXE));
@@ -247,6 +250,7 @@ public final class ServerScenarios {
                     sendBreak(player, breakSet(second));
                     //Refused (or not) right when the request arrives
                     ServerConfig.balancedBreaking.enabled.set(wasEnabled);
+                    ServerConfig.balancedBreaking.cooldownBaseSeconds.set(baseBefore);
                 })
                 .thenIdle(50)
                 .thenExecute(() -> {
@@ -377,10 +381,12 @@ public final class ServerScenarios {
                 .thenWaitUntil(() -> expectAll(helper, line, Blocks.AIR))
                 .thenIdle(5)
                 .thenExecute(() -> {
-                    expectEquals(helper, "damage of the pickaxe in the backpack", LINE, backpacks.find(backpack, Items.DIAMOND_PICKAXE).getDamageValue());
+                    //Balanced breaking is on by default: each block costs the durability multiplier
+                    int uses = LINE * BalancedBreaking.usesPerBlock(true);
+                    expectEquals(helper, "damage of the pickaxe in the backpack", uses, backpacks.find(backpack, Items.DIAMOND_PICKAXE).getDamageValue());
                     expectEquals(helper, "cobblestone in the inventory", LINE, count(player.getInventory(), Items.COBBLESTONE));
                     DETAILS.put("sb.tool_swapper_tools", "Survival break of " + LINE + " stone (stick in hand) used the Tool Swapper backpack's diamond pickaxe (damage "
-                            + LINE + "), drops in the inventory");
+                            + uses + ", balanced), drops in the inventory");
                 })
                 .thenExecute(() -> cleanup(player))
                 .thenSucceed();
