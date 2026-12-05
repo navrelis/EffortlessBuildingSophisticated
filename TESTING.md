@@ -416,8 +416,18 @@ Since R2 (player settings editor, bag title fit, radial layout) the checks also 
 - 2026-12-05, Gradle on JDK 25: `gradlew build` Fabric 162 / NeoForge 147 / Forge 147 tests, 0 failures; Fabric
   `runGametest` "All 49 required tests passed"; `runSmokeServer` Fabric 7 (`server.refused_place_not_charged`
   skipped), NeoForge 16 (`sb.worn_backpack` skipped), Forge 7 checks, all passing.
-- `runSmokeClient` not run (no game clients in this port): the SDL harness changes and the client-side rendering on
-  26.3 are unverified in a real client.
+- `runSmokeClient`: Fabric 16/16, NeoForge 24/24, Forge 16/16 checks passing, 0 skipped. Fixes it needed:
+  - GUI stencil shader `gui_stencil_gradient.fsh` rewritten in the 26.3 GLSL format (`#version 330`, `#include`,
+    layout locations); the old shader crashed the game.
+  - `BuildRenderTypes` LINES pipeline adds `ColorTargetState.DEFAULT` (26.3 `LINES_SNIPPET` has none: "color
+    attachment count must match" crash when drawing mirror lines).
+  - Harness: `MouseButtonInfo(0)` -> `InputConstants.MOUSE_BUTTON_LEFT` (SDL left button is 1) in `ClientScenarios`
+    and `RadialMenuDriver`; Forge `SmokeWindowMixin` targets the explicit 8-arg `Window` `<init>` descriptor (plain
+    `<init>` matched 0 targets on Forge 66).
+- NeoForge 26.3 writes `config/sophisticatedbuilding-synced.toml` and `-local.toml` (global `config/`, no per-world
+  `serverconfig/` like 26.2's `-server.toml`).
+- 2026-12-05, after merging mc/26.2 (radial: no mode description line), JDK 25: `gradlew build` Fabric 162 /
+  NeoForge 147 / Forge 147 tests, 0 failures; Fabric `runGametest` "All 49 required tests passed".
 
 ## Findings (26.2)
 
