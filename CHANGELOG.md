@@ -17,6 +17,8 @@ on by default. Breaking a single block, Creative players and placing are still n
 unchanged; the balanced breaking settings move to a new config section (below). Install 5.2.0 on the client and the
 server. Full notes are in each branch's `changelog/PATCH_NOTES_5.2.0.md`.
 
+Also new: Minecraft 26.3 (Fabric, NeoForge, Forge), branch `mc/26.3`.
+
 ### Changes
 
 * **Cooldown by blocks and hardness.** Each mined block counts its hardness / 1.5 (stone 1, dirt about 0.33,
