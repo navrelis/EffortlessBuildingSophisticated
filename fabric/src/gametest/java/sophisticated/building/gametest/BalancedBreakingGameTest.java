@@ -14,9 +14,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
+import sophisticated.building.attachment.AttachmentHandler;
+import sophisticated.building.attachment.PowerLevel;
 import sophisticated.building.platform.Services;
 import sophisticated.building.systems.BalancedBreaking;
 import sophisticated.building.systems.ServerBlockPlacer;
+import sophisticated.building.utilities.BalanceCooldown;
+import sophisticated.building.utilities.BalanceRules;
 import sophisticated.building.utilities.BlockEntry;
 import sophisticated.building.utilities.BlockSet;
 
@@ -109,6 +113,25 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         fabricValue(ServerConfig.balancedBreaking.enabled).set(true);
     }
 
+    //Tool reduction of the iron pickaxe on stone (no Efficiency), from the pure rules
+    private static double ironOnStoneReduction() {
+        float speed = new ItemStack(Items.IRON_PICKAXE).getDestroySpeed(Blocks.STONE.defaultBlockState());
+        return BalanceRules.toolReduction(BalanceRules.toolSpeed(speed, 0),
+                ServerConfig.balancedBreaking.maxToolReductionPercent.get() / 100.0);
+    }
+
+    //The cooldown of n stone blocks mined with the iron pickaxe as the first use in the window, without upgrade
+    private static long stoneCooldown(int blocks) {
+        double cost = blocks * BalanceRules.blockCost(BalanceRules.blockWeight(1.5f), ironOnStoneReduction());
+        return BalanceCooldown.cooldownFor(1, cost, 1.0, BalancedBreaking.settings());
+    }
+
+    //The cooldown the last operation started: its end less its (newest) use
+    private static long storedCooldown(ServerPlayer player) {
+        long[] stored = BalancedBreaking.load(player).toArray();
+        return stored[0] - stored[stored.length - 1];
+    }
+
     @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_cost", timeoutTicks = 200)
     public void balancedCostsMultipliedDurabilityAndExhaustion(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
@@ -125,10 +148,12 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                 .thenExecute(() -> {
                     try {
                         expectEquals(helper, "pickaxe damage (3 blocks x " + multiplier + ")", 3 * multiplier, pickaxeDamage(player));
-                        expectExhaustion(helper, player, 3 * exhaustion);
+                        //stone weighs 1; the iron pickaxe takes its reduction off
+                        expectExhaustion(helper, player, 3 * exhaustion * BalanceRules.hungerFactor(1.0, ironOnStoneReduction()));
                         expectEquals(helper, "cobblestone received", 3, count(player, Items.COBBLESTONE));
                         long[] stored = BalancedBreaking.load(player).toArray();
                         expectEquals(helper, "stored cooldown entries (end + 1 use)", 2, stored.length);
+                        expectEquals(helper, "cooldown of 3 stone", stoneCooldown(3), storedCooldown(player));
                         helper.assertTrue(BalancedBreaking.remainingMillis(player) > 0, "the operation should start a cooldown");
                     } finally {
                         config.close();
@@ -142,6 +167,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     public void offKeepsTheNormalCost(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
+        fabricValue(ServerConfig.balancedBreaking.enabled).set(false);
         double exhaustion = ServerConfig.survivalBreaking.exhaustionPerBlock.get();
         List<BlockPos> row = stoneRow(helper, 1, 3);
 
@@ -229,7 +255,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
         enable();
-        long baseMillis = ServerConfig.balancedBreaking.cooldownBaseSeconds.get() * 1000L;
+        long cooldownMillis = stoneCooldown(2);
         List<BlockPos> row = stoneRow(helper, 1, 2);
         long before = System.currentTimeMillis();
 
@@ -241,8 +267,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                     try {
                         long[] stored = BalancedBreaking.load(player).toArray();
                         //Real time (epoch millis), so it also runs while the player is offline or the server is stopped
-                        helper.assertTrue(stored[0] >= before + baseMillis && stored[0] <= System.currentTimeMillis() + baseMillis,
-                                "the cooldown end should be the request's real time + " + baseMillis + " ms, was " + stored[0]);
+                        helper.assertTrue(stored[0] >= before + cooldownMillis && stored[0] <= System.currentTimeMillis() + cooldownMillis,
+                                "the cooldown end should be the request's real time + " + cooldownMillis + " ms, was " + stored[0]);
 
                         CompoundTag saved = player.saveWithoutId(new CompoundTag());
                         saved.remove("UUID");
@@ -320,7 +346,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    //With stopBeforeToolBreaks a tool must have more uses left than a block costs: 6 uses left mine one block (5 uses)
+    //With stopBeforeToolBreaks a tool must have more uses left than a block costs: multiplier + 1 uses left mine one block (multiplier uses)
     //and the other block is skipped instead of breaking the pickaxe. Which of the two is mined first is not fixed: a
     //BlockSet is a HashMap by absolute position, and the test structure's position changes from run to run.
     @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_stop_before_break", timeoutTicks = 200)
@@ -373,12 +399,48 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                     try {
                         expectEquals(helper, "pickaxe damage (2 mined blocks x " + multiplier + ")", 2 * multiplier, pickaxeDamage(player));
                         expectEquals(helper, "dirt left", 0, count(player, Items.DIRT));
-                        helper.assertTrue(BalancedBreaking.remainingMillis(player) > 0, "the replace operation should start a cooldown");
+                        expectEquals(helper, "cooldown of the 2 mined stone", stoneCooldown(2), storedCooldown(player));
                     } finally {
                         config.close();
                         removePlayer(player);
                     }
                 })
                 .thenSucceed();
+    }
+
+    //The cooldown grows with the mined blocks and their hardness (iron pickaxe, default config, no Building Upgrade):
+    //the numbers decided for 5.2.0. It is recorded when the request arrives; the operations are dropped with their player.
+    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_scaling", timeoutTicks = 200)
+    public void cooldownGrowsWithTheBlocks(GameTestHelper helper) {
+        try (var config = ConfigScope.baseline()) {
+            measure(helper, 10, Blocks.STONE, 2_417L);
+            measure(helper, 64, Blocks.STONE, 4_672L);
+            measure(helper, 2048, Blocks.STONE, 87_488L);
+            measure(helper, 2048, Blocks.DEEPSLATE, 90_000L);
+        }
+        helper.succeed();
+    }
+
+    //count blocks in a 16 x 16 area, 8 layers at most; power level 3 so 2048 blocks may be broken at once
+    private static void measure(GameTestHelper helper, int count, Block block, long expected) {
+        ServerPlayer player = miner(helper, GameType.SURVIVAL);
+        PowerLevel powerLevel = new PowerLevel();
+        powerLevel.setPowerLevel(3);
+        AttachmentHandler.setPowerLevel(player, powerLevel);
+        try {
+            List<BlockPos> positions = new ArrayList<>();
+            for (int i = 0; i < count; i++) {
+                BlockPos relative = new BlockPos(1 + i % 16, 1 + i / 256, 1 + (i / 16) % 16);
+                helper.setBlock(relative, block);
+                positions.add(helper.absolutePos(relative));
+            }
+            SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(positions));
+            expectEquals(helper, "operations scheduled for " + count + " " + block, 1, scheduled(player));
+            long cooldown = storedCooldown(player);
+            System.out.println("[balanced-measure] " + count + " x " + block + " -> " + cooldown + " ms");
+            expectEquals(helper, "cooldown of " + count + " " + block, expected, cooldown);
+        } finally {
+            removePlayer(player);
+        }
     }
 }
