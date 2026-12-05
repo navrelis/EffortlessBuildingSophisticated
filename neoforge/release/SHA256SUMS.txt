@@ -1,1 +1,1 @@
-ef1c985349deb686bced6b9b2cf36186c85c03dd012b155f37beb1c9c31f0832  sophisticatedbuilding-neoforge-26.1.2-5.1.2.jar
+43ac321759afa3eeca9db8b06858decb532c0580658437ad8720ac5bb8d91932  sophisticatedbuilding-neoforge-26.1.2-5.2.0.jar
