@@ -40,3 +40,10 @@ Open points:
   sophisticatedbuilding-server-1.toml.bak, file rewritten with [BalancedBreaking2] enabled=true, multiplier 2, base 2, old section gone.
 - fabric `runSmokeClient`: PASSED 27 checks, 0 failed, 0 skipped (client.balanced_breaking: 5 stone cost 10 = 5 x 2).
 - Not re-run after the fix: neoforge/forge/forge-1.21 `build` (only common logic/comments changed; fabric compiled). No background tasks running.
+
+## Port to mc/1.21.4 (worktree balance-121-1.21.4, branch port/5.2.0-1.21.4)
+- 9449b9b: diff of 458339d applied with --3way. API change: getBuildingUpgradeTier(player) instead of getBuildingUpgradeState(player)[0].
+  Conflicts: the client smoke scenarios balancedBreaking/balancedSettingsToggle (and respawn_power_level) don't exist on 1.21.4, so the
+  1.21.4 side was kept (only the tool swapper damage expectation was ported, plus the BalancedBreaking import); TESTING.md 47 -> 48 gametests.
+- fabric build + test: 162 tests, 0 failed; runGametest: All 48 passed (2417/4672/87488/90000 ms); neoforge, forge build: exit 0.
+- Not run on 1.21.4: smoke client/server. Worker report folder not copied into the port.
