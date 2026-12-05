@@ -5,7 +5,7 @@ Three layers, from fast to real:
 | Layer | Command (in a loader folder) | What it proves |
 |---|---|---|
 | Unit tests | `gradlew build` | Pure logic in `common/src/test` (150 tests on Fabric incl. its config tests, 136 on `forge/` and `forge-1.16.4/`) |
-| Fabric server tests | `gradlew runGametest` | 46 server-side building rules (`fabric/src/gametest`, the game tests of the other branches), incl. balanced survival breaking (`BalancedBreakingGameTest`) |
+| Fabric server tests | `gradlew runGametest` | 47 server-side building rules (`fabric/src/gametest`, the game tests of the other branches), incl. balanced survival breaking (`BalancedBreakingGameTest`) |
 | **In-game smoke tests** | `gradlew runSmokeClient` / `gradlew runSmokeServer` | The mod works in a real game on this loader, on Forge including the Sophisticated Backpacks (SB) integration |
 
 `gradlew build` compiles the smoke harness and the server tests (so they cannot rot) but never runs them. The harness is
@@ -129,7 +129,7 @@ server world.
 | `sb.upgrade_supplies_blocks` | Forge: holding 1 stone with a tier 1 Building Upgrade backpack: a 5 block line is placed from the backpack (64 -> 59), the held stone stays, the HUD count follows |
 | `sb.tier_cap` | Forge: a 6x6 floor (36) in survival: the preview shows 32 valid / 4 invalid and exactly 32 are placed, all from the backpack (tier 1 cap = 32) |
 | `sb.disabled_upgrade_ignored` | Forge: upgrade disabled, holding 3 stone: only 3 of a 5 block line are placed, the backpack is untouched |
-| `sb.tool_swapper_tools` | Forge: survival mass break of 5 stone with a stick in hand uses the diamond pickaxe from a Tool Swapper backpack (damage 5, cobblestone in the inventory); the client first learns the tool through `BackpackToolsPacket` |
+| `sb.tool_swapper_tools` | Forge: survival mass break of 5 stone with a stick in hand uses the diamond pickaxe from a Tool Swapper backpack (damage 5 x the balanced `durabilityMultiplier`, balanced breaking being on by default; cobblestone in the inventory); the client first learns the tool through `BackpackToolsPacket` |
 | `sb.worn_backpack_chest` | Forge: the backpack worn in the chest armor slot supplies a line |
 | `sb.worn_backpack` | Forge: the backpack worn in the Curios `back` slot supplies a line |
 | `sb.upgrade_settings_tab` | Forge: using a backpack with an enabled tier 1 Building Upgrade opens the SB backpack screen; a click on the upgrade's tab icon opens `BuildingUpgradeSettingsTab`, a click on its toggle disables the upgrade on the server, and after Escape the client's `ClientBuildingUpgradeState` follows. Screenshot `sb_upgrade_settings_tab` |
@@ -153,7 +153,7 @@ what arrives from a client, and handed to the packets' server handlers.
 | `server.merge_undo_refund` | Survival merges (+1 snow layer, +1 sea pickle; 1.16 has no candles) cost one item each; undo puts both blocks back without mining and gives the items back, redo charges them again |
 | `server.request_limits` | Crafted requests the server must refuse with the survival power level 0 limits: a start 60 blocks above the player and a line whose clicks are 20 blocks apart (8 per axis); nothing placed or charged, a normal line right after is placed |
 | `server.refused_place_not_charged` | The loader's block place event refuses 2 of a 5 block line (as a protection mod would): only the 3 placed planks are charged and undo gives back exactly those. Skipped on Fabric (no place event; `ChargeGameTest` covers refused placements) |
-| `server.balanced_breaking` | Balanced breaking switched on in the server config: a 3 stone break costs the iron pickaxe 3 x the durability multiplier and starts a cooldown in the persistent data, a second break during it is refused; the cooldown comes back after a save/load into a new player object and after `restoreFrom` (respawn, the loader's clone event) |
+| `server.balanced_breaking` | Balanced breaking switched on in the server config: a 3 stone break costs the iron pickaxe 3 x the durability multiplier and starts a cooldown in the persistent data, a second break during it is refused (`cooldownBaseSeconds` 60 for the scenario); the cooldown comes back after a save/load into a new player object and after `restoreFrom` (respawn, the loader's clone event) |
 | `sb.upgrade_supplies_blocks`, `sb.disabled_upgrade_ignored`, `sb.tier_cap`, `sb.tool_swapper_tools`, `sb.worn_backpack_chest`, `sb.worn_backpack` | Forge only (where the SB fixture exists): as on the client, server side |
 | `server.no_mod_errors` | As on the client |
 
