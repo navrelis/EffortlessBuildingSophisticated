@@ -52,7 +52,8 @@ The Building Upgrades and Reach Upgrade A keep the original plate colours; there
   the isometric slope), 11 shades, darker bottom row, light top-left edges and a crisp front edge.
 - Gold block (the block just placed): stepped gold faces, a shine streak and a two-step sparkle.
 - Ghost preview (the next steps): bright cyan edges, faces about 30% opaque, drawn behind the gold block.
-- Cursor: a classic 12x17 mouse pointer (white with a dark outline) with small click marks, instead of the shape
+- Cursor: a soft 14x18 mouse pointer (rounded tip and tail, 3px tail, light shading on the right edge, translucent drop
+  shadow) with small click marks, instead of the shape
   that didn't read as an arrow.
 - Background: rounded dark tile with a lighter rim and stepped radial light behind the scene.
 - Named version: "EFFORTLESS / BUILDING" in a 5x7 pixel font with outline and drop shadow, "REMASTERED" in gold
