@@ -8,6 +8,51 @@ version. This file summarises them; `README.md`'s support matrix lists every jar
 range, minimum loader version and Sophisticated Backpacks support. (4.3.0 was the working name of this
 release while it was built; it was never published, so everything since 4.2.1 is 5.0.0.)
 
+## 5.2.0 — Block-based balanced breaking, on by default
+
+Every jar of every Minecraft version and loader is now 5.2.0 (all 17 `mc/*` branches, 48 jars). Balanced survival
+breaking is reworked: in 5.1 every balanced operation started the same 15 s cooldown, whether it mined 2 blocks or
+2000. The cooldown and the hunger now follow what was actually mined, the costs are gentler, and balanced breaking is
+on by default. Breaking a single block, Creative players and placing are still never affected. Worlds of 5.1.x load
+unchanged; the balanced breaking settings move to a new config section (below). Install 5.2.0 on the client and the
+server. Full notes are in each branch's `changelog/PATCH_NOTES_5.2.0.md`.
+
+### Changes
+
+* **Cooldown by blocks and hardness.** Each mined block counts its hardness / 1.5 (stone 1, dirt about 0.33,
+  deepslate 2, obsidian and harder 3, at least 0.1). The cooldown is 2 s (`cooldownBaseSeconds`) plus 43 ms
+  (`cooldownMillisPerBlock`) per counted block, at most 90 s (`cooldownMaxSeconds`). With an iron pickaxe: 10 stone
+  2.4 s, 64 stone 4.7 s, 2048 stone 87.5 s, 2048 deepslate 90 s. It stays real time (kept over relog, restart, death
+  and respawn) and is checked when the request arrives.
+* **Hunger weighted the same way.** `exhaustionPerBlock` (now 0.02) per stone block, scaled like the cooldown (softer
+  blocks less, harder ones up to twice): 2048 stone with an iron pickaxe cost about 10 food points. The food check
+  (`minFoodLevel` 7) is unchanged.
+* **Better tools.** A tool takes 5 % off each block's cooldown and hunger per doubling of its mining speed (Efficiency
+  included) above a stone pickaxe, at most 20 % (`maxToolReductionPercent`): iron about 3 %, diamond 5 %, netherite
+  with Efficiency V about 15 %.
+* **Building Upgrade.** With Sophisticated Backpacks each tier of the Building Upgrade takes 5 %
+  (`upgradeReductionPercentPerTier`) off the cooldown, so tier 5 gives a 25 % shorter one.
+* **Durability.** `durabilityMultiplier` is now 2 (was 5).
+* **Escalation off.** The extra seconds for many operations in a row are off by default (`cooldownStepSeconds` 0); the
+  window and free uses still apply when a server sets a step.
+* **On by default, and who decides.** On a dedicated server only the server config's `enabled` (default true) counts.
+  In singleplayer and on a LAN world you host, only the host's Balanced Breaking toggle in the Player Settings
+  (client config `Gameplay.balancedBreakingEnabled`, default on) counts and the server config's `enabled` is ignored,
+  so a singleplayer player can always switch it off. In 5.1 either one switched it on.
+
+### Config
+
+The server config section is now `BalancedBreaking2`, so every world picks up the new defaults; the old
+`BalancedBreaking` section of 5.1 is no longer read (it causes no error; on Fabric the file is rewritten without it).
+New entries: `cooldownMillisPerBlock`, `maxToolReductionPercent`, `upgradeReductionPercentPerTier`. The client toggle
+is renamed from `Gameplay.balancedBreaking` to `Gameplay.balancedBreakingEnabled`, so it starts on again.
+
+### Tests
+
+New unit tests for the cost, hunger and tool rules and the config, and a Fabric GameTest that checks the cooldown
+table above on every branch. On 1.16.x, which has no deepslate, the hard-block row uses end stone (hardness 3, the
+same weight as deepslate).
+
 ## 5.1.3 — Less repeated work on 1.21.1, Fabric releases the old client world
 
 Only the Minecraft 1.21.1 jars change (Fabric, NeoForge and Forge for 1.21.1, plus the Forge jar for 1.21); every
