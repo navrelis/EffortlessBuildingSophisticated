@@ -4,7 +4,7 @@ Advanced building tools for Minecraft — mirror, array, and shape-based block p
 (line, wall, floor, fill, filter, diagonal line/wall, randomizer bag, ...), with mass survival
 breaking and an optional [Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks)
 integration (a Building Upgrade item that feeds a build straight from a backpack). Originally a
-hard fork of *Effortless Building* by Requioss, maintained by Navrelis. Mod id `sophisticatedbuilding`,
+hard fork of *Effortless Building* by Requios, maintained by Navrelis. Mod id `sophisticatedbuilding`,
 license LGPL-3.0-only (see `LICENSE.txt`).
 
 Public repository: <https://github.com/navrelis/EffortlessBuildingSophisticated>.
