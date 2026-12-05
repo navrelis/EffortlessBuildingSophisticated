@@ -38,7 +38,7 @@ It runs on **every Minecraft version from 1.16.3 to 26.2**, on **Fabric, NeoForg
 - **Replace modes:** Only Air, Blocks And Air, Only Blocks and Filter By Offhand, plus Quick Replace and tile entity protection.
 - **Live preview:** ghost blocks, outline, block count and size, a list of the blocks needed, and counts of what you have and what is missing. Blocks you cannot pay for or cannot break are marked and skipped, never faked.
 - **Fair Survival:** exact item costs (also for double slabs, candles and other multi-item blocks), items with data (named blocks, filled shulker boxes) keep their data, failed placements are not charged, mass breaking with the right tool, durability, drops, hunger and a short mining delay, tools are never broken, optional survival replace.
-- **Balanced survival breaking (optional, off by default):** mass breaking can cost 5 times the tool durability, much more hunger and an escalating real-time cooldown, in singleplayer with one toggle, on a server with one config switch.
+- **Balanced survival breaking (on by default):** mass breaking costs 2 times the tool durability, more hunger and a real-time cooldown that grows with the number and hardness of the mined blocks (2 s to at most 90 s); switch it off in singleplayer with one toggle, on a server with one config switch.
 - **Undo and redo** (50 steps by default) that follow the same survival rules.
 - **Randomizer Bags** (5, 9, 27 and 54 slots) that place a random block from your templates; the Omega bag has a weight per slot.
 - **Power levels:** Reach Upgrades 1 to 3 raise your reach and your build limits in Survival. They are permanent: once used they stay with you through death, relog and restart.
@@ -314,14 +314,16 @@ Off by default (`SurvivalReplace.enabled`). When on, the replace modes and Quick
 
 ### Balanced survival breaking
 
-Optional and **off by default**; with it off nothing changes. When it is on, build-mode mass breaking and the mining done by survival replace cost survival players more, so they are no longer a shortcut past mining. Breaking a **single block**, **Creative** players and **placing** are never affected.
+**On by default** since 5.2.0; with it off nothing changes. When it is on, build-mode mass breaking and the mining done by survival replace cost survival players more, so they are no longer a shortcut past mining. Breaking a **single block**, **Creative** players and **placing** are never affected.
 
-- **Where it is switched on:** on a dedicated server only the server config decides: `BalancedBreaking.enabled = true` forces it for all players. In singleplayer, and on a LAN world you host, you switch it on yourself with the **Balanced Breaking** toggle in the Player Settings (client config `Gameplay.balancedBreaking`); the server config counts there too.
-- **Durability:** every mined block costs the tool `durabilityMultiplier` uses (default 5, 1 - 20) instead of 1. Unbreaking applies like in vanilla. With `SurvivalBreaking.stopBeforeToolBreaks` a tool is only used while it has more uses left than that.
-- **Hunger:** `exhaustionPerBlock` 0.075 per block instead of 0.005. An operation is refused while your food level is below `minFoodLevel` (default 7, so at 6 or lower).
-- **Cooldown:** after each operation you wait 15 seconds. The operations of the last 30 minutes of real time are counted: the first 10 keep the 15 seconds, every further one adds 5 seconds, up to 120 seconds. Old operations drop out of the window, so the cooldown goes back down by itself. It is real time: it keeps running while you are offline and survives relog, restart, death and respawn.
+- **Who decides:** on a dedicated server only the server config decides: `BalancedBreaking2.enabled` (default true) applies to all players. In singleplayer, and on a LAN world you host, only your **Balanced Breaking** toggle in the Player Settings decides (client config `Gameplay.balancedBreakingEnabled`, default on); the server config's `enabled` is ignored there, so you can always switch it off.
+- **Durability:** every mined block costs the tool `durabilityMultiplier` uses (default 2, 1 - 20) instead of 1. Unbreaking applies like in vanilla. With `SurvivalBreaking.stopBeforeToolBreaks` a tool is only used while it has more uses left than that.
+- **Hunger:** `exhaustionPerBlock` 0.02 per stone block instead of 0.005, weighted like the cooldown (softer blocks less, harder ones up to twice, better tools a little less): 2048 stone with an iron pickaxe cost about 10 food points. An operation is refused while your food level is below `minFoodLevel` (default 7, so at 6 or lower).
+- **Cooldown:** each mined block counts its hardness / 1.5 (stone 1, dirt about 0.33, deepslate 2, obsidian and harder 3, at least 0.1). The cooldown is 2 s plus 43 ms per counted block, at most 90 s. With an iron pickaxe: 10 stone 2.4 s, 64 stone 4.7 s, 2048 stone 87.5 s, 2048 deepslate 90 s. It is real time: it keeps running while you are offline and survives relog, restart, death and respawn.
+- **Tools and Building Upgrade:** a faster tool takes 5 % off each block's cooldown and hunger per doubling of its mining speed (Efficiency included) above a stone pickaxe, at most 20 % (diamond 5 %, netherite with Efficiency V about 15 %). With Sophisticated Backpacks each tier of the Building Upgrade makes the cooldown 5 % shorter (tier 5: 25 %).
+- **Escalation (off by default):** a server can set `cooldownStepSeconds` to add seconds for every operation within the last `cooldownWindowMinutes` beyond the first `cooldownFreeUses`.
 - **Feedback:** if an operation is refused, a message above the hotbar tells you why (cooldown seconds left, or too hungry); the HUD shows the remaining cooldown below the break countdown.
-- **Settings:** all numbers are in the server config, section `BalancedBreaking` (section 11). Client and server both need 5.1.0 or newer for it.
+- **Settings:** all numbers are in the server config, section `BalancedBreaking2` (section 11; the 5.1 section `BalancedBreaking` is no longer read). Client and server both need 5.2.0 for this behaviour.
 
 ### Undo and redo
 
@@ -462,7 +464,7 @@ Open it with the button at the top left of the radial menu or the key *Open Play
 | Update Throttling | ON | | Skip preview calculations while you do not move. |
 | Max Mini Previews | 4096 blocks | 0 - 100000 (0 = no limit) | Maximum number of mini block previews. |
 | **Gameplay** | | | |
-| Balanced Breaking | OFF | | Singleplayer and LAN worlds you host: mass breaking and survival replace cost more durability and hunger and have an escalating cooldown (section 7). On a server only the server config decides. |
+| Balanced Breaking | ON | | Singleplayer and LAN worlds you host: mass breaking and survival replace cost more durability and hunger and have a cooldown that grows with the mined blocks (section 7). In these worlds this toggle alone decides; on a dedicated server only the server config decides. |
 
 ### HUD
 
@@ -504,15 +506,18 @@ There are three config files. Every option below lists its default and allowed r
 | `SurvivalBreaking.maxDelayTicks` | 40 | 0 - 1200 | Longest mining delay of one survival break or replace (20 ticks = 1 s). |
 | `SurvivalBreaking.exhaustionPerBlock` | 0.005 | 0.0 - 1.0 | Hunger exhaustion per broken block. |
 | `SurvivalReplace.enabled` | false | | Replace modes and Quick Replace in Survival (blocks in the way are mined like survival breaking). |
-| `BalancedBreaking.enabled` | false | | Balanced survival breaking for all players of this server (section 7). In singleplayer and on a LAN world you host, the Player Settings toggle also switches it on. |
-| `BalancedBreaking.durabilityMultiplier` | 5 | 1 - 20 | Durability uses each mined block costs the tool. |
-| `BalancedBreaking.exhaustionPerBlock` | 0.075 | 0.0 - 1.0 | Hunger exhaustion per mined block instead of `SurvivalBreaking.exhaustionPerBlock`. |
-| `BalancedBreaking.minFoodLevel` | 7 | 0 - 20 | An operation is refused while the food level is below this (0 = never). |
-| `BalancedBreaking.cooldownBaseSeconds` | 15 | 0 - 3600 | Cooldown after each operation, in real-time seconds. |
-| `BalancedBreaking.cooldownWindowMinutes` | 30 | 1 - 1440 | Window in which a player's operations are counted. |
-| `BalancedBreaking.cooldownFreeUses` | 10 | 0 - 1000 | Operations in the window that only get the base cooldown. |
-| `BalancedBreaking.cooldownStepSeconds` | 5 | 0 - 3600 | Seconds added for every operation in the window beyond the free ones. |
-| `BalancedBreaking.cooldownMaxSeconds` | 120 | 0 - 86400 | Longest cooldown (never shorter than the base). |
+| `BalancedBreaking2.enabled` | true | | Balanced survival breaking for all players of a dedicated server (section 7). In singleplayer and on a LAN world you host, only the Player Settings toggle decides. |
+| `BalancedBreaking2.durabilityMultiplier` | 2 | 1 - 20 | Durability uses each mined block costs the tool. |
+| `BalancedBreaking2.exhaustionPerBlock` | 0.02 | 0.0 - 1.0 | Hunger exhaustion per mined stone block (weighted by hardness and tool) instead of `SurvivalBreaking.exhaustionPerBlock`. |
+| `BalancedBreaking2.minFoodLevel` | 7 | 0 - 20 | An operation is refused while the food level is below this (0 = never). |
+| `BalancedBreaking2.cooldownBaseSeconds` | 2 | 0 - 3600 | Cooldown every operation starts with, in real-time seconds. |
+| `BalancedBreaking2.cooldownMillisPerBlock` | 43 | 0 - 10000 | Milliseconds each mined block adds (a stone block counts 1, a block counts its hardness / 1.5). |
+| `BalancedBreaking2.cooldownMaxSeconds` | 90 | 0 - 86400 | Longest cooldown (never shorter than the base). |
+| `BalancedBreaking2.maxToolReductionPercent` | 20 | 0 - 90 | Most a fast tool takes off each block's cooldown and hunger, in percent. |
+| `BalancedBreaking2.upgradeReductionPercentPerTier` | 5 | 0 - 20 | Percent the Building Upgrade (Sophisticated Backpacks) takes off the cooldown per tier. |
+| `BalancedBreaking2.cooldownWindowMinutes` | 30 | 1 - 1440 | Window in which a player's operations are counted for the escalation. |
+| `BalancedBreaking2.cooldownFreeUses` | 10 | 0 - 1000 | Operations in the window that get no escalation. |
+| `BalancedBreaking2.cooldownStepSeconds` | 0 | 0 - 3600 | Escalation: seconds added for every operation in the window beyond the free ones (0 = off). |
 
 ### Common config (power level limits)
 
@@ -527,7 +532,7 @@ A level-0 limit of 0 for blocks placed at once or blocks per axis disables the b
 
 ### Client config
 
-The eleven Player Settings above: `Visuals.showBlockPreviews`, `onlyShowBlockPreviewsWhenBuilding`, `showMiniBlockPreview`, `maxBlockPreviews`, `appearAnimationLength`, `breakAnimationLength`, `previewScale`, and `Performance.previewRenderDistance`, `enableUpdateThrottling`, `maxMiniBlockPreviews`, and `Gameplay.balancedBreaking` (default off; applies to singleplayer and LAN worlds you host).
+The eleven Player Settings above: `Visuals.showBlockPreviews`, `onlyShowBlockPreviewsWhenBuilding`, `showMiniBlockPreview`, `maxBlockPreviews`, `appearAnimationLength`, `breakAnimationLength`, `previewScale`, and `Performance.previewRenderDistance`, `enableUpdateThrottling`, `maxMiniBlockPreviews`, and `Gameplay.balancedBreakingEnabled` (default on; applies to singleplayer and LAN worlds you host).
 
 ---
 
@@ -556,7 +561,7 @@ Mouse: **right-click** places / sets points, **left-click** breaks / cancels a p
 
 ## 13. Supported versions and compatibility
 
-One jar per Minecraft version and loader; the file name says both: `sophisticatedbuilding-<loader>-<minecraft>-<version>.jar`, where the version is 5.1.3 for the Minecraft 1.21.1 jars (Fabric, NeoForge and Forge for 1.21.1, plus the Forge jar for 1.21) and 5.1.2 for every other jar. Install it on the client **and** the server; since 5.1.0 they need the same version (5.1.2 and 5.1.3 of the 1.21.1 jars can be mixed). Worlds and configs of 5.0.x load unchanged.
+One jar per Minecraft version and loader; the file name says both: `sophisticatedbuilding-<loader>-<minecraft>-<version>.jar`, where the version is 5.2.0 for every jar of every Minecraft version and loader. Install it on the client **and** the server; since 5.1.0 they need the same version. Worlds and configs of 5.0.x load unchanged.
 
 | Minecraft | Fabric | NeoForge | Forge | Backpacks integration | Java |
 |---|---|---|---|---|---|
@@ -615,7 +620,7 @@ One jar per Minecraft version and loader; the file name says both: `sophisticate
 
 **Mass breaking does nothing or skips blocks.** You need an effective tool (in your inventory or a Tool Swapper backpack); tools with 1 use left are not used; protected, unbreakable and tile-entity blocks are skipped; the server may have disabled survival breaking. Use Disable mode for normal mining.
 
-**Mass breaking says "Balanced breaking: cooldown X s" or "too hungry".** Balanced survival breaking is on (the server config, or the Balanced Breaking toggle in singleplayer). Wait for the cooldown (it also runs while you are offline) or eat until your food level is above the server's `BalancedBreaking.minFoodLevel` (7 by default). The server owner can switch it off with `BalancedBreaking.enabled = false`; in singleplayer, switch off the toggle in the Player Settings. Breaking a single block is never limited.
+**Mass breaking says "Balanced breaking: cooldown X s" or "too hungry".** Balanced survival breaking is on (on by default since 5.2.0: the server config on a dedicated server, the Balanced Breaking toggle in singleplayer). Wait for the cooldown (it also runs while you are offline) or eat until your food level is above the server's `BalancedBreaking2.minFoodLevel` (7 by default). The server owner can switch it off with `BalancedBreaking2.enabled = false`; in singleplayer, switch off the toggle in the Player Settings. Breaking a single block is never limited.
 
 **My reach upgrades seemed gone after I died.** They are permanent and were never lost; before 5.1.0 the game only showed the old limits until you relogged. Update to 5.1.0 on the client and the server.
 
