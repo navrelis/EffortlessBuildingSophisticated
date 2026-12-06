@@ -241,3 +241,12 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | 1.17.1 | DONE: 8d32390e merged (perf restore, smoke F/Forge at 950a8cae) | - |
 | 1.16.5 | DONE: 533c2730 merged (Java 8 back-conversion; build-all, 102 server tests, smoke F/Forge/Forge-1.16.4) | - |
 | 1.16.3 | DONE: 17140ad0 merged (build-all, 102 server tests, smoke F/Forge) | - |
+
+## 7.0.1 hotfix (2026-12-06, reference mc/1.21.1, then all branches)
+
+| # | Task | Definition of done | Depends | Model | Size | Files | Wave | Status |
+|---|------|--------------------|---------|-------|------|-------|------|--------|
+| HF1 | Block limit: migration root cause + clickable [Raise limit] for ops | old 10000 migrated once, tests, SUGGEST_COMMAND works | - | Sonnet | M | `ConfigMigration.java`, `ServerConfig.java`, `ServerBlockPlacer.java` (validateBlockSet), `en_us.json` (message keys) | 1 | in progress (limit) |
+| HF2 | Radial wheel: modern default, per-part styles (4-5 each) + presets, better icons | findings, options in config GUI, screenshots of presets | - | Fable | L | `gui/buildmode/*`, `ClientConfig.java`, gui textures, `en_us.json` (gui keys) | 1 | in progress (wheel) |
+| HF3 | Audit every build mode: preview + placement correctness | mode table ok/fixed/open, tests per mode | - | Fable | L | `buildmode/*`, `render/BlockPreviews.java` | 1 | in progress (modes) |
+| HF4 | Port HF1-3 to the other 17 branches, hotfix release | builds green everywhere, user approves upload | HF1-3 | Sonnet | L | per branch | 2 | open |
