@@ -72,8 +72,31 @@
   Classic/High contrast presets that use flat icons show the same baked art. Not checked per preset.
 - GUI scale 3, forge loaders: not run. lang: en_us only. No background tasks running. Not pushed.
 
-# Task 3: detail pass on mode icons A
-## Status: IN PROGRESS (final glyphs generated and committed; smoke 8 = b42y1nc1i running, in-game shot not yet looked at)
-- Smoke 7 (earlier state of the pass) PASSED 32 checks. Changed list and before/after sheet follow when smoke 8 is read.
-- Smoke 8 PASSED 32 checks; its hub shot showed the spiral reading as an arrow -> redrawn as a striped screw of treads
-  around a post (committed). Smoke 9 = baxx3gd0v running, not yet read; final list of changed icons follows.
+# Task 3: detail pass on mode icons A (default, variants b-d and the glyph sheet untouched)
+## Changed icons (12 of 20) and why
+- disabled: ring had single-pixel nubs at the four sides and lit pixels scattered over ring and slash -> clean circle,
+  lit upper outer rim, shaded lower outer rim (light from the top left like the solids).
+- cube: front and top had block seams, the side face none -> side seams added.
+- diagonal line: blocks overlapped into a ragged bar -> three 4 px blocks, each outlined against the one behind.
+- stairs: what showed of the farther steps below their riser was drawn as front face (two stray dark pixels beside
+  the lowest step) -> one shaded side wall.
+- spiral staircase: read as a fan -> side view, twelve striped treads winding 1.5 turns around a centre post, the half
+  behind the post shaded. Tried and rejected on 8x/hub views: stepped ribbon (read as a sign), fan with rising treads
+  (read as an arrow in the hub), six thick slabs (zigzag).
+- sphere, dome: nubs at the outline (radius just over a half pixel) -> round outline; dome one row lower/wider.
+- arch: checkered top where the curve alternated top/side tones -> lit outer top, shaded underside and right leg.
+- terrain mound: shaded flank was a vertical block -> follows the slope.
+- floor, slope floor, circle (and the ones above): moved 1 px so every glyph is centred in its cell (sizes and
+  baselines now agree around the ring).
+- Unchanged after inspection: single, line, wall, diagonal wall, cylinder, torus, pyramid, cone (light, outline, colour consistent).
+## Files
+- make_mode_icons.py (a_* glyphs, A_GLYPHS, centred(); used for variant a only), gui/mode_icons/a.png, modes-a.png,
+  mode-icons-a-before.png, before_after_modes.py, before-after-mode-icons-a.png (changed icons before|after at 8x and
+  the full A row at 4x), screenshots/modes_a_detail_{spiral-hub,torus-hub,scale4}.png. Copies in shared notes icons2-mode-icons/.
+## Evidence
+- `git diff --stat` on gui/mode_icons: only a.png changed. fabric `gradlew test runSmokeClient` rc=0, "PASSED (32
+  checks, 0 failed)" (smoke9.log, final art). Wheel at scale 2 with spiral and torus in the hub looked at after the last change.
+## Open points
+- Spiral staircase is now a pictogram (post with alternating treads); clearer than the fan but still the least literal glyph.
+- Diagonal line blocks are small at scale 2. Scale 4 shot taken, not re-inspected after the last change. NeoForge not rebuilt (texture only).
+- No background tasks running. Not pushed.
