@@ -321,6 +321,186 @@ final class GuiScenarios {
     }
 
     /**
+     * The wheel's look: every preset, then every choice of every part on the default preset, each drawn with a mode
+     * hovered (screenshots wheel_preset-*, wheel_<part>-<choice>). The style is set the way the client config editor
+     * does, on {@link ClientConfig#wheel}, and reset afterwards.
+     */
+    String wheelStyles() {
+        var wheel = ClientConfig.wheel;
+        List<sophisticated.building.config.ChoiceConfigValue> parts = List.of(wheel.preset, wheel.background, wheel.shape, wheel.icons, wheel.labels, wheel.highlight);
+        String[] partNames = {"preset", "background", "shape", "icons", "labels", "highlight"};
+        BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
+        d.clientRun(() -> SophisticatedBuildingClient.BUILD_MODES.setBuildMode(BuildModeEnum.CYLINDER));
+        int looks = 0;
+        try {
+            for (int part = 0; part < parts.size(); part++) {
+                var value = parts.get(part);
+                for (String choice : value.getChoices()) {
+                    if (choice.equals("preset")) continue;
+                    d.clientRun(() -> {
+                        for (var other : parts) other.set(other.getDefault());
+                        value.set(choice);
+                    });
+                    radial.open();
+                    radial.hover(BuildModeEnum.SPIRAL_STAIRCASE);
+                    d.waitTicks(6);
+                    d.screenshot("wheel_" + partNames[part] + "-" + choice);
+                    radial.hoverButton(ModeOptions.ActionEnum.UNDO);
+                    radial.hoverNothing();
+                    radial.clickAndRelease();
+                    looks++;
+                }
+            }
+        } finally {
+            if (d.client(() -> d.mc.screen instanceof RadialMenu)) {
+                radial.hoverNothing();
+                radial.clickAndRelease();
+            }
+            d.clientRun(() -> {
+                for (var part : parts) part.set(part.getDefault());
+                SophisticatedBuildingClient.BUILD_MODES.setBuildMode(before);
+            });
+        }
+        return "The wheel drew and hit-tested a mode and a side button in every preset and every choice of every part (" + looks + " looks)";
+    }
+
+    /**
+     * The Modern preset's variants, each with a mode hovered and a side button hovered on the default window, a mode
+     * hovered at GUI scale 4 (1920x1080 window) and on the smallest GUI (640x480 window at scale 2); screenshots
+     * wheel_variant-<a-d>-*.
+     */
+    String wheelModernVariants() {
+        var preset = ClientConfig.wheel.preset;
+        String[] variants = {"modern", "modern_flat", "modern_soft", "modern_compact"};
+        BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
+        int[] window = d.client(() -> new int[]{d.mc.getWindow().getScreenWidth(), d.mc.getWindow().getScreenHeight(), d.mc.options.guiScale().get()});
+        d.clientRun(() -> SophisticatedBuildingClient.BUILD_MODES.setBuildMode(BuildModeEnum.CYLINDER));
+        StringBuilder sizes = new StringBuilder();
+        try {
+            // {window width, window height, GUI scale}, shot name
+            int[][] setups = {{window[0], window[1], window[2]}, {1920, 1080, 4}, {640, 480, 2}};
+            String[] names = {"hover", "scale4", "small"};
+            for (int setup = 0; setup < setups.length; setup++) {
+                resizeWindow(setups[setup][0], setups[setup][1], setups[setup][2]);
+                sizes.append(names[setup]).append(' ').append(d.client(() -> d.mc.getWindow().getGuiScaledWidth() + "x" + d.mc.getWindow().getGuiScaledHeight()
+                        + " at scale " + (int) d.mc.getWindow().getGuiScale())).append("; ");
+                for (int i = 0; i < variants.length; i++) {
+                    String variant = variants[i];
+                    String name = "wheel_variant-" + (char) ('a' + i) + "-";
+                    d.clientRun(() -> preset.set(variant));
+                    radial.open();
+                    radial.hover(BuildModeEnum.SPIRAL_STAIRCASE);
+                    d.waitTicks(6);
+                    d.screenshot(name + names[setup]);
+                    if (setup == 0) {
+                        radial.hoverButton(ModeOptions.ActionEnum.UNDO);
+                        d.waitTicks(6);
+                        d.screenshot(name + "button");
+                    }
+                    radial.hoverNothing();
+                    radial.clickAndRelease();
+                }
+            }
+        } finally {
+            if (d.client(() -> d.mc.screen instanceof RadialMenu)) {
+                radial.hoverNothing();
+                radial.clickAndRelease();
+            }
+            d.clientRun(() -> {
+                preset.set(preset.getDefault());
+                SophisticatedBuildingClient.BUILD_MODES.setBuildMode(before);
+            });
+            resizeWindow(window[0], window[1], window[2]);
+        }
+        return "The 4 Modern variants drew and hit-tested a mode at " + sizes + "and a side button on the default window";
+    }
+
+    /**
+     * The button art candidates (client config wheel.buttonIcons): each with Undo hovered next to the Cube options, and
+     * with the Terrain Mound and Cylinder options (screenshots icons_<variant>_undo, _terrain, _cylinder).
+     */
+    String buttonIconVariants() {
+        var buttonIcons = ClientConfig.wheel.buttonIcons;
+        BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
+        BuildModeEnum[] modes = {BuildModeEnum.CUBE, BuildModeEnum.TERRAIN_MOUND, BuildModeEnum.CYLINDER};
+        String[] names = {"undo", "terrain", "cylinder"};
+        try {
+            for (int mode = 0; mode < modes.length; mode++) {
+                BuildModeEnum buildMode = modes[mode];
+                d.clientRun(() -> SophisticatedBuildingClient.BUILD_MODES.setBuildMode(buildMode));
+                for (String variant : buttonIcons.getChoices()) {
+                    d.clientRun(() -> buttonIcons.set(variant));
+                    radial.open();
+                    if (mode == 0) radial.hoverButton(ModeOptions.ActionEnum.UNDO); else radial.hoverNothing();
+                    d.waitTicks(6);
+                    d.screenshot("icons_" + variant + "_" + names[mode]);
+                    radial.hoverNothing();
+                    radial.clickAndRelease();
+                }
+            }
+        } finally {
+            if (d.client(() -> d.mc.screen instanceof RadialMenu)) {
+                radial.hoverNothing();
+                radial.clickAndRelease();
+            }
+            d.clientRun(() -> {
+                buttonIcons.set(buttonIcons.getDefault());
+                SophisticatedBuildingClient.BUILD_MODES.setBuildMode(before);
+            });
+        }
+        return "The wheel drew its side and option buttons in every button art variant " + buttonIcons.getChoices();
+    }
+
+    /**
+     * The mode icon candidates (client config wheel.modeIcons): each with a mode hovered on the default window, at GUI
+     * scale 4 (1920x1080 window) and on the smallest GUI (640x480 at scale 2); screenshots modes_<variant>_<setup>.
+     */
+    String modeIconVariants() {
+        var modeIcons = ClientConfig.wheel.modeIcons;
+        BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
+        int[] window = d.client(() -> new int[]{d.mc.getWindow().getScreenWidth(), d.mc.getWindow().getScreenHeight(), d.mc.options.guiScale().get()});
+        d.clientRun(() -> SophisticatedBuildingClient.BUILD_MODES.setBuildMode(BuildModeEnum.CUBE));
+        try {
+            int[][] setups = {{window[0], window[1], window[2]}, {1920, 1080, 4}, {640, 480, 2}};
+            String[] names = {"hover", "scale4", "small"};
+            for (int setup = 0; setup < setups.length; setup++) {
+                resizeWindow(setups[setup][0], setups[setup][1], setups[setup][2]);
+                for (String variant : modeIcons.getChoices()) {
+                    d.clientRun(() -> modeIcons.set(variant));
+                    radial.open();
+                    radial.hover(BuildModeEnum.TORUS);
+                    d.waitTicks(6);
+                    d.screenshot("modes_" + variant + "_" + names[setup]);
+                    radial.hoverNothing();
+                    radial.clickAndRelease();
+                }
+            }
+        } finally {
+            if (d.client(() -> d.mc.screen instanceof RadialMenu)) {
+                radial.hoverNothing();
+                radial.clickAndRelease();
+            }
+            d.clientRun(() -> {
+                modeIcons.set(modeIcons.getDefault());
+                SophisticatedBuildingClient.BUILD_MODES.setBuildMode(before);
+            });
+            resizeWindow(window[0], window[1], window[2]);
+        }
+        return "The wheel drew its mode icons in every mode icon variant " + modeIcons.getChoices() + " at 3 window setups";
+    }
+
+    /** Resizes the game window (the OS may clamp it) and sets the GUI scale option, then waits for the new GUI size. */
+    private void resizeWindow(int width, int height, int guiScale) {
+        d.clientRun(() -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(d.mc.getWindow().getWindow(), width, height));
+        d.waitTicks(10);
+        d.clientRun(() -> {
+            d.mc.options.guiScale().set(guiScale);
+            d.mc.resizeDisplay();
+        });
+        d.waitTicks(5);
+    }
+
+    /**
      * With the radial menu open: switches through every build mode (the menu shows that mode's options) and checks the
      * side buttons as the menu drew them. Restores nothing (the caller sets the mode it needs next).
      */
@@ -572,6 +752,65 @@ final class GuiScenarios {
         }
     }
 
+    /**
+     * The mod's art for old-vs-new comparisons: every mod item next to vanilla items in the inventory screen and the
+     * hotbar, and the modifier screen with one entry of each kind (screenshots art_inventory, art_hotbar, art_modifiers).
+     */
+    String artShowcase() {
+        List<Item> items = List.of(SophisticatedBuilding.BUILDING_UPGRADE_1.get(), SophisticatedBuilding.REACH_UPGRADE_1_ITEM.get(),
+                SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.OMEGA_RANDOMIZER_BAG_ITEM.get(),
+                SophisticatedBuilding.COMPRESSED_COBBLESTONE.get(), Items.DIAMOND_PICKAXE, Items.STONE, Items.BUNDLE, Items.EMERALD,
+                SophisticatedBuilding.BUILDING_UPGRADE_2.get(), SophisticatedBuilding.BUILDING_UPGRADE_3.get(),
+                SophisticatedBuilding.BUILDING_UPGRADE_4.get(), SophisticatedBuilding.BUILDING_UPGRADE_OMEGA.get(), Items.BOOK,
+                Items.GOLD_INGOT, Items.DIAMOND, Items.NETHER_STAR, Items.ENCHANTED_BOOK,
+                SophisticatedBuilding.REACH_UPGRADE_2_ITEM.get(), SophisticatedBuilding.REACH_UPGRADE_3_ITEM.get(), Items.SPYGLASS,
+                SophisticatedBuilding.GOLDEN_RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.DIAMOND_RANDOMIZER_BAG_ITEM.get(),
+                Items.LEATHER, Items.CHEST, Items.ENDER_CHEST, Items.SHULKER_BOX,
+                SophisticatedBuilding.COMPRESSED_DIRT.get(), SophisticatedBuilding.COMPRESSED_SAND.get(),
+                SophisticatedBuilding.COMPRESSED_COBBLED_DEEPSLATE.get(), Items.DIRT, Items.SAND, Items.COBBLESTONE,
+                Items.COBBLED_DEEPSLATE, Items.GRASS_BLOCK, Items.OAK_PLANKS);
+        hold(items.stream().map(ItemStack::new).toArray(ItemStack[]::new));
+        d.pointAt(4, 4);
+        d.waitTicks(5);
+        d.screenshot("art_hotbar");
+        d.clientRun(() -> d.mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(d.mc.player)));
+        d.waitTicks(5);
+        d.screenshot("art_inventory");
+        d.clientRun(() -> d.mc.setScreen(null));
+
+        List<BaseModifier> before = d.client(() -> new ArrayList<>(SophisticatedBuildingClient.BUILD_MODIFIERS.getModifierSettingsList()));
+        d.clientRun(ClientEvents::openModifierSettings);
+        d.waitUntil("the modifier screen to open", 40, () -> d.mc.screen instanceof ModifiersScreen);
+        d.waitTicks(3);
+        try {
+            for (String button : List.of("addArrayButton", "addMirrorButton", "addRadialMirrorButton")) {
+                Point add = d.client(() -> center(widget(d.mc.screen, button, AbstractWidget.class)));
+                d.clickAt(add.x(), add.y());
+                d.waitTicks(3);
+            }
+            Point hover = d.client(() -> center(widget(d.mc.screen, "addMirrorButton", AbstractWidget.class)));
+            d.pointAt(hover.x(), hover.y());
+            d.waitTicks(5);
+            d.screenshot("art_modifiers");
+            var buttonIcons = ClientConfig.wheel.buttonIcons;
+            for (String variant : buttonIcons.getChoices()) {
+                d.clientRun(() -> buttonIcons.set(variant));
+                d.waitTicks(3);
+                d.screenshot("icons_" + variant + "_widgets");
+            }
+            d.clientRun(() -> buttonIcons.set(buttonIcons.getDefault()));
+        } finally {
+            d.clientRun(() -> {
+                for (BaseModifier added : new ArrayList<>(SophisticatedBuildingClient.BUILD_MODIFIERS.getModifierSettingsList())) {
+                    if (!before.contains(added)) SophisticatedBuildingClient.BUILD_MODIFIERS.removeModifierSettings(added);
+                }
+                SophisticatedBuildingClient.BUILD_MODIFIERS.save();
+                d.mc.setScreen(null);
+            });
+        }
+        return "art showcase: " + items.size() + " items in the hotbar/inventory, modifier screen with array, mirror and radial mirror";
+    }
+
     private static CompoundTag storedLastModifier(MinecraftServer server) {
         CompoundTag data = Services.PLATFORM.getPersistentData(ClientDriver.serverPlayer(server)).getCompound(MODIFIERS_DATA_KEY);
         ListTag list = data.getList("modifierSettingsList", Tag.TAG_COMPOUND);
@@ -591,10 +830,10 @@ final class GuiScenarios {
     //region Sophisticated Backpacks
 
     /**
-     * The backpack screen with a Building Upgrade: use the backpack, open the upgrade's settings tab, click its enable
-     * toggle; the server's upgrade is disabled and the client's upgrade state follows.
+     * The backpack screen with a Building Upgrade: use the backpack; the upgrade adds no settings tab, and the
+     * backpack's own on/off switch disables it on the server, with the client's upgrade state following.
      */
-    String upgradeSettingsTab(SmokeBackpacks backpacks) {
+    String backpackUpgradeSwitch(SmokeBackpacks backpacks) {
         SmokeBackpackScreens screens = SmokeBackpackScreens.find().orElseThrow(() -> new AssertionError(
                 "This loader build has the Sophisticated Backpacks integration but its smoke source set registers no SmokeBackpackScreens"));
         d.server(server -> {
@@ -613,22 +852,17 @@ final class GuiScenarios {
         d.waitTicks(3);
         String screenName = d.client(() -> d.mc.screen.getClass().getSimpleName());
 
-        SmokeBackpackScreens.Point icon = d.client(() -> screens.buildingTabIcon(d.mc.screen));
-        if (icon == null) throw new AssertionError(screenName + " shows no Building Upgrade settings tab");
-        d.clickAt(icon.x(), icon.y());
-        d.waitUntil("the Building Upgrade settings tab to open", 20, () -> screens.isBuildingTabOpen(d.mc.screen));
-        d.waitTicks(2);
-
-        SmokeBackpackScreens.Point toggle = d.client(() -> screens.buildingTabToggle(d.mc.screen));
-        if (toggle == null) throw new AssertionError("The open Building Upgrade settings tab has no enable toggle");
-        d.clickAt(toggle.x(), toggle.y());
+        int tabs = d.client(() -> screens.upgradeSettingsTabs(d.mc.screen));
+        if (tabs != 0) throw new AssertionError(screenName + " shows " + tabs + " upgrade settings tab(s), the Building Upgrade must add none");
+        d.screenshot("sb_backpack_upgrade_switch");
+        boolean switched = d.client(() -> screens.switchOffUpgrade(d.mc.screen, 0));
+        if (!switched) throw new AssertionError(screenName + " offers no on/off switch for the Building Upgrade in upgrade slot 0");
         d.waitUntilServer("the server's Building Upgrade to be disabled", 40,
                 server -> !backpacks.isBuildingUpgradeEnabled(ClientDriver.serverPlayer(server).getInventory().getItem(0)));
         d.waitTicks(2);
-        d.screenshot("sb_upgrade_settings_tab");
         closeScreen("backpack screen");
         d.waitUntil("the client to see no active Building Upgrade", 100, () -> !ClientBuildingUpgradeState.hasUpgrade());
-        return "Using the backpack opened " + screenName + ", the Building Upgrade tab opened on a click, its toggle disabled the upgrade"
+        return "Using the backpack opened " + screenName + " with no upgrade settings tab, the backpack's upgrade switch disabled the upgrade"
                 + " on the server (stored on the upgrade) and the client's upgrade state followed";
     }
 
