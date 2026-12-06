@@ -54,7 +54,7 @@ public final class ServerScenarios {
     /** Success details and skip reasons by check name, read by the reporter (DETAILS also by loader-only scenarios). */
     public static final Map<String, String> DETAILS = new ConcurrentHashMap<>();
     /** System property of the standalone smoke run (set by gradle/smoketest.gradle for -PsmokeNoSb=true). */
-    static final String NO_SB_PROPERTY = "effortlessbuildingremastered.smoketest.noSb";
+    static final String NO_SB_PROPERTY = "effortlessbuildingexpanded.smoketest.noSb";
     static final Map<String, String> SKIPPED = new ConcurrentHashMap<>();
 
     public static final int TIMEOUT_TICKS = 400;
@@ -328,10 +328,10 @@ public final class ServerScenarios {
 
     //endregion
 
-    //region Old mod id (Sophisticated Building up to 5.2.0)
+    //region Old mod ids (Sophisticated Building up to 5.2.0, Remastered 6.x)
 
     /**
-     * Saves of the old mod id load with the new one: an item stack saved as {@code sophisticatedbuilding:<item>} decodes
+     * Saves of the old mod id load with the new one: an item stack saved as {@code <old id>:<item>} decodes
      * to the renamed item (the loader's registry alias / missing mapping / lookup mixin), and a player saved with the
      * old keys (power level: NeoForge attachment, Forge capability, Fabric player tag; persistent data keys) gets
      * back its power level and, at login ({@link LegacyIds#renameKeys}), its persistent data under the new keys.
@@ -340,14 +340,16 @@ public final class ServerScenarios {
         String check = "server.legacy_ids";
         List<Item> items = List.of(SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.OMEGA_RANDOMIZER_BAG_ITEM.get(),
                 SophisticatedBuilding.REACH_UPGRADE_3_ITEM.get(), SophisticatedBuilding.COMPRESSED_DIRT.get(), SophisticatedBuilding.BUILDING_UPGRADE_1.get());
-        for (Item item : items) {
-            String path = BuiltInRegistries.ITEM.getKey(item).getPath();
-            CompoundTag saved = new CompoundTag();
-            saved.putString("id", LegacyIds.OLD_MODID + ":" + path);
-            saved.putInt("count", 3);
-            ItemStack stack = ItemStack.parseOptional(helper.getLevel().registryAccess(), saved);
-            expectEquals(helper, "item of a stack saved as " + LegacyIds.OLD_MODID + ":" + path, item, stack.getItem());
-            expectEquals(helper, "count of the old " + path + " stack", 3, stack.getCount());
+        for (String old : LegacyIds.OLD_MODIDS) {
+            for (Item item : items) {
+                String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+                CompoundTag saved = new CompoundTag();
+                saved.putString("id", old + ":" + path);
+                saved.putInt("count", 3);
+                ItemStack stack = ItemStack.parseOptional(helper.getLevel().registryAccess(), saved);
+                expectEquals(helper, "item of a stack saved as " + old + ":" + path, item, stack.getItem());
+                expectEquals(helper, "count of the old " + path + " stack", 3, stack.getCount());
+            }
         }
 
         ServerPlayer player = player(helper);
@@ -357,34 +359,37 @@ public final class ServerScenarios {
         Services.PLATFORM.getPersistentData(player).putLongArray(BalancedBreaking.DATA_KEY, new long[]{1, 2});
         CompoundTag saved = player.saveWithoutId(new CompoundTag());
         saved.remove("UUID");
-        toLegacyKeys(saved);
-        ServerPlayer restored = SmokeServerPlatform.get().createPlayer(helper.getLevel(), GameType.SURVIVAL);
-        restored.load(saved);
-        expectEquals(helper, "power level saved under the old id", 2, AttachmentHandler.getPowerLevel(restored));
-        //What the login does (CommonEvents.onPlayerLoggedIn; the fake players here have no connection to send its packets to)
-        LegacyIds.renameKeys(Services.PLATFORM.getPersistentData(restored));
-        CompoundTag data = Services.PLATFORM.getPersistentData(restored);
-        expectEquals(helper, "balance cooldown saved under the old key", "[1, 2]", Arrays.toString(data.getLongArray(BalancedBreaking.DATA_KEY)));
-        helper.assertFalse(data.contains(LegacyIds.OLD_MODID + ":balanceCooldown"), "the old balance cooldown key is still there");
+        for (String old : LegacyIds.OLD_MODIDS) {
+            CompoundTag legacy = saved.copy();
+            toLegacyKeys(legacy, old);
+            ServerPlayer restored = SmokeServerPlatform.get().createPlayer(helper.getLevel(), GameType.SURVIVAL);
+            restored.load(legacy);
+            expectEquals(helper, "power level saved under the old id " + old, 2, AttachmentHandler.getPowerLevel(restored));
+            //What the login does (CommonEvents.onPlayerLoggedIn; the fake players here have no connection to send its packets to)
+            LegacyIds.renameKeys(Services.PLATFORM.getPersistentData(restored));
+            CompoundTag data = Services.PLATFORM.getPersistentData(restored);
+            expectEquals(helper, "balance cooldown saved under the old key of " + old, "[1, 2]", Arrays.toString(data.getLongArray(BalancedBreaking.DATA_KEY)));
+            helper.assertFalse(data.contains(old + ":balanceCooldown"), "the old balance cooldown key is still there");
+        data.remove(BalancedBreaking.DATA_KEY);
+        }
 
         Services.PLATFORM.getPersistentData(player).remove(BalancedBreaking.DATA_KEY);
-        data.remove(BalancedBreaking.DATA_KEY);
         cleanup(player);
-        DETAILS.put(check, "Stacks saved as " + LegacyIds.OLD_MODID + ":<item> decoded to the renamed items (" + items.size()
+        DETAILS.put(check, "Stacks saved under each old mod id " + LegacyIds.OLD_MODIDS + " decoded to the renamed items (" + items.size()
                 + " items); a player saved with old keys got power level 2 back and its balance cooldown under the new key at login");
         helper.succeed();
     }
 
     /** Renames every key of the mod's new id (and its namespace) in a save tag to the old id, as 5.2.0 saved them. */
-    private static void toLegacyKeys(CompoundTag tag) {
+    private static void toLegacyKeys(CompoundTag tag, String old) {
         for (String key : List.copyOf(tag.getAllKeys())) {
             Tag value = tag.get(key);
             if (value instanceof CompoundTag compound) {
-                toLegacyKeys(compound);
+                toLegacyKeys(compound, old);
             }
             if (key.equals(SophisticatedBuilding.MODID) || key.startsWith(SophisticatedBuilding.MODID + ":")) {
                 tag.remove(key);
-                tag.put(LegacyIds.OLD_MODID + key.substring(SophisticatedBuilding.MODID.length()), value);
+                tag.put(old + key.substring(SophisticatedBuilding.MODID.length()), value);
             }
         }
     }

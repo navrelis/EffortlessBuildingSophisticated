@@ -66,7 +66,7 @@ public final class NeoForgeNetworking {
 		return (packet, context) -> context.enqueueWork(() -> payload.handler().accept(packet, context.player()))
 				.exceptionally(e -> {
 					if (payload.failureKey() != null) {
-						context.disconnect(Component.translatable("effortlessbuildingremastered.networking." + payload.failureKey() + ".failed", e.getMessage()));
+						context.disconnect(Component.translatable("effortlessbuildingexpanded.networking." + payload.failureKey() + ".failed", e.getMessage()));
 					}
 					return null;
 				});

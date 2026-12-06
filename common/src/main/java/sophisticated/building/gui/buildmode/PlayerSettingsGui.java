@@ -42,7 +42,7 @@ import java.util.function.DoubleFunction;
 @MethodsReturnNonnullByDefault
 public class PlayerSettingsGui extends Screen {
 
-	private static final String LANG = "effortlessbuildingremastered.player_settings.";
+	private static final String LANG = "effortlessbuildingexpanded.player_settings.";
 	private static final int ROW_HEIGHT = 24;
 	private static final int TOP = 32;
 	private static final int BOTTOM = 36;
@@ -55,7 +55,7 @@ public class PlayerSettingsGui extends Screen {
 	private boolean changed;
 
 	public PlayerSettingsGui() {
-		super(Component.translatable("effortlessbuildingremastered.screen.player_settings"));
+		super(Component.translatable("effortlessbuildingexpanded.screen.player_settings"));
 	}
 
 	@Override
@@ -97,7 +97,7 @@ public class PlayerSettingsGui extends Screen {
 				.build());
 		if (serverSettings) {
 			// Only shown when the server says this player may edit its config (it checks again for every change)
-			addRenderableWidget(Button.builder(Component.translatable("effortlessbuildingremastered.screen.server_settings"), button -> minecraft.setScreen(new ServerSettingsGui(this)))
+			addRenderableWidget(Button.builder(Component.translatable("effortlessbuildingexpanded.screen.server_settings"), button -> minecraft.setScreen(new ServerSettingsGui(this)))
 					.bounds(buttonX + buttonWidth + 10, buttonY, buttonWidth, 20)
 					.build());
 		}

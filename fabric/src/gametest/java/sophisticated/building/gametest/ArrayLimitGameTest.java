@@ -27,7 +27,7 @@ import static sophisticated.building.gametest.GameTestSupport.*;
  */
 public class ArrayLimitGameTest implements FabricGameTest {
 
-    private static final String MODIFIERS_KEY = "effortlessbuildingremastered:buildModifiers";
+    private static final String MODIFIERS_KEY = "effortlessbuildingexpanded:buildModifiers";
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void arrayCopiesStopAtTheAxisLimit(GameTestHelper helper) {

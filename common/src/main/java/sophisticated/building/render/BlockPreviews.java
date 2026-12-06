@@ -150,7 +150,7 @@ public class BlockPreviews {
 				if (pos.getZ() > maxZ) maxZ = pos.getZ();
 			}
 			BlockPos dim = new BlockPos(maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1);
-			SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingremastered.message.selection_size", blockCount, dim.getX(), dim.getZ(), dim.getY()), true);
+			SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingexpanded.message.selection_size", blockCount, dim.getX(), dim.getZ(), dim.getY()), true);
 		}
 	}
 

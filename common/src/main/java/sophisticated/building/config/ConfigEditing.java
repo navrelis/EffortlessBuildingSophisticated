@@ -58,7 +58,7 @@ public final class ConfigEditing {
     /** Parses {@code text} as a new value of {@code config}; throws {@link Invalid} for anything out of type, range or size. */
     public static Object parse(ConfigValue<?> config, String text) throws Invalid {
         if (text == null || text.length() > MAX_VALUE_LENGTH) {
-            throw new Invalid("effortlessbuildingremastered.commands.config.too_long", MAX_VALUE_LENGTH);
+            throw new Invalid("effortlessbuildingexpanded.commands.config.too_long", MAX_VALUE_LENGTH);
         }
         String trimmed = text.trim();
         Object defaultValue = config.getDefault();
@@ -66,7 +66,7 @@ public final class ConfigEditing {
             String lower = trimmed.toLowerCase(Locale.ROOT);
             if (lower.equals("true")) return Boolean.TRUE;
             if (lower.equals("false")) return Boolean.FALSE;
-            throw new Invalid("effortlessbuildingremastered.commands.config.not_boolean", trimmed);
+            throw new Invalid("effortlessbuildingexpanded.commands.config.not_boolean", trimmed);
         }
         if (defaultValue instanceof Integer) {
             NumberConfigValue<?> number = (NumberConfigValue<?>) config;
@@ -74,10 +74,10 @@ public final class ConfigEditing {
             try {
                 parsed = Integer.parseInt(trimmed);
             } catch (NumberFormatException e) {
-                throw new Invalid("effortlessbuildingremastered.commands.config.not_integer", trimmed);
+                throw new Invalid("effortlessbuildingexpanded.commands.config.not_integer", trimmed);
             }
             if (parsed < number.getMin().intValue() || parsed > number.getMax().intValue()) {
-                throw new Invalid("effortlessbuildingremastered.commands.config.out_of_range", parsed, range(config));
+                throw new Invalid("effortlessbuildingexpanded.commands.config.out_of_range", parsed, range(config));
             }
             return parsed;
         }
@@ -87,13 +87,13 @@ public final class ConfigEditing {
             try {
                 parsed = Double.parseDouble(trimmed);
             } catch (NumberFormatException e) {
-                throw new Invalid("effortlessbuildingremastered.commands.config.not_number", trimmed);
+                throw new Invalid("effortlessbuildingexpanded.commands.config.not_number", trimmed);
             }
             if (Double.isNaN(parsed) || Double.isInfinite(parsed)) {
-                throw new Invalid("effortlessbuildingremastered.commands.config.not_number", trimmed);
+                throw new Invalid("effortlessbuildingexpanded.commands.config.not_number", trimmed);
             }
             if (parsed < number.getMin().doubleValue() || parsed > number.getMax().doubleValue()) {
-                throw new Invalid("effortlessbuildingremastered.commands.config.out_of_range", parsed, range(config));
+                throw new Invalid("effortlessbuildingexpanded.commands.config.out_of_range", parsed, range(config));
             }
             return parsed;
         }
@@ -104,14 +104,14 @@ public final class ConfigEditing {
                     String name = entry.trim();
                     if (name.isEmpty()) continue;
                     if (name.length() > MAX_LIST_ENTRY_LENGTH || entries.size() >= MAX_LIST_ENTRIES) {
-                        throw new Invalid("effortlessbuildingremastered.commands.config.list_too_big", MAX_LIST_ENTRIES, MAX_LIST_ENTRY_LENGTH);
+                        throw new Invalid("effortlessbuildingexpanded.commands.config.list_too_big", MAX_LIST_ENTRIES, MAX_LIST_ENTRY_LENGTH);
                     }
                     entries.add(name);
                 }
             }
             return List.copyOf(entries);
         }
-        throw new Invalid("effortlessbuildingremastered.commands.config.unsupported");
+        throw new Invalid("effortlessbuildingexpanded.commands.config.unsupported");
     }
 
     /** Sets the option to the parsed value; the type was checked by {@link #parse}. */

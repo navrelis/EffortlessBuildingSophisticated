@@ -83,22 +83,22 @@ class ConfigEditingTest {
         assertEquals(1, ConfigEditing.parse(config, "1"));
         assertEquals(1000, ConfigEditing.parse(config, "1000"));
         assertEquals(500, ConfigEditing.parse(config, " 500 "));
-        assertEquals("effortlessbuildingremastered.commands.config.out_of_range", reasonOf(config, "0"));
-        assertEquals("effortlessbuildingremastered.commands.config.out_of_range", reasonOf(config, "1001"));
-        assertEquals("effortlessbuildingremastered.commands.config.not_integer", reasonOf(config, "1.5"));
-        assertEquals("effortlessbuildingremastered.commands.config.not_integer", reasonOf(config, "99999999999"));
-        assertEquals("effortlessbuildingremastered.commands.config.not_integer", reasonOf(config, "abc"));
+        assertEquals("effortlessbuildingexpanded.commands.config.out_of_range", reasonOf(config, "0"));
+        assertEquals("effortlessbuildingexpanded.commands.config.out_of_range", reasonOf(config, "1001"));
+        assertEquals("effortlessbuildingexpanded.commands.config.not_integer", reasonOf(config, "1.5"));
+        assertEquals("effortlessbuildingexpanded.commands.config.not_integer", reasonOf(config, "99999999999"));
+        assertEquals("effortlessbuildingexpanded.commands.config.not_integer", reasonOf(config, "abc"));
     }
 
     @Test
     void doublesRejectNonFiniteAndOutOfRange() throws Exception {
         Number<Double> config = new Number<>(0.005, 0.0, 1.0);
         assertEquals(0.25, ConfigEditing.parse(config, "0.25"));
-        assertEquals("effortlessbuildingremastered.commands.config.out_of_range", reasonOf(config, "1.5"));
-        assertEquals("effortlessbuildingremastered.commands.config.out_of_range", reasonOf(config, "-0.1"));
-        assertEquals("effortlessbuildingremastered.commands.config.not_number", reasonOf(config, "NaN"));
-        assertEquals("effortlessbuildingremastered.commands.config.not_number", reasonOf(config, "Infinity"));
-        assertEquals("effortlessbuildingremastered.commands.config.not_number", reasonOf(config, "x"));
+        assertEquals("effortlessbuildingexpanded.commands.config.out_of_range", reasonOf(config, "1.5"));
+        assertEquals("effortlessbuildingexpanded.commands.config.out_of_range", reasonOf(config, "-0.1"));
+        assertEquals("effortlessbuildingexpanded.commands.config.not_number", reasonOf(config, "NaN"));
+        assertEquals("effortlessbuildingexpanded.commands.config.not_number", reasonOf(config, "Infinity"));
+        assertEquals("effortlessbuildingexpanded.commands.config.not_number", reasonOf(config, "x"));
     }
 
     @Test
@@ -113,8 +113,8 @@ class ConfigEditingTest {
     @Test
     void hugeTextsAreRefusedBeforeParsing() {
         Number<Integer> config = new Number<>(1, 0, 10);
-        assertEquals("effortlessbuildingremastered.commands.config.too_long", reasonOf(config, "1".repeat(ConfigEditing.MAX_VALUE_LENGTH + 1)));
-        assertEquals("effortlessbuildingremastered.commands.config.too_long", reasonOf(config, null));
+        assertEquals("effortlessbuildingexpanded.commands.config.too_long", reasonOf(config, "1".repeat(ConfigEditing.MAX_VALUE_LENGTH + 1)));
+        assertEquals("effortlessbuildingexpanded.commands.config.too_long", reasonOf(config, null));
     }
 
     @Test

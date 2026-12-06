@@ -274,7 +274,7 @@ public abstract class AbstractRandomizerBagItem extends Item {
 			// No available blocks - notify player
 			if (!player.level().isClientSide) {
 				player.displayClientMessage(
-					Component.translatable("effortlessbuildingremastered.message.randomizer_bag_missing_blocks").withStyle(ChatFormatting.RED),
+					Component.translatable("effortlessbuildingexpanded.message.randomizer_bag_missing_blocks").withStyle(ChatFormatting.RED),
 					true
 				);
 			}
@@ -401,16 +401,16 @@ public abstract class AbstractRandomizerBagItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
-		tooltip.add(Component.translatable("item.effortlessbuildingremastered.randomizer_bag.tooltip.templates"));
-		tooltip.add(Component.translatable("item.effortlessbuildingremastered.randomizer_bag.tooltip.consumed"));
+		tooltip.add(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.templates"));
+		tooltip.add(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.consumed"));
 		tooltip.add(Component.empty());
-		tooltip.add(Component.translatable("item.effortlessbuildingremastered.randomizer_bag.tooltip.place"));
-		tooltip.add(Component.translatable("item.effortlessbuildingremastered.randomizer_bag.tooltip.open"));
+		tooltip.add(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.place"));
+		tooltip.add(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.open"));
 		
 		// Add special tooltip for Omega bag
 		if (this instanceof OmegaRandomizerBagItem) {
 			tooltip.add(Component.empty());
-			tooltip.add(Component.translatable("item.effortlessbuildingremastered.randomizer_bag.tooltip.weights"));
+			tooltip.add(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.weights"));
 		}
 	}
 	

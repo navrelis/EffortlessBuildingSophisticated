@@ -9,7 +9,7 @@ import sophisticated.building.smoketest.server.ServerScenarios;
 
 /**
  * The server smoke scenarios as NeoForge game tests (runSmokeServer), in the empty template
- * data/effortlessbuildingremastered/structure/smoketest_empty.nbt.
+ * data/effortlessbuildingexpanded/structure/smoketest_empty.nbt.
  * Method names are the check names with the first '_' for '.'; each test has its own batch so they run one after
  * the other.
  */

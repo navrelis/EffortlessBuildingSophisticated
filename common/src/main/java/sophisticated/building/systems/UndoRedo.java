@@ -97,7 +97,7 @@ public class UndoRedo {
 
 	public boolean undo(Player player) {
 		if (!isAllowedToUndo(player)) {
-			SophisticatedBuilding.message(player, false, "effortlessbuildingremastered.message.not_allowed_to_undo");
+			SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.not_allowed_to_undo");
 			return false;
 		}
 
@@ -119,7 +119,7 @@ public class UndoRedo {
 
 	public boolean redo(Player player) {
 		if (!isAllowedToUndo(player)) {
-			SophisticatedBuilding.message(player, false, "effortlessbuildingremastered.message.not_allowed_to_undo");
+			SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.not_allowed_to_undo");
 			return false;
 		}
 

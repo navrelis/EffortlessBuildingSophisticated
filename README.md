@@ -1,6 +1,6 @@
-# Effortless Building Remastered - Minecraft 1.21.1
+# Effortless Building Expanded - Minecraft 1.21.1
 
-This branch (`mc/1.21.1`) holds Effortless Building Remastered for Minecraft 1.21.1 and 1.21 on Fabric, NeoForge and Forge.
+This branch (`mc/1.21.1`) holds Effortless Building Expanded for Minecraft 1.21.1 and 1.21 on Fabric, NeoForge and Forge.
 It is the reference layout for the other Minecraft versions: loader-neutral code lives once in `common/`, and every
 loader folder is a standalone Gradle build that compiles `common/` together with its own sources into one mod jar.
 
@@ -60,7 +60,7 @@ have no Sophisticated Backpacks and no `runClientExported`.
 ### Forge 1.21
 
 Forge 51, the only Forge for Minecraft 1.21, cannot load the Forge 1.21.1 jar, so `forge-1.21/` builds a second Forge
-jar (`effortlessbuildingremastered-forge-1.21-6.0.0.jar`, Minecraft `[1.21]`, Forge `[51.0.33,)`). It compiles `../forge/src`
+jar (`effortlessbuildingexpanded-forge-1.21-6.0.0.jar`, Minecraft `[1.21]`, Forge `[51.0.33,)`). It compiles `../forge/src`
 (main and smoketest), `../forge/src/main/templates` and `../common` as they are, except the files its own `src/` has
 under the same path: a `Sync` task copies `../forge/src/<set>/<kind>` without those into
 `build/generated/sharedForge`, so every shared file is compiled once and an override replaces its original (the
@@ -69,7 +69,7 @@ cache). The overrides, everything Forge 51 lacks:
 
 * `SophisticatedBuildingForge`: a no-argument mod constructor with `FMLJavaModLoadingContext.get()` and
   `ModLoadingContext.get().registerConfig` (constructor injection of `FMLJavaModLoadingContext` is Forge 52+).
-* `SophisticatedBuildingForgeClient` + `mixin/GuiMixin` (`effortlessbuildingremastered.forge.mixins.json`, `MixinConfigs`
+* `SophisticatedBuildingForgeClient` + `mixin/GuiMixin` (`effortlessbuildingexpanded.forge.mixins.json`, `MixinConfigs`
   manifest entry): Forge 51 has no way to add HUD layers (`AddGuiOverlayLayersEvent`/`ForgeLayeredDraw` are Forge 52+,
   its `RegisterGuiOverlaysEvent` is never posted, `RenderGuiEvent` only comes from the unused `ForgeGui`), so the
   material cost overlay and the build HUD are drawn after vanilla's whole HUD (on 1.21.1: the cost overlay above the
@@ -87,10 +87,10 @@ found". Forge runs on Mojang names since 1.20.6 (the Forge 51 universal jar refe
 
 The Player Settings screen (`gui/buildmode/PlayerSettingsGui`) edits the client config (`ClientConfig`: Visuals and
 Performance). It opens from the radial menu (button above Modifier Settings, action `OPEN_PLAYER_SETTINGS`) and with
-the key "Open Player Settings" (unbound by default, category Effortless Building Remastered; `ClientEvents.PLAYER_SETTINGS_KEY`).
+the key "Open Player Settings" (unbound by default, category Effortless Building Expanded; `ClientEvents.PLAYER_SETTINGS_KEY`).
 Switches are ON/OFF buttons, numbers are sliders over the config ranges (`gui/SliderValues`); changes apply at once,
 "Reset to Defaults" restores them, Done/Escape/the key write the loader's file through `IConfigHelper#save`
-(`config/effortlessbuildingremastered-client.json` on Fabric, `config/effortlessbuildingremastered-client.toml` on NeoForge and Forge).
+(`config/effortlessbuildingexpanded-client.json` on Fabric, `config/effortlessbuildingexpanded-client.toml` on NeoForge and Forge).
 The radial menu's Mini Block Preview toggle writes the same `showMiniBlockPreview` setting. The mini block previews are
 the small ghosts of the new block (`previewScale`) that `BlockPreviews.renderBlockPreviews` draws inside the outline;
 `maxMiniBlockPreviews` caps how many (0 = no limit).

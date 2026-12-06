@@ -9,7 +9,7 @@ import sophisticated.building.platform.services.IConfigHelper;
 import java.util.Locale;
 
 /**
- * Fabric config backend: one JSON file per type, {@code config/effortlessbuildingremastered-<type>.json}
+ * Fabric config backend: one JSON file per type, {@code config/effortlessbuildingexpanded-<type>.json}
  * (see {@link sophisticated.building.config.ModConfigs}).
  */
 public final class FabricConfigHelper implements IConfigHelper {

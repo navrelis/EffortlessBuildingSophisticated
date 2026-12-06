@@ -29,7 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Shared helpers for the Effortless Building Remastered game tests. */
+/** Shared helpers for the Effortless Building Expanded game tests. */
 public final class GameTestSupport {
 
     private static final java.util.Map<UUID, EmbeddedChannel> CHANNELS = new java.util.HashMap<>();
