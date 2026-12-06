@@ -6,9 +6,11 @@ side and a cheaper preview. All files of every Minecraft version and loader are 
 
 ## Changes
 
-- **New name.** Effortless Building Remastered is now **Effortless Building Expanded**. The mod id
-  `effortlessbuildingremastered`, the Java package and the config file names stay the same, so nothing needs to be
-  moved or renamed: your worlds, items, player data, configs and keybinds work as before.
+- **New name and mod id.** Effortless Building Remastered is now **Effortless Building Expanded**, and the mod id changed from
+  `effortlessbuildingremastered` to `effortlessbuildingexpanded`. Your worlds, items, player data and configs (also from
+  `sophisticatedbuilding`) are migrated automatically.
+- **For pack makers and addon authors:** update recipes, tags, loot tables, datapacks, quests, KubeJS scripts and commands from
+  `effortlessbuildingremastered:` (or `sophisticatedbuilding:`) to `effortlessbuildingexpanded:`.
 - **New build modes**, each with a live preview:
   - **Dome** - the upper half of an ellipsoid; filled, or a hollow shell open at the bottom.
   - **Torus** - a flat ring; filled or a hollow pipe.
@@ -35,7 +37,7 @@ Still in progress and not in the first files: a compact, secure build packet and
 ## Good to know
 
 - **Clients and servers must both run 7.0.0 (new network protocol).**
-- Jar names keep the mod id: `effortlessbuildingremastered-<loader>-<minecraft>-7.0.0.jar`.
+- Jar names: `effortlessbuildingexpanded-<loader>-<minecraft>-7.0.0.jar`.
 - Wiki: https://effortlessbuilding-expanded.pages.dev (the old address redirects).
 
 Full changelog: https://github.com/navrelis/EffortlessBuildingSophisticated/blob/main/CHANGELOG.md

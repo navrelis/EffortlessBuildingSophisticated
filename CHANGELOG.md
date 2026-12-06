@@ -12,8 +12,9 @@ release while it was built; it was never published, so everything since 4.2.1 is
 
 **Clients and servers must both run 7.0.0 (new network protocol).**
 
-Effortless Building Remastered is now **Effortless Building Expanded**. The mod id `effortlessbuildingremastered`, the
-Java package and the config file names do not change, so worlds, player data and configs work as before. Every jar of
+Effortless Building Remastered is now **Effortless Building Expanded**. The mod id changes from `effortlessbuildingremastered` to
+`effortlessbuildingexpanded` (jars and config files are named after it); worlds, items, player data and configs of
+6.x and of 5.2.0 and older (`sophisticatedbuilding`) are migrated automatically. Every jar of
 every Minecraft version and loader is now 7.0.0. Install it on the client and the server.
 
 ### New
@@ -22,6 +23,9 @@ every Minecraft version and loader is now 7.0.0. Install it on the client and th
   for hollow cylinders.
 
 ### Changes
+
+* **For pack makers.** Addons, datapacks, recipes, tags, loot tables, quests and KubeJS scripts that use
+  `effortlessbuildingremastered:` (or `sophisticatedbuilding:`) must be updated to `effortlessbuildingexpanded:`.
 
 * **Terrain Mound rewritten.** Smooth, natural hills; Hollow is a closed skin; never above the clicked height; the
   direction of Slope and Wall comes from the clicks, not from the camera.

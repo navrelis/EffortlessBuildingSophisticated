@@ -1,6 +1,6 @@
 # Supported versions and compatibility
 
-One jar per Minecraft version and loader; the file name says both: `effortlessbuildingremastered-<loader>-<minecraft>-<version>.jar`, where the version is 6.0.0 for every jar of every Minecraft version and loader. Install it on the client **and** the server; since 5.1.0 they need the same version. Up to 5.2.0 the mod was called Sophisticated Building, with mod id `sophisticatedbuilding` and jars named `sophisticatedbuilding-<loader>-<minecraft>-<version>.jar`; remove the old jar when you install 6.0.0. Worlds, player data and configs of older versions are migrated automatically (see [Configuration](Configuration)).
+One jar per Minecraft version and loader; the file name says both: `effortlessbuildingexpanded-<loader>-<minecraft>-<version>.jar`, where the version is 7.0.0 for every jar of every Minecraft version and loader. Install it on the client **and** the server; since 5.1.0 they need the same version. Up to 5.2.0 the mod was called Sophisticated Building, with mod id `sophisticatedbuilding` and jars named `sophisticatedbuilding-<loader>-<minecraft>-<version>.jar`; remove the old jar when you install 7.0.0 (the 6.x jars are named `effortlessbuildingremastered-...`). Worlds, player data and configs of older versions are migrated automatically (see [Configuration](Configuration)).
 
 | Minecraft | Fabric | NeoForge | Forge | Backpacks integration | Java |
 |---|---|---|---|---|---|

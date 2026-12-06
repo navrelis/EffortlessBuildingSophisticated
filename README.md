@@ -2,7 +2,7 @@
 
 **A building QoL mod that makes building faster and easier: 20 build modes, mirror, array and radial copies, undo/redo, survival mass breaking and an optional [Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks) integration** (a Building Upgrade item feeds a build straight from a backpack).
 
-Based on *Effortless Building* by Requios, who created the original mod and its build modes and modifiers; maintained by Navrelis. Formerly Effortless Building Remastered (6.0.0 to 6.0.x) and Sophisticated Building (mod id `sophisticatedbuilding` up to 5.2.0). The mod id `effortlessbuildingremastered`, the Java package and the config file names stay; old worlds, player data and configs are migrated automatically. License LGPL-3.0-only (see `LICENSE.txt`).
+Based on *Effortless Building* by Requios, who created the original mod and its build modes and modifiers; maintained by Navrelis. Formerly Effortless Building Remastered (6.0.0 to 6.0.x) and Sophisticated Building (mod id `sophisticatedbuilding` up to 5.2.0). The mod id is now `effortlessbuildingexpanded`; old worlds, items, player data and configs (from `effortlessbuildingremastered` and `sophisticatedbuilding`) are migrated automatically. Pack makers and addon authors: update recipes, tags, datapacks and scripts that use the old ids. License LGPL-3.0-only (see `LICENSE.txt`).
 
 Public repository: <https://github.com/navrelis/EffortlessBuildingSophisticated>.
 
@@ -53,8 +53,8 @@ smoke-tests every version branch and loader.
 ## Support matrix
 
 One row per jar. Each branch builds its jars from its loader folders and keeps them in `<folder>/release/`. Jar names
-are `effortlessbuildingremastered-<loader>-<minecraft>-<mod version>.jar` (for example 6.0.0; up to 5.2.0
-`sophisticatedbuilding-...`). The Minecraft range, the minimum loader version and the
+are `effortlessbuildingexpanded-<loader>-<minecraft>-<mod version>.jar` (for example 7.0.0; 6.x
+`effortlessbuildingremastered-...`, up to 5.2.0 `sophisticatedbuilding-...`). The Minecraft range, the minimum loader version and the
 optional Sophisticated Backpacks (SB) range are the ones declared in the jar's metadata (`fabric.mod.json`,
 `META-INF/mods.toml` or `META-INF/neoforge.mods.toml`). Every declared version was run with the in-game smoke harness
 (see `docs/TESTING.md` and the branch's `TESTING.md`).
