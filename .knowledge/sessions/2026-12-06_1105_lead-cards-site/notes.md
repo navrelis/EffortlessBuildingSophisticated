@@ -6,3 +6,5 @@
 - CF project slug is `effortlessbuilding-remastered`; docs/RELEASING.md still has the old one.
 - CF editor: check the mode combobox first (WYSIWYG stores markdown as plain text); switch to Markdown, then setContent on the visible tiptap editor, Save, hard reload to verify. Spoiler = `<div class="spoiler">` with blank lines around the markdown.
 - cf-text (Sonnet) wrote the description (cards + 14 spoilers), merged 9a235e02; saved on CF. Public page was still serving the earlier raw-text save from cache at the time of writing.
+- Public CF page kept showing the raw-text save through two more saves (cache). Final saved state: WYSIWYG (HTML converted by the editor from the markdown: 16 images, 14 spoilers, 22 tables). Recheck the public page.
+- Site redeployed with the new CF slug (3a1dcd6f).
