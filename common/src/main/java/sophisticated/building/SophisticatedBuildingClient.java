@@ -10,6 +10,11 @@ import sophisticated.building.systems.ItemUsageTracker;
 
 public class SophisticatedBuildingClient {
 
+    //Typed as Player so shared classes calling it (build modes, modifiers) never make a dedicated server load LocalPlayer
+    public static net.minecraft.world.entity.player.Player clientPlayer() {
+        return net.minecraft.client.Minecraft.getInstance().player;
+    }
+
     public static final BuilderChain BUILDER_CHAIN = new BuilderChain();
     public static final BuildModes BUILD_MODES = new BuildModes();
     public static final BuildModifiers BUILD_MODIFIERS = new BuildModifiers();
