@@ -1,6 +1,6 @@
 # FAQ and troubleshooting
 
-**Blocks are not taken from my backpack.** Check that the backpack has a Building Upgrade, that it is **Enabled** in its tab, that the blocks in the backpack are exactly the same item with the same data as the ones you build with, and that Sophisticated Backpacks exists for your loader and version ([Sophisticated Backpacks integration](Sophisticated-Backpacks)). Remember the tier limit: a Tier 1 upgrade supplies at most 32 blocks per build.
+**Blocks are not taken from my backpack.** Check that the backpack has a Building Upgrade, that it is enabled (Sophisticated Backpacks' own switch for upgrades; the Building Upgrade has no settings tab of its own), that the blocks in the backpack are exactly the same item with the same data as the ones you build with, and that Sophisticated Backpacks exists for your loader and version ([Sophisticated Backpacks integration](Sophisticated-Backpacks)). Remember the tier limit: a Tier 1 upgrade supplies at most 32 blocks per build.
 
 **The preview does not show.** Make sure you are in a build mode (not Disable) and hold a block or a Randomizer Bag. Check *Block Previews* in the Player Settings. Big builds show only the outline above *Max Block Previews*, and nothing beyond *Preview Distance*. In Survival at power level 0 you have vanilla reach, so aim at a nearby block.
 
@@ -12,7 +12,7 @@
 
 **My reach upgrades seemed gone after I died.** They are permanent and were never lost; before 5.1.0 the game only showed the old limits until you relogged. Update to 5.1.0 on the client and the server.
 
-**I cannot replace blocks in Survival.** Survival replace is off by default. Ask the server owner to set `SurvivalReplace.enabled = true`.
+**I cannot replace blocks in Survival.** Survival replace is on by default, but the Hardcore balance preset and some servers turn it off. Ask the server owner to set `SurvivalReplace.enabled = true`.
 
 **Undo did not give my stone back, I got cobblestone.** In Survival, undo mines the blocks like normal mining, so you get their normal drops.
 

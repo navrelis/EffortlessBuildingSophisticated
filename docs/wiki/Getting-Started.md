@@ -14,14 +14,14 @@ To get back to plain vanilla placing and mining, choose **Disable** in the radia
 
 Hold **Left Alt** (key *Radial Menu*) to open it; it stays open while you hold the key and does not pause the game. Point at an entry and click it or release the key. A soft click confirms the choice, and the new mode's name appears above the hotbar.
 
-- **The ring:** the 20 build modes, grouped by colour (basic, diagonal, circular, roof, terrain). Pointing at a mode shows its name and, where it has one, a description.
+- **The ring:** the 20 build modes, grouped by colour (basic, diagonal, circular, roof, terrain). Pointing at a mode shows its name (by default in the middle of the wheel, with a large icon and its category) and, where it has one, a description. Since 7.1.0 the wheel looks different by default (the *Modern* theme); theme, background, button shape, icons, name position and highlight are settings, see [The build mode wheel](Player-Settings-and-HUD#the-build-mode-wheel).
 - **Left side, top:** *Open Player Settings*.
 - **Left side, middle row:** *Redo*, *Undo*, *Open Modifier Settings*, *Mini Block Preview* (on/off) and, when you may replace blocks, *Protect Tile Entities* (on/off).
 - **Left side, bottom row** (only when you may replace blocks): *Replace Only Air*, *Replace Blocks And Air*, *Replace Only Blocks*, *Filter By Offhand*.
 - **Right side:** the options of the current build mode, one labelled row per option; the active choice is highlighted.
 - **Bottom right:** your **Power Level** (or *Creative*). Point at it to see your current limits and those of the next level.
 
-You "may replace blocks" in Creative, and in Survival only when the server has enabled survival replace (off by default). Opening the menu does not cancel a build you have started; choosing a different mode does.
+You "may replace blocks" in Creative, and in Survival only when the server has enabled survival replace (on by default; the Hardcore preset turns it off). Opening the menu does not cancel a build you have started; choosing a different mode does.
 
 ### Placing
 

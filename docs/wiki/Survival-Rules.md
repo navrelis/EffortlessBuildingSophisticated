@@ -42,7 +42,7 @@ Off by default (`SurvivalReplace.enabled`). When on, the replace modes and Quick
 - **Server load:** one operation breaks at most 32 blocks per tick and the whole server at most 256 per tick (`BreakPacing.maxBlocksPerTickPerJob`, `maxBlocksPerTickServer`); running operations share that in turn.
 - **Feedback:** if an operation is refused, a message above the hotbar tells you why (too hungry); if it stops early, a message tells you how many of the blocks were broken.
 - **Balance presets:** the server config has a `Preset` (*Casual*, *Balanced* (default), *Hardcore* or *Custom*) that sets durability, hunger, minimum food, the break speed and the power level limits in one go; see [Configuration](Configuration).
-- **Settings:** all numbers are in the server config, sections `BalancedBreaking2` and `BreakPacing` ([Configuration](Configuration); the 5.1 section `BalancedBreaking` is no longer read). Client and server both need 7.0.0 for this behaviour.
+- **Settings:** all numbers are in the server config, sections `BalancedBreaking2` and `BreakPacing` ([Configuration](Configuration); the 5.1 section `BalancedBreaking` is no longer read). Client and server need the same mod version for this behaviour.
 
 ### Undo and redo
 

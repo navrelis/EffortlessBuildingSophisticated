@@ -7,7 +7,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..'))
 WIKI = os.path.join(REPO, 'docs', 'wiki')
 CF = os.path.join(REPO, 'release', 'curseforge-design')
-SHOTS = os.path.join(REPO, 'release', 'curseforge-images-6.0.0')
+# screenshot folders, later ones win by file name: drop new in-game shots into release/curseforge-images-7.1.0/ (same name replaces, a new name is used as ![alt](shots/<name>.png))
+SHOTS = [os.path.join(REPO, 'release', 'curseforge-images-6.0.0'), os.path.join(REPO, 'release', 'curseforge-images-7.1.0')]
 ITEMS = os.path.join(REPO, 'docs', 'art-final', 'item')
 LOGO = os.path.join(REPO, 'docs', 'art-final', 'logo', 'icon_64.png')
 TITLE = os.path.join(REPO, 'release', 'curseforge-header', 'title.png')
@@ -31,7 +32,7 @@ ART = {
     'Survival-Rules': (('r', 'block_plank'), ('r', 'block_brick')), 'Items-and-Recipes': (('i', 'omegarandomizerbag'), ('i', 'building_upgrade_omega')),
     'Sophisticated-Backpacks': (('i', 'building_upgrade_1'), ('i', 'building_upgrade_omega')), 'Player-Settings-and-HUD': (('r', 'block_ghost'), ('r', 'block_gold')),
     'Configuration': (('r', 'block_stone'), ('r', 'block_brick')), 'Controls-and-Commands': (('r', 'mode_single'), ('r', 'block_gold')),
-    'Supported-Versions': (('r', 'block_grass'), ('r', 'block_stone')), 'FAQ': (('r', 'block_ghost'), ('r', 'block_gold')),
+    'Supported-Versions': (('r', 'block_grass'), ('r', 'block_stone')), 'Whats-New-in-7.1.0': (('r', 'mode_spiral_staircase'), ('r', 'mode_torus')), 'FAQ': (('r', 'block_ghost'), ('r', 'block_gold')),
 }
 # strips of renders / textures at the top of a section: (page, section title) -> [(kind, file, label)]
 def _r(*names): return [('r', n, n.split('_', 1)[1].replace('_', ' ').title()) for n in names]
@@ -62,7 +63,7 @@ TILES = {  # page -> (kind, file, short line)
     'Survival-Rules': ('r', 'block_brick', 'Costs, mass breaking, undo'), 'Items-and-Recipes': ('i', 'omegarandomizerbag', 'Bags, upgrades, compressed blocks'),
     'Sophisticated-Backpacks': ('i', 'building_upgrade_omega', 'Building Upgrade and Tool Swapper'), 'Player-Settings-and-HUD': ('r', 'block_ghost', 'Player Settings screen and HUD'),
     'Configuration': ('r', 'block_stone', 'Server, common and client config'), 'Controls-and-Commands': ('r', 'mode_single', 'Keys and commands'),
-    'Supported-Versions': ('r', 'block_grass', 'Minecraft 1.16.3 to 26.3'), 'FAQ': ('r', 'block_gold', 'Answers and bug reports'),
+    'Supported-Versions': ('r', 'block_grass', 'Minecraft 1.16.3 to 26.3'), 'Whats-New-in-7.1.0': ('r', 'mode_spiral_staircase', 'Changes since 7.0.0'), 'FAQ': ('r', 'block_gold', 'Answers and bug reports'),
 }
 
 
@@ -91,8 +92,8 @@ class Ctx:
         return self.page_url(key, anchor) if name else '#' + anchor
 
     def image(self, url, alt):
-        m = re.search(r'/(\d\d-[a-z0-9-]+)-png\.png$', url)
-        if not m or not os.path.exists(os.path.join(SHOTS, m.group(1) + '.png')):
+        m = re.search(r'/(\d\d-[a-z0-9-]+)-png\.png$', url) or re.fullmatch(r'shots/(\d\d-[a-z0-9-]+)\.png', url)
+        if not m or not any(os.path.exists(os.path.join(d, m.group(1) + '.png')) for d in SHOTS):
             die(f'{self.page}.md uses an image without a local copy: {url}')
         return self.prefix + f'assets/shots/{m.group(1)}.png'
 
@@ -284,7 +285,7 @@ def render_page(pages, order, name, nav_html_for):
                f'<h1><img src="{prefix}assets/title.png" alt="Effortless Building Expanded" width="832" height="186"></h1></div>'
                f'<div class="stage px" data-r="5"><div><img class="r" src="{prefix}assets/renders/hero.png" alt="Isometric blocks: a stone-brick build, a gold block marking a clicked point and a cyan preview copy"></div></div>'
                '<p class="tagline">Click two or three points. A whole line, wall, sphere or hill is placed at once.</p>'
-               '<ul class="chips"><li class="chip gold">Version 7.0.0</li><li class="chip lime">Minecraft 1.16.3 to 26.3</li><li class="chip">Fabric</li><li class="chip">NeoForge</li><li class="chip">Forge</li><li class="chip glass">Fair in Survival</li></ul>'
+               '<ul class="chips"><li class="chip gold">Version 7.1.0</li><li class="chip lime">Minecraft 1.16.3 to 26.3</li><li class="chip">Fabric</li><li class="chip">NeoForge</li><li class="chip">Forge</li><li class="chip glass">Fair in Survival</li></ul>'
                '</section>')
         page_title = SITE + ' - Wiki'
     else:
@@ -317,9 +318,10 @@ def copy_assets():
     shutil.copytree(os.path.join(CF, 'src', 'fonts'), os.path.join(A, 'fonts'))
     shutil.copytree(ITEMS, os.path.join(A, 'items'))
     os.makedirs(os.path.join(A, 'shots'))
-    for f in os.listdir(SHOTS):
-        if f.endswith('.png'):
-            shutil.copy(os.path.join(SHOTS, f), os.path.join(A, 'shots', f))
+    for d in SHOTS:
+        for f in os.listdir(d) if os.path.isdir(d) else ():
+            if f.endswith('.png'):
+                shutil.copy(os.path.join(d, f), os.path.join(A, 'shots', f))
     shutil.copy(TITLE, os.path.join(A, 'title.png'))
     shutil.copy(LOGO, os.path.join(A, 'logo.png'))
     shutil.copy(os.path.join(HERE, 'src', 'style.css'), os.path.join(A, 'style.css'))
