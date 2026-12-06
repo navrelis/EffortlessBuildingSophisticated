@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * {@code /ebr config list|get <key>|set <key> <value>|reset <key>}: the server config at runtime. Visible to everyone who
+ * {@code /ebe config list|get <key>|set <key> <value>|reset <key>}: the server config at runtime. Visible to everyone who
  * may change something (the {@code configPermissionLevel} option); every change is checked again in {@link ServerConfigEditor}.
  */
 public final class ConfigCommand {
@@ -25,7 +25,7 @@ public final class ConfigCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("ebr")
+        dispatcher.register(Commands.literal("ebe")
                 .then(Commands.literal("config")
                         .requires(source -> ServerConfigEditor.canEdit(ServerConfigEditor.levelCheck(source.permissions())))
                         .then(Commands.literal("list").executes(context -> list(context.getSource())))

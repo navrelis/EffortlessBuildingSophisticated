@@ -20,7 +20,7 @@ import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.permissions.PermissionSet;
 
 /**
- * Edits the server's config at runtime for the {@code /ebr config} command and the Server Settings screen: both go through
+ * Edits the server's config at runtime for the {@code /ebe config} command and the Server Settings screen: both go through
  * {@link #set} / {@link #reset}, which check the permission, parse and range check the value, apply it, save the loader's
  * config file and tell the clients. The editable options are all of the common and server config.
  */
