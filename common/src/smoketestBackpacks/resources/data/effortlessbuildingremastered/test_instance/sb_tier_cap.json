@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:function",
-  "function": "effortlessbuildingremastered_smoketest:sb_tier_cap",
-  "environment": "effortlessbuildingremastered:smoke_5",
-  "structure": "effortlessbuildingremastered:smoketest_empty",
-  "max_ticks": 400,
-  "required": true
-}
