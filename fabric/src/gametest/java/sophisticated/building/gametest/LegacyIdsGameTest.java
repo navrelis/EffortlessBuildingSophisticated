@@ -8,6 +8,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -55,12 +56,12 @@ public class LegacyIdsGameTest {
     //Registry lookups by the old name find the renamed item, every one of them
     @GameTest
     public void oldItemIdsResolveToTheNewItems(GameTestHelper helper) {
-        for (Supplier<? extends Item> supplier : ITEMS) {
+        for (String old : LegacyIds.OLD_MODIDS) for (Supplier<? extends Item> supplier : ITEMS) {
             Item item = supplier.get();
             String path = BuiltInRegistries.ITEM.getKey(item).getPath();
-            expectEquals(helper, "item of the old id " + path, item, BuiltInRegistries.ITEM.getValue(LegacyIds.oldId(path)));
-            expectEquals(helper, "holder of the old id " + path, item, BuiltInRegistries.ITEM.get(LegacyIds.oldId(path)).orElseThrow().value());
-            helper.assertTrue(BuiltInRegistries.ITEM.containsKey(LegacyIds.oldId(path)), "the old id " + path + " is unknown");
+            expectEquals(helper, "item of the old id " + old + ":" + path, item, BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(old, path)));
+            expectEquals(helper, "holder of the old id " + old + ":" + path, item, BuiltInRegistries.ITEM.get(Identifier.fromNamespaceAndPath(old, path)).orElseThrow().value());
+            expectTrue(helper, BuiltInRegistries.ITEM.containsKey(Identifier.fromNamespaceAndPath(old, path)), "the old id " + old + ":" + path + " is unknown");
         }
         helper.succeed();
     }
@@ -68,57 +69,68 @@ public class LegacyIdsGameTest {
     //A chest saved by 5.2.0 keeps its content
     @GameTest
     public void chestWithOldItemIdsKeepsItsItems(GameTestHelper helper) {
+        for (String old : LegacyIds.OLD_MODIDS) {
+            chestWithOldItemIds(helper, old);
+        }
+        helper.succeed();
+    }
+
+    private static void chestWithOldItemIds(GameTestHelper helper, String old) {
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, Blocks.CHEST);
         ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(pos, ChestBlockEntity.class);
         ListTag items = new ListTag();
-        items.add(oldStack(0, "randomizer_bag", 1));
-        items.add(oldStack(1, "reach_upgrade2", 1));
-        items.add(oldStack(2, "compressed_sand", 16));
+        items.add(oldStack(old, 0, "randomizer_bag", 1));
+        items.add(oldStack(old, 1, "reach_upgrade2", 1));
+        items.add(oldStack(old, 2, "compressed_sand", 16));
         CompoundTag saved = new CompoundTag();
         saved.put("Items", items);
 
         chest.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved));
 
-        expectEquals(helper, "slot 0", SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get(), chest.getItem(0).getItem());
-        expectEquals(helper, "slot 1", SophisticatedBuilding.REACH_UPGRADE_2_ITEM.get(), chest.getItem(1).getItem());
-        expectEquals(helper, "slot 2", SophisticatedBuilding.COMPRESSED_SAND.get(), chest.getItem(2).getItem());
-        expectEquals(helper, "slot 2 count", 16, chest.getItem(2).getCount());
-        helper.succeed();
+        expectEquals(helper, old + " slot 0", SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get(), chest.getItem(0).getItem());
+        expectEquals(helper, old + " slot 1", SophisticatedBuilding.REACH_UPGRADE_2_ITEM.get(), chest.getItem(1).getItem());
+        expectEquals(helper, old + " slot 2", SophisticatedBuilding.COMPRESSED_SAND.get(), chest.getItem(2).getItem());
+        expectEquals(helper, old + " slot 2 count", 16, chest.getItem(2).getCount());
     }
 
     //A player file written by 5.2.0: mod data under the old player tag key, persistent data with old keys
     @GameTest
     public void playerSavedByTheOldVersionMigratesAtLogin(GameTestHelper helper) {
-        UUID uuid = UUID.randomUUID();
-        GameProfile profile = new GameProfile(uuid, "sb-legacy");
+        for (String old : LegacyIds.OLD_MODIDS) {
+            playerSavedByOldVersion(helper, old);
+        }
+        helper.succeed();
+    }
+
+    private static void playerSavedByOldVersion(GameTestHelper helper, String old) {
+        GameProfile profile = new GameProfile(UUID.randomUUID(), "sb-legacy");
         ServerPlayer template = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), profile, ClientInformation.createDefault());
         CompoundTag saved = save(template);
         PowerLevel powerLevel = new PowerLevel();
         powerLevel.setPowerLevel(2);
         CompoundTag data = new CompoundTag();
-        data.putLongArray(LegacyIds.OLD_MODID + ":balanceCooldown", new long[]{1, 2});
+        data.putLongArray(old + ":balanceCooldown", new long[]{1, 2});
         CompoundTag modTag = new CompoundTag();
         modTag.put("power_level", powerLevel.serializeNBT(helper.getLevel().registryAccess()));
         modTag.put("data", data);
-        saved.put(LegacyIds.OLD_MODID, modTag);
-        writePlayerFile(helper, uuid, saved);
+        saved.put(old, modTag);
+        writePlayerFile(helper, profile.id(), saved);
 
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL, profile);
         try {
             expectEquals(helper, "power level", 2, AttachmentHandler.getPowerLevel(player));
             CompoundTag persistent = Services.PLATFORM.getPersistentData(player);
-            expectEquals(helper, "balance cooldown under the new key", "[1, 2]", Arrays.toString(persistent.getLongArray(BalancedBreaking.DATA_KEY).orElse(new long[0])));
-            helper.assertFalse(persistent.contains(LegacyIds.OLD_MODID + ":balanceCooldown"), "the old balance cooldown key is still there");
+            //The cooldown of 5.x/6.x is gone after the login (progressive breaking has none), under every key
+            expectFalse(helper, persistent.contains(BalancedBreaking.LEGACY_DATA_KEY), "the old balance cooldown is still there");
+            expectFalse(helper, persistent.contains(old + ":balanceCooldown"), "the old balance cooldown key is still there");
 
             CompoundTag resaved = save(player);
-            helper.assertTrue(resaved.contains(FabricPlayerData.TAG), "the player is not saved under the new key");
-            helper.assertFalse(resaved.contains(LegacyIds.OLD_MODID), "the player is still saved under the old key");
+            expectTrue(helper, resaved.contains(FabricPlayerData.TAG), "the player is not saved under the new key");
+            expectFalse(helper, resaved.contains(old), "the player is still saved under the old key");
         } finally {
-            Services.PLATFORM.getPersistentData(player).remove(BalancedBreaking.DATA_KEY);
             removePlayer(player);
         }
-        helper.succeed();
     }
 
     // Minecraft 1.21.6+ saves entities through ValueOutput (the player data file holds the resulting tag)
@@ -128,10 +140,10 @@ public class LegacyIdsGameTest {
         return output.buildResult();
     }
 
-    private static CompoundTag oldStack(int slot, String path, int count) {
+    private static CompoundTag oldStack(String old, int slot, String path, int count) {
         CompoundTag stack = new CompoundTag();
         stack.putByte("Slot", (byte) slot);
-        stack.putString("id", LegacyIds.OLD_MODID + ":" + path);
+        stack.putString("id", old + ":" + path);
         stack.putInt("count", count);
         return stack;
     }

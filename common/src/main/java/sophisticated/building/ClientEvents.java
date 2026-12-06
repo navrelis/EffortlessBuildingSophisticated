@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import sophisticated.building.utilities.ServerSettingsState;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.buildmode.BuildModeEnum;
 import sophisticated.building.buildmode.ModeOptions;
@@ -15,6 +16,7 @@ import sophisticated.building.client.ClientBackpackItemCache;
 import sophisticated.building.client.ClientBackpackToolCache;
 import sophisticated.building.client.ClientBalanceState;
 import sophisticated.building.client.ClientBreakCountdown;
+import sophisticated.building.client.ClientBreakProgress;
 import sophisticated.building.client.ClientBuildingUpgradeState;
 import sophisticated.building.gui.buildmode.PlayerSettingsGui;
 import sophisticated.building.gui.buildmode.RadialMenu;
@@ -63,6 +65,7 @@ public class ClientEvents {
         SophisticatedBuildingClient.BLOCK_PREVIEWS.onTick();
 
         ClientBreakCountdown.tick();
+        ClientBreakProgress.tick();
     }
 
     public static void onClientTickPost() {
@@ -130,7 +133,7 @@ public class ClientEvents {
                     Minecraft.getInstance().setScreen(RadialMenu.instance);
                 }
             } else {
-                SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingremastered.message.build_modes_disabled"));
+                SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingexpanded.message.build_modes_disabled"));
             }
         }
 
@@ -172,7 +175,7 @@ public class ClientEvents {
 
         //Disabled if max reach is 0, might be set in the config that way.
         if (AttachmentHandler.isDisabled(player)) {
-            SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingremastered.message.build_modifiers_disabled"));
+            SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingexpanded.message.build_modifiers_disabled"));
         } else {
             mc.setScreen(new ModifiersScreen());
         }
@@ -201,10 +204,12 @@ public class ClientEvents {
 
     public static void onLoggingOut() {
         CommonConfig.SERVER_VALUES.clear();
+        ServerSettingsState.clear();
         ClientBackpackItemCache.clear();
         ClientBuildingUpgradeState.clear();
         ClientBackpackToolCache.clear();
         ClientBreakCountdown.clear();
+        ClientBreakProgress.clear();
         ClientBalanceState.clear();
     }
 

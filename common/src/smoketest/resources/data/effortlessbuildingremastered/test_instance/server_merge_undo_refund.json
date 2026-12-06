@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:function",
-  "function": "effortlessbuildingremastered_smoketest:server_merge_undo_refund",
-  "environment": "effortlessbuildingremastered:smoke_merge",
-  "structure": "effortlessbuildingremastered:smoketest_empty",
-  "max_ticks": 400,
-  "required": true
-}

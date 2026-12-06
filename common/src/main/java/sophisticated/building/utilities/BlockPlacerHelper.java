@@ -67,8 +67,9 @@ public class BlockPlacerHelper {
         if (brokeBlock) {
             if (selectedSlot != null) {
                 //mineBlock took the first use (if the tool did not break); the rest like vanilla mining damage
-                if (usesNeeded > 1 && !tool.isEmpty() && tool.isDamageableItem()) {
-                    tool.hurtAndBreak(usesNeeded - 1, player, EquipmentSlot.MAINHAND);
+                int charged = BalancedBreaking.usesToCharge(player, balanced);
+                if (charged > 1 && !tool.isEmpty() && tool.isDamageableItem()) {
+                    tool.hurtAndBreak(charged - 1, player, EquipmentSlot.MAINHAND);
                 }
                 selectedSlot.set(tool);
             }

@@ -15,7 +15,7 @@ class DiagonalWallFillTest {
 	@Test
 	void filledWallCopiesTheWholeLineAtEveryHeight() {
 		// 5-block line (x: 0..4), height from y=0 (first click) to y=3 (third click) -> 4 levels
-		List<BlockPos> blocks = DiagonalWall.getDiagonalWallBlocks(null, 0, 0, 0, 4, 0, 0, 0, 3, 0, false);
+		List<BlockPos> blocks = DiagonalWall.getDiagonalWallBlocks(0, 0, 0, 4, 0, 0, 0, 3, 0, false);
 		Set<BlockPos> unique = Set.copyOf(blocks);
 
 		List<BlockPos> line = DiagonalLine.getDiagonalLineBlocks(0, 0, 0, 4, 0, 0, 1, 1);
@@ -32,7 +32,7 @@ class DiagonalWallFillTest {
 	@Test
 	void hollowWallOnFiveBlockLineWithHeightFourContainsOnlyTheTwoRowsAndTwoEndColumns() {
 		// Line from (0,0,0) to (4,0,0): 5 blocks. Third click y=3 -> lowest=0, highest=3.
-		List<BlockPos> blocks = DiagonalWall.getDiagonalWallBlocks(null, 0, 0, 0, 4, 0, 0, 0, 3, 0, true);
+		List<BlockPos> blocks = DiagonalWall.getDiagonalWallBlocks(0, 0, 0, 4, 0, 0, 0, 3, 0, true);
 		Set<BlockPos> unique = Set.copyOf(blocks);
 
 		Set<BlockPos> expected = Set.of(
@@ -51,7 +51,7 @@ class DiagonalWallFillTest {
 
 	@Test
 	void hollowWallWithEqualHeightsReducesToThePlainLine() {
-		List<BlockPos> blocks = DiagonalWall.getDiagonalWallBlocks(null, 0, 0, 0, 4, 0, 0, 0, 0, 0, true);
+		List<BlockPos> blocks = DiagonalWall.getDiagonalWallBlocks(0, 0, 0, 4, 0, 0, 0, 0, 0, true);
 		List<BlockPos> line = DiagonalLine.getDiagonalLineBlocks(0, 0, 0, 4, 0, 0, 1, 1);
 
 		assertEquals(Set.copyOf(line), Set.copyOf(blocks));

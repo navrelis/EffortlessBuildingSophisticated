@@ -2,6 +2,7 @@ package sophisticated.building.create.catnip.render;
 
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.DepthTestFunction;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -47,6 +48,35 @@ public final class OutlineRenderTypes {
 			.sortOnUpload()
 			.bufferSize(256)
 			.createRenderSetup()));
+
+	//Translucent, no depth test and no depth write: draws through terrain (break preview, occluded part)
+	private static final Function<Boolean, RenderPipeline> XRAY_PIPELINE = Util.memoize(cull ->
+		RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+			.withLocation(Identifier.fromNamespaceAndPath(SophisticatedBuilding.MODID, "pipeline/outline_xray" + (cull ? "_cull" : "")))
+			.withShaderDefine("ALPHA_CUTOUT", 0.1F)
+			.withSampler("Sampler1")
+			.withBlend(BlendFunction.TRANSLUCENT)
+			.withCull(cull)
+			.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+			.withDepthWrite(false)
+			.build());
+
+	private static final BiFunction<Identifier, Boolean, RenderType> OUTLINE_XRAY = Util.memoize((texture, cull) ->
+		RenderType.create(createLayerName("outline_xray" + (cull ? "_faces" : "")), RenderSetup.builder(XRAY_PIPELINE.apply(cull))
+			.withTexture("Sampler0", texture)
+			.useLightmap()
+			.useOverlay()
+			.sortOnUpload()
+			.bufferSize(256)
+			.createRenderSetup()));
+
+	public static RenderType outlineXray() {
+		return OUTLINE_XRAY.apply(AllSpecialTextures.BLANK.getLocation(), false);
+	}
+
+	public static RenderType outlineXrayFaces(Identifier texture) {
+		return OUTLINE_XRAY.apply(texture, true);
+	}
 
 	public static RenderType outlineSolid() {
 		return OUTLINE_SOLID;
