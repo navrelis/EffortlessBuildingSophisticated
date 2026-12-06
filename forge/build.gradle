@@ -36,7 +36,7 @@ sourceSets {
     }
     // In-game smoke test harness (runSmokeClient / runSmokeServer, see TESTING.md): loader-neutral scenarios from
     // ../common/src/smoketest, the Sophisticated Backpacks fixture from ../common/src/smoketestBackpacks and the
-    // Forge glue from src/smoketest. Its own mod ("effortlessbuildingremastered_smoketest", META-INF/mods.toml), loaded only by
+    // Forge glue from src/smoketest. Its own mod ("effortlessbuildingexpanded_smoketest", META-INF/mods.toml), loaded only by
     // the smoke runs, never packaged into the mod jar.
     smoketest {
         java.srcDirs "${commonDir}/src/smoketest/java", "${commonDir}/src/smoketestBackpacks/java"
@@ -94,7 +94,7 @@ legacyForge {
             sourceSet(sourceSets.main)
         }
         // The smoke test harness (smoketest source set), loaded only by runSmokeClient / runSmokeServer
-        effortlessbuildingremastered_smoketest {
+        effortlessbuildingexpanded_smoketest {
             sourceSet(sourceSets.smoketest)
         }
     }
@@ -114,22 +114,22 @@ legacyForge {
         smokeClient {
             client()
             sourceSet = sourceSets.smoketest
-            loadedMods = [mods."${mod_id}", mods.effortlessbuildingremastered_smoketest]
+            loadedMods = [mods."${mod_id}", mods.effortlessbuildingexpanded_smoketest]
             gameDirectory = file('build/smoketest/client-run')
-            systemProperty 'effortlessbuildingremastered.smoketest.mode', 'client'
-            systemProperty 'effortlessbuildingremastered.smoketest.out', smoketestOutDir('client').absolutePath
+            systemProperty 'effortlessbuildingexpanded.smoketest.mode', 'client'
+            systemProperty 'effortlessbuildingexpanded.smoketest.out', smoketestOutDir('client').absolutePath
             // Harness mixin (SmokeWindowMixin): the window is created without taking the focus
-            programArgument '--mixin.config=effortlessbuildingremastered_smoketest.mixins.json'
+            programArgument '--mixin.config=effortlessbuildingexpanded_smoketest.mixins.json'
         }
         // Headless: the game test server runs the server scenarios (fake survival players, real backpacks) and writes
         // the same JSON. gradlew runSmokeServer -PsmoketestOut=<dir>
         smokeServer {
             type = 'gameTestServer'
             sourceSet = sourceSets.smoketest
-            loadedMods = [mods."${mod_id}", mods.effortlessbuildingremastered_smoketest]
+            loadedMods = [mods."${mod_id}", mods.effortlessbuildingexpanded_smoketest]
             gameDirectory = file('build/smoketest/server-run')
-            systemProperty 'effortlessbuildingremastered.smoketest.mode', 'server'
-            systemProperty 'effortlessbuildingremastered.smoketest.out', smoketestOutDir('server').absolutePath
+            systemProperty 'effortlessbuildingexpanded.smoketest.mode', 'server'
+            systemProperty 'effortlessbuildingexpanded.smoketest.out', smoketestOutDir('server').absolutePath
         }
         // Client that loads only the jars in run-exported/mods (production jars, e.g. an exported build of this mod and
         // Sophisticated Backpacks/Core); nothing from this project or its dev dependencies.

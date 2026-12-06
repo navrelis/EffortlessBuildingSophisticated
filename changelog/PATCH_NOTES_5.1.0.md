@@ -1,11 +1,13 @@
-# Sophisticated Building Update – 5.1.0 - Minecraft 1.20.1
+# Sophisticated Building Update – 5.1.0 - Minecraft 1.21.1
 
-A feature release for 1.20.1: optional balanced survival breaking and a fix for reach upgrades after respawn. It follows 5.0.1 directly (5.0.2 only fixed a NeoForge crash on Minecraft 1.21.1 and newer). Nothing to migrate: worlds and configs of 5.0.1 load unchanged.
+A feature release for 1.21.1: optional balanced survival breaking and a fix for reach upgrades after respawn. Nothing to migrate: worlds and configs of 5.0.2 load unchanged.
 
 ## Artifacts
 
-* `sophisticatedbuilding-fabric-1.20.1-5.1.0.jar` — Fabric
-* `sophisticatedbuilding-forge-1.20.1-5.1.0.jar` — Forge (also runs on NeoForge 1.20.1)
+* `sophisticatedbuilding-fabric-1.21.1-5.1.0.jar` — Fabric, Minecraft 1.21 and 1.21.1
+* `sophisticatedbuilding-neoforge-1.21.1-5.1.0.jar` — NeoForge, Minecraft 1.21 and 1.21.1
+* `sophisticatedbuilding-forge-1.21.1-5.1.0.jar` — Forge, Minecraft 1.21.1
+* `sophisticatedbuilding-forge-1.21-5.1.0.jar` — Forge, Minecraft 1.21 (Forge 51 cannot load the 1.21.1 Forge jar)
 
 ## New: balanced survival breaking (optional, off by default)
 
@@ -60,8 +62,8 @@ The client config gets one new entry, `Gameplay.balancedBreaking` (default off).
 ## Compatibility
 
 Client and server need 5.1.0 together: the balanced breaking state travels in a new network packet. Worlds and
-configs of 5.0.1 load unchanged; the new config entries are added with their defaults.
+configs of 5.0.2 load unchanged; the new config entries are added with their defaults.
 
 ## Requirements
 
-Unchanged from 5.0.1 (see `PATCH_NOTES_5.0.1.md`).
+Unchanged from 5.0.2 (see `PATCH_NOTES_5.0.2.md`).
