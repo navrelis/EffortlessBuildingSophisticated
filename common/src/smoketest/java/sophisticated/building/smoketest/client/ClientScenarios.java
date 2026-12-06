@@ -608,7 +608,7 @@ final class ClientScenarios {
                 player.hurt(player.damageSources().genericKill(), Float.MAX_VALUE);
                 if (player.isAlive()) throw new AssertionError("The server player survived a generic kill hit (health " + player.getHealth() + ")");
             });
-            d.waitUntil("the death screen", 100, () -> d.mc.gui.screen() instanceof DeathScreen);
+            d.waitUntil("the death screen", 100, () -> d.mc.screen instanceof DeathScreen);
             d.waitTicks(2);
 
             // What the death screen's Respawn button does
@@ -616,7 +616,7 @@ final class ClientScenarios {
             d.waitUntil("a new, living client player after the respawn", 200,
                     () -> d.mc.player != null && d.mc.player != oldPlayer && d.mc.player.isAlive() && d.mc.level != null);
             d.clientRun(() -> {
-                if (d.mc.gui.screen() instanceof DeathScreen) d.mc.gui.setScreen(null);
+                if (d.mc.screen instanceof DeathScreen) d.mc.setScreen(null);
             });
             d.waitTicks(5);
 
@@ -654,11 +654,11 @@ final class ClientScenarios {
     private void restorePlayer(GameType mode, int powerLevel, Vec3 position) {
         try {
             d.clientRun(() -> {
-                if (d.mc.player != null && (!d.mc.player.isAlive() || d.mc.gui.screen() instanceof DeathScreen)) {
+                if (d.mc.player != null && (!d.mc.player.isAlive() || d.mc.screen instanceof DeathScreen)) {
                     d.mc.player.respawn();
                 }
             });
-            d.waitUntil("a living client player", 200, () -> d.mc.player != null && d.mc.player.isAlive() && !(d.mc.gui.screen() instanceof DeathScreen));
+            d.waitUntil("a living client player", 200, () -> d.mc.player != null && d.mc.player.isAlive() && !(d.mc.screen instanceof DeathScreen));
             d.serverRun(server -> {
                 ServerPlayer player = ClientDriver.serverPlayer(server);
                 player.setGameMode(mode);

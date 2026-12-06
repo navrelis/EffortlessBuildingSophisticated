@@ -59,7 +59,7 @@ public final class OutlineRenderTypes {
 		RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
 			.withLocation(Identifier.fromNamespaceAndPath(SophisticatedBuilding.MODID, "pipeline/outline_xray" + (cull ? "_cull" : "")))
 			.withShaderDefine("ALPHA_CUTOUT", 0.1F)
-			.withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+			.withSampler("Sampler1")
 			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
 			.withCull(cull)
 			.withDepthStencilState(Optional.empty())
