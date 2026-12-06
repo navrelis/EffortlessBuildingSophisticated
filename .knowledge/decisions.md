@@ -130,3 +130,4 @@
 - 2026-12-06: HF5 art on Fable 5.2 (user request). Workers limit, modes archived (merged into mc/1.21.1) to free the 2-worker limit.
 - 2026-12-06: Art feedback: keep modifiers art + dark bag screens, old bag item textures; icons/widgets get 3-4 shaded variants (HF6, Fable, user request).
 - 2026-12-06: Button icons default A (iso ink), mode icons default A (colour), user choices.
+- 2026-12-06: Release version 7.1.0 (new features + fixes). User tests Fabric 1.21.1 in game before porting to the other 17 branches.
