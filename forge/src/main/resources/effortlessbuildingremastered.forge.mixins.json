@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "sophisticated.building.forge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CapabilityDispatcherMixin",
+    "LegacyRegistryNamesMixin",
+    "ServerLifecycleHooksMixin"
+  ],
+  "client": [
+    "LevelRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
