@@ -115,7 +115,7 @@ public class LegacyIdsGameTest {
         modTag.put("power_level", powerLevel.serializeNBT(helper.getLevel().registryAccess()));
         modTag.put("data", data);
         saved.put(old, modTag);
-        writePlayerFile(helper, profile.getId(), saved);
+        writePlayerFile(helper, profile.id(), saved);
 
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL, profile);
         try {
@@ -131,6 +131,12 @@ public class LegacyIdsGameTest {
         } finally {
             removePlayer(player);
         }
+    }
+
+    private static CompoundTag save(ServerPlayer player) {
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, player.registryAccess());
+        player.saveWithoutId(output);
+        return output.buildResult();
     }
 
     private static CompoundTag oldStack(String old, int slot, String path, int count) {
