@@ -35,12 +35,14 @@ Every jar of every Minecraft version and loader is now 7.1.0.
 * **Spiral Staircase.** The treads are rasterised per wedge, reach the centre post in one piece at every size and no
   longer leave floating blocks.
 * **Sophisticated Backpacks.** The Building Upgrade no longer adds its own settings tab to the backpack screen (the upgrade
-  itself is unchanged). Loaders and versions without Sophisticated Backpacks (Fabric) have nothing to remove.
+  itself is unchanged). Versions and loaders without Sophisticated Backpacks support have nothing to remove.
 
 ### Per Minecraft version
 
-* **Before 1.20.5** (1.20.1, 1.20.4): the glass wheel background has no blur on these versions; it gets a stronger tint
+* **Before 1.20.5** (1.16.3 to 1.20.4): the glass wheel background has no blur on these versions; it gets a stronger tint
   instead. Everything else is the same.
+* **1.16.3 to 1.18.2:** the Building Upgrade settings tab is removed on Forge, the only loader of these versions with
+  Sophisticated Backpacks support.
 * Full per-version lists are in each branch's `changelog/PATCH_NOTES_7.1.0.md`.
 
 ## 7.0.0 — Renamed to Effortless Building Expanded, five new build modes, security hardening
