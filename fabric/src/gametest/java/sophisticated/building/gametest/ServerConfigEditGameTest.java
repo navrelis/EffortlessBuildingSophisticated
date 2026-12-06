@@ -29,7 +29,7 @@ import java.util.List;
 import static sophisticated.building.gametest.GameTestSupport.*;
 
 /**
- * Editing the server config in game: the {@code /ebr config} command (set, get, reset, refused values), the permission
+ * Editing the server config in game: the {@code /ebe config} command (set, get, reset, refused values), the permission
  * (configPermissionLevel, itself only at level 4), the sync to the players after a change, and what a modified client can
  * send in a SetServerConfigValue packet (no permission, unknown key, out of range, huge strings, floods).
  */
@@ -83,20 +83,20 @@ public class ServerConfigEditGameTest {
     public void commandSetGetReset(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "default", 30, ServerConfig.validation.maxRequestsPerSecond.getDefault());
-            expectEquals(helper, "set", 1, run(helper, 4, "ebr config set " + REQUESTS + " 55"));
+            expectEquals(helper, "set", 1, run(helper, 4, "ebe config set " + REQUESTS + " 55"));
             expectEquals(helper, "value after set", 55, value(REQUESTS));
-            expectEquals(helper, "get", 1, run(helper, 4, "ebr config get " + REQUESTS));
+            expectEquals(helper, "get", 1, run(helper, 4, "ebe config get " + REQUESTS));
             expectEquals(helper, "value after get", 55, value(REQUESTS));
-            expectEquals(helper, "list", ServerConfigEditor.entries().size(), run(helper, 4, "ebr config list"));
-            expectEquals(helper, "switch", 1, run(helper, 4, "ebr config set Validation.allowInSurvival false"));
+            expectEquals(helper, "list", ServerConfigEditor.entries().size(), run(helper, 4, "ebe config list"));
+            expectEquals(helper, "switch", 1, run(helper, 4, "ebe config set Validation.allowInSurvival false"));
             expectEquals(helper, "switch value", false, value("Validation.allowInSurvival"));
-            expectEquals(helper, "decimal", 1, run(helper, 4, "ebr config set SurvivalBreaking.exhaustionPerBlock 0.25"));
+            expectEquals(helper, "decimal", 1, run(helper, 4, "ebe config set SurvivalBreaking.exhaustionPerBlock 0.25"));
             expectEquals(helper, "decimal value", 0.25, value("SurvivalBreaking.exhaustionPerBlock"));
-            expectEquals(helper, "list value", 1, run(helper, 4, "ebr config set Validation.whitelist Alex, Steve"));
+            expectEquals(helper, "list value", 1, run(helper, 4, "ebe config set Validation.whitelist Alex, Steve"));
             expectEquals(helper, "list value", List.of("Alex", "Steve"), value("Validation.whitelist"));
-            expectEquals(helper, "common value", 1, run(helper, 4, "ebr config set Reach.reachLevel1 21"));
+            expectEquals(helper, "common value", 1, run(helper, 4, "ebe config set Reach.reachLevel1 21"));
             expectEquals(helper, "common value", 21, CommonConfig.reach.level1.get());
-            expectEquals(helper, "reset", 1, run(helper, 4, "ebr config reset " + REQUESTS));
+            expectEquals(helper, "reset", 1, run(helper, 4, "ebe config reset " + REQUESTS));
             expectEquals(helper, "value after reset", 30, value(REQUESTS));
         }
         helper.succeed();
@@ -107,17 +107,17 @@ public class ServerConfigEditGameTest {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "default preset", "balanced", value("Preset.preset"));
             expectEquals(helper, "balanced level 0 reach", 8, CommonConfig.reach.level0.get());
-            expectEquals(helper, "hardcore", 1, run(helper, 4, "ebr config set Preset.preset hardcore"));
+            expectEquals(helper, "hardcore", 1, run(helper, 4, "ebe config set Preset.preset hardcore"));
             expectEquals(helper, "hardcore level 0 reach", 0, CommonConfig.reach.level0.get());
             expectEquals(helper, "hardcore level 0 blocks", 128, CommonConfig.maxBlocksPlacedAtOnce.level0.get());
             expectEquals(helper, "hardcore durability", 3.0, ServerConfig.balancedBreaking.durabilityMultiplier.get());
             expectEquals(helper, "hardcore replace", false, ServerConfig.survivalReplace.enabled.get());
-            expectEquals(helper, "casual", 1, run(helper, 4, "ebr config set Preset.preset casual"));
+            expectEquals(helper, "casual", 1, run(helper, 4, "ebe config set Preset.preset casual"));
             expectEquals(helper, "casual level 0 reach", 48, CommonConfig.reach.level0.get());
             expectEquals(helper, "casual min food", 0, ServerConfig.balancedBreaking.minFoodLevel.get());
-            expectEquals(helper, "unknown preset", 0, run(helper, 4, "ebr config set Preset.preset nightmare"));
+            expectEquals(helper, "unknown preset", 0, run(helper, 4, "ebe config set Preset.preset nightmare"));
             expectEquals(helper, "preset after the refused one", "casual", value("Preset.preset"));
-            expectEquals(helper, "reset", 1, run(helper, 4, "ebr config reset Preset.preset"));
+            expectEquals(helper, "reset", 1, run(helper, 4, "ebe config reset Preset.preset"));
             expectEquals(helper, "reset preset", "balanced", value("Preset.preset"));
         }
         helper.succeed();
@@ -126,8 +126,8 @@ public class ServerConfigEditGameTest {
     @GameTest
     public void changingASingleOptionSwitchesToCustomAndKeepsTheOthers(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
-            expectEquals(helper, "hardcore", 1, run(helper, 4, "ebr config set Preset.preset hardcore"));
-            expectEquals(helper, "one limit", 1, run(helper, 4, "ebr config set Reach.reachLevel3 40"));
+            expectEquals(helper, "hardcore", 1, run(helper, 4, "ebe config set Preset.preset hardcore"));
+            expectEquals(helper, "one limit", 1, run(helper, 4, "ebe config set Reach.reachLevel3 40"));
             expectEquals(helper, "preset", "custom", value("Preset.preset"));
             expectEquals(helper, "the changed limit", 40, CommonConfig.reach.level3.get());
             expectEquals(helper, "an untouched limit keeps the hardcore value", 0, CommonConfig.reach.level0.get());
@@ -141,15 +141,15 @@ public class ServerConfigEditGameTest {
     public void commandRefusesBadValues(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             for (String bad : new String[]{"0", "1001", "-3", "abc", "1.5", "99999999999", ""}) {
-                run(helper, 4, "ebr config set " + REQUESTS + " " + bad);
+                run(helper, 4, "ebe config set " + REQUESTS + " " + bad);
                 expectEquals(helper, "value after '" + bad + "'", 30, value(REQUESTS));
             }
-            expectEquals(helper, "unknown key", 0, run(helper, 4, "ebr config set Nope.nothing 1"));
-            expectEquals(helper, "client key", 0, run(helper, 4, "ebr config set Visuals.showBlockPreviews false"));
-            expectEquals(helper, "no boolean", 0, run(helper, 4, "ebr config set Validation.allowInSurvival maybe"));
+            expectEquals(helper, "unknown key", 0, run(helper, 4, "ebe config set Nope.nothing 1"));
+            expectEquals(helper, "client key", 0, run(helper, 4, "ebe config set Visuals.showBlockPreviews false"));
+            expectEquals(helper, "no boolean", 0, run(helper, 4, "ebe config set Validation.allowInSurvival maybe"));
             expectEquals(helper, "unchanged", true, value("Validation.allowInSurvival"));
-            expectEquals(helper, "nan", 0, run(helper, 4, "ebr config set SurvivalBreaking.exhaustionPerBlock NaN"));
-            expectEquals(helper, "huge text", 0, run(helper, 4, "ebr config set " + REQUESTS + " " + "9".repeat(5000)));
+            expectEquals(helper, "nan", 0, run(helper, 4, "ebe config set SurvivalBreaking.exhaustionPerBlock NaN"));
+            expectEquals(helper, "huge text", 0, run(helper, 4, "ebe config set " + REQUESTS + " " + "9".repeat(5000)));
             expectEquals(helper, "after all", 30, value(REQUESTS));
         }
         helper.succeed();
@@ -159,20 +159,20 @@ public class ServerConfigEditGameTest {
     public void permissionLevelDecidesWhoMayEdit(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "default level", 2, ServerConfig.admin.configPermissionLevel.get());
-            expectEquals(helper, "level 1 has no command", -1, run(helper, 1, "ebr config get " + REQUESTS));
-            expectEquals(helper, "level 1 cannot set", -1, run(helper, 1, "ebr config set " + REQUESTS + " 99"));
+            expectEquals(helper, "level 1 has no command", -1, run(helper, 1, "ebe config get " + REQUESTS));
+            expectEquals(helper, "level 1 cannot set", -1, run(helper, 1, "ebe config set " + REQUESTS + " 99"));
             expectEquals(helper, "unchanged", 30, value(REQUESTS));
-            expectEquals(helper, "level 2 sets", 1, run(helper, 2, "ebr config set " + REQUESTS + " 99"));
+            expectEquals(helper, "level 2 sets", 1, run(helper, 2, "ebe config set " + REQUESTS + " 99"));
             expectEquals(helper, "changed", 99, value(REQUESTS));
             // The permission itself needs level 4
-            expectEquals(helper, "level 3 cannot change the permission", 0, run(helper, 3, "ebr config set " + PERMISSION + " 0"));
-            expectEquals(helper, "level 2 cannot change the permission", 0, run(helper, 2, "ebr config reset " + PERMISSION));
+            expectEquals(helper, "level 3 cannot change the permission", 0, run(helper, 3, "ebe config set " + PERMISSION + " 0"));
+            expectEquals(helper, "level 2 cannot change the permission", 0, run(helper, 2, "ebe config reset " + PERMISSION));
             expectEquals(helper, "unchanged", 2, value(PERMISSION));
-            expectEquals(helper, "console changes it", 1, run(helper, 4, "ebr config set " + PERMISSION + " 3"));
-            expectEquals(helper, "level 2 is out now", -1, run(helper, 2, "ebr config get " + REQUESTS));
-            expectEquals(helper, "level 3 is in", 1, run(helper, 3, "ebr config get " + REQUESTS));
-            expectEquals(helper, "out of range", 0, run(helper, 4, "ebr config set " + PERMISSION + " 5"));
-            expectEquals(helper, "back", 1, run(helper, 4, "ebr config set " + PERMISSION + " 2"));
+            expectEquals(helper, "console changes it", 1, run(helper, 4, "ebe config set " + PERMISSION + " 3"));
+            expectEquals(helper, "level 2 is out now", -1, run(helper, 2, "ebe config get " + REQUESTS));
+            expectEquals(helper, "level 3 is in", 1, run(helper, 3, "ebe config get " + REQUESTS));
+            expectEquals(helper, "out of range", 0, run(helper, 4, "ebe config set " + PERMISSION + " 5"));
+            expectEquals(helper, "back", 1, run(helper, 4, "ebe config set " + PERMISSION + " 2"));
         }
         helper.succeed();
     }
@@ -182,8 +182,8 @@ public class ServerConfigEditGameTest {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (var snapshot = new Snapshot()) {
             sentPayloads(player);
-            run(helper, 4, "ebr config set Reach.reachLevel1 21");
-            run(helper, 4, "ebr config set " + REQUESTS + " 77");
+            run(helper, 4, "ebe config set Reach.reachLevel1 21");
+            run(helper, 4, "ebe config set " + REQUESTS + " 77");
             List<CustomPacketPayload> sent = sentPayloads(player);
 
             CommonConfigSyncPacket common = last(sent, CommonConfigSyncPacket.class);
@@ -197,7 +197,7 @@ public class ServerConfigEditGameTest {
             expectEquals(helper, "values for a player who may not edit", 0, settings.values().size());
 
             // With the permission lowered to 0 the player may edit and gets the values, never the lists
-            run(helper, 4, "ebr config set " + PERMISSION + " 0");
+            run(helper, 4, "ebe config set " + PERMISSION + " 0");
             settings = last(sentPayloads(player), ServerSettingsPacket.class);
             expectTrue(helper, settings != null && settings.canEdit(), "the player may edit with level 0: " + settings);
             expectEquals(helper, "may change the permission", false, settings.canEditPermissionLevel());
@@ -237,7 +237,7 @@ public class ServerConfigEditGameTest {
             expectEquals(helper, "without permission", 30, value(REQUESTS));
 
             // With permission: unknown keys, other files, out of range, wrong types and huge texts change nothing
-            run(helper, 4, "ebr config set " + PERMISSION + " 0");
+            run(helper, 4, "ebe config set " + PERMISSION + " 0");
             ServerConfig.validation.maxRequestsPerSecond.set(1000);
             String[][] hostile = {
                     {"Nope.nothing", "1"}, {"Visuals.showBlockPreviews", "false"}, {"", "1"}, {"../../x", "1"},
@@ -306,8 +306,8 @@ public class ServerConfigEditGameTest {
     public void requestBudgetCountsSetValuePackets(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (var snapshot = new Snapshot()) {
-            run(helper, 4, "ebr config set " + PERMISSION + " 0");
-            run(helper, 4, "ebr config set " + REQUESTS + " 2");
+            run(helper, 4, "ebe config set " + PERMISSION + " 0");
+            run(helper, 4, "ebe config set " + REQUESTS + " 2");
             // 2 per second: the third change in the same second is dropped
             send(player, "SurvivalBreaking.maxDelayTicks", "1");
             send(player, "SurvivalBreaking.maxDelayTicks", "2");
