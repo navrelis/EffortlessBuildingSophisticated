@@ -1,0 +1,110 @@
+# Medians of the measured (non warm-up) runs in docs/comparison/data -> summary-building.csv, summary-startup.csv
+# and summary.md (the tables of benchmark.md).
+param([Parameter(Mandatory)][string]$DataDir)
+$ErrorActionPreference = 'Stop'
+
+function Get-Median([double[]]$Values) {
+    $v = @($Values | Sort-Object)
+    if ($v.Count -eq 0) { return $null }
+    if ($v.Count % 2) { return $v[[int][math]::Floor($v.Count / 2)] }
+    return ($v[$v.Count / 2 - 1] + $v[$v.Count / 2]) / 2
+}
+function R($x, [int]$d = 1) { if ($null -eq $x) { '' } else { [math]::Round([double]$x, $d) } }
+
+$md = [System.Collections.Generic.List[string]]::new()
+
+# ---- building ----
+$rows = foreach ($file in Get-ChildItem $DataDir -Filter 'building-*.jsonl') {
+    $loader, $mod = $file.BaseName -replace '^building-' -split '-', 2
+    $recs = Get-Content $file.FullName | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { -not $_.error -and -not $_.warmup }
+    foreach ($g in $recs | Group-Object scenario) {
+        $runs = $g.Group
+        $modBytes = foreach ($r in $runs) {
+            $sum = 0
+            foreach ($p in $r.server.net.c2sByType.PSObject.Properties) { if ($p.Name -match '^custom:effortlessbuilding') { $sum += $p.Value.bytes } }
+            $sum
+        }
+        $modPackets = foreach ($r in $runs) {
+            $sum = 0
+            foreach ($p in $r.server.net.c2sByType.PSObject.Properties) { if ($p.Name -match '^custom:effortlessbuilding') { $sum += $p.Value.count } }
+            $sum
+        }
+        $s2cMod = foreach ($r in $runs) {
+            $sum = 0
+            foreach ($p in $r.server.net.s2cByType.PSObject.Properties) { if ($p.Name -match '^custom:effortlessbuilding') { $sum += $p.Value } }
+            $sum
+        }
+        [pscustomobject][ordered]@{
+            loader = $loader; mod = $mod; scenario = $g.Name; blocks = $runs[0].blocks
+            runs = $runs.Count; complete = @($runs | Where-Object { $_.server.complete }).Count
+            serverCompleteMs = Get-Median ($runs | Where-Object { $_.serverCompleteMs -ge 0 } | ForEach-Object serverCompleteMs)
+            clientVisibleMs = Get-Median ($runs | Where-Object { $_.clientVisibleMs -ge 0 } | ForEach-Object clientVisibleMs)
+            peakTickMs = Get-Median ($runs | ForEach-Object { $_.server.peakTickMs })
+            meanTickMs = Get-Median ($runs | ForEach-Object { $_.server.meanTickMs })
+            workMs = Get-Median ($runs | ForEach-Object { $_.server.workMs })
+            windowTicks = Get-Median ($runs | ForEach-Object { $_.server.windowTicks })
+            maxTickIntervalMs = Get-Median ($runs | ForEach-Object { $_.server.maxTickIntervalMs })
+            idleTickMs = Get-Median ($runs | ForEach-Object { $_.server.idleTickMs })
+            c2sBytes = Get-Median ($runs | ForEach-Object { $_.server.net.c2sBytes })
+            c2sPackets = Get-Median ($runs | ForEach-Object { $_.server.net.c2sPackets })
+            c2sModBytes = Get-Median $modBytes
+            c2sModPackets = Get-Median $modPackets
+            s2cBytes = Get-Median ($runs | ForEach-Object { $_.server.net.s2cBytes })
+            s2cPackets = Get-Median ($runs | ForEach-Object { $_.server.net.s2cPackets })
+            s2cModPackets = Get-Median $s2cMod
+            heapBeforeMiB = Get-Median ($runs | ForEach-Object { $_.server.heapBeforeMiB })
+            heapAfterMiB = Get-Median ($runs | ForEach-Object { $_.server.heapAfterMiB })
+            idleFps = Get-Median ($runs | ForEach-Object { $_.frames.idle.fps })
+            previewFps = Get-Median ($runs | ForEach-Object { $_.frames.preview.fps })
+            previewP99Ms = Get-Median ($runs | ForEach-Object { $_.frames.preview.p99Ms })
+            placingFps = Get-Median ($runs | ForEach-Object { $_.frames.placing.fps })
+            placingP99Ms = Get-Median ($runs | ForEach-Object { $_.frames.placing.p99Ms })
+            placingMaxMs = Get-Median ($runs | ForEach-Object { $_.frames.placing.maxMs })
+        }
+    }
+}
+$rows = @($rows | Sort-Object loader, scenario, mod)
+$rows | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $DataDir 'summary-building.csv')
+
+function Add-Table([string]$Title, [string[]]$Columns, [scriptblock[]]$Cells) {
+    $md.Add("### $Title"); $md.Add('')
+    $md.Add('| Loader | Scenario | Mod | ' + ($Columns -join ' | ') + ' |')
+    $md.Add('|---|---|---|' + ('---:|' * $Columns.Count))
+    foreach ($r in $rows) { $md.Add("| $($r.loader) | $($r.scenario) | $($r.mod) | " + (($Cells | ForEach-Object { & $_ $r }) -join ' | ') + ' |') }
+    $md.Add('')
+}
+if ($rows.Count) {
+    Add-Table 'Speed and server lag' @('Complete', 'Server done (ms)', 'Visible on client (ms)', 'Peak tick (ms)', 'Mean tick (ms)', 'Server work (ms)', 'Ticks', 'Max tick interval (ms)') @(
+        { param($r) "$($r.complete)/$($r.runs)" }, { param($r) R $r.serverCompleteMs 0 }, { param($r) R $r.clientVisibleMs 0 },
+        { param($r) R $r.peakTickMs }, { param($r) R $r.meanTickMs }, { param($r) R $r.workMs }, { param($r) R $r.windowTicks 0 }, { param($r) R $r.maxTickIntervalMs })
+    Add-Table 'Network (whole operation window, wire bytes after compression)' @('C2S bytes', 'C2S packets', 'C2S mod bytes', 'C2S mod packets', 'S2C bytes', 'S2C packets', 'S2C mod packets') @(
+        { param($r) R $r.c2sBytes 0 }, { param($r) R $r.c2sPackets 0 }, { param($r) R $r.c2sModBytes 0 }, { param($r) R $r.c2sModPackets 0 },
+        { param($r) R $r.s2cBytes 0 }, { param($r) R $r.s2cPackets 0 }, { param($r) R $r.s2cModPackets 0 })
+    Add-Table 'Client frames' @('Idle FPS', 'Preview FPS', 'Preview p99 (ms)', 'Placing FPS', 'Placing p99 (ms)', 'Placing max (ms)') @(
+        { param($r) R $r.idleFps 0 }, { param($r) R $r.previewFps 0 }, { param($r) R $r.previewP99Ms }, { param($r) R $r.placingFps 0 },
+        { param($r) R $r.placingP99Ms }, { param($r) R $r.placingMaxMs })
+    Add-Table 'Server heap (after full GC)' @('Before op (MiB)', 'After op (MiB)') @({ param($r) R $r.heapBeforeMiB }, { param($r) R $r.heapAfterMiB })
+}
+
+# ---- startup ----
+$startupFile = Join-Path $DataDir 'startup.jsonl'
+if (Test-Path $startupFile) {
+    $recs = Get-Content $startupFile | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { -not $_.warmup }
+    $srows = foreach ($g in $recs | Group-Object loader, mod) {
+        [pscustomobject][ordered]@{
+            loader = $g.Group[0].loader; mod = $g.Group[0].mod; runs = $g.Count
+            wallToDoneMs = Get-Median ($g.Group | ForEach-Object wallToDoneMs)
+            doneSeconds = Get-Median ($g.Group | ForEach-Object doneSeconds)
+            heapAfterStartupMiB = Get-Median ($g.Group | ForEach-Object heapAfterStartupMiB)
+        }
+    }
+    $srows | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $DataDir 'summary-startup.csv')
+    $md.Add('### Dedicated server startup'); $md.Add('')
+    $md.Add('| Loader | Mods | Runs | Process start to "Done" (ms) | Server "Done (s)" | Heap after startup (MiB) |')
+    $md.Add('|---|---|---:|---:|---:|---:|')
+    foreach ($r in $srows) { $md.Add("| $($r.loader) | $($r.mod) | $($r.runs) | $(R $r.wallToDoneMs 0) | $(R $r.doneSeconds 2) | $(R $r.heapAfterStartupMiB) |") }
+    $md.Add('')
+}
+
+Set-Content -Encoding utf8 (Join-Path $DataDir 'summary.md') $md
+Write-Host "Wrote $(Join-Path $DataDir 'summary.md')"
