@@ -352,19 +352,19 @@ final class GuiScenarios {
      * does, on {@link ClientConfig#wheel}, and reset afterwards.
      */
     String wheelStyles() {
-        var wheel = ClientConfig.wheel;
-        List<sophisticated.building.config.ChoiceConfigValue> parts = List.of(wheel.preset, wheel.background, wheel.shape, wheel.icons, wheel.labels, wheel.highlight);
+        ClientConfig.Wheel wheel = ClientConfig.wheel;
+        List<sophisticated.building.config.ChoiceConfigValue> parts = Arrays.asList(wheel.preset, wheel.background, wheel.shape, wheel.icons, wheel.labels, wheel.highlight);
         String[] partNames = {"preset", "background", "shape", "icons", "labels", "highlight"};
         BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
         d.clientRun(() -> SophisticatedBuildingClient.BUILD_MODES.setBuildMode(BuildModeEnum.CYLINDER));
         int looks = 0;
         try {
             for (int part = 0; part < parts.size(); part++) {
-                var value = parts.get(part);
+                sophisticated.building.config.ChoiceConfigValue value = parts.get(part);
                 for (String choice : value.getChoices()) {
                     if (choice.equals("preset")) continue;
                     d.clientRun(() -> {
-                        for (var other : parts) other.set(other.getDefault());
+                        for (sophisticated.building.config.ChoiceConfigValue other : parts) other.set(other.getDefault());
                         value.set(choice);
                     });
                     radial.open();
@@ -383,7 +383,7 @@ final class GuiScenarios {
                 radial.clickAndRelease();
             }
             d.clientRun(() -> {
-                for (var part : parts) part.set(part.getDefault());
+                for (sophisticated.building.config.ChoiceConfigValue part : parts) part.set(part.getDefault());
                 SophisticatedBuildingClient.BUILD_MODES.setBuildMode(before);
             });
         }
@@ -396,10 +396,10 @@ final class GuiScenarios {
      * wheel_variant-<a-d>-*.
      */
     String wheelModernVariants() {
-        var preset = ClientConfig.wheel.preset;
+        sophisticated.building.config.ChoiceConfigValue preset = ClientConfig.wheel.preset;
         String[] variants = {"modern", "modern_flat", "modern_soft", "modern_compact"};
         BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
-        int[] window = d.client(() -> new int[]{d.mc.getWindow().getScreenWidth(), d.mc.getWindow().getScreenHeight(), d.mc.options.guiScale().get()});
+        int[] window = d.client(() -> new int[]{d.mc.getWindow().getScreenWidth(), d.mc.getWindow().getScreenHeight(), d.mc.options.guiScale});
         d.clientRun(() -> SophisticatedBuildingClient.BUILD_MODES.setBuildMode(BuildModeEnum.CYLINDER));
         StringBuilder sizes = new StringBuilder();
         try {
@@ -446,7 +446,7 @@ final class GuiScenarios {
      * with the Terrain Mound and Cylinder options (screenshots icons_<variant>_undo, _terrain, _cylinder).
      */
     String buttonIconVariants() {
-        var buttonIcons = ClientConfig.wheel.buttonIcons;
+        sophisticated.building.config.ChoiceConfigValue buttonIcons = ClientConfig.wheel.buttonIcons;
         BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
         BuildModeEnum[] modes = {BuildModeEnum.CUBE, BuildModeEnum.TERRAIN_MOUND, BuildModeEnum.CYLINDER};
         String[] names = {"undo", "terrain", "cylinder"};
@@ -482,9 +482,9 @@ final class GuiScenarios {
      * scale 4 (1920x1080 window) and on the smallest GUI (640x480 at scale 2); screenshots modes_<variant>_<setup>.
      */
     String modeIconVariants() {
-        var modeIcons = ClientConfig.wheel.modeIcons;
+        sophisticated.building.config.ChoiceConfigValue modeIcons = ClientConfig.wheel.modeIcons;
         BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
-        int[] window = d.client(() -> new int[]{d.mc.getWindow().getScreenWidth(), d.mc.getWindow().getScreenHeight(), d.mc.options.guiScale().get()});
+        int[] window = d.client(() -> new int[]{d.mc.getWindow().getScreenWidth(), d.mc.getWindow().getScreenHeight(), d.mc.options.guiScale});
         d.clientRun(() -> SophisticatedBuildingClient.BUILD_MODES.setBuildMode(BuildModeEnum.CUBE));
         try {
             int[][] setups = {{window[0], window[1], window[2]}, {1920, 1080, 4}, {640, 480, 2}};
@@ -520,7 +520,7 @@ final class GuiScenarios {
         d.clientRun(() -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(d.mc.getWindow().getWindow(), width, height));
         d.waitTicks(10);
         d.clientRun(() -> {
-            d.mc.options.guiScale().set(guiScale);
+            d.mc.options.guiScale = guiScale;
             d.mc.resizeDisplay();
         });
         d.waitTicks(5);
@@ -784,18 +784,18 @@ final class GuiScenarios {
      * hotbar, and the modifier screen with one entry of each kind (screenshots art_inventory, art_hotbar, art_modifiers).
      */
     String artShowcase() {
-        List<Item> items = List.of(SophisticatedBuilding.BUILDING_UPGRADE_1.get(), SophisticatedBuilding.REACH_UPGRADE_1_ITEM.get(),
+        List<Item> items = Arrays.asList(SophisticatedBuilding.BUILDING_UPGRADE_1.get(), SophisticatedBuilding.REACH_UPGRADE_1_ITEM.get(),
                 SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.OMEGA_RANDOMIZER_BAG_ITEM.get(),
-                SophisticatedBuilding.COMPRESSED_COBBLESTONE.get(), Items.DIAMOND_PICKAXE, Items.STONE, Items.BUNDLE, Items.EMERALD,
+                SophisticatedBuilding.COMPRESSED_COBBLESTONE.get(), Items.DIAMOND_PICKAXE, Items.STONE, Items.EMERALD,
                 SophisticatedBuilding.BUILDING_UPGRADE_2.get(), SophisticatedBuilding.BUILDING_UPGRADE_3.get(),
                 SophisticatedBuilding.BUILDING_UPGRADE_4.get(), SophisticatedBuilding.BUILDING_UPGRADE_OMEGA.get(), Items.BOOK,
                 Items.GOLD_INGOT, Items.DIAMOND, Items.NETHER_STAR, Items.ENCHANTED_BOOK,
-                SophisticatedBuilding.REACH_UPGRADE_2_ITEM.get(), SophisticatedBuilding.REACH_UPGRADE_3_ITEM.get(), Items.SPYGLASS,
+                SophisticatedBuilding.REACH_UPGRADE_2_ITEM.get(), SophisticatedBuilding.REACH_UPGRADE_3_ITEM.get(),
                 SophisticatedBuilding.GOLDEN_RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.DIAMOND_RANDOMIZER_BAG_ITEM.get(),
                 Items.LEATHER, Items.CHEST, Items.ENDER_CHEST, Items.SHULKER_BOX,
                 SophisticatedBuilding.COMPRESSED_DIRT.get(), SophisticatedBuilding.COMPRESSED_SAND.get(),
                 SophisticatedBuilding.COMPRESSED_COBBLED_DEEPSLATE.get(), Items.DIRT, Items.SAND, Items.COBBLESTONE,
-                Items.COBBLED_DEEPSLATE, Items.GRASS_BLOCK, Items.OAK_PLANKS);
+                Items.GRASS_BLOCK, Items.OAK_PLANKS);
         hold(items.stream().map(ItemStack::new).toArray(ItemStack[]::new));
         d.pointAt(4, 4);
         d.waitTicks(5);
@@ -810,7 +810,7 @@ final class GuiScenarios {
         d.waitUntil("the modifier screen to open", 40, () -> d.mc.screen instanceof ModifiersScreen);
         d.waitTicks(3);
         try {
-            for (String button : List.of("addArrayButton", "addMirrorButton", "addRadialMirrorButton")) {
+            for (String button : Arrays.asList("addArrayButton", "addMirrorButton", "addRadialMirrorButton")) {
                 Point add = d.client(() -> center(widget(d.mc.screen, button, AbstractWidget.class)));
                 d.clickAt(add.x(), add.y());
                 d.waitTicks(3);
@@ -819,7 +819,7 @@ final class GuiScenarios {
             d.pointAt(hover.x(), hover.y());
             d.waitTicks(5);
             d.screenshot("art_modifiers");
-            var buttonIcons = ClientConfig.wheel.buttonIcons;
+            sophisticated.building.config.ChoiceConfigValue buttonIcons = ClientConfig.wheel.buttonIcons;
             for (String variant : buttonIcons.getChoices()) {
                 d.clientRun(() -> buttonIcons.set(variant));
                 d.waitTicks(3);

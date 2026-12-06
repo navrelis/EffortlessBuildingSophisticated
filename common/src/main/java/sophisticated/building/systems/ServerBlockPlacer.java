@@ -17,7 +17,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import sophisticated.building.create.foundation.utility.Components;
-import sophisticated.building.building.SophisticatedBuilding;
+import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.config.ConfigValue;

@@ -41,6 +41,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 import static sophisticated.building.buildmode.ModeOptions.getBuildSpeed;
 import static sophisticated.building.buildmode.ModeOptions.getCircleStart;
@@ -169,7 +170,7 @@ public class RadialMenu extends Screen {
 	private boolean mouseInitialized;
 
 	public RadialMenu() {
-		super(new TranslatableComponent("effortlessbuildingexpanded.screen.radial_menu"));
+		super(Components.translatable("effortlessbuildingexpanded.screen.radial_menu"));
 	}
 
 	/** The side buttons (actions and build mode options) as last drawn. */
