@@ -140,7 +140,7 @@ public class HostilePacketGameTest implements FabricGameTest {
             for (net.minecraft.world.item.Item item : items) {
                 ServerPlayer player = spawnPlayer(helper, mode);
                 try (var config = ConfigScope.baseline()) {
-                    helper.assertFalse(player.hasPermissions(2), "The test player must not be an operator");
+                    GameTestSupport.assertFalse(player.hasPermissions(2), "The test player must not be an operator");
                     player.getInventory().setItem(0, new ItemStack(item, 2));
                     BlockState state = ((net.minecraft.world.item.BlockItem) item).getBlock().defaultBlockState();
                     sendPlace(player, single(pos, new BlockEntry(pos, state, item)), 0);
@@ -293,10 +293,10 @@ public class HostilePacketGameTest implements FabricGameTest {
 
             CompoundTag stored = Services.PLATFORM.getPersistentData(player).getCompound(ModifierSettingsPacket.DATA_KEY);
             ListTag storedList = stored.getList(ModifierLimits.LIST_KEY, Tag.TAG_COMPOUND);
-            helper.assertTrue(storedList.size() <= ModifierLimits.MAX_MODIFIERS, "stored " + storedList.size() + " modifiers");
+            GameTestSupport.assertTrue(storedList.size() <= ModifierLimits.MAX_MODIFIERS, "stored " + storedList.size() + " modifiers");
             for (int i = 0; i < storedList.size(); i++) {
-                helper.assertFalse(storedList.getCompound(i).contains("junk"), "unknown key kept");
-                helper.assertFalse(storedList.getCompound(i).contains("offset"), "malformed offset kept");
+                GameTestSupport.assertFalse(storedList.getCompound(i).contains("junk"), "unknown key kept");
+                GameTestSupport.assertFalse(storedList.getCompound(i).contains("offset"), "malformed offset kept");
             }
 
             //The reach of 2000 mirrors would have allowed this block; with the cap it is out of reach
@@ -361,7 +361,7 @@ public class HostilePacketGameTest implements FabricGameTest {
             expectEquals(helper, "queued requests", ServerBlockPlacer.MAX_PENDING_PER_PLAYER, pending(player, false));
             for (ServerBlockPlacer.DelayedEntry entry : SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries()) {
                 if (entry.player() == player) {
-                    helper.assertTrue(entry.placeTime() <= now + ServerBlockPlacer.MAX_APPLY_DELAY_TICKS,
+                    GameTestSupport.assertTrue(entry.placeTime() <= now + ServerBlockPlacer.MAX_APPLY_DELAY_TICKS,
                             "apply time " + (entry.placeTime() - now) + " ticks ahead");
                 }
             }
@@ -380,18 +380,18 @@ public class HostilePacketGameTest implements FabricGameTest {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 4));
         ServerLevel overworld = helper.getLevel();
         ServerLevel nether = overworld.getServer().getLevel(Level.NETHER);
-        helper.assertTrue(nether != null, "The test server has no nether");
+        GameTestSupport.assertTrue(nether != null, "The test server has no nether");
         try (var config = ConfigScope.baseline()) {
             BlockPos pos = helper.absolutePos(REL);
             sendPlace(player, single(pos, place(pos, STONE)), 0);
             expectEquals(helper, "queued requests", 1, pending(player, false));
 
-            player.setServerLevel(nether);
+            player.setLevel(nether);
             SophisticatedBuilding.SERVER_BLOCK_PLACER.tick();
             expectEquals(helper, "queued requests after the player is in the nether", 0, pending(player, false));
-            helper.assertTrue(nether.getBlockState(pos).isAir(), "Nothing may be placed in the nether");
+            GameTestSupport.assertTrue(nether.getBlockState(pos).isAir(), "Nothing may be placed in the nether");
         } finally {
-            player.setServerLevel(overworld);
+            player.setLevel(overworld);
             removePlayer(player);
         }
         helper.succeed();
@@ -414,7 +414,7 @@ public class HostilePacketGameTest implements FabricGameTest {
                 BlockPos floor = helper.absolutePos(REL);
                 InteractionResult result = bag.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
                         new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
-                helper.assertTrue(result.consumesAction(), "useOn result " + result);
+                GameTestSupport.assertTrue(result.consumesAction(), "useOn result " + result);
                 helper.assertBlockPresent(Blocks.STONE, REL.above());
                 expectEquals(helper, "stone left from " + stock, stock - 1, count(player, Items.STONE));
             } finally {
@@ -436,9 +436,9 @@ public class HostilePacketGameTest implements FabricGameTest {
             BlockPos ice = helper.absolutePos(REL.above());
             SophisticatedBuilding.SERVER_BLOCK_PLACER.applyBlockSet(player, single(ice, breaking(ice)));
             //Fabric never turns ice into water (FabricBlockEventHelper.doesBrokenIceTurnIntoWater), NeoForge and Forge do: only the fixed branch
-            helper.assertFalse(helper.getBlockState(REL.above()).is(Blocks.ICE), "The ice should be gone");
+            GameTestSupport.assertFalse(helper.getBlockState(REL.above()).is(Blocks.ICE), "The ice should be gone");
             var undo = SophisticatedBuilding.UNDO_REDO.undoStacks.get(player.getUUID());
-            helper.assertTrue(undo != null && !undo.isEmpty(), "The broken ice should be on the undo stack");
+            GameTestSupport.assertTrue(undo != null && !undo.isEmpty(), "The broken ice should be on the undo stack");
         } finally {
             removePlayer(player);
         }

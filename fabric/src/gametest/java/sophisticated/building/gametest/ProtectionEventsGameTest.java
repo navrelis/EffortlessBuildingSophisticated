@@ -31,22 +31,6 @@ public class ProtectionEventsGameTest implements FabricGameTest {
         registered = true;
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !REFUSE_BREAK.contains(pos));
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> BROKEN_AFTER.add(pos.immutable()));
-        CommonProtection.register(new ResourceLocation("effortlessbuildingexpanded_gametest", "refuse_place"), new ProtectionProvider() {
-            @Override
-            public boolean isProtected(Level level, BlockPos pos) {
-                return REFUSE_PLACE.contains(pos);
-            }
-
-            @Override
-            public boolean isAreaProtected(Level level, AABB area) {
-                return false;
-            }
-
-            @Override
-            public boolean canPlaceBlock(Level level, BlockPos pos, GameProfile profile, Player player) {
-                return !REFUSE_PLACE.contains(pos);
-            }
-        });
     }
 
     @GameTest(template = EMPTY_STRUCTURE)

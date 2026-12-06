@@ -85,7 +85,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
 
     private static void expectAll(GameTestHelper helper, List<BlockPos> positions, Block block) {
         for (BlockPos pos : positions) {
-            helper.assertTrue(helper.getLevel().getBlockState(pos).is(block), "Expected " + block + " at " + pos + " of " + positions.size() + " positions");
+            GameTestSupport.assertTrue(helper.getLevel().getBlockState(pos).is(block), "Expected " + block + " at " + pos + " of " + positions.size() + " positions");
         }
     }
 
@@ -176,7 +176,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         List<BlockPos> row = stoneRow(helper, 1, 3);
 
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(row));
-        helper.assertFalse(running(player), "no break job with balanced breaking off");
+        GameTestSupport.assertFalse(running(player), "no break job with balanced breaking off");
         expectEquals(helper, "delayed operations (the 5.0.2 path)", 1, scheduled(player));
 
         helper.startSequence()
@@ -202,7 +202,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         List<BlockPos> row = stoneRow(helper, 1, 3);
 
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(row));
-        helper.assertFalse(running(player), "no job for a too hungry player");
+        GameTestSupport.assertFalse(running(player), "no job for a too hungry player");
         expectEquals(helper, "operations scheduled for a too hungry player", 0, scheduled(player));
 
         helper.startSequence()
@@ -234,8 +234,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
 
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(blocks));
         expectEquals(helper, "blocks broken in the tick of the request", 1, airCount(helper, blocks));
-        helper.assertTrue(running(player), "the job runs");
-        helper.assertTrue(sentPayloads(player).stream().anyMatch(p -> p instanceof BreakProgressPacket progress
+        GameTestSupport.assertTrue(running(player), "the job runs");
+        GameTestSupport.assertTrue(sentPayloads(player).stream().anyMatch(p -> p instanceof BreakProgressPacket progress
                 && progress.state() == BreakProgressPacket.RUNNING && progress.total() == 64 && progress.done() == 1), "the client is told the start");
         List<BlockPos> second = new ArrayList<>();
 
@@ -243,13 +243,13 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                 .thenIdle(5)
                 .thenExecute(() -> {
                     int broken = airCount(helper, blocks);
-                    helper.assertTrue(broken > 1 && broken < 64, "after 5 ticks part of the blocks is broken: " + broken);
+                    GameTestSupport.assertTrue(broken > 1 && broken < 64, "after 5 ticks part of the blocks is broken: " + broken);
                 })
-                .thenWaitUntil(() -> helper.assertFalse(running(player), "the job still runs"))
+                .thenWaitUntil(() -> GameTestSupport.assertFalse(running(player), "the job still runs"))
                 .thenExecute(() -> {
                     long took = helper.getLevel().getGameTime() - start;
                     expectAll(helper, blocks, Blocks.AIR);
-                    helper.assertTrue(took >= duration - 2 && took <= duration + 3, "took " + took + " ticks, duration " + duration);
+                    GameTestSupport.assertTrue(took >= duration - 2 && took <= duration + 3, "took " + took + " ticks, duration " + duration);
 
                     second.addAll(stoneRow(helper, 1, 3));
                     second.replaceAll(pos -> pos.above(5));
@@ -287,17 +287,17 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                     SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(other));
                     expectAll(helper, other, Blocks.STONE);
                     SophisticatedBuilding.SERVER_BLOCK_PLACER.progressiveBreak().cancel(player);
-                    helper.assertFalse(running(player), "the job stopped");
+                    GameTestSupport.assertFalse(running(player), "the job stopped");
                     brokenAtCancel[0] = airCount(helper, blocks);
-                    helper.assertTrue(brokenAtCancel[0] > 1 && brokenAtCancel[0] < 256, "part broken: " + brokenAtCancel[0]);
-                    helper.assertTrue(hasUndo(player), "an undo entry");
+                    GameTestSupport.assertTrue(brokenAtCancel[0] > 1 && brokenAtCancel[0] < 256, "part broken: " + brokenAtCancel[0]);
+                    GameTestSupport.assertTrue(hasUndo(player), "an undo entry");
                 })
                 .thenIdle(20)
                 .thenExecute(() -> {
                     expectEquals(helper, "nothing breaks after the cancel", brokenAtCancel[0], airCount(helper, blocks));
-                    helper.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "undo");
+                    GameTestSupport.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "undo");
                     expectAll(helper, blocks, Blocks.DIRT);
-                    helper.assertFalse(SophisticatedBuilding.UNDO_REDO.undo(player), "the job was one undo entry");
+                    GameTestSupport.assertFalse(SophisticatedBuilding.UNDO_REDO.undo(player), "the job was one undo entry");
                     config.close();
                     removePlayer(player);
                 })
@@ -318,10 +318,10 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         helper.startSequence()
                 .thenIdle(20)
                 .thenExecute(() -> {
-                    helper.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "first undo");
-                    helper.assertFalse(running(player), "the first undo stopped the job");
-                    helper.assertTrue(airCount(helper, blocks) > 1, "the broken part is still gone after the first undo");
-                    helper.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "second undo");
+                    GameTestSupport.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "first undo");
+                    GameTestSupport.assertFalse(running(player), "the first undo stopped the job");
+                    GameTestSupport.assertTrue(airCount(helper, blocks) > 1, "the broken part is still gone after the first undo");
+                    GameTestSupport.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "second undo");
                     expectAll(helper, blocks, Blocks.DIRT);
                     config.close();
                     removePlayer(player);
@@ -349,13 +349,13 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                 .thenExecute(() -> brokenWhenPaused[0] = airCount(helper, blocks))
                 .thenIdle(40)
                 .thenExecute(() -> {
-                    helper.assertTrue(running(player), "a paused job still runs");
+                    GameTestSupport.assertTrue(running(player), "a paused job still runs");
                     expectEquals(helper, "nothing breaks while paused", brokenWhenPaused[0], airCount(helper, blocks));
                     player.setPos(x, y, z);
                 })
                 .thenIdle(20)
                 .thenExecute(() -> {
-                    helper.assertTrue(airCount(helper, blocks) > brokenWhenPaused[0], "back in range the job goes on");
+                    GameTestSupport.assertTrue(airCount(helper, blocks) > brokenWhenPaused[0], "back in range the job goes on");
                     config.close();
                     removePlayer(player);
                 })
@@ -378,8 +378,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                 .thenExecute(() -> player.setPos(player.getX() + 500, player.getY(), player.getZ()))
                 .thenIdle(BreakPacing.MAX_PAUSED_TICKS + 5)
                 .thenExecute(() -> {
-                    helper.assertFalse(running(player), "the job stopped after 100 paused ticks");
-                    helper.assertTrue(hasUndo(player), "an undo entry");
+                    GameTestSupport.assertFalse(running(player), "the job stopped after 100 paused ticks");
+                    GameTestSupport.assertTrue(hasUndo(player), "an undo entry");
                     config.close();
                     removePlayer(player);
                 })
@@ -395,10 +395,10 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         ServerPlayer leaving = miner(helper, GameType.SURVIVAL);
         List<BlockPos> first = area(helper, 64, Blocks.DIRT, 0);
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(leaving, breakSet(first));
-        helper.assertTrue(running(leaving), "first job runs");
+        GameTestSupport.assertTrue(running(leaving), "first job runs");
         CommonEvents.onPlayerLoggedOut(leaving);
         removePlayer(leaving);
-        helper.assertFalse(running(leaving), "logout stops the job");
+        GameTestSupport.assertFalse(running(leaving), "logout stops the job");
         int brokenAtLogout = airCount(helper, first);
 
         ServerPlayer dying = miner(helper, GameType.SURVIVAL);
@@ -416,8 +416,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                 })
                 .thenIdle(2)
                 .thenExecute(() -> {
-                    helper.assertFalse(running(dying), "death stops the job");
-                    helper.assertTrue(hasUndo(dying), "the dead player's undo entry is kept");
+                    GameTestSupport.assertFalse(running(dying), "death stops the job");
+                    GameTestSupport.assertTrue(hasUndo(dying), "the dead player's undo entry is kept");
                     brokenAtDeath[0] = airCount(helper, second);
                     removePlayer(dying);
                     traveller[0] = miner(helper, GameType.SURVIVAL);
@@ -426,7 +426,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                 .thenIdle(5)
                 .thenExecute(() -> {
                     CommonEvents.onPlayerChangedDimension(traveller[0]);
-                    helper.assertFalse(running(traveller[0]), "a dimension change stops the job");
+                    GameTestSupport.assertFalse(running(traveller[0]), "a dimension change stops the job");
                     brokenAtTravel[0] = airCount(helper, third);
                 })
                 .thenIdle(20)
@@ -462,11 +462,11 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                     brokenBefore[0] = airCount(helper, blocks);
                     player.setGameMode(GameType.ADVENTURE);
                 })
-                .thenWaitUntil(() -> helper.assertFalse(running(player), "the job still runs"))
+                .thenWaitUntil(() -> GameTestSupport.assertFalse(running(player), "the job still runs"))
                 .thenExecute(() -> {
                     try {
                         //At most the blocks of the tick the game mode changed in
-                        helper.assertTrue(airCount(helper, blocks) <= brokenBefore[0] + 1, "blocks broken in adventure mode: "
+                        GameTestSupport.assertTrue(airCount(helper, blocks) <= brokenBefore[0] + 1, "blocks broken in adventure mode: "
                                 + (airCount(helper, blocks) - brokenBefore[0]));
                     } finally {
                         config.close();
@@ -491,13 +491,13 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(row));
 
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertFalse(running(player), "the job still runs"))
+                .thenWaitUntil(() -> GameTestSupport.assertFalse(running(player), "the job still runs"))
                 .thenIdle(2)
                 .thenExecute(() -> {
                     try {
                         expectEquals(helper, "blocks mined", 3, airCount(helper, row));
                         ItemStack left = player.getInventory().getItem(PICKAXE_SLOT);
-                        helper.assertTrue(left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left);
+                        GameTestSupport.assertTrue(left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left);
                         expectEquals(helper, "pickaxe uses left", ToolWear.maxUses(multiplier), left.getMaxDamage() - left.getDamageValue());
                     } finally {
                         config.close();
@@ -528,7 +528,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                 .thenIdle(3)
                 .thenExecute(() -> {
                     try {
-                        helper.assertFalse(running(player), "the job stopped for hunger");
+                        GameTestSupport.assertFalse(running(player), "the job stopped for hunger");
                         expectEquals(helper, "no block after the food fell", brokenBefore[0], airCount(helper, blocks));
                     } finally {
                         config.close();
@@ -561,8 +561,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                         long ticks = helper.getLevel().getGameTime() - start;
                         int a = airCount(helper, firstBlocks);
                         int b = airCount(helper, secondBlocks);
-                        helper.assertTrue(a + b <= 2 + 4 * (ticks + 1), "broken " + (a + b) + " in " + ticks + " ticks with a limit of 4");
-                        helper.assertTrue(a > 1 && b > 1, "both jobs go on: " + a + " and " + b);
+                        GameTestSupport.assertTrue(a + b <= 2 + 4 * (ticks + 1), "broken " + (a + b) + " in " + ticks + " ticks with a limit of 4");
+                        GameTestSupport.assertTrue(a > 1 && b > 1, "both jobs go on: " + a + " and " + b);
                     } finally {
                         config.close();
                         removePlayer(first);
@@ -585,7 +585,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         //One break at a time per player: the second operation is sent once the first is done
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(first));
         expectEquals(helper, "one-block operations scheduled", 1, scheduled(player));
-        helper.assertFalse(running(player), "no job for one block");
+        GameTestSupport.assertFalse(running(player), "no job for one block");
 
         helper.startSequence()
                 .thenWaitUntil(() -> expectAll(helper, first, Blocks.AIR))
@@ -615,7 +615,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
             List<BlockPos> first = area(helper, 256, Blocks.STONE, 0);
             SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(first));
             expectAll(helper, first, Blocks.AIR);
-            helper.assertFalse(running(player), "no job in creative");
+            GameTestSupport.assertFalse(running(player), "no job in creative");
 
             List<BlockPos> second = stoneRow(helper, 1, 3);
             SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(second));
@@ -649,7 +649,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                     try {
                         expectEquals(helper, "blocks mined (the other one needs more uses than are left)", 1, airCount(helper, row));
                         ItemStack left = player.getInventory().getItem(PICKAXE_SLOT);
-                        helper.assertTrue(left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left);
+                        GameTestSupport.assertTrue(left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left);
                         expectEquals(helper, "pickaxe uses left", maxUses + 1 - wear(1, multiplier), left.getMaxDamage() - left.getDamageValue());
                     } finally {
                         config.close();
@@ -674,7 +674,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(
                 place(row.get(0), Blocks.DIRT.defaultBlockState()), place(row.get(1), Blocks.DIRT.defaultBlockState())),
                 helper.getLevel().getGameTime());
-        helper.assertTrue(running(player) || airCount(helper, row) == 0, "the replace runs as a job");
+        GameTestSupport.assertTrue(running(player) || airCount(helper, row) == 0, "the replace runs as a job");
 
         helper.startSequence()
                 .thenWaitUntil(() -> expectAll(helper, row, Blocks.DIRT))
@@ -682,7 +682,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                     try {
                         expectEquals(helper, "pickaxe damage (2 mined blocks x " + multiplier + ")", wear(2, multiplier), pickaxeDamage(player));
                         expectEquals(helper, "dirt left", 0, count(player, Items.DIRT));
-                        helper.assertTrue(hasUndo(player), "an undo entry");
+                        GameTestSupport.assertTrue(hasUndo(player), "an undo entry");
                     } finally {
                         config.close();
                         removePlayer(player);

@@ -8,7 +8,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -32,11 +33,15 @@ public class BalancePresetGameTest implements FabricGameTest {
 
     /** The item a 3 x 3 grid (row by row) crafts, or air. */
     private static Item craft(GameTestHelper helper, Item... grid) {
-        List<ItemStack> stacks = new ArrayList<>();
-        for (Item item : grid) stacks.add(new ItemStack(item));
-        CraftingInput input = CraftingInput.of(3, 3, stacks);
+        CraftingContainer input = new CraftingContainer(new AbstractContainerMenu(null, -1) {
+            @Override
+            public boolean stillValid(net.minecraft.world.entity.player.Player player) {
+                return true;
+            }
+        }, 3, 3);
+        for (int i = 0; i < grid.length; i++) input.setItem(i, new ItemStack(grid[i]));
         return helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
-                .map(holder -> holder.value().assemble(input, helper.getLevel().registryAccess()).getItem())
+                .map(recipe -> recipe.assemble(input).getItem())
                 .orElse(AIR);
     }
 

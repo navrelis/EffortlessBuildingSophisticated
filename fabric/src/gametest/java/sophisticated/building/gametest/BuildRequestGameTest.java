@@ -206,7 +206,7 @@ public class BuildRequestGameTest implements FabricGameTest {
 
         SophisticatedBuilding.logger.info("C2S bytes of a {} block place: build request {}, block list packet before {}",
                 blocks.size(), now.readableBytes(), before.readableBytes());
-        helper.assertTrue(now.readableBytes() < 64, "build request of " + now.readableBytes() + " bytes");
+        GameTestSupport.assertTrue(now.readableBytes() < 64, "build request of " + now.readableBytes() + " bytes");
         helper.succeed();
     }
 }

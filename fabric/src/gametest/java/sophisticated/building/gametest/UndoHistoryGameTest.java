@@ -28,21 +28,21 @@ public class UndoHistoryGameTest implements FabricGameTest {
             var undo = SophisticatedBuilding.UNDO_REDO;
             var placer = SophisticatedBuilding.SERVER_BLOCK_PLACER;
             placer.applyBlockSet(player, set(place(helper.absolutePos(REL_A), Blocks.STONE.defaultBlockState())));
-            helper.assertTrue(undo.undo(player), "undo() should find the first build");
+            GameTestSupport.assertTrue(undo.undo(player), "undo() should find the first build");
             helper.assertBlockPresent(Blocks.AIR, REL_A);
-            helper.assertTrue(!undo.redoStacks.get(player.getUUID()).isEmpty(), "The undone build should be on the redo stack");
+            GameTestSupport.assertTrue(!undo.redoStacks.get(player.getUUID()).isEmpty(), "The undone build should be on the redo stack");
 
             placer.applyBlockSet(player, set(place(helper.absolutePos(REL_B), Blocks.DIRT.defaultBlockState())));
-            helper.assertTrue(undo.redoStacks.get(player.getUUID()).isEmpty(), "A new build should clear the redo stack");
-            helper.assertTrue(!undo.redo(player), "redo() should find nothing after a new build");
+            GameTestSupport.assertTrue(undo.redoStacks.get(player.getUUID()).isEmpty(), "A new build should clear the redo stack");
+            GameTestSupport.assertTrue(!undo.redo(player), "redo() should find nothing after a new build");
             helper.assertBlockPresent(Blocks.AIR, REL_A);
 
             //A redo itself must not clear what is still left to redo
             placer.applyBlockSet(player, set(place(helper.absolutePos(REL_A), Blocks.STONE.defaultBlockState())));
             undo.undo(player);
             undo.undo(player);
-            helper.assertTrue(undo.redo(player), "first redo");
-            helper.assertTrue(!undo.redoStacks.get(player.getUUID()).isEmpty(), "A redo should keep the rest of the redo stack");
+            GameTestSupport.assertTrue(undo.redo(player), "first redo");
+            GameTestSupport.assertTrue(!undo.redoStacks.get(player.getUUID()).isEmpty(), "A redo should keep the rest of the redo stack");
         } finally {
             removePlayer(player);
         }
@@ -60,13 +60,13 @@ public class UndoHistoryGameTest implements FabricGameTest {
             SophisticatedBuilding.SERVER_BLOCK_PLACER.applyBlockSet(player, set(breaking(helper.absolutePos(CHEST))));
             helper.assertBlockPresent(Blocks.AIR, CHEST);
 
-            helper.assertTrue(undo.undo(player), "undo()");
+            GameTestSupport.assertTrue(undo.undo(player), "undo()");
             helper.assertBlockPresent(Blocks.CHEST, CHEST);
             expectEquals(helper, "diamonds in the restored chest", 5, ((ChestBlockEntity) helper.getBlockEntity(CHEST)).getItem(3).getCount());
 
-            helper.assertTrue(undo.redo(player), "redo()");
+            GameTestSupport.assertTrue(undo.redo(player), "redo()");
             helper.assertBlockPresent(Blocks.AIR, CHEST);
-            helper.assertTrue(undo.undo(player), "second undo()");
+            GameTestSupport.assertTrue(undo.undo(player), "second undo()");
             expectEquals(helper, "diamonds after redo and undo again", 5, ((ChestBlockEntity) helper.getBlockEntity(CHEST)).getItem(3).getCount());
         } finally {
             removePlayer(player);
@@ -87,11 +87,11 @@ public class UndoHistoryGameTest implements FabricGameTest {
         helper.assertBlockPresent(Blocks.AIR, CHEST);
         int diamondsAfterBreak = count(player, Items.DIAMOND);
 
-        helper.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "undo()");
+        GameTestSupport.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "undo()");
         helper.assertBlockPresent(Blocks.CHEST, CHEST);
         var chest = (ChestBlockEntity) helper.getBlockEntity(CHEST);
         for (int i = 0; i < chest.getContainerSize(); i++) {
-            helper.assertTrue(chest.getItem(i).isEmpty(), "The restored survival chest must be empty (slot " + i + ")");
+            GameTestSupport.assertTrue(chest.getItem(i).isEmpty(), "The restored survival chest must be empty (slot " + i + ")");
         }
         expectEquals(helper, "diamonds the player holds", diamondsAfterBreak, count(player, Items.DIAMOND));
         config.close();

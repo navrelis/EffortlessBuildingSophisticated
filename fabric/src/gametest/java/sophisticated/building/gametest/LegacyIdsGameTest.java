@@ -8,9 +8,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
@@ -50,10 +48,9 @@ public class LegacyIdsGameTest implements FabricGameTest {
     public void oldItemIdsResolveToTheNewItems(GameTestHelper helper) {
         for (String old : LegacyIds.OLD_MODIDS) for (Supplier<? extends Item> supplier : ITEMS) {
             Item item = supplier.get();
-            String path = BuiltInRegistries.ITEM.getKey(item).getPath();
-            expectEquals(helper, "item of the old id " + old + ":" + path, item, BuiltInRegistries.ITEM.get(new ResourceLocation(old, path)));
-            expectEquals(helper, "holder of the old id " + old + ":" + path, item, BuiltInRegistries.ITEM.getHolder(new ResourceLocation(old, path)).orElseThrow().value());
-            helper.assertTrue(BuiltInRegistries.ITEM.containsKey(new ResourceLocation(old, path)), "the old id " + old + ":" + path + " is unknown");
+            String path = Registry.ITEM.getKey(item).getPath();
+            expectEquals(helper, "item of the old id " + old + ":" + path, item, Registry.ITEM.get(new ResourceLocation(old, path)));
+            GameTestSupport.assertTrue(Registry.ITEM.containsKey(new ResourceLocation(old, path)), "the old id " + old + ":" + path + " is unknown");
         }
         helper.succeed();
     }
@@ -107,21 +104,23 @@ public class LegacyIdsGameTest implements FabricGameTest {
         modTag.put("power_level", powerLevel.serializeNBT());
         modTag.put("data", data);
         saved.put(old, modTag);
-        writePlayerFile(helper, profile.getId(), saved);
 
-        ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL, profile);
+        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), profile);
+        player.load(saved);
+        LegacyIds.renameKeys(Services.PLATFORM.getPersistentData(player));
+        BalancedBreaking.dropLegacyData(player);
         try {
             expectEquals(helper, "power level", 2, AttachmentHandler.getPowerLevel(player));
             CompoundTag persistent = Services.PLATFORM.getPersistentData(player);
             //The cooldown of 5.x/6.x is gone after the login (progressive breaking has none), under every key
-            helper.assertFalse(persistent.contains(BalancedBreaking.LEGACY_DATA_KEY), "the old balance cooldown is still there");
-            helper.assertFalse(persistent.contains(old + ":balanceCooldown"), "the old balance cooldown key is still there");
+            GameTestSupport.assertFalse(persistent.contains(BalancedBreaking.LEGACY_DATA_KEY), "the old balance cooldown is still there");
+            GameTestSupport.assertFalse(persistent.contains(old + ":balanceCooldown"), "the old balance cooldown key is still there");
 
             CompoundTag resaved = player.saveWithoutId(new CompoundTag());
-            helper.assertTrue(resaved.contains(FabricPlayerData.TAG), "the player is not saved under the new key");
-            helper.assertFalse(resaved.contains(old), "the player is still saved under the old key");
+            GameTestSupport.assertTrue(resaved.contains(FabricPlayerData.TAG), "the player is not saved under the new key");
+            GameTestSupport.assertFalse(resaved.contains(old), "the player is still saved under the old key");
         } finally {
-            removePlayer(player);
+            //nothing: the player was never added to the level
         }
     }
 

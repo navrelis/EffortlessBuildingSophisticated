@@ -143,10 +143,10 @@ public final class ServerScenarios {
                 .thenWaitUntil(() -> expectStates(helper, snowPos, snow2, candlePos, candle2))
                 .thenIdle(5)
                 .thenExecute(() -> expectItems(helper, player, "after the merges", 0))
-                .thenExecute(() -> { for (int i = 0; i < 2; i++) PerformUndoPacket.Handler.handle(roundTrip(new PerformUndoPacket(), PerformUndoPacket.CODEC), player); })
+                .thenExecute(() -> { for (int i = 0; i < 2; i++) PerformUndoPacket.Handler.handle(roundTrip(new PerformUndoPacket(), PerformUndoPacket::new), player); })
                 .thenWaitUntil(() -> expectStates(helper, snowPos, snow, candlePos, candle))
                 .thenExecute(() -> expectItems(helper, player, "after undo", 1))
-                .thenExecute(() -> { for (int i = 0; i < 2; i++) PerformRedoPacket.Handler.handle(roundTrip(new PerformRedoPacket(), PerformRedoPacket.CODEC), player); })
+                .thenExecute(() -> { for (int i = 0; i < 2; i++) PerformRedoPacket.Handler.handle(roundTrip(new PerformRedoPacket(), PerformRedoPacket::new), player); })
                 .thenWaitUntil(() -> expectStates(helper, snowPos, snow2, candlePos, candle2))
                 .thenExecute(() -> {
                     expectItems(helper, player, "after redo", 0);
@@ -294,12 +294,12 @@ public final class ServerScenarios {
         sendBreak(player, breakSet(first));
         helper.startSequence()
                 .thenExecute(() -> {
-                    helper.assertTrue(progressive.isRunning(player), "The 3 block break started no job");
+                    assertTrue(progressive.isRunning(player), "The 3 block break started no job");
                     //Refused right when the request arrives, while the job runs
                     sendBreak(player, breakSet(second));
                     ServerConfig.balancedBreaking.enabled.set(wasEnabled);
                 })
-                .thenWaitUntil(() -> helper.assertFalse(progressive.isRunning(player), "waiting for the break job to end"))
+                .thenWaitUntil(() -> assertFalse(progressive.isRunning(player), "waiting for the break job to end"))
                 .thenExecute(() -> {
                     expectAll(helper, first, Blocks.AIR);
                     expectAll(helper, second, Blocks.DIRT);
@@ -488,10 +488,10 @@ public final class ServerScenarios {
         for (Item item : items) {
             String path = Registry.ITEM.getKey(item).getPath();
             CompoundTag saved = new CompoundTag();
-            saved.putString("id", LegacyIds.OLD_MODID + ":" + path);
+            saved.putString("id", LegacyIds.OLD_MODIDS.get(0) + ":" + path);
             saved.putByte("Count", (byte) 3);
             ItemStack stack = ItemStack.of(saved);
-            expectEquals(helper, "item of a stack saved as " + LegacyIds.OLD_MODID + ":" + path, item, stack.getItem());
+            expectEquals(helper, "item of a stack saved as " + LegacyIds.OLD_MODIDS.get(0) + ":" + path, item, stack.getItem());
             expectEquals(helper, "count of the old " + path + " stack", 3, stack.getCount());
         }
 
@@ -499,7 +499,7 @@ public final class ServerScenarios {
         PowerLevel powerLevel = new PowerLevel();
         powerLevel.setPowerLevel(2);
         AttachmentHandler.setPowerLevel(player, powerLevel);
-        Services.PLATFORM.getPersistentData(player).putLongArray(BalancedBreaking.DATA_KEY, new long[]{1, 2});
+        Services.PLATFORM.getPersistentData(player).putLongArray(BalancedBreaking.LEGACY_DATA_KEY, new long[]{1, 2});
         CompoundTag saved = player.saveWithoutId(new CompoundTag());
         saved.remove("UUID");
         toLegacyKeys(saved);
@@ -508,17 +508,18 @@ public final class ServerScenarios {
         expectEquals(helper, "power level saved under the old id", 2, AttachmentHandler.getPowerLevel(restored));
         //What the login does (CommonEvents.onPlayerLoggedIn; the fake players here have no connection to send its packets to)
         LegacyIds.renameKeys(Services.PLATFORM.getPersistentData(restored));
+        BalancedBreaking.dropLegacyData(restored);
         CompoundTag data = Services.PLATFORM.getPersistentData(restored);
-        expectEquals(helper, "balance cooldown saved under the old key", "[1, 2]", Arrays.toString(data.getLongArray(BalancedBreaking.DATA_KEY)));
-        if (data.contains(LegacyIds.OLD_MODID + ":balanceCooldown")) {
+        assertFalse(data.contains(BalancedBreaking.LEGACY_DATA_KEY), "the legacy balance cooldown survived the login");
+        if (data.contains(LegacyIds.OLD_MODIDS.get(0) + ":balanceCooldown")) {
             throw new GameTestAssertException("the old balance cooldown key is still there");
         }
 
-        Services.PLATFORM.getPersistentData(player).remove(BalancedBreaking.DATA_KEY);
-        data.remove(BalancedBreaking.DATA_KEY);
+        Services.PLATFORM.getPersistentData(player).remove(BalancedBreaking.LEGACY_DATA_KEY);
+        data.remove(BalancedBreaking.LEGACY_DATA_KEY);
         cleanup(player);
-        DETAILS.put(check, "Stacks saved as " + LegacyIds.OLD_MODID + ":<item> decoded to the renamed items (" + items.size()
-                + " items); a player saved with old keys got power level 2 back and its balance cooldown under the new key at login");
+        DETAILS.put(check, "Stacks saved as " + LegacyIds.OLD_MODIDS.get(0) + ":<item> decoded to the renamed items (" + items.size()
+                + " items); a player saved with old keys got power level 2 back and lost its legacy balance cooldown at login");
         helper.succeed();
     }
 
@@ -531,7 +532,7 @@ public final class ServerScenarios {
             }
             if (key.equals(SophisticatedBuilding.MODID) || key.startsWith(SophisticatedBuilding.MODID + ":")) {
                 tag.remove(key);
-                tag.put(LegacyIds.OLD_MODID + key.substring(SophisticatedBuilding.MODID.length()), value);
+                tag.put(LegacyIds.OLD_MODIDS.get(0) + key.substring(SophisticatedBuilding.MODID.length()), value);
             }
         }
     }
@@ -603,15 +604,15 @@ public final class ServerScenarios {
                 Direction.NORTH, Direction.UP, new Vec3(0.5, 1, 0.5), BuildSettings.ReplaceMode.ONLY_AIR);
         BlockSet positions = BuildRequests.positions(player, params);
         BuildRequestPacket packet = roundTrip(new BuildRequestPacket(false, false, true, params, player.getInventory().selected, 1L, 0,
-                positions.size(), BuildRequests.positionHash(positions.keySet())), BuildRequestPacket.CODEC);
-        HelloPacket.Handler.handle(roundTrip(new HelloPacket(HelloPacket.PROTOCOL), HelloPacket.CODEC), player);
+                positions.size(), BuildRequests.positionHash(positions.keySet())), BuildRequestPacket::new);
+        HelloPacket.Handler.handle(roundTrip(new HelloPacket(HelloPacket.PROTOCOL), HelloPacket::new), player);
         BuildRequestPacket.Handler.handle(packet, player);
     }
 
     /** The blocks a build request hands to the server's placing (after its own checks), as any block set. */
     private static void sendPlace(ServerPlayer player, BlockSet blocks) {
         if (SophisticatedBuilding.SERVER_BLOCK_PLACER.acquireRequest(player)) {
-            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, blocks, player.level().getGameTime());
+            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, blocks, player.level.getGameTime());
         }
     }
 
@@ -680,6 +681,10 @@ public final class ServerScenarios {
 
     private static void expectEquals(GameTestHelper helper, String what, Object expected, Object actual) {
         assertTrue(expected.equals(actual), what + ": expected " + expected + " but was " + actual);
+    }
+
+    private static void assertFalse(boolean condition, String message) {
+        assertTrue(!condition, message);
     }
 
     /** GameTestHelper#assertTrue of 1.20+: Minecraft 1.19.2's helper has none. */

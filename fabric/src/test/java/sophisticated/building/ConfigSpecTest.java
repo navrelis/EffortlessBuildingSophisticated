@@ -262,7 +262,7 @@ class ConfigSpecTest {
     @Test
     void serverConfigContainsSurvivalReplaceAndSyncRoundTrips() {
         try {
-            JsonObject file = JsonParser.parseString(serverSpec().toFileJson()).getAsJsonObject();
+            JsonObject file = new JsonParser().parse(serverSpec().toFileJson()).getAsJsonObject();
             assertTrue(file.getAsJsonObject("SurvivalReplace").get("enabled").getAsBoolean());
             assertTrue(ServerConfig.survivalReplace.enabled.get());
 
@@ -286,13 +286,13 @@ class ConfigSpecTest {
     void anOldConfigGetsTheBalancedPresetAndKeepsItsOwnValuesForCustom() {
         try {
             // A 6.0 config: the old defaults of every option a preset governs, no Preset section
-            JsonObject server = JsonParser.parseString(serverSpec().toFileJson()).getAsJsonObject();
+            JsonObject server = new JsonParser().parse(serverSpec().toFileJson()).getAsJsonObject();
             server.remove("Preset");
             server.getAsJsonObject("SurvivalReplace").addProperty("enabled", false);
             server.getAsJsonObject("BalancedBreaking2").addProperty("durabilityMultiplier", 2);
             server.getAsJsonObject("BalancedBreaking2").addProperty("exhaustionPerBlock", 0.02);
             server.getAsJsonObject("BalancedBreaking2").addProperty("minFoodLevel", 7);
-            JsonObject common = JsonParser.parseString(commonSpec().toFileJson()).getAsJsonObject();
+            JsonObject common = new JsonParser().parse(commonSpec().toFileJson()).getAsJsonObject();
             common.getAsJsonObject("Reach").addProperty("reachLevel0", 0);
             common.getAsJsonObject("MaxBlocksPlacedAtOnce").addProperty("maxBlocksPlacedAtOnceLevel0", 128);
 
@@ -327,7 +327,7 @@ class ConfigSpecTest {
     @Test
     void anUnknownPresetFallsBackToTheDefault() {
         try {
-            JsonObject server = JsonParser.parseString(serverSpec().toFileJson()).getAsJsonObject();
+            JsonObject server = new JsonParser().parse(serverSpec().toFileJson()).getAsJsonObject();
             server.getAsJsonObject("Preset").addProperty("preset", "nightmare");
             ConfigSpec.LoadResult result = serverSpec().load(server.toString());
             assertTrue(result.parsed());
@@ -368,7 +368,7 @@ class ConfigSpecTest {
             assertEquals(1.5, ServerConfig.balancedBreaking.durabilityMultiplier.get());
             assertEquals(0.6, ServerConfig.breakPacing.ticksPerUnit.get(), 1e-9);
             assertEquals(40, ServerConfig.breakPacing.maxToolReductionPercent.get());
-            JsonObject rewritten = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            JsonObject rewritten = new JsonParser().parse(Files.readString(file)).getAsJsonObject();
             assertTrue(rewritten.getAsJsonObject("BalancedBreaking2").get("enabled").getAsBoolean());
             assertFalse(rewritten.has("BalancedBreaking"));
         } finally {

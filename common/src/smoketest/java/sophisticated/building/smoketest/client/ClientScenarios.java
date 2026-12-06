@@ -26,6 +26,7 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.phys.Vec3;
 import sophisticated.building.ClientConfig;
 import sophisticated.building.ClientEvents;
+import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuildingClient;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.buildmode.BuildModeEnum;

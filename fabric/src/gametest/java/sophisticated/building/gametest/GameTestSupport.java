@@ -56,7 +56,7 @@ public final class GameTestSupport {
         // As vanilla's makeMockServerPlayerInLevel (1.19+): the embedded channel activates the connection and swallows
         // what the server sends
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
+        CHANNELS.put(player.getUUID(), new EmbeddedChannel(connection));
         player.connection = new ServerGamePacketListenerImpl(server, connection, player);
         level.addNewPlayer(player);
         // At the test structure, like a player building there (the server checks the reach of build requests)
@@ -85,13 +85,17 @@ public final class GameTestSupport {
     }
 
     /** The payloads the server sent to this player since the last call (the fake connection keeps the packet objects). */
-    public static List<net.minecraft.network.protocol.common.custom.CustomPacketPayload> sentPayloads(ServerPlayer player) {
-        List<net.minecraft.network.protocol.common.custom.CustomPacketPayload> payloads = new ArrayList<>();
+    public static List<sophisticated.building.network.ModPayload> sentPayloads(ServerPlayer player) {
+        List<sophisticated.building.network.ModPayload> payloads = new ArrayList<>();
         EmbeddedChannel channel = CHANNELS.get(player.getUUID());
         Object message;
         while (channel != null && (message = channel.readOutbound()) != null) {
-            if (message instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket packet) {
-                payloads.add(packet.payload());
+            if (message instanceof net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket packet) {
+                for (sophisticated.building.network.PacketHandler.Payload<?> payload : sophisticated.building.network.PacketHandler.CLIENTBOUND) {
+                    if (payload.id().equals(packet.getIdentifier())) {
+                        payloads.add(payload.reader().apply(packet.getData()));
+                    }
+                }
             }
         }
         return payloads;
@@ -213,6 +217,10 @@ public final class GameTestSupport {
         if (!condition) {
             throw new GameTestAssertException(message);
         }
+    }
+
+    public static void assertFalse(boolean condition, String message) {
+        assertTrue(!condition, message);
     }
 
     public static void expectEquals(GameTestHelper helper, String what, Object expected, Object actual) {

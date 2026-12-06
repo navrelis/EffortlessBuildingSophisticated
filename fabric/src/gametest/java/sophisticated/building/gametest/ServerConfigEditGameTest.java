@@ -8,7 +8,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import sophisticated.building.network.ModPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
@@ -185,14 +185,14 @@ public class ServerConfigEditGameTest implements FabricGameTest {
             sentPayloads(player);
             run(helper, 4, "ebr config set Reach.reachLevel1 21");
             run(helper, 4, "ebr config set " + REQUESTS + " 77");
-            List<CustomPacketPayload> sent = sentPayloads(player);
+            List<ModPayload> sent = sentPayloads(player);
 
             CommonConfigSyncPacket common = last(sent, CommonConfigSyncPacket.class);
-            helper.assertTrue(common != null && common.values().get(2) == 21, "the power level limits were sent with the new reach: " + common);
+            GameTestSupport.assertTrue(common != null && common.values().get(2) == 21, "the power level limits were sent with the new reach: " + common);
             ServerConfigSyncPacket server = last(sent, ServerConfigSyncPacket.class);
-            helper.assertTrue(server != null && server.json().contains("\"maxRequestsPerSecond\":77"), "the server config was sent: " + server);
+            GameTestSupport.assertTrue(server != null && server.json().contains("\"maxRequestsPerSecond\":77"), "the server config was sent: " + server);
             ServerSettingsPacket settings = last(sent, ServerSettingsPacket.class);
-            helper.assertTrue(settings != null, "the settings were sent");
+            GameTestSupport.assertTrue(settings != null, "the settings were sent");
             // A fake player has no operator rights: nothing to edit, nothing to read
             expectEquals(helper, "may edit", false, settings.canEdit());
             expectEquals(helper, "values for a player who may not edit", 0, settings.values().size());
@@ -200,10 +200,10 @@ public class ServerConfigEditGameTest implements FabricGameTest {
             // With the permission lowered to 0 the player may edit and gets the values, never the lists
             run(helper, 4, "ebr config set " + PERMISSION + " 0");
             settings = last(sentPayloads(player), ServerSettingsPacket.class);
-            helper.assertTrue(settings != null && settings.canEdit(), "the player may edit with level 0: " + settings);
+            GameTestSupport.assertTrue(settings != null && settings.canEdit(), "the player may edit with level 0: " + settings);
             expectEquals(helper, "may change the permission", false, settings.canEditPermissionLevel());
-            helper.assertTrue(settings.values().contains(new ServerSettingsPacket.Value(REQUESTS, "77")), "the new value is in the settings");
-            helper.assertTrue(settings.values().stream().noneMatch(v -> v.path().equals("Validation.whitelist")), "lists stay on the server");
+            GameTestSupport.assertTrue(settings.values().contains(new ServerSettingsPacket.Value(REQUESTS, "77")), "the new value is in the settings");
+            GameTestSupport.assertTrue(settings.values().stream().noneMatch(v -> v.path().equals("Validation.whitelist")), "lists stay on the server");
 
             // The client side state takes it over and forgets it when leaving
             ServerSettingsState.apply(settings.canEdit(), settings.canEditPermissionLevel(), settings.values());
@@ -217,9 +217,9 @@ public class ServerConfigEditGameTest implements FabricGameTest {
     }
 
     @SuppressWarnings("unchecked")
-    private static <T extends CustomPacketPayload> T last(List<CustomPacketPayload> payloads, Class<T> type) {
+    private static <T extends ModPayload> T last(List<ModPayload> payloads, Class<T> type) {
         T found = null;
-        for (CustomPacketPayload payload : payloads) {
+        for (ModPayload payload : payloads) {
             if (type.isInstance(payload)) found = (T) payload;
         }
         return found;
@@ -260,7 +260,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
             sentPayloads(player);
             send(player, "SurvivalBreaking.maxDelayTicks", "12");
             expectEquals(helper, "honest value", 12, value("SurvivalBreaking.maxDelayTicks"));
-            helper.assertTrue(last(sentPayloads(player), ServerSettingsPacket.class) != null, "the change was synced");
+            GameTestSupport.assertTrue(last(sentPayloads(player), ServerSettingsPacket.class) != null, "the change was synced");
         } finally {
             removePlayer(player);
         }
@@ -278,15 +278,15 @@ public class ServerConfigEditGameTest implements FabricGameTest {
             buffer.writeUtf(pair[1], Integer.MAX_VALUE >> 2);
             boolean refused = false;
             try {
-                SetServerConfigValuePacket.CODEC.decode(buffer);
+                new SetServerConfigValuePacket(buffer);
             } catch (DecoderException e) {
                 refused = true;
             }
-            helper.assertTrue(refused, "a key of " + pair[0].length() + " and a value of " + pair[1].length() + " characters is refused while decoding");
+            GameTestSupport.assertTrue(refused, "a key of " + pair[0].length() + " and a value of " + pair[1].length() + " characters is refused while decoding");
         }
         FriendlyByteBuf honest = new FriendlyByteBuf(Unpooled.buffer());
-        SetServerConfigValuePacket.CODEC.encode(honest, new SetServerConfigValuePacket(REQUESTS, "40"));
-        helper.assertTrue(SetServerConfigValuePacket.CODEC.decode(honest).equals(new SetServerConfigValuePacket(REQUESTS, "40")), "an honest packet decodes");
+        new SetServerConfigValuePacket(REQUESTS, "40").write(honest);
+        GameTestSupport.assertTrue(new SetServerConfigValuePacket(honest).equals(new SetServerConfigValuePacket(REQUESTS, "40")), "an honest packet decodes");
 
         // The settings packet: a list longer than the config is refused
         FriendlyByteBuf flood = new FriendlyByteBuf(Unpooled.buffer());
@@ -295,11 +295,11 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         flood.writeVarInt(ServerSettingsPacket.MAX_VALUES + 1);
         boolean refused = false;
         try {
-            ServerSettingsPacket.CODEC.decode(flood);
+            new ServerSettingsPacket(flood);
         } catch (DecoderException e) {
             refused = true;
         }
-        helper.assertTrue(refused, "a settings packet with too many values is refused while decoding");
+        GameTestSupport.assertTrue(refused, "a settings packet with too many values is refused while decoding");
         helper.succeed();
     }
 

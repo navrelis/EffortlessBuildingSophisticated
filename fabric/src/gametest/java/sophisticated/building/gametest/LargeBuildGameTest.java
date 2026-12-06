@@ -67,25 +67,25 @@ public class LargeBuildGameTest implements FabricGameTest {
         BlockSet second = new BlockSet(new ArrayList<>(entries), start, start, false);
         SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, second, helper.getLevel().getGameTime());
         long queued = SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries().stream().filter(e -> e.player() == player).count();
-        helper.assertTrue(queued == 1, "the second large build was queued (" + queued + " entries)");
+        GameTestSupport.assertTrue(queued == 1, "the second large build was queued (" + queued + " entries)");
 
         helper.startSequence()
                 .thenWaitUntil(() -> {
                     if (SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runningCount() > 0) {
                         //While the job runs, another large build is refused too
                         SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, new BlockSet(new ArrayList<>(entries), start, start, false), helper.getLevel().getGameTime());
-                        helper.assertTrue(SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runningCount() == 1
+                        GameTestSupport.assertTrue(SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runningCount() == 1
                                 && SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries().isEmpty(), "a second job or entry was accepted");
                     }
-                    helper.assertTrue(helper.getLevel().getGameTime() > blocks.size() / 2048 + 3
+                    GameTestSupport.assertTrue(helper.getLevel().getGameTime() > blocks.size() / 2048 + 3
                             && SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runningCount() == 0
                             && SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries().isEmpty(), "build still running");
                 })
                 .thenExecute(() -> {
                     try {
                     FixedStack<BlockSet> undoStack = SophisticatedBuilding.UNDO_REDO.undoStacks.get(player.getUUID());
-                    helper.assertTrue(SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runningCount() == 0, "one job only, and it ended");
-                    helper.assertTrue(undoStack != null && undoStack.elements().size() == 1, "one undo entry for the whole build");
+                    GameTestSupport.assertTrue(SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runningCount() == 0, "one job only, and it ended");
+                    GameTestSupport.assertTrue(undoStack != null && undoStack.elements().size() == 1, "one undo entry for the whole build");
                     expectEquals(helper, "blocks in the undo entry", total, undoStack.elements().get(0).size());
                     expectEquals(helper, "first block", Blocks.STONE.defaultBlockState(), helper.getLevel().getBlockState(start));
                     expectEquals(helper, "last block", Blocks.STONE.defaultBlockState(), helper.getLevel().getBlockState(start.offset(X - 1, Y - 1, Z - 1)));
@@ -93,7 +93,7 @@ public class LargeBuildGameTest implements FabricGameTest {
                     long heapDelta = usedHeap() - heapBefore;
                     SophisticatedBuilding.logger.info("LARGEBUILD blocks={} ticks={} maxTickMs={} heapDeltaMB={}", total, ticks[0],
                             max[0] / 1_000_000, heapDelta / (1024 * 1024));
-                    helper.assertTrue(max[0] / 1_000_000 < 250, "a server tick of " + max[0] / 1_000_000 + " ms during the build");
+                    GameTestSupport.assertTrue(max[0] / 1_000_000 < 250, "a server tick of " + max[0] / 1_000_000 + " ms during the build");
 
                     max[0] = 0;
                     last[0] = System.nanoTime();
@@ -103,7 +103,7 @@ public class LargeBuildGameTest implements FabricGameTest {
                         throw e;
                     }
                 })
-                .thenWaitUntil(() -> helper.assertTrue(SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runningCount() == 0, "undo still running"))
+                .thenWaitUntil(() -> GameTestSupport.assertTrue(SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runningCount() == 0, "undo still running"))
                 .thenExecute(() -> {
                     try {
                         SophisticatedBuilding.logger.info("LARGEBUILD undo of {} blocks: maxTickMs={}", total, max[0] / 1_000_000);

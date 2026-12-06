@@ -36,13 +36,12 @@ public class TerrainMound extends ThreeClicksBuildMode {
 	public enum Type {MOUND, SLOPE, FLAT, MOUNTAIN, WALL}
 
 	public static Type typeOf(ModeOptions.ActionEnum option) {
-		switch (option) {
-			case TERRAIN_SLOPE: return Type.SLOPE;
-			case TERRAIN_FLAT: return Type.FLAT;
-			case TERRAIN_MOUNTAIN: return Type.MOUNTAIN;
-			case TERRAIN_WALL: return Type.WALL;
-			default: return Type.MOUND;
-		}
+		// if-chain, not a switch: a switch makes this class load ModeOptions.ActionEnum (and so the registries) with it
+		if (option == ModeOptions.ActionEnum.TERRAIN_SLOPE) return Type.SLOPE;
+		if (option == ModeOptions.ActionEnum.TERRAIN_FLAT) return Type.FLAT;
+		if (option == ModeOptions.ActionEnum.TERRAIN_MOUNTAIN) return Type.MOUNTAIN;
+		if (option == ModeOptions.ActionEnum.TERRAIN_WALL) return Type.WALL;
+		return Type.MOUND;
 	}
 
 	/**
