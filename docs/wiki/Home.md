@@ -1,10 +1,10 @@
-![Effortless Building Remastered](https://media.forgecdn.net/attachments/description/1414718/description_507b21fe-da8e-413a-a403-c92a6c2e8b1e.png)
+![Effortless Building Expanded](https://media.forgecdn.net/attachments/description/1414718/description_507b21fe-da8e-413a-a403-c92a6c2e8b1e.png)
 
 [![Discord](https://media.forgecdn.net/attachments/description/1414718/description_4081a245-0df1-4077-bbdd-3400db069c57.png)](https://discord.gg/VtxfC6mAq9) [![Wiki Page](https://media.forgecdn.net/attachments/description/1414718/description_cf24d1e5-e80b-4505-9143-a22c2886f179.png)](https://github.com/navrelis/EffortlessBuildingSophisticated/wiki)
 
-**Effortless Building Remastered is a fork of [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building) by Requios, with Sophisticated Backpacks support and balanced survival breaking.** It was formerly called **Sophisticated Building** (renamed in 6.0.0; your worlds, items, player data and configs carry over automatically).
+**Effortless Building Expanded is a fork of [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building) by Requios, with Sophisticated Backpacks support and balanced survival breaking.** It was formerly called **Effortless Building Remastered** (and before that **Sophisticated Building**; renamed in 6.1.0 and 6.0.0). The mod id `effortlessbuildingremastered`, the Java package and the config file names stay the same, so your worlds, items, player data and configs carry over automatically.
 
-It is a stability-focused, feature-rich fork tailored for large-scale survival builds. Pick a build mode, click two or three points, check the live preview, and a whole line, wall, floor, cube, circle, sphere, pyramid, cone or natural-looking hill is placed at once. Mirror, radial-mirror and array your builds, swap blocks with replace modes, and undo anything with Ctrl+Z.
+It is a stability-focused, feature-rich fork tailored for large-scale survival builds. Pick a build mode, click two or three points, check the live preview, and a whole line, wall, floor, cube, circle, sphere, dome, torus, pyramid, cone, arch, staircase or natural-looking hill is placed at once. Mirror, radial-mirror and array your builds, swap blocks with replace modes, and undo anything with Ctrl+Z.
 
 It runs on **every Minecraft version from 1.16.3 to 26.3**, on **Fabric, NeoForge and Forge** wherever the loader exists for that version, and it is fair in Survival: every block costs its item, mass breaking uses your tools, durability and hunger, and undo refunds exactly what it should. With the optional **[Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks)** integration, a Building Upgrade feeds your builds straight from your backpacks.
 
@@ -29,7 +29,7 @@ It runs on **every Minecraft version from 1.16.3 to 26.3**, on **Fabric, NeoForg
 
 ## Attribution
 
-Effortless Building Remastered is based on **Effortless Building** by **Requios** (CurseForge project ID 302113), who created the original mod and the concept of build modes and modifiers. Original page:
+Effortless Building Expanded is based on **Effortless Building** by **Requios** (CurseForge project ID 302113), who created the original mod and the concept of build modes and modifiers. Original page:
 <https://www.curseforge.com/minecraft/mc-mods/effortless-building>
 
 This fork is maintained by Navrelis and licensed under LGPL-3.0-only. Source code:

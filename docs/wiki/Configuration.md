@@ -21,6 +21,7 @@ There are three config files. Every option below lists its default and allowed r
 | `Validation.useWhitelist` | false | | Only players in the whitelist may use the mod. |
 | `Validation.whitelist` | `["Player1", "Player2"]` | | Player names for the whitelist (not sent to clients). |
 | `Validation.maxBlocksPlacedAtOnce` | 10000 | 1 - 100000 | Final server check: larger builds are refused. |
+| `Validation.maxRequestsPerSecond` | 30 | 1 - 1000 | Build, break, undo and redo requests one player may send per second; more are dropped. Normal building needs only a handful, this stops modified clients from flooding the server. |
 | `Memory.undoStackSize` | 50 | 10 - 200 | Undo (and redo) steps per player. Needs a world restart. |
 | `SurvivalBreaking.enabled` | true | | Mass breaking in Survival. |
 | `SurvivalBreaking.stopBeforeToolBreaks` | true | | Never use a tool with only 1 use left. |

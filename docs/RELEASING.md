@@ -111,7 +111,7 @@ Back on `main`: update `README.md`'s support-matrix status column for any branch
 
 ## 6. Upload to CurseForge
 
-Project: [effortlessbuilding-sophisticated](https://www.curseforge.com/minecraft/mc-mods/effortlessbuilding-sophisticated)
+Project: [effortless-building-expanded](https://www.curseforge.com/minecraft/mc-mods/effortless-building-expanded) (slug history: effortlessbuilding-sophisticated, effortlessbuilding-remastered)
 (id 1414718). `scripts/curseforge-upload.ps1` uploads every release jar of every branch through the CurseForge upload
 API (`POST https://minecraft.curseforge.com/api/projects/<id>/upload-file`).
 

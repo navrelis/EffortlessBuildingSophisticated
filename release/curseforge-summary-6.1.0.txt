@@ -1,0 +1,1 @@
+A building QoL mod that makes building faster and easier: build modes for walls, floors, lines and cubes, mirror, array and radial copies, undo/redo, survival mass breaking and Sophisticated Backpacks support.

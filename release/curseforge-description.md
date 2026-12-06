@@ -1,22 +1,22 @@
-![Effortless Building Remastered](https://media.forgecdn.net/attachments/description/1414718/description_507b21fe-da8e-413a-a403-c92a6c2e8b1e.png)
+![Effortless Building Expanded](https://media.forgecdn.net/attachments/description/1414718/description_507b21fe-da8e-413a-a403-c92a6c2e8b1e.png)
 
-[![Discord](https://media.forgecdn.net/attachments/description/1414718/description_4081a245-0df1-4077-bbdd-3400db069c57.png)](https://discord.gg/VtxfC6mAq9) [![Wiki Page](https://media.forgecdn.net/attachments/description/1414718/description_cf24d1e5-e80b-4505-9143-a22c2886f179.png)](https://effortlessbuilding.pages.dev/)
+[![Discord](https://media.forgecdn.net/attachments/description/1414718/description_4081a245-0df1-4077-bbdd-3400db069c57.png)](https://discord.gg/VtxfC6mAq9) [![Wiki Page](https://media.forgecdn.net/attachments/description/1414718/description_cf24d1e5-e80b-4505-9143-a22c2886f179.png)](https://effortlessbuilding-expanded.pages.dev/)
 
 [![BisectHosting Game Server](https://media.forgecdn.net/attachments/2340/970/spec_nytheria_promobanner-png.png)](https://www.bisecthosting.com/OBCR)
 
-![Effortless Building Remastered 6.0.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.3](https://media.forgecdn.net/attachments/2344/42/01-hero-png.png)
+![Effortless Building Expanded 6.1.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.3](https://media.forgecdn.net/attachments/2344/42/01-hero-png.png)
 
-**Effortless Building Remastered is a fork of [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building) by Requios, with Sophisticated Backpacks support and balanced survival breaking.** It was formerly called **Sophisticated Building** (renamed in 6.0.0; your worlds, items, player data and configs carry over automatically).
+**Effortless Building Expanded is a fork of [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building) by Requios, with Sophisticated Backpacks support and balanced survival breaking.** It was formerly called **Effortless Building Remastered** (and before that **Sophisticated Building**; renamed in 6.1.0 and 6.0.0). The mod id `effortlessbuildingremastered`, the Java package and the config file names stay the same, so your worlds, items, player data and configs carry over automatically.
 
-Pick a build mode, click two or three points, check the live preview, and a whole line, wall, floor, cube, circle, sphere, pyramid, cone or natural-looking hill is placed at once. Mirror, radial-mirror and array your builds, swap blocks with replace modes, and undo anything with Ctrl+Z.
+Pick a build mode, click two or three points, check the live preview, and a whole line, wall, floor, cube, circle, sphere, dome, torus, pyramid, cone, arch, staircase or natural-looking hill is placed at once. Mirror, radial-mirror and array your builds, swap blocks with replace modes, and undo anything with Ctrl+Z.
 
-**Full wiki:** [effortlessbuilding.pages.dev](https://effortlessbuilding.pages.dev/)
+**Full wiki:** [effortlessbuilding-expanded.pages.dev](https://effortlessbuilding-expanded.pages.dev/)
 
 ![Quick start in 5 steps, the radial menu and the live preview](https://media.forgecdn.net/attachments/2344/44/02-quick-start-png.png)
 
 To get back to plain vanilla placing and mining, choose **Disable** in the radial menu. The game always starts in Disable mode. With a build mode active, **left-clicks break in the same shape**: set the points with left-clicks, the last one breaks everything in the outline, right-click cancels.
 
-![The 15 build modes](https://media.forgecdn.net/attachments/2344/46/03-build-modes-png.png)
+![The 20 build modes](https://media.forgecdn.net/attachments/2344/46/03-build-modes-png.png)
 
 - **One click:** Disable and Single. **Two clicks:** Line, Wall, Floor, Circle. **Three clicks:** the rest: start, a point at the same height (the base), then the height.
 - **Filling:** Filled or Hollow for Wall, Floor, Diagonal Wall, Circle, Cylinder, Sphere, Pyramid, Cone and Terrain Mound; the Cube also has Skeleton (twelve edges).
@@ -71,7 +71,7 @@ One Building Upgrade per backpack. With several backpacks, the limit is the high
 
 ## Controls and commands
 
-All keys are in Options > Controls, category **Effortless Building Remastered**.
+All keys are in Options > Controls, category **Effortless Building Expanded**.
 
 | Key | Default | Action |
 |---|---|---|
@@ -97,6 +97,7 @@ All keys are in Options > Controls, category **Effortless Building Remastered**.
 | `Validation.allowInSurvival` | true | Allow the mod in Survival. |
 | `Validation.useWhitelist` / `whitelist` | false | Only listed players may use the mod. |
 | `Validation.maxBlocksPlacedAtOnce` | 10000 | Larger builds are refused. |
+| `Validation.maxRequestsPerSecond` | 30 | 1 - 1000 | Build, break, undo and redo requests one player may send per second; more are dropped. Normal building needs only a handful, this stops modified clients from flooding the server. |
 | `Memory.undoStackSize` | 50 | Undo and redo steps per player (10 - 200). |
 | `SurvivalBreaking.enabled` | true | Mass breaking in Survival. |
 | `SurvivalBreaking.maxDelayTicks` | 40 | Longest mining delay (20 ticks = 1 s). |
@@ -144,13 +145,13 @@ Original mod: <https://www.curseforge.com/minecraft/mc-mods/effortless-building>
 
 ## Full reference
 
-The complete text of every section is below and on the [wiki](https://effortlessbuilding.pages.dev/).
+The complete text of every section is below and on the [wiki](https://effortlessbuilding-expanded.pages.dev/).
 
 ### Features at a glance
 
 <div class="spoiler">
 
-- **15 build modes:** Disable, Single, Line, Wall, Floor, Cube, Diagonal Line, Diagonal Wall, Slope Floor, Circle, Cylinder, Sphere, Pyramid, Cone and Terrain Mound, each with its own options (filled, hollow, skeleton, line thickness 1/3/5, corner or middle start, short or long raised edge, five terrain shapes with optional natural variation).
+- **20 build modes:** Disable, Single, Line, Wall, Floor, Cube, Diagonal Line, Diagonal Wall, Slope Floor, Circle, Cylinder, Sphere, Dome, Torus, Pyramid, Cone, Arch, Stairs, Spiral Staircase and Terrain Mound, each with its own options (filled, hollow, skeleton, line thickness 1/3/5, corner or middle start, short or long raised edge, open or closed cylinder ends, five terrain shapes with optional natural variation).
 - **3 modifiers that stack:** Mirror (X, Y and Z planes), Radial Mirror (3 to 1000 slices) and Array (up to 100 copies). Add as many as you like; they apply in list order.
 - **Replace modes:** Only Air, Blocks And Air, Only Blocks and Filter By Offhand, plus Quick Replace and tile entity protection.
 - **Live preview:** ghost blocks, outline, block count and size, a list of the blocks needed, and counts of what you have and what is missing. Blocks you cannot pay for or cannot break are marked and skipped, never faked.
@@ -183,7 +184,7 @@ To get back to plain vanilla placing and mining, choose **Disable** in the radia
 
 Hold **Left Alt** (key *Radial Menu*) to open it; it stays open while you hold the key and does not pause the game. Point at an entry and click it or release the key. A soft click confirms the choice, and the new mode's name appears above the hotbar.
 
-- **The ring:** the 15 build modes, grouped by colour (basic, diagonal, circular, roof, terrain). Pointing at a mode shows its name and, where it has one, a description.
+- **The ring:** the 20 build modes, grouped by colour (basic, diagonal, circular, roof, terrain). Pointing at a mode shows its name and, where it has one, a description.
 - **Left side, top:** *Open Player Settings*.
 - **Left side, middle row:** *Redo*, *Undo*, *Open Modifier Settings*, *Mini Block Preview* (on/off) and, when you may replace blocks, *Protect Tile Entities* (on/off).
 - **Left side, bottom row** (only when you may replace blocks): *Replace Only Air*, *Replace Blocks And Air*, *Replace Only Blocks*, *Filter By Offhand*.
@@ -251,7 +252,7 @@ You raise your power level by using **Reach Upgrade 1, 2 and 3** in that order (
 
 - **One click:** Disable and Single.
 - **Two clicks:** Line, Wall, Floor, Circle. Click 1 sets the start, click 2 places.
-- **Three clicks:** Cube, Diagonal Line, Diagonal Wall, Slope Floor, Cylinder, Sphere, Pyramid, Cone, Terrain Mound. Click 1 sets the start, click 2 a point at the **same height** (the base), click 3 the **height** (look up or down along the vertical line above the second point) and places.
+- **Three clicks:** Cube, Diagonal Line, Diagonal Wall, Slope Floor, Cylinder, Sphere, Dome, Torus, Pyramid, Cone, Arch, Stairs, Spiral Staircase, Terrain Mound. Click 1 sets the start, click 2 a point at the **same height** (the base), click 3 the **height** (look up or down along the vertical line above the second point) and places.
 
 Right-clicks place, left-clicks break the same shape. Options are shared between modes (for example *Filling* is one setting for all modes that have it) and go back to their defaults when you restart the game.
 
@@ -260,11 +261,12 @@ Right-clicks place, left-clicks break the same shape. Options are shared between
 | Option | Choices | Default | Modes |
 |---|---|---|---|
 | Build Speed | Normal, Fast | Normal | Single |
-| Filling | Filled, Hollow | Filled | Wall, Floor, Diagonal Wall, Circle, Cylinder, Sphere, Pyramid, Cone, Terrain Mound |
+| Filling | Filled, Hollow | Filled | Wall, Floor, Diagonal Wall, Circle, Cylinder, Sphere, Dome, Torus, Pyramid, Cone, Arch, Stairs, Spiral Staircase, Terrain Mound |
 | Filling (cube) | Filled, Hollow, Skeleton | Filled | Cube |
-| Line Thickness | 1, 3 or 5 Blocks Thick | 1 | Line, Diagonal Line |
+| Line Thickness | 1, 3 or 5 Blocks Thick | 1 | Line, Diagonal Line, Arch (depth) |
 | Raised Edge | Short Edge, Long Edge | Short Edge | Slope Floor |
-| Start Point | Corner, Middle | Corner | Circle, Cylinder, Sphere, Cone, Terrain Mound |
+| Start Point | Corner, Middle | Corner | Circle, Cylinder, Sphere, Dome, Torus, Cone, Spiral Staircase, Terrain Mound |
+| Top and Bottom | Open, Closed | Open | Cylinder (only when Hollow) |
 | Natural Variation | Smooth, Natural | Natural | Terrain Mound |
 | Terrain Shape | Mound, Slope, Flat, Mountain, Wall | Mound | Terrain Mound |
 
@@ -283,33 +285,40 @@ Right-clicks place, left-clicks break the same shape. Options are shared between
 
 - **Diagonal Line** (3 clicks) - a straight line in any direction, from click 1 to the point set by clicks 2 and 3. Line Thickness 1, 3 or 5.
 - **Diagonal Wall** (3 clicks) - a diagonal line on the floor (clicks 1 and 2) raised to the height of click 3. *Filled*, or *Hollow* (bottom and top line plus both end columns). Always one block thick.
-- **Slope Floor** (3 clicks) - a ramp: clicks 1 and 2 set the rectangle, click 3 the height of the raised side. *Raised Edge*: slope along the *Short Edge* or the *Long Edge*.
+- **Slope Floor** (3 clicks) - a ramp: clicks 1 and 2 set the rectangle, click 3 the height of the raised side. *Raised Edge*: slope along the *Short Edge* or the *Long Edge*. Line Thickness does not affect it.
 
 #### Circular modes
 
-- **Circle** (2 clicks) - a flat circle or ellipse. Start Point; *Filled* disc or *Hollow* ring.
-- **Cylinder** (3 clicks) - a circle extruded to a height. Start Point; filled or hollow tube.
-- **Sphere** (3 clicks) - size on the floor, then height: spheres and ellipsoids. Start Point; *Filled* ball or *Hollow* shell.
+- **Circle** (2 clicks) - a flat circle or ellipse. Start Point; *Filled* disc or *Hollow* ring (closed, no gaps).
+- **Cylinder** (3 clicks) - a circle extruded to a height. Start Point; filled or hollow tube. *Top and Bottom* (hollow only): **Open** leaves the tube open, **Closed** adds a floor and a ceiling.
+- **Sphere** (3 clicks) - size on the floor, then height: spheres and real ellipsoids. Start Point; *Filled* ball or *Hollow* shell (closed, no gaps).
+- **Dome** (3 clicks) - the upper half of an ellipsoid standing on the base ellipse (clicks 1 and 2), as high as click 3 (below the base if click 3 is lower). Start Point; *Filled*, or *Hollow*: a shell that is closed on the sides and top and open at the bottom.
+- **Torus** (3 clicks) - a ring lying flat. Clicks 1 and 2 give the outer ellipse, click 3 the thickness of the tube. Start Point; *Filled* or *Hollow* (a pipe).
 
 #### Roof modes
 
-- **Pyramid** (3 clicks) - a rectangular base shrinking layer by layer up (or down) to the height. *Hollow* keeps the base and top layers full and only the outline of the layers in between.
-- **Cone** (3 clicks) - a round base narrowing to a point. Start Point; *Filled* or *Hollow* (outer surface only).
+- **Pyramid** (3 clicks) - a rectangular base shrinking layer by layer up (or down) to the height. *Hollow* is a closed shell with no gaps.
+- **Cone** (3 clicks) - a round base narrowing to a point, with the tip in the centre. Start Point; *Filled* or *Hollow* (closed outer surface, no gaps).
+
+#### Arch, stairs and spiral
+
+- **Arch** (3 clicks) - a half ellipse standing upright. Clicks 1 and 2 give the span (along the longer horizontal side), click 3 the height at the crown. *Line Thickness* (1, 3 or 5) sets the depth of the arch, centred on the first click. *Filled* is the whole half ellipse (a gate wall), *Hollow* only the curve.
+- **Stairs** (3 clicks) - a staircase over the rectangle of clicks 1 and 2, rising along its longer side from the first click up to the height of click 3 (going down if click 3 is lower). Every column is one tread. *Filled* also fills the support below, *Hollow* places only the tread and the riser up to it.
+- **Spiral Staircase** (3 clicks) - clicks 1 and 2 give the centre and the radius, click 3 the height. One step per layer, turning counter-clockwise, with a full turn every few steps (always enough for headroom). Start Point; *Filled* adds a central pillar, *Hollow* leaves only the steps.
 
 #### Terrain Mound
 
 **Terrain Mound** (3 clicks) - *"Build natural-looking terrain shapes."* Click 1 sets the centre (or corner), click 2 the radius (at least 1), click 3 the maximum height (up to your max blocks per axis).
 
-- *Filling:* **Filled** fills from the base up to the surface, **Hollow** places only the surface layer.
-- *Natural Variation:* **Natural** (default) adds an uneven, natural surface, **Smooth** keeps the shape clean. It applies to shapes more than 2 blocks high. The variation is fixed per spot, so the preview does not flicker and you get exactly what you saw.
+- *Filling:* **Filled** fills from the base up to the surface, **Hollow** is a closed skin (no holes) with an empty inside.
+- *Natural Variation:* **Natural** (default) shapes smooth, natural-looking hills, **Smooth** keeps the shape clean. The shape is the same every time, so the preview does not flicker and you get exactly what you saw.
+- The terrain never rises above the height you clicked. The direction of Slope and Wall comes from your clicks (towards the second click), not from where the camera looks.
 - *Terrain Shape:*
   - **Mound** - a rounded hill.
-  - **Slope** - a ramp, highest on the side nearest to you, running down in the direction you look.
+  - **Slope** - a ramp, highest at the first click and running down towards the second click.
   - **Flat** - a plateau with stepped, irregular edges.
   - **Mountain** - a sharp, terraced peak.
-  - **Wall** - a cliff that rises gently from your side and drops off steeply at the far side.
-
-  Slope and Wall turn to match the direction you look when you build.
+  - **Wall** - a cliff that rises gently from the first click and drops off steeply at the far side.
 
 </div>
 
@@ -660,7 +669,7 @@ The eleven Player Settings above: `Visuals.showBlockPreviews`, `onlyShowBlockPre
 
 <div class="spoiler">
 
-All keys are in Options > Controls, category **Effortless Building Remastered**.
+All keys are in Options > Controls, category **Effortless Building Expanded**.
 
 | Key | Default | Action |
 |---|---|---|
@@ -757,6 +766,6 @@ One jar per Minecraft version and loader; the file name says both: `effortlessbu
 
 **My config was reset / there is a `.bak` file.** On Fabric a config file with wrong values or unknown keys is corrected automatically and the old version is kept as `effortlessbuildingremastered-<name>.json.bak`. Compare the two and copy your values back into the valid range.
 
-**What should I send with a bug report?** Minecraft version, loader and its version, the Effortless Building Remastered jar name, Sophisticated Backpacks/Core versions if installed, `logs/latest.log` (and the crash report from `crash-reports/` if the game crashed), and the steps to reproduce. Report issues at <https://github.com/navrelis/EffortlessBuildingSophisticated/issues>.
+**What should I send with a bug report?** Minecraft version, loader and its version, the Effortless Building Expanded jar name, Sophisticated Backpacks/Core versions if installed, `logs/latest.log` (and the crash report from `crash-reports/` if the game crashed), and the steps to reproduce. Report issues at <https://github.com/navrelis/EffortlessBuildingSophisticated/issues>.
 
 </div>

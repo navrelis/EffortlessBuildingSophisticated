@@ -12,8 +12,12 @@ ITEMS = os.path.join(REPO, 'docs', 'art-final', 'item')
 LOGO = os.path.join(REPO, 'docs', 'art-final', 'logo', 'icon_64.png')
 TITLE = os.path.join(REPO, 'release', 'curseforge-header', 'title.png')
 DIST = os.path.join(HERE, 'dist')
-SITE = 'Effortless Building Remastered'
-URLS = {'curseforge': 'https://www.curseforge.com/minecraft/mc-mods/effortlessbuilding-remastered',
+DIST_REDIRECT = os.path.join(HERE, 'dist-redirect')  # for the OLD Pages project: redirects everything to WIKI_URL
+SITE = 'Effortless Building Expanded'
+# URLs in one place: the wiki domain (Cloudflare Pages project below) and the CurseForge page
+WIKI_URL = 'https://effortlessbuilding-expanded.pages.dev'
+PAGES_PROJECT, OLD_PAGES_PROJECT = 'effortlessbuilding-expanded', 'effortlessbuilding'
+URLS = {'curseforge': 'https://www.curseforge.com/minecraft/mc-mods/effortless-building-expanded',
         'github': 'https://github.com/navrelis/EffortlessBuildingSophisticated',
         'discord': 'https://discord.gg/VtxfC6mAq9',
         'original': 'https://www.curseforge.com/minecraft/mc-mods/effortless-building'}
@@ -52,7 +56,7 @@ STRIPS = {
 }
 TILES = {  # page -> (kind, file, short line)
     'Features': ('r', 'block_stone', 'The mod in one list'), 'Getting-Started': ('r', 'mode_line', 'Quick start in 5 steps'),
-    'Power-Level-and-Reach': ('i', 'reachupgrade3', 'Reach Upgrades 1 to 3'), 'Build-Modes': ('r', 'mode_sphere', '15 build modes'),
+    'Power-Level-and-Reach': ('i', 'reachupgrade3', 'Reach Upgrades 1 to 3'), 'Build-Modes': ('r', 'mode_sphere', '20 build modes'),
     'Modifiers': ('r', 'mod_mirror', 'Mirror, Radial Mirror, Array'), 'Replace-Modes': ('r', 'replace_blocks_and_air', 'Replace modes and Quick Replace'),
     'Survival-Rules': ('r', 'block_brick', 'Costs, mass breaking, undo'), 'Items-and-Recipes': ('i', 'omegarandomizerbag', 'Bags, upgrades, compressed blocks'),
     'Sophisticated-Backpacks': ('i', 'building_upgrade_omega', 'Building Upgrade and Tool Swapper'), 'Player-Settings-and-HUD': ('r', 'block_ghost', 'Player Settings screen and HUD'),
@@ -274,12 +278,12 @@ def render_page(pages, order, name, nav_html_for):
     desc = re.sub(r'\s+', ' ', desc)
     desc = desc if len(desc) <= 160 else desc[:157].rsplit(' ', 1)[0] + '...'
     if name == 'Home':
-        top = ('<section class="hero" aria-label="Effortless Building Remastered">'
+        top = ('<section class="hero" aria-label="Effortless Building Expanded">'
                f'<div class="hero-top"><img class="logo" src="{prefix}assets/logo.png" width="128" height="128" alt="">'
-               f'<h1><img src="{prefix}assets/title.png" alt="Effortless Building Remastered" width="832" height="186"></h1></div>'
+               f'<h1><img src="{prefix}assets/title.png" alt="Effortless Building Expanded" width="832" height="186"></h1></div>'
                f'<div class="stage px" data-r="5"><div><img class="r" src="{prefix}assets/renders/hero.png" alt="Isometric blocks: a stone-brick build, a gold block marking a clicked point and a cyan preview copy"></div></div>'
                '<p class="tagline">Click two or three points. A whole line, wall, sphere or hill is placed at once.</p>'
-               '<ul class="chips"><li class="chip gold">Version 6.0.0</li><li class="chip lime">Minecraft 1.16.3 to 26.3</li><li class="chip">Fabric</li><li class="chip">NeoForge</li><li class="chip">Forge</li><li class="chip glass">Fair in Survival</li></ul>'
+               '<ul class="chips"><li class="chip gold">Version 6.1.0</li><li class="chip lime">Minecraft 1.16.3 to 26.3</li><li class="chip">Fabric</li><li class="chip">NeoForge</li><li class="chip">Forge</li><li class="chip glass">Fair in Survival</li></ul>'
                '</section>')
         page_title = SITE + ' - Wiki'
     else:
@@ -390,6 +394,8 @@ def main():
             '<section class="panel px" data-r="4"><div class="in"><p>This page does not exist. Pick one from the menu or go back to <a href="/">the wiki home</a>.</p></div></section>')
     open(os.path.join(DIST, '404.html'), 'w', encoding='utf-8').write(fill('Page not found - ' + SITE + ' Wiki', 'This page does not exist.', 'lime', '/', '/', nav_html_for('', cx404), body, '', 'Page not found'))
     check_links()
+    os.makedirs(DIST_REDIRECT, exist_ok=True)
+    open(os.path.join(DIST_REDIRECT, '_redirects'), 'w', encoding='utf-8', newline='\n').write(f'/* {WIKI_URL}/:splat 301\n')
     print(f'built {len(order)} pages + 404 into {os.path.relpath(DIST)}')
 
 
