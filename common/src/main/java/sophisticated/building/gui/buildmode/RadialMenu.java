@@ -728,7 +728,7 @@ public class RadialMenu extends Screen {
 			}
 		} else {
 			for (FormattedCharSequence line : font.split(Components.literal(name), maxWidth)) {
-				guiGraphics.drawCenteredString(font, line, middleX, nameY, color);
+				guiGraphics.drawString(font, line, middleX - font.width(line) / 2, nameY, color);
 				nameY += font.lineHeight + 1;
 			}
 		}
