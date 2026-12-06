@@ -741,6 +741,58 @@ final class GuiScenarios {
         }
     }
 
+    /**
+     * The mod's art for old-vs-new comparisons: every mod item next to vanilla items in the inventory screen and the
+     * hotbar, and the modifier screen with one entry of each kind (screenshots art_inventory, art_hotbar, art_modifiers).
+     */
+    String artShowcase() {
+        List<Item> items = List.of(SophisticatedBuilding.BUILDING_UPGRADE_1.get(), SophisticatedBuilding.REACH_UPGRADE_1_ITEM.get(),
+                SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.OMEGA_RANDOMIZER_BAG_ITEM.get(),
+                SophisticatedBuilding.COMPRESSED_COBBLESTONE.get(), Items.DIAMOND_PICKAXE, Items.STONE, Items.BUNDLE, Items.EMERALD,
+                SophisticatedBuilding.BUILDING_UPGRADE_2.get(), SophisticatedBuilding.BUILDING_UPGRADE_3.get(),
+                SophisticatedBuilding.BUILDING_UPGRADE_4.get(), SophisticatedBuilding.BUILDING_UPGRADE_OMEGA.get(), Items.BOOK,
+                Items.GOLD_INGOT, Items.DIAMOND, Items.NETHER_STAR, Items.ENCHANTED_BOOK,
+                SophisticatedBuilding.REACH_UPGRADE_2_ITEM.get(), SophisticatedBuilding.REACH_UPGRADE_3_ITEM.get(), Items.SPYGLASS,
+                SophisticatedBuilding.GOLDEN_RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.DIAMOND_RANDOMIZER_BAG_ITEM.get(),
+                Items.LEATHER, Items.CHEST, Items.ENDER_CHEST, Items.SHULKER_BOX,
+                SophisticatedBuilding.COMPRESSED_DIRT.get(), SophisticatedBuilding.COMPRESSED_SAND.get(),
+                SophisticatedBuilding.COMPRESSED_COBBLED_DEEPSLATE.get(), Items.DIRT, Items.SAND, Items.COBBLESTONE,
+                Items.COBBLED_DEEPSLATE, Items.GRASS_BLOCK, Items.OAK_PLANKS);
+        hold(items.stream().map(ItemStack::new).toArray(ItemStack[]::new));
+        d.pointAt(4, 4);
+        d.waitTicks(5);
+        d.screenshot("art_hotbar");
+        d.clientRun(() -> d.mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(d.mc.player)));
+        d.waitTicks(5);
+        d.screenshot("art_inventory");
+        d.clientRun(() -> d.mc.setScreen(null));
+
+        List<BaseModifier> before = d.client(() -> new ArrayList<>(SophisticatedBuildingClient.BUILD_MODIFIERS.getModifierSettingsList()));
+        d.clientRun(ClientEvents::openModifierSettings);
+        d.waitUntil("the modifier screen to open", 40, () -> d.mc.screen instanceof ModifiersScreen);
+        d.waitTicks(3);
+        try {
+            for (String button : List.of("addArrayButton", "addMirrorButton", "addRadialMirrorButton")) {
+                Point add = d.client(() -> center(widget(d.mc.screen, button, AbstractWidget.class)));
+                d.clickAt(add.x(), add.y());
+                d.waitTicks(3);
+            }
+            Point hover = d.client(() -> center(widget(d.mc.screen, "addMirrorButton", AbstractWidget.class)));
+            d.pointAt(hover.x(), hover.y());
+            d.waitTicks(5);
+            d.screenshot("art_modifiers");
+        } finally {
+            d.clientRun(() -> {
+                for (BaseModifier added : new ArrayList<>(SophisticatedBuildingClient.BUILD_MODIFIERS.getModifierSettingsList())) {
+                    if (!before.contains(added)) SophisticatedBuildingClient.BUILD_MODIFIERS.removeModifierSettings(added);
+                }
+                SophisticatedBuildingClient.BUILD_MODIFIERS.save();
+                d.mc.setScreen(null);
+            });
+        }
+        return "art showcase: " + items.size() + " items in the hotbar/inventory, modifier screen with array, mirror and radial mirror";
+    }
+
     private static CompoundTag storedLastModifier(MinecraftServer server) {
         CompoundTag data = Services.PLATFORM.getPersistentData(ClientDriver.serverPlayer(server)).getCompound(MODIFIERS_DATA_KEY);
         ListTag list = data.getList("modifierSettingsList", Tag.TAG_COMPOUND);
