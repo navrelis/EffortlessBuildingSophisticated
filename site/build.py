@@ -17,7 +17,7 @@ SITE = 'Effortless Building Expanded'
 # URLs in one place: the wiki domain (Cloudflare Pages project below) and the CurseForge page
 WIKI_URL = 'https://effortlessbuilding-expanded.pages.dev'
 PAGES_PROJECT, OLD_PAGES_PROJECT = 'effortlessbuilding-expanded', 'effortlessbuilding'
-URLS = {'curseforge': 'https://www.curseforge.com/minecraft/mc-mods/effortless-building-expanded',
+URLS = {'curseforge': 'https://www.curseforge.com/minecraft/mc-mods/effortlessbuilding-expanded',
         'github': 'https://github.com/navrelis/EffortlessBuildingSophisticated',
         'discord': 'https://discord.gg/VtxfC6mAq9',
         'original': 'https://www.curseforge.com/minecraft/mc-mods/effortless-building'}
