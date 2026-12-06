@@ -38,3 +38,65 @@
 - Icons not shown in the smoke shots (replace modes, thickness, raised edge, speed, X/Y/Z off, alternate, mini preview,
   sliders) were reviewed on the sheets only, not in game. GUI scale 3/4, forge loaders: not run.
 - lang: only en_us got the new key. No background tasks running. Not pushed.
+
+# Task 2: shaded wheel mode icons (20 glyphs), variants a-d
+## Result: 4 complete variants + the current glyphs, selectable, 2 in-game passes each. Recommendation: A, runner-up D.
+| | A Colour | B White front | C Steel | D White top |
+|---|---|---|---|---|
+| Colours | whole solid in the category colour (light top, mid front, dark side) | white front, coloured top, dark coloured side (closest to the current glyphs) | grey/slate body as button variant A, only the lit face coloured | white lit top, coloured front, dark side |
+| Category readable | best | good on boxes, weak on round shapes | weakest | good |
+| Shape reading at scale 2 | best, even contrast on all 20 | good; white fronts glare, grids lose seams | good but dull on the dark wheel | good; white tops merge on disc/cylinder |
+| Match to button variant A | same lighting and outline, more colour | same | exact (neutral faces) | same |
+- All variants: ink outline, lit top / mid front / dark side on flat-faced solids, 4-step lighting on round ones (sphere,
+  dome, cylinder, cone, torus, mound). Redrawn shapes: stairs = three steps from the front; diagonal line = three
+  separate cubes; spiral = treads fanning around a pole, lighter as they rise; circle = lying disc; mound = round hill.
+## Selector
+- Client config `wheel.modeIcons` = glyphs|a|b|c|d (default a), "Mode Icons" in the player settings. Applies while the
+  wheel's icon style is flat (the Modern default); outlined/filled/monochrome/classic draw as before. Textures
+  gui/mode_icons/<v>.png (512x16, baked colours); wheel_icons.png, icons_classic.png, button icons, layout untouched.
+  Code: RadialMenu.drawModeIcon (one blit), ClientConfig, PlayerSettingsGui, en_us.json.
+## Changed files
+- This folder: make_mode_icons.py, contact_sheet_modes.py, review_modes.py, modes-<v>.png (4x rows of the 20 glyphs),
+  screenshots/modes_<v>_{hover,scale4,small}.png, contact-sheet-mode-icons.png. Copies: shared notes icons2-mode-icons/.
+- common: files above, textures gui/mode_icons/*, smoke GuiScenarios.modeIconVariants + check client.mode_icon_variants.
+## Evidence
+- fabric `gradlew test runSmokeClient` rc=0, "PASSED (32 checks, 0 failed)" (smoke6.log, final art); neoforge `gradlew build` rc=0 (neoforge2.log).
+- Pass 0 (sheet): stairs read as a wedge, diagonal line as a bar -> redrawn. Pass 1 (smoke 4, scale 2): diagonal line
+  cubes too small, spiral unreadable, mound a peak -> redrawn. Pass 2 (smoke 5: scale 2, scale 4, 640x480 looked at for
+  all four): mound still a peak -> round hill. Final (smoke 6): contact sheet row A looked at; B-D not re-inspected
+  after the mound change (one cell).
+## Open points
+- The spiral staircase is the weakest glyph (reads as a fan); a side view was tried and was worse at 16 px.
+- Mound and dome have similar outlines; they differ by colour (brown/green), flatter profile and lit cap.
+- With modeIcons != glyphs the "flat" icon style no longer takes the palette's icon colour (baked colours), so the
+  Classic/High contrast presets that use flat icons show the same baked art. Not checked per preset.
+- GUI scale 3, forge loaders: not run. lang: en_us only. No background tasks running. Not pushed.
+
+# Task 3: detail pass on mode icons A (default, variants b-d and the glyph sheet untouched)
+## Changed icons (12 of 20) and why
+- disabled: ring had single-pixel nubs at the four sides and lit pixels scattered over ring and slash -> clean circle,
+  lit upper outer rim, shaded lower outer rim (light from the top left like the solids).
+- cube: front and top had block seams, the side face none -> side seams added.
+- diagonal line: blocks overlapped into a ragged bar -> three 4 px blocks, each outlined against the one behind.
+- stairs: what showed of the farther steps below their riser was drawn as front face (two stray dark pixels beside
+  the lowest step) -> one shaded side wall.
+- spiral staircase: read as a fan -> side view, twelve striped treads winding 1.5 turns around a centre post, the half
+  behind the post shaded. Tried and rejected on 8x/hub views: stepped ribbon (read as a sign), fan with rising treads
+  (read as an arrow in the hub), six thick slabs (zigzag).
+- sphere, dome: nubs at the outline (radius just over a half pixel) -> round outline; dome one row lower/wider.
+- arch: checkered top where the curve alternated top/side tones -> lit outer top, shaded underside and right leg.
+- terrain mound: shaded flank was a vertical block -> follows the slope.
+- floor, slope floor, circle (and the ones above): moved 1 px so every glyph is centred in its cell (sizes and
+  baselines now agree around the ring).
+- Unchanged after inspection: single, line, wall, diagonal wall, cylinder, torus, pyramid, cone (light, outline, colour consistent).
+## Files
+- make_mode_icons.py (a_* glyphs, A_GLYPHS, centred(); used for variant a only), gui/mode_icons/a.png, modes-a.png,
+  mode-icons-a-before.png, before_after_modes.py, before-after-mode-icons-a.png (changed icons before|after at 8x and
+  the full A row at 4x), screenshots/modes_a_detail_{spiral-hub,torus-hub,scale4}.png. Copies in shared notes icons2-mode-icons/.
+## Evidence
+- `git diff --stat` on gui/mode_icons: only a.png changed. fabric `gradlew test runSmokeClient` rc=0, "PASSED (32
+  checks, 0 failed)" (smoke9.log, final art). Wheel at scale 2 with spiral and torus in the hub looked at after the last change.
+## Open points
+- Spiral staircase is now a pictogram (post with alternating treads); clearer than the fan but still the least literal glyph.
+- Diagonal line blocks are small at scale 2. Scale 4 shot taken, not re-inspected after the last change. NeoForge not rebuilt (texture only).
+- No background tasks running. Not pushed.

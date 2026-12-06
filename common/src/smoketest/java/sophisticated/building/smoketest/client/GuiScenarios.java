@@ -451,6 +451,44 @@ final class GuiScenarios {
         return "The wheel drew its side and option buttons in every button art variant " + buttonIcons.getChoices();
     }
 
+    /**
+     * The mode icon candidates (client config wheel.modeIcons): each with a mode hovered on the default window, at GUI
+     * scale 4 (1920x1080 window) and on the smallest GUI (640x480 at scale 2); screenshots modes_<variant>_<setup>.
+     */
+    String modeIconVariants() {
+        var modeIcons = ClientConfig.wheel.modeIcons;
+        BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
+        int[] window = d.client(() -> new int[]{d.mc.getWindow().getScreenWidth(), d.mc.getWindow().getScreenHeight(), d.mc.options.guiScale().get()});
+        d.clientRun(() -> SophisticatedBuildingClient.BUILD_MODES.setBuildMode(BuildModeEnum.CUBE));
+        try {
+            int[][] setups = {{window[0], window[1], window[2]}, {1920, 1080, 4}, {640, 480, 2}};
+            String[] names = {"hover", "scale4", "small"};
+            for (int setup = 0; setup < setups.length; setup++) {
+                resizeWindow(setups[setup][0], setups[setup][1], setups[setup][2]);
+                for (String variant : modeIcons.getChoices()) {
+                    d.clientRun(() -> modeIcons.set(variant));
+                    radial.open();
+                    radial.hover(BuildModeEnum.TORUS);
+                    d.waitTicks(6);
+                    d.screenshot("modes_" + variant + "_" + names[setup]);
+                    radial.hoverNothing();
+                    radial.clickAndRelease();
+                }
+            }
+        } finally {
+            if (d.client(() -> d.mc.screen instanceof RadialMenu)) {
+                radial.hoverNothing();
+                radial.clickAndRelease();
+            }
+            d.clientRun(() -> {
+                modeIcons.set(modeIcons.getDefault());
+                SophisticatedBuildingClient.BUILD_MODES.setBuildMode(before);
+            });
+            resizeWindow(window[0], window[1], window[2]);
+        }
+        return "The wheel drew its mode icons in every mode icon variant " + modeIcons.getChoices() + " at 3 window setups";
+    }
+
     /** Resizes the game window (the OS may clamp it) and sets the GUI scale option, then waits for the new GUI size. */
     private void resizeWindow(int width, int height, int guiScale) {
         d.clientRun(() -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(d.mc.getWindow().getWindow(), width, height));
