@@ -2,6 +2,20 @@
   "effortlessbuildingremastered.screen.modifier_settings": "Modifier Settings",
   "effortlessbuildingremastered.screen.radial_menu": "Build Modes",
   "effortlessbuildingremastered.screen.player_settings": "Player Settings",
+  "effortlessbuildingremastered.screen.server_settings": "Server Settings",
+  "effortlessbuildingremastered.server_settings.tooltip": "%s
+Default: %s
+Range: %s",
+  "effortlessbuildingremastered.server_settings.section.Reach": "Reach",
+  "effortlessbuildingremastered.server_settings.section.MaxBlocksPlacedAtOnce": "Blocks placed at once",
+  "effortlessbuildingremastered.server_settings.section.MaxBlocksPerAxis": "Blocks per axis",
+  "effortlessbuildingremastered.server_settings.section.MaxMirrorRadius": "Mirror radius",
+  "effortlessbuildingremastered.server_settings.section.Validation": "Validation",
+  "effortlessbuildingremastered.server_settings.section.Memory": "Memory",
+  "effortlessbuildingremastered.server_settings.section.SurvivalBreaking": "Survival breaking",
+  "effortlessbuildingremastered.server_settings.section.SurvivalReplace": "Survival replace",
+  "effortlessbuildingremastered.server_settings.section.BalancedBreaking2": "Balanced breaking",
+  "effortlessbuildingremastered.server_settings.section.Admin": "Admin",
 
   "key.sophisticatedbuilding.category": "Effortless Building Remastered",
   "key.sophisticatedbuilding.hud.desc": "Modifier Menu",
