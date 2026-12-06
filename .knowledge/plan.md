@@ -222,21 +222,21 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 3. `BuildRequest` C2S (~50 B) + `BuildResult` S2C, server steps per audit-core.md §5 (reach, limits during generation, count+hash, MISMATCH), old packet ids removed. Commit.
 4. Version handshake (Forge PROTOCOL_VERSION, NeoForge versioned, Fabric Hello), GameTests round trip + mismatch. build-all, test, runGametest, smoke Fabric+NeoForge. Commit.
 
-### I8 port state (2026-12-06 ~15:40)
+### I8 port state (2026-12-06 ~17:00, lead #4)
 | Branch | State | Next |
 |---|---|---|
 | 1.21.4 | DONE: merged 14b9cd28 into mc/1.21.4 (98 GameTests, smoke F/N/Forge) | - |
-| 1.21.5 | WIP port-1.21.5 fd87ab18 (no compile) | card port-a2 |
-| 1.21.8 | DONE: merged 7e2b8dc7 into mc/1.21.8 (99 GameTests, smoke F/N; Forge smoke not run) | - |
-| 1.21.10 | port-b3: c4090010 green, sent back for missing perf features (cost cache, outline reuse) | merge after fix |
+| 1.21.5 | WIP port-1.21.5b (local_0cda0267, paused) | resume |
+| 1.21.8 | DONE: 7e2b8dc7 + follow-up 362fd31e merged (41b34c35) | - |
+| 1.21.10 | DONE: 27736771 merged into mc/1.21.10 (file list = 1.21.8) | - |
 | 1.21.11 | DONE: merged into mc/1.21.11 (290 unit, GameTests, smoke F/N) | - |
-| 26.1.2 | not started | port-j (blocked: slots) |
+| 26.1.2 | WIP port-26.1.2 0fa96b9c (local_1d6b1770): perf restore unbuilt, smoke not run | build-all + tests + smoke |
 | 26.2 | DONE: merged ec1f9f15 into mc/26.2 (99 GameTests, smoke F/N) | - |
 | 26.3 | port-i: ae91d80e sent back, all I10 files dropped | merge after fix |
-| 1.20.4 | WIP claude/frosty-morse-478701 99fa038c (all green except NeoForge smoke config_command; build-all not run as one) | port-e2 (blocked: slots) |
-| 1.20.1 | not started | port-e2 |
+| 1.20.4 | DONE: merged 9f34a2ee | - |
+| 1.20.1 | DONE: e4d59fac merged (965231d1), dead packets removed | - |
 | 1.19.4 | DONE: merged db2d8e9b into mc/1.19.4 (290 unit, 98 GameTests, smoke F/Forge) | - |
 | 1.19.2 | not started | (blocked: slots) |
-| 1.18.2, 1.18.1 | WIP claude/determined-maxwell-35d35e | port-g2 running |
-| 1.17.1 | WIP port-1.17.1 7b09b219 (main compiles) | card port-h2 |
+| 1.18.2, 1.18.1 | WIP port-1.18.1 (local_4efe9525, paused) | resume |
+| 1.17.1 | WIP port-1.17.1b (local_1bb00a02, running) | review |
 | 1.16.5, 1.16.3 | not started | blocked: slots |
