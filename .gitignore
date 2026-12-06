@@ -1,0 +1,27 @@
+# Gradle (each loader folder is its own build)
+**/.gradle/
+**/build/
+**/out/
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+**/.vscode/
+**/bin/
+
+# Dev run directories (runClient/runServer/gametest and the exported-jar client)
+**/run/
+**/run-exported/
+*/logs/
+
+# Jars: only release builds and the Gradle wrappers are tracked
+*.jar
+!*/release/*.jar
+!*/gradle/wrapper/gradle-wrapper.jar
+
+# OS / misc
+**/.DS_Store
+**/Thumbs.db
+*.log
