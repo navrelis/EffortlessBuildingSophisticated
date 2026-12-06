@@ -62,9 +62,6 @@ public class RadialMenu extends Screen {
 	private final int watermarkTextColor = 0x88888888;
 	private final int optionTextColor = 0xeeeeeeff;
 
-	// Ring size when the screen has room; it shrinks on small screens (RadialButtonLayout.ringScale)
-	private static final double RING_INNER = 48;
-	private static final double RING_OUTER = 88;
 	/** Radians left free between two mode categories. */
 	private static final double CATEGORY_GAP = 0.05;
 	private static final double SEGMENT_INSET = 0.008;
@@ -78,8 +75,9 @@ public class RadialMenu extends Screen {
 	private static final float[] ROUNDED = roundedSquare(0.5);
 	private static final float[] SOFT = roundedSquare(0.2);
 
-	private double ringInnerEdge = RING_INNER;
-	private double ringOuterEdge = RING_OUTER;
+	// The preset's ring size (WheelStyle.Ring), smaller on small screens (RadialButtonLayout.ringScale)
+	private double ringInnerEdge;
+	private double ringOuterEdge;
 	// How far each mode / side button is into its hover highlight (0-1), for a smooth fade
 	private final float[] modeHover = new float[BuildModeEnum.values().length];
 	private final float[] buttonHover = new float[ActionEnum.values().length];
@@ -223,9 +221,10 @@ public class RadialMenu extends Screen {
 
 		final double middleX = width / 2.0;
 		final double middleY = height / 2.0;
-		double ringScale = RadialButtonLayout.ringScale(width, height, RING_OUTER);
-		ringInnerEdge = RING_INNER * ringScale;
-		ringOuterEdge = RING_OUTER * ringScale;
+		WheelStyle.Ring ringStyle = style.ring();
+		double ringScale = RadialButtonLayout.ringScale(width, height, ringStyle.outer());
+		ringInnerEdge = ringStyle.inner() * ringScale;
+		ringOuterEdge = ringStyle.outer() * ringScale;
 
 		// On some platforms/configurations opening a Screen warps the OS cursor to
 		// the window center, making mouseHandler.xpos()/ypos() unreliable for
@@ -406,11 +405,12 @@ public class RadialMenu extends Screen {
 
 	private void drawModeShapes(BufferBuilder buffer, WheelStyle style, BuildModeEnum currentBuildMode, double middleX, double middleY, ArrayList<MenuRegion> modes) {
 		WheelStyle.Palette palette = style.palette();
+		WheelStyle.Ring ringStyle = style.ring();
 		boolean minimal = style.shape() == WheelStyle.Shape.MINIMAL;
-		int accent = palette.accent();
+		boolean segments = style.shape() == WheelStyle.Shape.SEGMENTS;
 
 		// A hub behind the mode name in the middle
-		if (style.labels() == WheelStyle.Labels.CENTER && !minimal) {
+		if (style.labels() == WheelStyle.Labels.CENTER && !minimal && ringStyle.hub()) {
 			fill(buffer, CIRCLE, middleX, middleY, ringInnerEdge - 5, palette.base());
 		}
 
@@ -421,17 +421,27 @@ public class RadialMenu extends Screen {
 			boolean selected = region.mode == currentBuildMode;
 			int category = region.mode.category.color.toRGB();
 
-			// The category: a thin arc just inside the ring
-			ring(buffer, middleX, middleY, begin, end, ringInnerEdge - (minimal ? 2 : 3), ringInnerEdge - 1, argb(category, 0.9f));
+			int accent = ringStyle.categoryAccent() ? mix(category, 0xFFFFFF, 0.2f) : palette.accent();
+			// With category accents the active mode is filled in its category colour
+			int selectedColor = ringStyle.categoryAccent() ? category : palette.selected();
+			int base = palette.base() & 0xFF000000 | mix(palette.base() & 0xFFFFFF, category, ringStyle.categoryTint());
 
-			if (style.shape() == WheelStyle.Shape.SEGMENTS) {
+			// The category: a thin arc just inside the ring
+			if (ringStyle.categoryArc()) {
+				ring(buffer, middleX, middleY, begin, end, ringInnerEdge - (minimal ? 2 : 3), ringInnerEdge - 1, argb(category, 0.9f));
+			}
+			if (ringStyle.track() && !segments && !minimal) {
+				ring(buffer, middleX, middleY, begin, end, ringInnerEdge + 2, ringOuterEdge - 2, argb(palette.base(), 0.3f));
+			}
+
+			if (segments) {
 				double inner = ringInnerEdge;
 				double outer = ringOuterEdge;
 				// A hairline between neighbouring segments
 				begin += SEGMENT_INSET;
 				end -= SEGMENT_INSET;
-				ring(buffer, middleX, middleY, begin, end, inner, outer, palette.base());
-				if (selected) ring(buffer, middleX, middleY, begin, end, inner, outer, argb(palette.selected(), 0.55f));
+				ring(buffer, middleX, middleY, begin, end, inner, outer, base);
+				if (selected) ring(buffer, middleX, middleY, begin, end, inner, outer, argb(selectedColor, 0.55f));
 				if (hover > 0.01f) {
 					switch (style.highlight()) {
 						case FILL -> ring(buffer, middleX, middleY, begin, end, inner, outer, argb(accent, 0.75f * hover));
@@ -455,7 +465,7 @@ public class RadialMenu extends Screen {
 			} else {
 				// As large as fits between the neighbours, at most a side button's size
 				double size = Math.min(RadialButtonLayout.HALF, (end - begin) * (ringInnerEdge + ringOuterEdge) / 4 - 0.5);
-				drawButtonShape(buffer, style, region.iconX + 8, region.iconY + 8, size, palette.base(), selected, hover);
+				drawButtonShape(buffer, style, region.iconX + 8, region.iconY + 8, size, base, accent, selectedColor, selected, hover);
 			}
 
 			if (style.icons() == WheelStyle.Icons.FILLED) {
@@ -465,7 +475,7 @@ public class RadialMenu extends Screen {
 	}
 
 	/** A single button (a mode in any shape but segments, or a side button): fill, active mark and hover highlight. */
-	private void drawButtonShape(BufferBuilder buffer, WheelStyle style, double x, double y, double size, int base, boolean selected, float hover) {
+	private void drawButtonShape(BufferBuilder buffer, WheelStyle style, double x, double y, double size, int base, int accent, int selectedColor, boolean selected, float hover) {
 		WheelStyle.Palette palette = style.palette();
 		boolean minimal = style.shape() == WheelStyle.Shape.MINIMAL;
 		float[] unit = switch (style.shape()) {
@@ -474,12 +484,11 @@ public class RadialMenu extends Screen {
 			case HEXAGONS -> HEXAGON;
 			case CIRCLES, MINIMAL -> CIRCLE;
 		};
-		int accent = palette.accent();
 
 		if (!minimal) fill(buffer, unit, x, y, size, base);
 		if (selected) {
-			if (minimal) outline(buffer, unit, x, y, size - 1, size, argb(palette.selected(), 1f));
-			else fill(buffer, unit, x, y, size, argb(palette.selected(), 0.55f));
+			if (minimal) outline(buffer, unit, x, y, size - 1, size, argb(selectedColor, 1f));
+			else fill(buffer, unit, x, y, size, argb(selectedColor, 0.55f));
 		}
 		if (hover <= 0.01f) return;
 		switch (style.highlight()) {
@@ -513,7 +522,7 @@ public class RadialMenu extends Screen {
 					btn.action == ActionEnum.TOGGLE_MINI_PREVIEW && SophisticatedBuildingClient.BLOCK_PREVIEWS.isMiniBlockPreviewEnabled();
 
 			drawButtonShape(buffer, style, middleX + (btn.x1 + btn.x2) / 2, middleY + (btn.y1 + btn.y2) / 2, RadialButtonLayout.HALF,
-					style.palette().side(), isSelected, buttonHover[btn.action.ordinal()]);
+					style.palette().side(), style.palette().accent(), style.palette().selected(), isSelected, buttonHover[btn.action.ordinal()]);
 		}
 	}
 

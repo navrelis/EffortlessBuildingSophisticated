@@ -365,6 +365,68 @@ final class GuiScenarios {
     }
 
     /**
+     * The Modern preset's variants, each with a mode hovered and a side button hovered on the default window, a mode
+     * hovered at GUI scale 4 (1920x1080 window) and on the smallest GUI (640x480 window at scale 2); screenshots
+     * wheel_variant-<a-d>-*.
+     */
+    String wheelModernVariants() {
+        var preset = ClientConfig.wheel.preset;
+        String[] variants = {"modern", "modern_flat", "modern_soft", "modern_compact"};
+        BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
+        int[] window = d.client(() -> new int[]{d.mc.getWindow().getScreenWidth(), d.mc.getWindow().getScreenHeight(), d.mc.options.guiScale().get()});
+        d.clientRun(() -> SophisticatedBuildingClient.BUILD_MODES.setBuildMode(BuildModeEnum.CYLINDER));
+        StringBuilder sizes = new StringBuilder();
+        try {
+            // {window width, window height, GUI scale}, shot name
+            int[][] setups = {{window[0], window[1], window[2]}, {1920, 1080, 4}, {640, 480, 2}};
+            String[] names = {"hover", "scale4", "small"};
+            for (int setup = 0; setup < setups.length; setup++) {
+                resizeWindow(setups[setup][0], setups[setup][1], setups[setup][2]);
+                sizes.append(names[setup]).append(' ').append(d.client(() -> d.mc.getWindow().getGuiScaledWidth() + "x" + d.mc.getWindow().getGuiScaledHeight()
+                        + " at scale " + (int) d.mc.getWindow().getGuiScale())).append("; ");
+                for (int i = 0; i < variants.length; i++) {
+                    String variant = variants[i];
+                    String name = "wheel_variant-" + (char) ('a' + i) + "-";
+                    d.clientRun(() -> preset.set(variant));
+                    radial.open();
+                    radial.hover(BuildModeEnum.SPIRAL_STAIRCASE);
+                    d.waitTicks(6);
+                    d.screenshot(name + names[setup]);
+                    if (setup == 0) {
+                        radial.hoverButton(ModeOptions.ActionEnum.UNDO);
+                        d.waitTicks(6);
+                        d.screenshot(name + "button");
+                    }
+                    radial.hoverNothing();
+                    radial.clickAndRelease();
+                }
+            }
+        } finally {
+            if (d.client(() -> d.mc.screen instanceof RadialMenu)) {
+                radial.hoverNothing();
+                radial.clickAndRelease();
+            }
+            d.clientRun(() -> {
+                preset.set(preset.getDefault());
+                SophisticatedBuildingClient.BUILD_MODES.setBuildMode(before);
+            });
+            resizeWindow(window[0], window[1], window[2]);
+        }
+        return "The 4 Modern variants drew and hit-tested a mode at " + sizes + "and a side button on the default window";
+    }
+
+    /** Resizes the game window (the OS may clamp it) and sets the GUI scale option, then waits for the new GUI size. */
+    private void resizeWindow(int width, int height, int guiScale) {
+        d.clientRun(() -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(d.mc.getWindow().getWindow(), width, height));
+        d.waitTicks(10);
+        d.clientRun(() -> {
+            d.mc.options.guiScale().set(guiScale);
+            d.mc.resizeDisplay();
+        });
+        d.waitTicks(5);
+    }
+
+    /**
      * With the radial menu open: switches through every build mode (the menu shows that mode's options) and checks the
      * side buttons as the menu drew them. Restores nothing (the caller sets the mode it needs next).
      */

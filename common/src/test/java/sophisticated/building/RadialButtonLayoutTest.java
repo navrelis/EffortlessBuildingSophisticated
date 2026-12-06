@@ -148,6 +148,16 @@ class RadialButtonLayoutTest {
     }
 
     @Test
+    void a16PixelIconFitsEverySectorOfEveryPresetsRing() {
+        Sector s = RadialButtonLayout.sectors(MODE_GROUPS, GAP).get(0);
+        for (WheelStyle.Preset preset : WheelStyle.Preset.values()) {
+            double arc = (s.end() - s.begin()) * (preset.ring.inner() + preset.ring.outer()) / 2;
+            assertTrue(arc >= 16 + 2, preset + " arc " + arc);
+            assertTrue(preset.ring.outer() <= 88, preset + " leaves room for 5 side button columns on the default window");
+        }
+    }
+
+    @Test
     void theRingShrinksOnlyOnScreensTooSmallForIt() {
         for (double[] size : SIZES) {
             assertEquals(1, RadialButtonLayout.ringScale(size[0], size[1], 88), size[0] + "x" + size[1]);
@@ -167,6 +177,7 @@ class RadialButtonLayoutTest {
         assertEquals(new WheelStyle(WheelStyle.Preset.CLASSIC, WheelStyle.Background.GLASS, WheelStyle.Shape.SEGMENTS, WheelStyle.Icons.FLAT,
                 WheelStyle.Labels.OUTSIDE, WheelStyle.Highlight.POP), mixed);
         assertEquals(List.of("preset", "glow", "fill", "ring", "pop", "underline"), WheelStyle.choices(WheelStyle.Highlight.class, true));
-        assertEquals(List.of("modern", "classic", "minimal", "glass", "high_contrast"), WheelStyle.choices(WheelStyle.Preset.class, false));
+        assertEquals(List.of("modern", "modern_flat", "modern_soft", "modern_compact", "classic", "minimal", "glass", "high_contrast"),
+                WheelStyle.choices(WheelStyle.Preset.class, false));
     }
 }
