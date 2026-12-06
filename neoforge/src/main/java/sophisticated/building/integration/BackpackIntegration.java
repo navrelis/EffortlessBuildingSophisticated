@@ -37,6 +37,11 @@ public final class BackpackIntegration implements IBackpackIntegration {
     }
 
     @Override
+    public int[] getBuildingUpgradeState(Player player) {
+        return BuildingUpgradeHelper.getBuildingUpgradeState(player);
+    }
+
+    @Override
     public int getMaxBlocksForPlayer(Player player) {
         return BuildingUpgradeHelper.getMaxBlocksForPlayer(player);
     }
