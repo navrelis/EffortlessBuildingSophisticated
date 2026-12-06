@@ -1,13 +1,8 @@
 # Effortless Building Expanded
 
-Formerly **Effortless Building Remastered** (6.0.0 to 6.0.x; renamed in 7.0.0) and, before that, **Sophisticated Building**
-(mod id `sophisticatedbuilding` up to 5.2.0). The mod id `effortlessbuildingremastered`, the Java package and the config
-file names stay; old worlds, player data and configs are migrated automatically. Advanced building tools for Minecraft — mirror, array, and shape-based block placement modes
-(line, wall, floor, fill, filter, diagonal line/wall, randomizer bag, ...), with mass survival
-breaking and an optional [Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks)
-integration (a Building Upgrade item that feeds a build straight from a backpack). A hard fork of
-*Effortless Building* by Requios, who created the original mod and its build modes and modifiers; maintained by
-Navrelis. Mod id `effortlessbuildingremastered`, license LGPL-3.0-only (see `LICENSE.txt`).
+**A building QoL mod that makes building faster and easier: 20 build modes, mirror, array and radial copies, undo/redo, survival mass breaking and an optional [Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks) integration** (a Building Upgrade item feeds a build straight from a backpack).
+
+Based on *Effortless Building* by Requios, who created the original mod and its build modes and modifiers; maintained by Navrelis. Formerly Effortless Building Remastered (6.0.0 to 6.0.x) and Sophisticated Building (mod id `sophisticatedbuilding` up to 5.2.0). The mod id `effortlessbuildingremastered`, the Java package and the config file names stay; old worlds, player data and configs are migrated automatically. License LGPL-3.0-only (see `LICENSE.txt`).
 
 Public repository: <https://github.com/navrelis/EffortlessBuildingSophisticated>.
 
