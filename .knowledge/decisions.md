@@ -108,3 +108,4 @@
 - (2026-12-06) Worker reports from mc/* branches: lead strips `.knowledge/` and root report files at merge and copies them to main's `.knowledge/sessions/`.
 - (2026-12-06) User allowed archiving workers merged into mc/* (Handoffer cleanup only checks main); 14 finished workers archived. Wiki strips (worker strips) and V4 card run parallel to I4.
 - (2026-12-06) Wiki strips done (merged into main); site redeploy still open (needs user OK).
+- (2026-12-06) User asked for more parallel workers: limit raised to 8; ports by `git merge mc/1.21.1` into each mc/* branch, 7 Sonnet workers x 2 branches; the I10 fixes follow as a second merge.
