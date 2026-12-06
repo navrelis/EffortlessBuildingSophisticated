@@ -296,33 +296,21 @@ def a_stairs():
 
 
 def a_spiral_staircase():
-    """Seen from above at an angle: eight treads fan around a centre post, each one a pixel higher than the last,
-    with a shaded riser under its edge; the treads behind the post are drawn first."""
-    cx, cy, rx, ry = 7.5, 11.0, 6.5, 3.4
-    treads = []
-    for k in range(8):
-        a0, a1 = 190 - 45 * (k + 1), 190 - 45 * k
-        up = round(k * 0.85)
-        t = G()
-
-        def inside(x, y):
-            dx, dy = (x - cx) / rx, (y + up - cy) / ry
-            a = math.degrees(math.atan2(dy, dx))
-            return 0.05 <= dx * dx + dy * dy <= 1 and any(a0 <= a + turn < a1 for turn in (-360, 0, 360))
-        t.where(inside, 'T' if k >= 5 else 'F' if k >= 2 else 2)
-        for (x, y) in list(t.p):
-            if (x, y + 1) not in t.p:
-                t.px(x, y + 1, 'S')
-        treads.append((math.sin(math.radians((a0 + a1) / 2)) > 0, t))
+    """Side view: twelve one-pixel treads wind one and a half turns up around a centre post, as a screw thread does. Their
+    reach follows the turn (right, left, right); the half in front of the post is lit and striped
+    tread by tread, the half behind it is shaded."""
     g = G()
-    for front, t in treads:
-        if not front:
-            g.p.update(t.p)
-    post = G(); post.rect(7, 2, 7, 11, 'W'); post.rect(8, 2, 8, 11, 'F')
-    g.p.update(post.p)
-    for front, t in treads:
-        if front:
-            g.p.update(t.p)
+    rows = []
+    for k in range(12):
+        a = math.radians(k * 45)
+        rows.append((13 - k, round(6 * math.cos(a)), math.sin(a), k))
+    for (y, reach, depth, k) in rows:
+        if depth < -0.1:
+            g.rect(min(7, 7 + reach), y, max(8, 8 + reach), y, 'S' if k % 2 else 'D')
+    g.rect(7, 1, 7, 14, 'W'); g.rect(8, 1, 8, 14, 'F')
+    for (y, reach, depth, k) in rows:
+        if depth >= -0.1:
+            g.rect(min(7, 7 + reach), y, max(8, 8 + reach), y, 'T' if k % 2 else 'F')
     return g
 
 
