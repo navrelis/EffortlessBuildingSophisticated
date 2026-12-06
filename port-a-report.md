@@ -16,19 +16,9 @@
 - Not done: runSmokeClient (not requested); README/TESTING taken from mc/1.21.1 with version strings sed-replaced (still mention
   1.21.1 specifics such as forge-1.21, Fabric SB).
 
-## 1.21.5: NOT FINISHED. Branch port-1.21.5 (cut from mc/1.21.5), WIP merge commit, DOES NOT COMPILE
-- Method that works: `git merge -s ours mc/1.21.4` then `git merge claude/inspiring-lumiere-a1896c` (port-1.21.4) -> only 28 conflicts.
-- Conflict hunks were taken from the 1.21.4 port ("theirs") in common/gametest/smoketest, `ours` (+remastered->expanded sed) in
-  forge/build.gradle, pack.mcmeta, SmokeWindowMixin, ForgeSmokeTest, SmokeTestNeoForge, BuildingUpgradeItem; OutlineRenderTypes xray
-  rewritten with RenderPipeline (DepthTestFunction.NO_DEPTH_TEST; not visually checked). *SmokeServerTests loader files deleted
-  (1.21.5 uses common SmokeServerTests).
-- Left to do (compile-driven, `./build-all.ps1`): 1.21.5 API on hunks that came from the 1.21.4 side:
-  NBT getters (getCompound->getCompoundOrEmpty, getLongArray().orElse, getInt->getIntOr, getAllKeys->keySet),
-  appendHoverText(TooltipDisplay, Consumer) in AbstractRandomizerBagItem/ReachUpgrade1-3/WeightedRandomizerBagItem,
-  `remastered`->`expanded` in changed strings, GameTestHelper API in fabric gametests (`@GameTest` from fabric v1, no FabricGameTest,
-  `helper.assertTrue(c,"m")` -> expectTrue, `batch=`/`timeoutTicks=` -> test_environment JSON `effortlessbuildingexpanded-gametest:<name>`
-  + data/*/test_environment/*.json for new batches (balanced_progress, balanced_undo_cancel, ... see BalancedBreakingGameTest), player.moveTo->snapTo,
-  inventory.selected->get/setSelectedSlot), recipes/items/assets duplicated dirs `effortlessbuildingremastered` vs `expanded`
-  (AU/UA leftovers: assets/.../items/*.json still under effortlessbuildingremastered; recipes need the 1.21.5 format),
-  README/TESTING version strings, then Fabric test+runGametest+runSmokeServer, NeoForge/Forge runSmokeServer.
-- Also re-check the "-s ours base drops lagging features" issue as for 1.21.4.
+## 1.21.5: branch port-1.21.5b (from port-1.21.5 WIP fd87ab18); builds green, smoke partly verified
+- Compile fixes (30a4c3c2): NBT Optional getters, appendHoverText(TooltipDisplay, Consumer), selected-slot API, fabric gametests on @GameTest v1 with test_environment JSON (effortlessbuildingexpanded-gametest), expectTrue/expectFalse helpers, UndoRedo block-entity id compare (was silently always false).
+- 969cbcd3: leftover effortlessbuildingremastered assets/items, shaders, smoketest data moved to effortlessbuildingexpanded (fixed the Fabric smoke watchdog hang).
+- Verified: build-all (fabric, forge, neoforge) green; Fabric test 290 unit tests, runGametest 99 passed, runSmokeServer PASSED (8 checks).
+- Present in tree: LargeBuilds, ShapeList, ConfigMigration, UndoTrimTest, ConfigMigrationTest, LargeBuildGameTest (+large_build.json), MaterialCostOverlay cachedCosts, MaterialCostOverlayCacheTest, BlockClusterOutlineReuseTest; OLD_MODIDS has both old ids; no ServerPlaceBlocksPacket/ServerBreakBlocksPacket.
+- NOT verified: NeoForge/Forge runSmokeServer (run blocked by permission), x-ray RenderPipeline outline visual check, BagWeights depth-test calls removed (RenderSystem gone in 1.21.5).
