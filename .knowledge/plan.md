@@ -239,5 +239,5 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | 1.19.2 | DONE: a305bfb0 merged (port-f2 reused; 98 GameTests, smoke F/Forge/Forge-1.19) | - |
 | 1.18.2, 1.18.1 | 1.18.2b a00c8f3e green, 1.18.1 dab5f712 unbuilt; both lack perf restore cbf0314a; worker blocked: Gradle denied | user must allow Gradle |
 | 1.17.1 | DONE: 8d32390e merged (perf restore, smoke F/Forge at 950a8cae) | - |
-| 1.16.5 | port-1.16.5 65900515: Java 8 syntax A/B1/B2 done; C (API fixes, build, tests, smoke) by port-b2 | C running |
+| 1.16.5 | DONE: 533c2730 merged (Java 8 back-conversion; build-all, 102 server tests, smoke F/Forge/Forge-1.16.4) | - |
 | 1.16.3 | not started (after 1.16.5, from it) | - |
