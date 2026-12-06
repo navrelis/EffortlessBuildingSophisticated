@@ -373,7 +373,7 @@ final class GuiScenarios {
         var preset = ClientConfig.wheel.preset;
         String[] variants = {"modern", "modern_flat", "modern_soft", "modern_compact"};
         BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
-        int[] window = d.client(() -> new int[]{d.mc.getWindow().getScreenWidth(), d.mc.getWindow().getScreenHeight(), d.mc.options.guiScale().get()});
+        int[] window = d.client(() -> new int[]{d.mc.getWindow().getScreenWidth(), d.mc.getWindow().getScreenHeight(), d.mc.options.guiScale});
         d.clientRun(() -> SophisticatedBuildingClient.BUILD_MODES.setBuildMode(BuildModeEnum.CYLINDER));
         StringBuilder sizes = new StringBuilder();
         try {
@@ -458,7 +458,7 @@ final class GuiScenarios {
     String modeIconVariants() {
         var modeIcons = ClientConfig.wheel.modeIcons;
         BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
-        int[] window = d.client(() -> new int[]{d.mc.getWindow().getScreenWidth(), d.mc.getWindow().getScreenHeight(), d.mc.options.guiScale().get()});
+        int[] window = d.client(() -> new int[]{d.mc.getWindow().getScreenWidth(), d.mc.getWindow().getScreenHeight(), d.mc.options.guiScale});
         d.clientRun(() -> SophisticatedBuildingClient.BUILD_MODES.setBuildMode(BuildModeEnum.CUBE));
         try {
             int[][] setups = {{window[0], window[1], window[2]}, {1920, 1080, 4}, {640, 480, 2}};
@@ -494,7 +494,7 @@ final class GuiScenarios {
         d.clientRun(() -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(d.mc.getWindow().getWindow(), width, height));
         d.waitTicks(10);
         d.clientRun(() -> {
-            d.mc.options.guiScale().set(guiScale);
+            d.mc.options.guiScale = guiScale;
             d.mc.resizeDisplay();
         });
         d.waitTicks(5);
