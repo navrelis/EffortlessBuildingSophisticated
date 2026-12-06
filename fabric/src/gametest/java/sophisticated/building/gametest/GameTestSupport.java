@@ -121,8 +121,17 @@ public final class GameTestSupport {
     }
 
     public static final class ConfigScope implements AutoCloseable {
-        private final List<Runnable> restorers = new ArrayList<>();
+        //Scopes of tests running at the same time share one baseline: the first captures the values, the last one restores them
+        private static final List<Runnable> restorers = new ArrayList<>();
+        private static int open;
+        private final boolean first;
         private boolean closed;
+
+        private ConfigScope() {
+            synchronized (restorers) {
+                first = open++ == 0;
+            }
+        }
 
         public static ConfigScope baseline() {
             ConfigScope scope = new ConfigScope();
@@ -155,7 +164,7 @@ public final class GameTestSupport {
         private <T> void reset(ConfigValue<T> configValue) {
             SimpleConfigValue<T> value = fabricValue(configValue);
             T old = value.get();
-            restorers.add(() -> value.set(old));
+            if (first) restorers.add(() -> value.set(old));
             value.set(value.getDefault());
         }
 
@@ -163,8 +172,10 @@ public final class GameTestSupport {
         public void close() {
             if (closed) return;
             closed = true;
-            for (Runnable restorer : restorers) {
-                restorer.run();
+            synchronized (restorers) {
+                if (--open > 0) return;
+                restorers.forEach(Runnable::run);
+                restorers.clear();
             }
         }
     }

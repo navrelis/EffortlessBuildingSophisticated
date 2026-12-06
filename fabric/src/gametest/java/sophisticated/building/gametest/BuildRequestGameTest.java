@@ -94,7 +94,7 @@ public class BuildRequestGameTest {
             expectEquals(helper, "decoded request", request, decoded);
             expectEquals(helper, "status", Status.ACCEPTED, BuildRequests.handle(player, decoded));
             expectEquals(helper, "queued requests", 1, pending(player));
-            ServerBlockPlacer.DelayedEntry entry = SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries().iterator().next();
+            ServerBlockPlacer.DelayedEntry entry = SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries().stream().filter(e -> e.player() == player).findFirst().orElseThrow();
             expectEquals(helper, "queued blocks", 4, entry.blocks().size());
             for (BlockEntry block : entry.blocks()) expectEquals(helper, "state", Blocks.STONE.defaultBlockState(), block.newBlockState);
         } finally {

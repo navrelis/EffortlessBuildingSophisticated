@@ -32,14 +32,12 @@ public class LargeBuildGameTest {
     public void creativeBuildOf100kBlocks(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         player.getInventory().setItem(0, new ItemStack(Items.STONE, 64));
-        var config = ConfigScope.baseline();
         //A config file written by an older version still holds the old creative limit
         var creativeLimit = fabricValue(CommonConfig.maxBlocksPlacedAtOnce.creative);
         int oldLimit = creativeLimit.get();
         creativeLimit.set(creativeLimit.getDefault());
         Runnable restore = () -> {
             creativeLimit.set(oldLimit);
-            config.close();
             removePlayer(player);
         };
         BlockPos start = helper.absolutePos(new BlockPos(1, 2, 1));
