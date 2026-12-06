@@ -106,3 +106,4 @@ for the version. Backpacks integration only where SB exists for that loader+vers
 - Render a new "why Remastered is better" card for the top of the CF description; repo only, user uploads.
 - Card shows only real (verified/measured) wins; losses are reported to the user, not shown.
 - (2026-12-06) User: CurseForge images/description update and wiki deploy wait until 7.0.0 is released; then lead updates CF in the user's browser after the user uploads the renders (release/curseforge-design/out, release/curseforge-header).
+- (2026-12-06) User: "i allow all just finisht the job and upload it": finish all 18 ports, then push main + mc/* to GitHub and upload all 7.0.0 jars to CurseForge (approved). CF description/images and wiki deploy stay as in the line above.
