@@ -1,7 +1,13 @@
 package sophisticated.building.systems;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -10,9 +16,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import sophisticated.building.SophisticatedBuilding;
+import sophisticated.building.create.foundation.utility.Components;
+import sophisticated.building.building.SophisticatedBuilding;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.attachment.AttachmentHandler;
+import sophisticated.building.config.ConfigValue;
+import sophisticated.building.config.NumberConfigValue;
+import sophisticated.building.config.ServerConfigEditor;
 import sophisticated.building.inventory.ItemHandlerHelper;
 import sophisticated.building.network.message.BreakCountdownPacket;
 import sophisticated.building.network.message.ModifierSettingsPacket;
@@ -836,6 +846,28 @@ public class ServerBlockPlacer {
         return BuildLimits.maxBlockDistance(AttachmentHandler.getBuildModeReach(player), startReach, maxPerAxis, modifierReach);
     }
 
+    //The red message; players who may change the server config get a click-to-prepare command to raise the limit, others are told to ask
+    private static void tooManyBlocks(Player player, int size) {
+        ConfigValue<Integer> option = ServerConfig.validation.maxBlocksPlacedAtOnce;
+        int current = option.get();
+        MutableComponent message = Components.translatable("effortlessbuildingexpanded.message.too_many_blocks", current).withStyle(ChatFormatting.RED);
+        if (!ServerConfigEditor.canEdit(player::hasPermissions)) {
+            message.append(Components.literal("\n")).append(Components.translatable("effortlessbuildingexpanded.message.too_many_blocks.ask_admin").withStyle(ChatFormatting.GRAY));
+        } else if (option instanceof NumberConfigValue<?>) {
+            NumberConfigValue<?> number = (NumberConfigValue<?>) option;
+            int target = BuildLimits.raisedLimit(current, size, number.getMax().intValue());
+            if (target > current) {
+                String command = "/ebe config set " + option.getPath() + " " + target;
+                message.append(Components.literal(" ")).append(Components.translatable("effortlessbuildingexpanded.message.too_many_blocks.raise")
+                        .withStyle(Style.EMPTY.withColor(ChatFormatting.GREEN).withUnderlined(true)
+                                .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command))
+                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                                        Components.translatable("effortlessbuildingexpanded.message.too_many_blocks.raise_hover", target, command)))));
+            }
+        }
+        player.displayClientMessage(message, false);
+    }
+
     private boolean validateBlockSet(Player player, BlockSet blocks) {
 
         if (blocks.isEmpty()) {
@@ -845,7 +877,7 @@ public class ServerBlockPlacer {
         //Vanilla already handled the only block
         if (!blocks.hasUnskippedEntries()) return false;
         if (blocks.size() > ServerConfig.validation.maxBlocksPlacedAtOnce.get()) {
-            SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.too_many_blocks", ServerConfig.validation.maxBlocksPlacedAtOnce.get());
+            tooManyBlocks(player, blocks.size());
             return false;
         }
 

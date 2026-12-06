@@ -14,7 +14,6 @@ import sophisticated.building.CommonConfig;
 import sophisticated.building.LegacyIds;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
-import sophisticated.building.compatibility.CompatHelper;
 import sophisticated.building.forge.platform.ForgePlatformHelper;
 
 /**
@@ -50,9 +49,5 @@ public class SophisticatedBuildingForge {
 
     public static void setup(final FMLCommonSetupEvent event) {
         PowerLevelCapability.register();
-        if (CompatHelper.isSophisticatedBackpacksLoaded()) {
-            // Registers the upgrade containers through the integration, so SophisticatedCore is never loaded at class init time
-            event.enqueueWork(SophisticatedBuilding::registerBackpacksUpgradeContainers);
-        }
     }
 }
