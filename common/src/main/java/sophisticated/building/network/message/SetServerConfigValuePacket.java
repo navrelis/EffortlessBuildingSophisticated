@@ -13,7 +13,7 @@ import sophisticated.building.config.ConfigEditing;
 import sophisticated.building.config.ServerConfigEditor;
 
 /**
- * The Server Settings screen changing one server config value ({@code /ebr config set} does the same). The key and the text
+ * The Server Settings screen changing one server config value ({@code /ebe config set} does the same). The key and the text
  * are capped while decoding; the server checks the permission, the key and the value like for the command, and the request
  * budget counts the packet.
  */
