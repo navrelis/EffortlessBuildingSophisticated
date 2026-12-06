@@ -105,7 +105,9 @@ public class ServerConfigEditGameTest {
     @GameTest(environment = "effortlessbuildingexpanded-gametest:server_preset")
     public void presetIsSetByCommandAndSwitchesTheLimits(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
-            expectEquals(helper, "default preset", "balanced", value("Preset.preset"));
+            //Parallel tests leave the preset on custom (ConfigScope.baseline): this test runs within one tick, so set the default here
+            expectEquals(helper, "default preset", "balanced", fabricValue(ServerConfig.preset.preset).getDefault());
+            fabricValue(ServerConfig.preset.preset).set("balanced");
             expectEquals(helper, "balanced level 0 reach", 8, CommonConfig.reach.level0.get());
             expectEquals(helper, "hardcore", 1, run(helper, 4, "ebr config set Preset.preset hardcore"));
             expectEquals(helper, "hardcore level 0 reach", 0, CommonConfig.reach.level0.get());
