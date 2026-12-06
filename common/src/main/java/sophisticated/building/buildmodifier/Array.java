@@ -1,0 +1,68 @@
+package sophisticated.building.buildmodifier;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
+import sophisticated.building.attachment.AttachmentHandler;
+import sophisticated.building.utilities.BlockEntry;
+import sophisticated.building.utilities.BlockSet;
+import sophisticated.building.utilities.BuildLimits;
+
+public class Array extends BaseModifier {
+
+	public Vec3i offset = BlockPos.ZERO;
+	public int count = 5;
+
+	@Override
+	public void findCoordinates(BlockSet blocks, Player player) {
+		if (!enabled || offset.getX() == 0 && offset.getY() == 0 && offset.getZ() == 0) return;
+
+		//The array's extent (largest offset times count) stays within the blocks-per-axis limit of the power level
+		int largestOffset = Math.max(Math.max(Math.abs(offset.getX()), Math.abs(offset.getY())), Math.abs(offset.getZ()));
+		int copies = BuildLimits.arrayCount(count, largestOffset, AttachmentHandler.getMaxBlocksPerAxis(player, false));
+		var originalBlocks = new BlockSet(blocks);
+		for (BlockEntry blockEntry : originalBlocks) {
+			var pos = blockEntry.blockPos;
+			for (int i = 0; i < copies; i++) {
+				pos = pos.offset(offset);
+				if (blocks.containsKey(pos)) continue;
+
+				var newBlockEntry = new BlockEntry(pos);
+				newBlockEntry.copyRotationSettingsFrom(blockEntry);
+				blocks.add(newBlockEntry);
+			}
+		}
+	}
+
+	@Override
+	public void onPowerLevelChanged(int powerLevel) {
+
+	}
+
+	public int getReach() {
+		//find largest offset
+		int x = Math.abs(offset.getX());
+		int y = Math.abs(offset.getY());
+		int z = Math.abs(offset.getZ());
+		int largestOffset = Math.max(Math.max(x, y), z);
+
+		return largestOffset * count;
+	}
+
+	@Override
+	public CompoundTag serializeNBT() {
+		var compound = super.serializeNBT();
+		compound.putIntArray("offset", new int[]{offset.getX(), offset.getY(), offset.getZ()});
+		compound.putInt("count", count);
+		return compound;
+	}
+
+	@Override
+	public void deserializeNBT(CompoundTag compound) {
+		super.deserializeNBT(compound);
+		int[] offsetArray = compound.getIntArray("offset").orElse(new int[0]);
+		offset = new Vec3i(offsetArray[0], offsetArray[1], offsetArray[2]);
+		count = compound.getIntOr("count", 0);
+	}
+}

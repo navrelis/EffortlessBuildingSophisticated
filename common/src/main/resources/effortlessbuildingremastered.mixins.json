@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "sophisticated.building.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "GuiGraphicsAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
