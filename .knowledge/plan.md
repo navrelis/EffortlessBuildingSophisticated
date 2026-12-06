@@ -231,7 +231,7 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | 1.21.10 | port-b3 running | - |
 | 1.21.11 | WIP claude/affectionate-leakey-3e49d2 (Fabric main) | card port-c2 (finish) |
 | 26.1.2 | not started | port-j (blocked: slots) |
-| 26.2 | WIP claude/nifty-lederberg-d3aca0 | port-d2 running |
+| 26.2 | DONE: merged ec1f9f15 into mc/26.2 (99 GameTests, smoke F/N) | - |
 | 26.3 | port-i running | - |
 | 1.20.4 | WIP claude/frosty-morse-478701 99fa038c (all green except NeoForge smoke config_command; build-all not run as one) | port-e2 (blocked: slots) |
 | 1.20.1 | not started | port-e2 |
