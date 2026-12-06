@@ -4,9 +4,9 @@ There are three config files. Every option below lists its default and allowed r
 
 | File | Fabric | NeoForge / Forge | Scope |
 |---|---|---|---|
-| Client | `config/effortlessbuildingremastered-client.json` | `config/effortlessbuildingremastered-client.toml` | Your own previews (also editable in the Player Settings screen) |
-| Common | `config/effortlessbuildingremastered-common.json` | `config/effortlessbuildingremastered-common.toml` | Power level limits |
-| Server | `config/effortlessbuildingremastered-server.json` | `<world>/serverconfig/effortlessbuildingremastered-server.toml` | Rules the server enforces; sent to clients on join |
+| Client | `config/effortlessbuildingexpanded-client.json` | `config/effortlessbuildingexpanded-client.toml` | Your own previews (also editable in the Player Settings screen) |
+| Common | `config/effortlessbuildingexpanded-common.json` | `config/effortlessbuildingexpanded-common.toml` | Power level limits |
+| Server | `config/effortlessbuildingexpanded-server.json` | `<world>/serverconfig/effortlessbuildingexpanded-server.toml` | Rules the server enforces; sent to clients on join |
 
 - **Upgrading from Sophisticated Building (5.2.0 and older):** on the first start each old `sophisticatedbuilding-<type>` config file is copied once to the new name, if no new file exists yet. The old file stays and is no longer read.
 - **Fabric:** a broken or out-of-date file is corrected automatically (missing keys added, values clamped, unknown keys removed); the old file is kept as `<name>.json.bak` (then `-1`, `-2`, ...). A file that is not valid JSON is left untouched and defaults are used.

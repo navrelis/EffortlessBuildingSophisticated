@@ -8,7 +8,9 @@
 
 **A building QoL mod that makes building faster and easier: 20 build modes, mirror, array and radial copies, undo/redo, survival mass breaking and Sophisticated Backpacks support.**
 
-Based on [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building) by Requios. Formerly Effortless Building Remastered and Sophisticated Building; mod id `effortlessbuildingremastered`, worlds and configs carry over.
+Based on [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building) by Requios. Formerly Effortless Building Remastered and Sophisticated Building; mod id is now `effortlessbuildingexpanded` (from `effortlessbuildingexpanded` and `sophisticatedbuilding`); worlds, items, player data and configs carry over automatically.
+
+**For pack makers and addon authors:** the mod id changed to `effortlessbuildingexpanded`. Update recipes, tags, loot tables, datapacks, quests, KubeJS scripts and commands that use `effortlessbuildingremastered:` (or the older `sophisticatedbuilding:`).
 
 Pick a build mode, click two or three points, check the live preview, and a whole line, wall, floor, cube, circle, sphere, dome, torus, pyramid, cone, arch, staircase or natural-looking hill is placed at once. Mirror, radial-mirror and array your builds, swap blocks with replace modes, and undo anything with Ctrl+Z.
 
@@ -90,9 +92,9 @@ All keys are in Options > Controls, category **Effortless Building Expanded**.
 
 | File | Fabric | NeoForge / Forge | Scope |
 |---|---|---|---|
-| Client | `config/effortlessbuildingremastered-client.json` | `config/effortlessbuildingremastered-client.toml` | Your own previews (also in the Player Settings screen) |
-| Common | `config/effortlessbuildingremastered-common.json` | `config/effortlessbuildingremastered-common.toml` | Power level limits |
-| Server | `config/effortlessbuildingremastered-server.json` | `<world>/serverconfig/effortlessbuildingremastered-server.toml` | Rules the server enforces |
+| Client | `config/effortlessbuildingexpanded-client.json` | `config/effortlessbuildingexpanded-client.toml` | Your own previews (also in the Player Settings screen) |
+| Common | `config/effortlessbuildingexpanded-common.json` | `config/effortlessbuildingexpanded-common.toml` | Power level limits |
+| Server | `config/effortlessbuildingexpanded-server.json` | `<world>/serverconfig/effortlessbuildingexpanded-server.toml` | Rules the server enforces |
 
 | Server option | Default | Meaning |
 |---|---|---|
@@ -113,7 +115,7 @@ The common config holds `Reach`, `MaxBlocksPlacedAtOnce`, `MaxBlocksPerAxis` and
 
 ![Supported versions: Minecraft 1.16.3 to 26.3 on Fabric, NeoForge and Forge](https://media.forgecdn.net/attachments/2344/56/11-versions-png.png)
 
-One jar per Minecraft version and loader: `effortlessbuildingremastered-<loader>-<minecraft>-6.0.0.jar`. Install it on the client **and** the server. Remove the old `sophisticatedbuilding` jar when you install 6.0.0.
+One jar per Minecraft version and loader: `effortlessbuildingexpanded-<loader>-<minecraft>-7.0.0.jar`. Install it on the client **and** the server. Remove the old `effortlessbuildingremastered` and `sophisticatedbuilding` jars when you install 7.0.0.
 
 - **NeoForge 26.1 / 26.1.1:** needs NeoForge 26.1.0.19-beta or newer; with Sophisticated Backpacks use Backpacks 26.1-3.25.48 with Core 26.1-1.4.26.
 - **Forge 1.16.3 and 1.16.4 servers:** Forge 34 and 35 do not start on Java 8u321 or newer; use an older Java 8 for the dedicated server.
@@ -614,9 +616,9 @@ There are three config files. Every option below lists its default and allowed r
 
 | File | Fabric | NeoForge / Forge | Scope |
 |---|---|---|---|
-| Client | `config/effortlessbuildingremastered-client.json` | `config/effortlessbuildingremastered-client.toml` | Your own previews (also editable in the Player Settings screen) |
-| Common | `config/effortlessbuildingremastered-common.json` | `config/effortlessbuildingremastered-common.toml` | Power level limits |
-| Server | `config/effortlessbuildingremastered-server.json` | `<world>/serverconfig/effortlessbuildingremastered-server.toml` | Rules the server enforces; sent to clients on join |
+| Client | `config/effortlessbuildingexpanded-client.json` | `config/effortlessbuildingexpanded-client.toml` | Your own previews (also editable in the Player Settings screen) |
+| Common | `config/effortlessbuildingexpanded-common.json` | `config/effortlessbuildingexpanded-common.toml` | Power level limits |
+| Server | `config/effortlessbuildingexpanded-server.json` | `<world>/serverconfig/effortlessbuildingexpanded-server.toml` | Rules the server enforces; sent to clients on join |
 
 - **Upgrading from Sophisticated Building (5.2.0 and older):** on the first start each old `sophisticatedbuilding-<type>` config file is copied once to the new name, if no new file exists yet. The old file stays and is no longer read.
 - **Fabric:** a broken or out-of-date file is corrected automatically (missing keys added, values clamped, unknown keys removed); the old file is kept as `<name>.json.bak` (then `-1`, `-2`, ...). A file that is not valid JSON is left untouched and defaults are used.
@@ -696,7 +698,7 @@ Mouse: **right-click** places / sets points, **left-click** breaks / cancels a p
 
 <div class="spoiler">
 
-One jar per Minecraft version and loader; the file name says both: `effortlessbuildingremastered-<loader>-<minecraft>-<version>.jar`, where the version is 6.0.0 for every jar of every Minecraft version and loader. Install it on the client **and** the server; since 5.1.0 they need the same version. Up to 5.2.0 the mod was called Sophisticated Building, with mod id `sophisticatedbuilding` and jars named `sophisticatedbuilding-<loader>-<minecraft>-<version>.jar`; remove the old jar when you install 6.0.0. Worlds, player data and configs of older versions are migrated automatically (see Configuration).
+One jar per Minecraft version and loader; the file name says both: `effortlessbuildingexpanded-<loader>-<minecraft>-<version>.jar`, where the version is 7.0.0 for every jar of every Minecraft version and loader. Install it on the client **and** the server; since 5.1.0 they need the same version. Up to 5.2.0 the mod was called Sophisticated Building, with mod id `sophisticatedbuilding` and jars named `sophisticatedbuilding-<loader>-<minecraft>-<version>.jar`; remove the old jar when you install 6.0.0. Worlds, player data and configs of older versions are migrated automatically (see Configuration).
 
 | Minecraft | Fabric | NeoForge | Forge | Backpacks integration | Java |
 |---|---|---|---|---|---|
@@ -766,7 +768,7 @@ One jar per Minecraft version and loader; the file name says both: `effortlessbu
 
 **Undo did not give my stone back, I got cobblestone.** In Survival, undo mines the blocks like normal mining, so you get their normal drops.
 
-**My config was reset / there is a `.bak` file.** On Fabric a config file with wrong values or unknown keys is corrected automatically and the old version is kept as `effortlessbuildingremastered-<name>.json.bak`. Compare the two and copy your values back into the valid range.
+**My config was reset / there is a `.bak` file.** On Fabric a config file with wrong values or unknown keys is corrected automatically and the old version is kept as `effortlessbuildingexpanded-<name>.json.bak`. Compare the two and copy your values back into the valid range.
 
 **What should I send with a bug report?** Minecraft version, loader and its version, the Effortless Building Expanded jar name, Sophisticated Backpacks/Core versions if installed, `logs/latest.log` (and the crash report from `crash-reports/` if the game crashed), and the steps to reproduce. Report issues at <https://github.com/navrelis/EffortlessBuildingSophisticated/issues>.
 

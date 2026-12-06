@@ -16,6 +16,6 @@
 
 **Undo did not give my stone back, I got cobblestone.** In Survival, undo mines the blocks like normal mining, so you get their normal drops.
 
-**My config was reset / there is a `.bak` file.** On Fabric a config file with wrong values or unknown keys is corrected automatically and the old version is kept as `effortlessbuildingremastered-<name>.json.bak`. Compare the two and copy your values back into the valid range.
+**My config was reset / there is a `.bak` file.** On Fabric a config file with wrong values or unknown keys is corrected automatically and the old version is kept as `effortlessbuildingexpanded-<name>.json.bak`. Compare the two and copy your values back into the valid range.
 
 **What should I send with a bug report?** Minecraft version, loader and its version, the Effortless Building Expanded jar name, Sophisticated Backpacks/Core versions if installed, `logs/latest.log` (and the crash report from `crash-reports/` if the game crashed), and the steps to reproduce. Report issues at <https://github.com/navrelis/EffortlessBuildingSophisticated/issues>.
