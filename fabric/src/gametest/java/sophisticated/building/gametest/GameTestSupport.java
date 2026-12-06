@@ -126,12 +126,11 @@ public final class GameTestSupport {
             scope.reset(ServerConfig.balancedBreaking.durabilityMultiplier);
             scope.reset(ServerConfig.balancedBreaking.exhaustionPerBlock);
             scope.reset(ServerConfig.balancedBreaking.minFoodLevel);
-            scope.reset(ServerConfig.balancedBreaking.cooldownBaseSeconds);
-            scope.reset(ServerConfig.balancedBreaking.cooldownWindowMinutes);
-            scope.reset(ServerConfig.balancedBreaking.cooldownFreeUses);
-            scope.reset(ServerConfig.balancedBreaking.cooldownStepSeconds);
-            scope.reset(ServerConfig.balancedBreaking.cooldownMaxSeconds);
-            scope.reset(ServerConfig.balancedBreaking.cooldownMillisPerBlock);
+            scope.reset(ServerConfig.balancedBreaking.ticksPerUnit);
+            scope.reset(ServerConfig.balancedBreaking.maxSeconds);
+            scope.reset(ServerConfig.balancedBreaking.maxBlocksPerTickPerJob);
+            scope.reset(ServerConfig.balancedBreaking.maxBlocksPerTickServer);
+            scope.reset(ServerConfig.balancedBreaking.toolReductionPercentPerDoubling);
             scope.reset(ServerConfig.balancedBreaking.maxToolReductionPercent);
             scope.reset(ServerConfig.balancedBreaking.upgradeReductionPercentPerTier);
             return scope;
