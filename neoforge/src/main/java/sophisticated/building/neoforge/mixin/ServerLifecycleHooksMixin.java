@@ -17,7 +17,7 @@ import sophisticated.building.LegacyIds;
 abstract class ServerLifecycleHooksMixin {
 
     @Inject(method = "handleServerAboutToStart", at = @At("HEAD"), remap = false)
-    private static void effortlessbuildingremastered$copyLegacyServerConfig(MinecraftServer server, CallbackInfo ci) {
+    private static void effortlessbuildingexpanded$copyLegacyServerConfig(MinecraftServer server, CallbackInfo ci) {
         LegacyIds.copyConfigs(server.getWorldPath(LevelResource.ROOT).resolve("serverconfig"), ".toml");
     }
 }

@@ -24,7 +24,7 @@ public class UndoGameTest {
     private static final int AXE_SLOT = 4;
 
     //Survival breaking needs a tool for anything with hardness > 0 (no empty-hand fallback), so the player gets an axe
-    @GameTest(environment = "effortlessbuildingremastered-gametest:undo_item_counts", maxTicks = 200)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:undo_item_counts", maxTicks = 200)
     public void doubleSlabUndoChargesTwoSlabs(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();

@@ -117,7 +117,7 @@ public class SurvivalReplaceGameTest {
     }
 
     //The real network path: placeBlocksDelayed waits for the mining time (iron pickaxe on stone: 8 ticks), then tick() applies
-    @GameTest(environment = "effortlessbuildingremastered-gametest:survival_replace_delayed", maxTicks = 200)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:survival_replace_delayed", maxTicks = 200)
     public void onDelayedWaitsForMining(GameTestHelper helper) {
         ServerPlayer player = builder(helper, true);
         var config = ConfigScope.baseline();

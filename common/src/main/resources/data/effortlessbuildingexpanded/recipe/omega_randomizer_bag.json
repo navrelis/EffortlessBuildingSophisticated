@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "xnx",
+    "dOd",
+    "xdx"
+  ],
+  "key": {
+    "O": "minecraft:leather",
+    "n": "minecraft:netherite_ingot",
+    "d": "minecraft:diamond",
+    "x": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "effortlessbuildingexpanded:omega_randomizer_bag",
+    "count": 1
+  }
+}
