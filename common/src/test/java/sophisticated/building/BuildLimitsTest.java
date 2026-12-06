@@ -56,4 +56,12 @@ class BuildLimitsTest {
 		assertEquals(0, BuildLimits.arrayCount(5, 9, 8));
 		assertEquals(5, BuildLimits.arrayCount(5, 0, 8));   // no offset: the array does nothing anyway
 	}
+
+	@Test
+	void raisedLimitDoublesCoversTheRequestAndStaysWithinTheMaximum() {
+		assertEquals(20000, BuildLimits.raisedLimit(10000, 10001, 1000000));
+		assertEquals(50000, BuildLimits.raisedLimit(10000, 50000, 1000000));
+		assertEquals(1000000, BuildLimits.raisedLimit(600000, 700000, 1000000));
+		assertEquals(1000000, BuildLimits.raisedLimit(Integer.MAX_VALUE, 5, 1000000));
+	}
 }

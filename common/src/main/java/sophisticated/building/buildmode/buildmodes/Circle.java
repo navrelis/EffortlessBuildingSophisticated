@@ -56,9 +56,7 @@ public class Circle extends TwoClicksBuildMode {
 
 			for (int n = z1; z1 < z2 ? n <= z2 : n >= z2; n += z1 < z2 ? 1 : -1) {
 
-				float distance = distance(l, n, centerX, centerZ);
-				float radius = calculateEllipseRadius(centerX, centerZ, radiusX, radiusZ, l, n);
-				if (distance < radius + 0.4f)
+				if (inside(centerX, centerZ, radiusX, radiusZ, l, n))
 					list.add(new BlockPos(l, y1, n));
 			}
 		}
@@ -74,20 +72,9 @@ public class Circle extends TwoClicksBuildMode {
 				(x, y, z) -> x >= minX && x <= maxX && z >= minZ && z <= maxZ && inside(centerX, centerZ, radiusX, radiusZ, x, z));
 	}
 
+	/** The real ellipse equation with +0.4 on each radius, like Sphere, Dome and Cone (a 1 wide ellipse is a line). */
 	private static boolean inside(float centerX, float centerZ, float radiusX, float radiusZ, int x, int z) {
-		return distance(x, z, centerX, centerZ) < calculateEllipseRadius(centerX, centerZ, radiusX, radiusZ, x, z) + 0.4f;
-	}
-
-	private static float distance(float x1, float z1, float x2, float z2) {
-		return Mth.sqrt((x2 - x1) * (x2 - x1) + (z2 - z1) * (z2 - z1));
-	}
-
-	public static float calculateEllipseRadius(float centerX, float centerZ, float radiusX, float radiusZ, int x, int z) {
-		//https://math.stackexchange.com/questions/432902/how-to-get-the-radius-of-an-ellipse-at-a-specific-angle-by-knowing-its-semi-majo
-		float theta = (float) Mth.atan2(z - centerZ, x - centerX);
-		float part1 = radiusX * radiusX * Mth.sin(theta) * Mth.sin(theta);
-		float part2 = radiusZ * radiusZ * Mth.cos(theta) * Mth.cos(theta);
-		return radiusX * radiusZ / Mth.sqrt(part1 + part2);
+		return ShapeMath.inEllipse(x - centerX, z - centerZ, radiusX + 0.4, radiusZ + 0.4);
 	}
 
 	@Override
