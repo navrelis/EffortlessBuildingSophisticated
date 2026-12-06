@@ -306,11 +306,13 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         List<BlockPos> first = stoneRow(helper, 1, 1);
         List<BlockPos> second = stoneRow(helper, 3, 1);
 
+        //One break at a time per player: the second operation is sent once the first is done
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(first));
-        SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(second));
-        expectEquals(helper, "one-block operations scheduled", 2, scheduled(player));
+        expectEquals(helper, "one-block operations scheduled", 1, scheduled(player));
 
         helper.startSequence()
+                .thenWaitUntil(() -> expectAll(helper, first, Blocks.AIR))
+                .thenExecute(() -> SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(second)))
                 .thenWaitUntil(() -> {
                     expectAll(helper, first, Blocks.AIR);
                     expectAll(helper, second, Blocks.AIR);
@@ -385,6 +387,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     public void survivalReplaceMiningIsBalanced(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         player.getInventory().setItem(1, new ItemStack(Items.DIRT, 2));
+        player.getInventory().selected = 1; //placed items must be held
         var config = ConfigScope.baseline();
         enable();
         fabricValue(ServerConfig.survivalReplace.enabled).set(true);

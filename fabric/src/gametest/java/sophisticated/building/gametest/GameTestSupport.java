@@ -100,6 +100,7 @@ public final class GameTestSupport {
             scope.reset(ServerConfig.validation.allowInSurvival);
             scope.reset(ServerConfig.validation.useWhitelist);
             scope.reset(ServerConfig.validation.maxBlocksPlacedAtOnce);
+            scope.reset(ServerConfig.validation.maxRequestsPerSecond);
             scope.reset(ServerConfig.survivalBreaking.enabled);
             scope.reset(ServerConfig.survivalBreaking.stopBeforeToolBreaks);
             scope.reset(ServerConfig.survivalBreaking.maxDelayTicks);
