@@ -1,9 +1,9 @@
 package sophisticated.building.buildmode.buildmodes;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import sophisticated.building.buildmode.ModeOptions;
+import sophisticated.building.buildmode.ShapeMath;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
 import java.util.ArrayList;
@@ -12,87 +12,50 @@ import java.util.List;
 public class Cone extends ThreeClicksBuildMode {
 
 	public static List<BlockPos> getConeBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
+		return getConeBlocks(ModeOptions.getCircleStart() == ModeOptions.ActionEnum.CIRCLE_START_CORNER,
+				ModeOptions.getFill() != ModeOptions.ActionEnum.FULL, x1, y1, z1, x2, z2, y3);
+	}
+
+	/**
+	 * Pure version (no options). The radius shrinks in equal steps; the tip is 1 block for odd and 2 blocks for even
+	 * sizes (per axis), so it is always centred. Hollow = outer layer of the solid cone, always closed.
+	 */
+	public static List<BlockPos> getConeBlocks(boolean corner, boolean hollow, int x1, int y1, int z1, int x2, int z2, int y3) {
 		List<BlockPos> list = new ArrayList<>();
 
-		// Calculate center of base circle
-		float centerX = x1;
-		float centerZ = z1;
+		double cx = corner ? (x1 + x2) / 2.0 : x1;
+		double cz = corner ? (z1 + z2) / 2.0 : z1;
+		double baseX = Math.abs(x2 - cx);
+		double baseZ = Math.abs(z2 - cz);
+		int height = Math.abs(y3 - y1) + 1;
+		int heightDir = y3 >= y1 ? 1 : -1;
+		// Smallest layer radius: a half block when the centre sits between two blocks
+		double minX = cx - Math.floor(cx) != 0 ? 0.5 : 0.0;
+		double minZ = cz - Math.floor(cz) != 0 ? 0.5 : 0.0;
 
-		// Adjust for CIRCLE_START
-		if (ModeOptions.getCircleStart() == ModeOptions.ActionEnum.CIRCLE_START_CORNER) {
-			centerX = x1 + (x2 - x1) / 2f;
-			centerZ = z1 + (z2 - z1) / 2f;
-		} else {
-			x1 = (int) (centerX - (x2 - centerX));
-			z1 = (int) (centerZ - (z2 - centerZ));
+		double[] layerX = new double[height];
+		double[] layerZ = new double[height];
+		for (int k = 0; k < height; k++) {
+			double t = 1 - k / (double) height;
+			layerX[k] = Math.max((baseX + 0.5) * t - 0.5, minX) + 0.4;
+			layerZ[k] = Math.max((baseZ + 0.5) * t - 0.5, minZ) + 0.4;
 		}
 
-		float baseRadiusX = Mth.abs(x2 - centerX);
-		float baseRadiusZ = Mth.abs(z2 - centerZ);
-
-		// Height direction
-		int baseY = y1;
-		int apexY = y3;
-		int heightDir = apexY > baseY ? 1 : -1;
-		int totalHeight = Math.abs(apexY - baseY) + 1;
-
-		boolean hollow = ModeOptions.getFill() == ModeOptions.ActionEnum.HOLLOW;
-
-		// Build layer by layer
-		for (int layer = 0; layer < totalHeight; layer++) {
-			int currentY = baseY + layer * heightDir;
-
-			// Calculate radius for this layer (linearly interpolate from base to apex)
-			float layerRatio = (totalHeight > 1) ? (float) layer / (totalHeight - 1) : 0;
-			float layerRadiusX = baseRadiusX * (1 - layerRatio);
-			float layerRadiusZ = baseRadiusZ * (1 - layerRatio);
-
-			// If radius is essentially 0, just add the center point
-			if (layerRadiusX < 0.5f && layerRadiusZ < 0.5f) {
-				list.add(new BlockPos((int) centerX, currentY, (int) centerZ));
-				continue;
-			}
-
-			// Calculate bounds for this layer
-			int layerMinX = (int) Math.floor(centerX - layerRadiusX);
-			int layerMaxX = (int) Math.ceil(centerX + layerRadiusX);
-			int layerMinZ = (int) Math.floor(centerZ - layerRadiusZ);
-			int layerMaxZ = (int) Math.ceil(centerZ + layerRadiusZ);
-
-			// Add blocks for this layer using circle/ellipse logic
-			for (int x = layerMinX; x <= layerMaxX; x++) {
-				for (int z = layerMinZ; z <= layerMaxZ; z++) {
-					float distance = distance(x, z, centerX, centerZ);
-					float radius = calculateEllipseRadius(centerX, centerZ, layerRadiusX, layerRadiusZ, x, z);
-
-					if (hollow && layer > 0 && layer < totalHeight - 1) {
-						// Hollow: only add edge blocks
-						if (distance < radius + 0.4f && distance > radius - 0.6f) {
-							list.add(new BlockPos(x, currentY, z));
-						}
-					} else {
-						// Full: add all blocks within radius
-						if (distance < radius + 0.4f) {
-							list.add(new BlockPos(x, currentY, z));
-						}
-					}
-				}
-			}
-		}
-
+		int minBX = (int) Math.floor(cx - layerX[0]) - 1;
+		int maxBX = (int) Math.ceil(cx + layerX[0]) + 1;
+		int minBZ = (int) Math.floor(cz - layerZ[0]) - 1;
+		int maxBZ = (int) Math.ceil(cz + layerZ[0]) + 1;
+		int minY = Math.min(y1, y1 + (height - 1) * heightDir);
+		int maxY = Math.max(y1, y1 + (height - 1) * heightDir);
+		final double fcx = cx;
+		final double fcz = cz;
+		ShapeMath.Solid solid = (x, y, z) -> {
+			int k = (y - y1) * heightDir;
+			return k >= 0 && k < height && ShapeMath.inEllipse(x - fcx, z - fcz, layerX[k], layerZ[k]);
+		};
+		if (hollow) ShapeMath.shell(list, minBX, maxBX, minY, maxY, minBZ, maxBZ, false, solid);
+		else ShapeMath.fill(list, minBX, maxBX, minY, maxY, minBZ, maxBZ, solid);
 		return list;
-	}
-
-	private static float distance(float x1, float z1, float x2, float z2) {
-		return Mth.sqrt((x2 - x1) * (x2 - x1) + (z2 - z1) * (z2 - z1));
-	}
-
-	private static float calculateEllipseRadius(float centerX, float centerZ, float radiusX, float radiusZ, int x, int z) {
-		if (radiusX == 0 || radiusZ == 0) return 0;
-		float theta = (float) Mth.atan2(z - centerZ, x - centerX);
-		float part1 = radiusX * radiusX * Mth.sin(theta) * Mth.sin(theta);
-		float part2 = radiusZ * radiusZ * Mth.cos(theta) * Mth.cos(theta);
-		return radiusX * radiusZ / Mth.sqrt(part1 + part2);
 	}
 
 	@Override

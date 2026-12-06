@@ -18,6 +18,11 @@ final class ShapeTestSupport {
 	 * lowest filled layer can be entered (terrain sits on the ground).
 	 */
 	static int leaks(Collection<BlockPos> full, Collection<BlockPos> hollow, boolean groundSolid) {
+		return leaks(full, hollow, groundSolid, false);
+	}
+
+	/** With {@code flat} the flood stays inside the layers of the shape (one layer shapes such as circles). */
+	static int leaks(Collection<BlockPos> full, Collection<BlockPos> hollow, boolean groundSolid, boolean flat) {
 		Set<BlockPos> shell = new HashSet<>(hollow);
 		Set<BlockPos> interior = new HashSet<>(full);
 		interior.removeAll(shell);
@@ -29,8 +34,12 @@ final class ShapeTestSupport {
 			minY = Math.min(minY, p.getY()); maxY = Math.max(maxY, p.getY());
 			minZ = Math.min(minZ, p.getZ()); maxZ = Math.max(maxZ, p.getZ());
 		}
-		minX--; minY = groundSolid ? minY : minY - 1; minZ--;
-		maxX++; maxY++; maxZ++;
+		minX--; minZ--;
+		maxX++; maxZ++;
+		if (!flat) {
+			minY = groundSolid ? minY : minY - 1;
+			maxY++;
+		}
 		Set<BlockPos> seen = new HashSet<>();
 		ArrayDeque<BlockPos> queue = new ArrayDeque<>();
 		BlockPos start = new BlockPos(minX, maxY, minZ);
@@ -47,5 +56,20 @@ final class ShapeTestSupport {
 			}
 		}
 		return reached;
+	}
+
+	static Set<BlockPos> mirrored(Collection<BlockPos> blocks, boolean x, boolean y, boolean z) {
+		int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+		int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+		for (BlockPos p : blocks) {
+			minX = Math.min(minX, p.getX()); maxX = Math.max(maxX, p.getX());
+			minY = Math.min(minY, p.getY()); maxY = Math.max(maxY, p.getY());
+			minZ = Math.min(minZ, p.getZ()); maxZ = Math.max(maxZ, p.getZ());
+		}
+		Set<BlockPos> out = new HashSet<>();
+		for (BlockPos p : blocks) {
+			out.add(new BlockPos(x ? minX + maxX - p.getX() : p.getX(), y ? minY + maxY - p.getY() : p.getY(), z ? minZ + maxZ - p.getZ() : p.getZ()));
+		}
+		return out;
 	}
 }
