@@ -1,1 +1,1 @@
-931049913ab65539975a748e6553560d1e2f6c9ae9639775a8d29db53fffea99  effortlessbuildingremastered-forge-1.17.1-6.0.0.jar
+2ff914131e9123d0609fbdbd08061af51755b5740be2dd3d8025a79f3ac387b6  effortlessbuildingexpanded-forge-1.17.1-7.0.0.jar
