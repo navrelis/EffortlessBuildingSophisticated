@@ -19,6 +19,8 @@ import sophisticated.building.network.message.PerformUndoPacket;
 import sophisticated.building.network.message.PowerLevelPacket;
 import sophisticated.building.network.message.ServerBreakBlocksPacket;
 import sophisticated.building.network.message.ServerPlaceBlocksPacket;
+import sophisticated.building.network.message.ServerSettingsPacket;
+import sophisticated.building.network.message.SetServerConfigValuePacket;
 import sophisticated.building.network.message.TranslatedLogPacket;
 
 import javax.annotation.Nullable;
@@ -41,7 +43,8 @@ public final class PacketHandler {
 			// Shares the undo failure key, as in 4.2.1
 			new Payload<>(PerformRedoPacket.ID, PerformRedoPacket.CODEC, PerformRedoPacket.Handler::handle, "perform_undo"),
 			new Payload<>(OmegaBagWeightPacket.ID, OmegaBagWeightPacket.CODEC, OmegaBagWeightPacket.Handler::handle, null),
-			new Payload<>(ModifierSettingsPacket.ID, ModifierSettingsPacket.CODEC, ModifierSettingsPacket.ServerHandler::handleServer, "modifier_settings")
+			new Payload<>(ModifierSettingsPacket.ID, ModifierSettingsPacket.CODEC, ModifierSettingsPacket.ServerHandler::handleServer, "modifier_settings"),
+			new Payload<>(SetServerConfigValuePacket.ID, SetServerConfigValuePacket.CODEC, SetServerConfigValuePacket.Handler::handle, "set_server_config_value")
 	);
 
 	public static final List<Payload<?>> CLIENTBOUND = List.of(
@@ -53,7 +56,8 @@ public final class PacketHandler {
 			new Payload<>(BackpackToolsPacket.ID, BackpackToolsPacket.CODEC, BackpackToolsPacket.Handler::handle, "backpack_tools"),
 			new Payload<>(BreakCountdownPacket.ID, BreakCountdownPacket.CODEC, BreakCountdownPacket.Handler::handle, "break_countdown"),
 			new Payload<>(CommonConfigSyncPacket.ID, CommonConfigSyncPacket.CODEC, CommonConfigSyncPacket.Handler::handle, "common_config_sync"),
-			new Payload<>(BalanceStatePacket.ID, BalanceStatePacket.CODEC, BalanceStatePacket.Handler::handle, "balance_state")
+			new Payload<>(BalanceStatePacket.ID, BalanceStatePacket.CODEC, BalanceStatePacket.Handler::handle, "balance_state"),
+			new Payload<>(ServerSettingsPacket.ID, ServerSettingsPacket.CODEC, ServerSettingsPacket.Handler::handle, "server_settings")
 	);
 
 	private PacketHandler() {

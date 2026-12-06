@@ -40,6 +40,11 @@ public final class ForgeSmokeServerTests {
         ServerScenarios.server_request_limits(helper);
     }
 
+    @GameTest(template = "effortlessbuildingremastered:smoketest_empty", batch = "smoke_config", timeoutTicks = ServerScenarios.TIMEOUT_TICKS)
+    public static void server_config_command(GameTestHelper helper) {
+        ServerScenarios.server_config_command(helper);
+    }
+
     @GameTest(template = "effortlessbuildingremastered:smoketest_empty", batch = "smoke_balanced", timeoutTicks = ServerScenarios.TIMEOUT_TICKS)
     public static void server_balanced_breaking(GameTestHelper helper) {
         ServerScenarios.server_balanced_breaking(helper);

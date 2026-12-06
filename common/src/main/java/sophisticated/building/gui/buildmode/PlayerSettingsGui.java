@@ -25,6 +25,7 @@ import sophisticated.building.create.catnip.gui.UIRenderHelper;
 import sophisticated.building.create.catnip.theme.Color;
 import sophisticated.building.gui.SliderValues;
 import sophisticated.building.platform.ClientServices;
+import sophisticated.building.utilities.ServerSettingsState;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayList;
@@ -85,14 +86,23 @@ public class PlayerSettingsGui extends Screen {
 		addRenderableWidget(list);
 		list.setScrollAmount(scroll);
 
-		int buttonWidth = Math.min(150, (width - 30) / 2);
+		boolean serverSettings = ServerSettingsState.canEdit();
+		int buttons = serverSettings ? 3 : 2;
+		int buttonWidth = Math.min(150, (width - 10 * (buttons + 1)) / buttons);
+		int buttonX = (width - buttons * buttonWidth - (buttons - 1) * 10) / 2;
 		int buttonY = height - BOTTOM + 8;
 		resetButton = addRenderableWidget(Button.builder(Component.translatable(LANG + "reset"), button -> resetToDefaults())
-				.bounds(width / 2 - buttonWidth - 5, buttonY, buttonWidth, 20)
+				.bounds(buttonX, buttonY, buttonWidth, 20)
 				.tooltip(Tooltip.create(Component.translatable(LANG + "reset.tooltip")))
 				.build());
+		if (serverSettings) {
+			// Only shown when the server says this player may edit its config (it checks again for every change)
+			addRenderableWidget(Button.builder(Component.translatable("effortlessbuildingremastered.screen.server_settings"), button -> minecraft.setScreen(new ServerSettingsGui(this)))
+					.bounds(buttonX + buttonWidth + 10, buttonY, buttonWidth, 20)
+					.build());
+		}
 		doneButton = addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-				.bounds(width / 2 + 5, buttonY, buttonWidth, 20)
+				.bounds(buttonX + (buttons - 1) * (buttonWidth + 10), buttonY, buttonWidth, 20)
 				.build());
 	}
 

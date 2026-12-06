@@ -19,6 +19,7 @@ public abstract class SimpleConfigValue<T> implements ConfigValue<T> {
     private final T defaultValue;
     private volatile T value;
     private boolean synced = true;
+    private String section = "";
 
     protected SimpleConfigValue(String key, String comment, T defaultValue) {
         this.key = key;
@@ -53,6 +54,15 @@ public abstract class SimpleConfigValue<T> implements ConfigValue<T> {
 
     public String getKey() {
         return key;
+    }
+
+    @Override
+    public String getPath() {
+        return section + "." + key;
+    }
+
+    void setSection(String section) {
+        this.section = section;
     }
 
     /** NeoForge comment text plus range/default, as written into the JSON file. */

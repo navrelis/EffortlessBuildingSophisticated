@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import sophisticated.building.utilities.ServerSettingsState;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.buildmode.BuildModeEnum;
 import sophisticated.building.buildmode.ModeOptions;
@@ -198,6 +199,7 @@ public class ClientEvents {
 
     public static void onLoggingOut() {
         CommonConfig.SERVER_VALUES.clear();
+        ServerSettingsState.clear();
         ClientBackpackItemCache.clear();
         ClientBuildingUpgradeState.clear();
         ClientBackpackToolCache.clear();

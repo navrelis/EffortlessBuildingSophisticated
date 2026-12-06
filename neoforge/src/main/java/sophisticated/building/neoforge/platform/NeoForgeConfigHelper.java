@@ -82,6 +82,11 @@ public final class NeoForgeConfigHelper implements IConfigHelper {
                 public List<String> getDefault() {
                     return (List<String>) value.getDefault();
                 }
+
+                @Override
+                public String getPath() {
+                    return String.join(".", value.getPath());
+                }
             };
         }
 
@@ -122,6 +127,11 @@ public final class NeoForgeConfigHelper implements IConfigHelper {
         @Override
         public T getDefault() {
             return value.getDefault();
+        }
+
+        @Override
+        public String getPath() {
+            return String.join(".", value.getPath());
         }
     }
 

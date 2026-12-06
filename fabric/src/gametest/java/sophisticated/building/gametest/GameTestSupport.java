@@ -32,6 +32,8 @@ import java.util.UUID;
 /** Shared helpers for the Effortless Building Remastered game tests. */
 public final class GameTestSupport {
 
+    private static final java.util.Map<UUID, EmbeddedChannel> CHANNELS = new java.util.HashMap<>();
+
     private GameTestSupport() {
     }
 
@@ -53,7 +55,7 @@ public final class GameTestSupport {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
         ServerPlayer player = new ServerPlayer(server, level, profile, cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
+        CHANNELS.put(player.getUUID(), new EmbeddedChannel(connection));
         server.getPlayerList().placeNewPlayer(connection, player, cookie);
         // At the test structure, like a player building there (the server checks the reach of build requests)
         Vec3 standAt = helper.absoluteVec(new Vec3(3.5, 1, 3.5));
@@ -71,10 +73,24 @@ public final class GameTestSupport {
         ServerBuildState.setIsUsingBuildMode(player, false);
         ServerBuildState.setIsQuickReplacing(player, false);
         SophisticatedBuilding.UNDO_REDO.clear(player);
+        CHANNELS.remove(player.getUUID());
         MinecraftServer server = player.getServer();
         if (server != null && server.getPlayerList().getPlayer(player.getUUID()) != null) {
             server.getPlayerList().remove(player);
         }
+    }
+
+    /** The payloads the server sent to this player since the last call (the fake connection keeps the packet objects). */
+    public static List<net.minecraft.network.protocol.common.custom.CustomPacketPayload> sentPayloads(ServerPlayer player) {
+        List<net.minecraft.network.protocol.common.custom.CustomPacketPayload> payloads = new ArrayList<>();
+        EmbeddedChannel channel = CHANNELS.get(player.getUUID());
+        Object message;
+        while (channel != null && (message = channel.readOutbound()) != null) {
+            if (message instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket packet) {
+                payloads.add(packet.payload());
+            }
+        }
+        return payloads;
     }
 
     //endregion
