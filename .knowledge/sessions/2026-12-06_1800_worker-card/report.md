@@ -12,4 +12,4 @@ Open points:
 - "1.16.3 to 26.3" instead of "26.x" (matches the hero card). Security line is from the changelog, not measured.
 - The link is an image placeholder `IMAGE: out/13-why-expanded.png` in both files: the user must upload the png and paste the CurseForge URL (curseforge-description.md otherwise holds real forgecdn URLs).
 - Card 13 is not "linked" to anything beyond being the image under the hero; no text link target exists.
-Commits: card 1 (see git log); description link: step 2 commit. No background tasks.
+Commits: 4eb3b7a0 (card), description link commit follows it. No background tasks.

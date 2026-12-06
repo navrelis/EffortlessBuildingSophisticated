@@ -5,6 +5,8 @@
 
 ![Effortless Building Remastered 6.0.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.3](IMAGE: out/01-hero.png)
 
+![Why Expanded is better: measured against the original Effortless Building](IMAGE: out/13-why-expanded.png)
+
 **Effortless Building Remastered is a fork of [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building) by Requios, with Sophisticated Backpacks support and balanced survival breaking.** It was formerly called **Sophisticated Building** (renamed in 6.0.0; your worlds, items, player data and configs carry over automatically).
 
 Pick a build mode, click two or three points, check the live preview, and a whole line, wall, floor, cube, circle, sphere, pyramid, cone or natural-looking hill is placed at once. Mirror, radial-mirror and array your builds, swap blocks with replace modes, and undo anything with Ctrl+Z.
