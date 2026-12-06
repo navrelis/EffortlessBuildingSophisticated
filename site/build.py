@@ -31,7 +31,11 @@ ART = {
 }
 # strips of renders / textures at the top of a section: (page, section title) -> [(kind, file, label)]
 def _r(*names): return [('r', n, n.split('_', 1)[1].replace('_', ' ').title()) for n in names]
-def _i(*names): return [('i', n, n) for n in names]
+ITEM_LABELS = {'randomizerbag': 'Leather bag', 'goldenrandomizerbag': 'Golden bag', 'diamondrandomizerbag': 'Diamond bag', 'omegarandomizerbag': 'Omega bag',
+               'reachupgrade1': 'Reach Upgrade 1', 'reachupgrade2': 'Reach Upgrade 2', 'reachupgrade3': 'Reach Upgrade 3',
+               'compressed_dirt': 'Compressed Dirt', 'compressed_cobblestone': 'Compressed Cobblestone', 'compressed_sand': 'Compressed Sand', 'compressed_cobbled_deepslate': 'Compressed Cobbled Deepslate',
+               'building_upgrade_1': 'Tier 1', 'building_upgrade_2': 'Tier 2', 'building_upgrade_3': 'Tier 3', 'building_upgrade_4': 'Tier 4', 'building_upgrade_omega': 'Omega'}
+def _i(*names): return [('i', n, ITEM_LABELS[n]) for n in names]
 STRIPS = {
     ('Build-Modes', 'Basic modes'): _r('mode_disable', 'mode_single', 'mode_line', 'mode_wall', 'mode_floor', 'mode_cube'),
     ('Build-Modes', 'Diagonal modes'): _r('mode_diagonal_line', 'mode_diagonal_wall', 'mode_slope_floor'),
