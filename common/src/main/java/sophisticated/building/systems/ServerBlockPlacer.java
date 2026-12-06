@@ -317,13 +317,18 @@ public class ServerBlockPlacer {
 
         int count = breaking ? 1 : restoreCost(action, block.existingBlockState, block.newBlockState);
 
+        if (!restoring) block.oldBlockEntityTag = UndoRedo.captureBlockEntity(player, block.blockPos);
+
         isPlacingOrBreakingBlocks = true;
         try {
-            return switch (action) {
+            boolean done = switch (action) {
                 case BREAK -> BlockPlacerHelper.breakBlock(player, block, candidates, balanced);
                 case REPLACE -> mineAndPlace(player, block, candidates, templates, count, balanced);
                 default -> placeIfAvailable(player, block, templates, count);
             };
+            //Redo: the data the block had when it was undone
+            if (done && restoring) UndoRedo.restoreBlockEntity(player, block.blockPos, block.newBlockEntityTag);
+            return done;
         } finally {
             isPlacingOrBreakingBlocks = false;
         }
@@ -431,14 +436,18 @@ public class ServerBlockPlacer {
 
         int count = breaking ? 1 : restoreCost(action, current, temp);
 
+        block.newBlockEntityTag = UndoRedo.captureBlockEntity(player, block.blockPos);
+
         isPlacingOrBreakingBlocks = true;
         try {
-            return switch (action) {
+            boolean done = switch (action) {
                 case BREAK -> BlockPlacerHelper.breakBlock(player, tempBlockEntry, candidates);
                 case UNMERGE -> unmerge(player, tempBlockEntry, current, candidates != null);
                 case REPLACE -> mineAndPlace(player, tempBlockEntry, candidates, templates, count, false);
                 default -> placeIfAvailable(player, tempBlockEntry, templates, count);
             };
+            if (done) UndoRedo.restoreBlockEntity(player, block.blockPos, block.oldBlockEntityTag);
+            return done;
         } finally {
             isPlacingOrBreakingBlocks = false;
         }
