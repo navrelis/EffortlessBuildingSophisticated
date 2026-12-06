@@ -5,6 +5,8 @@ import sophisticated.building.AllIcons;
 import sophisticated.building.ClientEvents;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.SophisticatedBuildingClient;
+import sophisticated.building.buildmode.buildmodes.Line;
+import sophisticated.building.buildmode.buildmodes.TerrainMound;
 import sophisticated.building.network.message.PerformRedoPacket;
 import sophisticated.building.network.message.PerformUndoPacket;
 import sophisticated.building.systems.BuildSettings;
@@ -20,6 +22,7 @@ public class ModeOptions {
 	private static ActionEnum circleStart = ActionEnum.CIRCLE_START_CORNER;
 	private static ActionEnum terrainNoise = ActionEnum.TERRAIN_NOISE_ON;
 	private static ActionEnum terrainType = ActionEnum.TERRAIN_MOUND;
+	private static ActionEnum cylinderCaps = ActionEnum.CYLINDER_CAPS_OPEN;
 
 	public static ActionEnum getOptionSetting(OptionEnum option) {
 		switch (option) {
@@ -39,9 +42,19 @@ public class ModeOptions {
 				return getTerrainNoise();
 			case TERRAIN_TYPE:
 				return getTerrainType();
+			case CYLINDER_CAPS:
+				return getCylinderCaps();
 			default:
 				return null;
 		}
+	}
+
+	/** The current options as the plain values the shape code reads (see {@link BuildParams.Options}). */
+	public static BuildParams.Options current() {
+		return new BuildParams.Options(fill == ActionEnum.HOLLOW,
+				cubeFill == ActionEnum.CUBE_SKELETON ? BuildParams.CubeFill.SKELETON : cubeFill == ActionEnum.CUBE_HOLLOW ? BuildParams.CubeFill.HOLLOW : BuildParams.CubeFill.FULL,
+				raisedEdge == ActionEnum.SHORT_EDGE, Line.thicknessOf(lineThickness), circleStart == ActionEnum.CIRCLE_START_CORNER,
+				terrainNoise == ActionEnum.TERRAIN_NOISE_ON, TerrainMound.typeOf(terrainType), cylinderCaps == ActionEnum.CYLINDER_CAPS_CLOSED);
 	}
 
 	public static ActionEnum getBuildSpeed() {
@@ -76,120 +89,54 @@ public class ModeOptions {
 		return terrainType;
 	}
 
+	public static ActionEnum getCylinderCaps() {
+		return cylinderCaps;
+	}
+
 	public static void performAction(Player player, ActionEnum action) {
 		if (action == null) return;
 
 		switch (action) {
-			case UNDO:
-				Services.NETWORK.sendToServer(new PerformUndoPacket());
-				break;
-			case REDO:
-				Services.NETWORK.sendToServer(new PerformRedoPacket());
-				break;
-			case OPEN_MODIFIER_SETTINGS:
-				ClientEvents.openModifierSettings();
-				break;
-			case OPEN_PLAYER_SETTINGS:
-				ClientEvents.openPlayerSettings();
-				break;
-			case PREVIOUS_BUILD_MODE:
-				SophisticatedBuildingClient.BUILD_MODES.activatePreviousBuildMode();
-				break;
-			case DISABLE_BUILD_MODE_TOGGLE:
-				SophisticatedBuildingClient.BUILD_MODES.activateDisableBuildModeToggle();
-				break;
-
-			case REPLACE_ONLY_AIR:
-				SophisticatedBuildingClient.BUILD_SETTINGS.setReplaceMode(BuildSettings.ReplaceMode.ONLY_AIR);
-				break;
-			case REPLACE_BLOCKS_AND_AIR:
-				SophisticatedBuildingClient.BUILD_SETTINGS.setReplaceMode(BuildSettings.ReplaceMode.BLOCKS_AND_AIR);
-				break;
-			case REPLACE_ONLY_BLOCKS:
-				SophisticatedBuildingClient.BUILD_SETTINGS.setReplaceMode(BuildSettings.ReplaceMode.ONLY_BLOCKS);
-				break;
-			case REPLACE_FILTERED_BY_OFFHAND:
-				SophisticatedBuildingClient.BUILD_SETTINGS.setReplaceMode(BuildSettings.ReplaceMode.FILTERED_BY_OFFHAND);
-				break;
-			case TOGGLE_PROTECT_TILE_ENTITIES:
-				SophisticatedBuildingClient.BUILD_SETTINGS.toggleProtectTileEntities();
-				break;
+			case UNDO: Services.NETWORK.sendToServer(new PerformUndoPacket()); break;
+			case REDO: Services.NETWORK.sendToServer(new PerformRedoPacket()); break;
+			case OPEN_MODIFIER_SETTINGS: ClientEvents.openModifierSettings(); break;
+			case OPEN_PLAYER_SETTINGS: ClientEvents.openPlayerSettings(); break;
+			case PREVIOUS_BUILD_MODE: SophisticatedBuildingClient.BUILD_MODES.activatePreviousBuildMode(); break;
+			case DISABLE_BUILD_MODE_TOGGLE: SophisticatedBuildingClient.BUILD_MODES.activateDisableBuildModeToggle(); break;
+			case REPLACE_ONLY_AIR: SophisticatedBuildingClient.BUILD_SETTINGS.setReplaceMode(BuildSettings.ReplaceMode.ONLY_AIR); break;
+			case REPLACE_BLOCKS_AND_AIR: SophisticatedBuildingClient.BUILD_SETTINGS.setReplaceMode(BuildSettings.ReplaceMode.BLOCKS_AND_AIR); break;
+			case REPLACE_ONLY_BLOCKS: SophisticatedBuildingClient.BUILD_SETTINGS.setReplaceMode(BuildSettings.ReplaceMode.ONLY_BLOCKS); break;
+			case REPLACE_FILTERED_BY_OFFHAND: SophisticatedBuildingClient.BUILD_SETTINGS.setReplaceMode(BuildSettings.ReplaceMode.FILTERED_BY_OFFHAND); break;
+			case TOGGLE_PROTECT_TILE_ENTITIES: SophisticatedBuildingClient.BUILD_SETTINGS.toggleProtectTileEntities(); break;
 			case TOGGLE_MINI_PREVIEW: {
 				boolean enabled = SophisticatedBuildingClient.BLOCK_PREVIEWS.toggleMiniBlockPreview();
-				SophisticatedBuilding.logTranslate(player, "", enabled ? "effortlessbuildingremastered.action.toggle_mini_preview.enabled" : "effortlessbuildingremastered.action.toggle_mini_preview.disabled", "", true);
+				SophisticatedBuilding.logTranslate(player, "", enabled ? "effortlessbuildingexpanded.action.toggle_mini_preview.enabled" : "effortlessbuildingexpanded.action.toggle_mini_preview.disabled", "", true);
 				break;
 			}
 
-			case NORMAL_SPEED:
-				buildSpeed = ActionEnum.NORMAL_SPEED;
-				break;
-			case FAST_SPEED:
-				buildSpeed = ActionEnum.FAST_SPEED;
-				break;
-
-			case FULL:
-				fill = ActionEnum.FULL;
-				break;
-			case HOLLOW:
-				fill = ActionEnum.HOLLOW;
-				break;
-
-			case CUBE_FULL:
-				cubeFill = ActionEnum.CUBE_FULL;
-				break;
-			case CUBE_HOLLOW:
-				cubeFill = ActionEnum.CUBE_HOLLOW;
-				break;
-			case CUBE_SKELETON:
-				cubeFill = ActionEnum.CUBE_SKELETON;
-				break;
-
-			case SHORT_EDGE:
-				raisedEdge = ActionEnum.SHORT_EDGE;
-				break;
-			case LONG_EDGE:
-				raisedEdge = ActionEnum.LONG_EDGE;
-				break;
-
-			case THICKNESS_1:
-				lineThickness = ActionEnum.THICKNESS_1;
-				break;
-			case THICKNESS_3:
-				lineThickness = ActionEnum.THICKNESS_3;
-				break;
-			case THICKNESS_5:
-				lineThickness = ActionEnum.THICKNESS_5;
-				break;
-
-			case CIRCLE_START_CENTER:
-				circleStart = ActionEnum.CIRCLE_START_CENTER;
-				break;
-			case CIRCLE_START_CORNER:
-				circleStart = ActionEnum.CIRCLE_START_CORNER;
-				break;
-
-			case TERRAIN_NOISE_OFF:
-				terrainNoise = ActionEnum.TERRAIN_NOISE_OFF;
-				break;
-			case TERRAIN_NOISE_ON:
-				terrainNoise = ActionEnum.TERRAIN_NOISE_ON;
-				break;
-
-			case TERRAIN_MOUND:
-				terrainType = ActionEnum.TERRAIN_MOUND;
-				break;
-			case TERRAIN_SLOPE:
-				terrainType = ActionEnum.TERRAIN_SLOPE;
-				break;
-			case TERRAIN_FLAT:
-				terrainType = ActionEnum.TERRAIN_FLAT;
-				break;
-			case TERRAIN_MOUNTAIN:
-				terrainType = ActionEnum.TERRAIN_MOUNTAIN;
-				break;
-			case TERRAIN_WALL:
-				terrainType = ActionEnum.TERRAIN_WALL;
-				break;
+			case NORMAL_SPEED: buildSpeed = ActionEnum.NORMAL_SPEED; break;
+			case FAST_SPEED: buildSpeed = ActionEnum.FAST_SPEED; break;
+			case FULL: fill = ActionEnum.FULL; break;
+			case HOLLOW: fill = ActionEnum.HOLLOW; break;
+			case CUBE_FULL: cubeFill = ActionEnum.CUBE_FULL; break;
+			case CUBE_HOLLOW: cubeFill = ActionEnum.CUBE_HOLLOW; break;
+			case CUBE_SKELETON: cubeFill = ActionEnum.CUBE_SKELETON; break;
+			case SHORT_EDGE: raisedEdge = ActionEnum.SHORT_EDGE; break;
+			case LONG_EDGE: raisedEdge = ActionEnum.LONG_EDGE; break;
+			case THICKNESS_1: lineThickness = ActionEnum.THICKNESS_1; break;
+			case THICKNESS_3: lineThickness = ActionEnum.THICKNESS_3; break;
+			case THICKNESS_5: lineThickness = ActionEnum.THICKNESS_5; break;
+			case CIRCLE_START_CENTER: circleStart = ActionEnum.CIRCLE_START_CENTER; break;
+			case CIRCLE_START_CORNER: circleStart = ActionEnum.CIRCLE_START_CORNER; break;
+			case TERRAIN_NOISE_OFF: terrainNoise = ActionEnum.TERRAIN_NOISE_OFF; break;
+			case TERRAIN_NOISE_ON: terrainNoise = ActionEnum.TERRAIN_NOISE_ON; break;
+			case TERRAIN_MOUND: terrainType = ActionEnum.TERRAIN_MOUND; break;
+			case TERRAIN_SLOPE: terrainType = ActionEnum.TERRAIN_SLOPE; break;
+			case TERRAIN_FLAT: terrainType = ActionEnum.TERRAIN_FLAT; break;
+			case TERRAIN_MOUNTAIN: terrainType = ActionEnum.TERRAIN_MOUNTAIN; break;
+			case TERRAIN_WALL: terrainType = ActionEnum.TERRAIN_WALL; break;
+			case CYLINDER_CAPS_OPEN: cylinderCaps = ActionEnum.CYLINDER_CAPS_OPEN; break;
+			case CYLINDER_CAPS_CLOSED: cylinderCaps = ActionEnum.CYLINDER_CAPS_CLOSED; break;
 		}
 
 		if (player.level.isClientSide &&
@@ -244,7 +191,10 @@ public class ModeOptions {
 		TERRAIN_SLOPE("terrain_slope", AllIcons.I_TERRAIN_SLOPE),
 		TERRAIN_FLAT("terrain_flat", AllIcons.I_TERRAIN_FLAT),
 		TERRAIN_MOUNTAIN("terrain_mountain", AllIcons.I_TERRAIN_MOUNTAIN),
-		TERRAIN_WALL("terrain_wall", AllIcons.I_TERRAIN_WALL);
+		TERRAIN_WALL("terrain_wall", AllIcons.I_TERRAIN_WALL),
+
+		CYLINDER_CAPS_OPEN("caps_open", AllIcons.I_CAPS_OPEN),
+		CYLINDER_CAPS_CLOSED("caps_closed", AllIcons.I_CAPS_CLOSED);
 
 		public String name;
 		public AllIcons icon;
@@ -259,23 +209,24 @@ public class ModeOptions {
 		}
 		
 		public String getNameKey() {
-			return "effortlessbuildingremastered.action." + name;
+			return "effortlessbuildingexpanded.action." + name;
 		}
 		
 		public String getDescriptionKey() {
-			return "effortlessbuildingremastered.action." + name + ".description";
+			return "effortlessbuildingexpanded.action." + name + ".description";
 		}
 	}
 
 	public enum OptionEnum {
-		BUILD_SPEED("effortlessbuildingremastered.action.build_speed", ActionEnum.NORMAL_SPEED, ActionEnum.FAST_SPEED),
-		FILL("effortlessbuildingremastered.action.filling", ActionEnum.FULL, ActionEnum.HOLLOW),
-		CUBE_FILL("effortlessbuildingremastered.action.filling", ActionEnum.CUBE_FULL, ActionEnum.CUBE_HOLLOW, ActionEnum.CUBE_SKELETON),
-		RAISED_EDGE("effortlessbuildingremastered.action.raised_edge", ActionEnum.SHORT_EDGE, ActionEnum.LONG_EDGE),
-		LINE_THICKNESS("effortlessbuildingremastered.action.thickness", ActionEnum.THICKNESS_1, ActionEnum.THICKNESS_3, ActionEnum.THICKNESS_5),
-		CIRCLE_START("effortlessbuildingremastered.action.circle_start", ActionEnum.CIRCLE_START_CORNER, ActionEnum.CIRCLE_START_CENTER),
-		TERRAIN_NOISE("effortlessbuildingremastered.action.terrain_noise", ActionEnum.TERRAIN_NOISE_OFF, ActionEnum.TERRAIN_NOISE_ON),
-		TERRAIN_TYPE("effortlessbuildingremastered.action.terrain_type", ActionEnum.TERRAIN_MOUND, ActionEnum.TERRAIN_SLOPE, ActionEnum.TERRAIN_FLAT, ActionEnum.TERRAIN_MOUNTAIN, ActionEnum.TERRAIN_WALL);
+		BUILD_SPEED("effortlessbuildingexpanded.action.build_speed", ActionEnum.NORMAL_SPEED, ActionEnum.FAST_SPEED),
+		FILL("effortlessbuildingexpanded.action.filling", ActionEnum.FULL, ActionEnum.HOLLOW),
+		CUBE_FILL("effortlessbuildingexpanded.action.filling", ActionEnum.CUBE_FULL, ActionEnum.CUBE_HOLLOW, ActionEnum.CUBE_SKELETON),
+		RAISED_EDGE("effortlessbuildingexpanded.action.raised_edge", ActionEnum.SHORT_EDGE, ActionEnum.LONG_EDGE),
+		LINE_THICKNESS("effortlessbuildingexpanded.action.thickness", ActionEnum.THICKNESS_1, ActionEnum.THICKNESS_3, ActionEnum.THICKNESS_5),
+		CIRCLE_START("effortlessbuildingexpanded.action.circle_start", ActionEnum.CIRCLE_START_CORNER, ActionEnum.CIRCLE_START_CENTER),
+		TERRAIN_NOISE("effortlessbuildingexpanded.action.terrain_noise", ActionEnum.TERRAIN_NOISE_OFF, ActionEnum.TERRAIN_NOISE_ON),
+		TERRAIN_TYPE("effortlessbuildingexpanded.action.terrain_type", ActionEnum.TERRAIN_MOUND, ActionEnum.TERRAIN_SLOPE, ActionEnum.TERRAIN_FLAT, ActionEnum.TERRAIN_MOUNTAIN, ActionEnum.TERRAIN_WALL),
+		CYLINDER_CAPS("effortlessbuildingexpanded.action.cylinder_caps", ActionEnum.CYLINDER_CAPS_OPEN, ActionEnum.CYLINDER_CAPS_CLOSED);
 
 		public String name;
 		public ActionEnum[] actions;

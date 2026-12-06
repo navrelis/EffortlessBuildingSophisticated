@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "xnx",
+    "dOd",
+    "xdx"
+  ],
+  "key": {
+    "O": { "item": "minecraft:leather" },
+    "n": { "item": "minecraft:netherite_ingot" },
+    "d": { "item": "minecraft:diamond" },
+    "x": { "item": "minecraft:prismarine_crystals" }
+  },
+  "result": {
+    "item": "effortlessbuildingexpanded:omega_randomizer_bag",
+    "count": 1
+  }
+}

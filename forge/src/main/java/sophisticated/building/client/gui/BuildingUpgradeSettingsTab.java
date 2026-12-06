@@ -23,8 +23,8 @@ public class BuildingUpgradeSettingsTab extends UpgradeSettingsTab<BuildingUpgra
     // translation key
     private static final ButtonDefinition.Toggle<Boolean> ENABLED_BUTTON = createToggleButtonDefinition(
             ImmutableMap.of(
-                    true, GuiHelper.getButtonStateData(new UV(0, 0), "effortlessbuildingremastered.gui.upgrade.enabled", Dimension.SQUARE_16, new Position(1, 1)),
-                    false, GuiHelper.getButtonStateData(new UV(16, 0), "effortlessbuildingremastered.gui.upgrade.disabled", Dimension.SQUARE_16, new Position(1, 1))
+                    true, GuiHelper.getButtonStateData(new UV(0, 0), "effortlessbuildingexpanded.gui.upgrade.enabled", Dimension.SQUARE_16, new Position(1, 1)),
+                    false, GuiHelper.getButtonStateData(new UV(16, 0), "effortlessbuildingexpanded.gui.upgrade.disabled", Dimension.SQUARE_16, new Position(1, 1))
             ));
 
     public BuildingUpgradeSettingsTab(BuildingUpgradeContainer upgradeContainer, Position position, BackpackScreen screen, Component tabLabel, Component closedTooltip) {
@@ -36,7 +36,7 @@ public class BuildingUpgradeSettingsTab extends UpgradeSettingsTab<BuildingUpgra
 
         BuildingUpgradeWrapper wrapper = getContainer().getUpgradeWrapper();
         addHideableChild(new Label(new Position(x + 24, y + 27),
-                new TranslatableComponent("effortlessbuildingremastered.gui.building_upgrade.info", wrapper.getTier(), wrapper.getMaxBlocks())));
+                new TranslatableComponent("effortlessbuildingexpanded.gui.building_upgrade.info", wrapper.getTier(), wrapper.getMaxBlocks())));
     }
 
     @Override

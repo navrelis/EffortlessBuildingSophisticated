@@ -38,7 +38,7 @@ public final class ConfigSpec {
     }
 
     public String getFileName() {
-        return "effortlessbuildingremastered-" + name + ".json";
+        return "effortlessbuildingexpanded-" + name + ".json";
     }
 
     public void resetToDefaults() {
@@ -296,6 +296,11 @@ public final class ConfigSpec {
         }
 
         @Override
+        public SimpleConfigValue.ChoiceValue defineChoice(String key, String defaultValue, List<String> choices) {
+            return add(new SimpleConfigValue.ChoiceValue(key, takeComment(), defaultValue, choices));
+        }
+
+        @Override
         public SimpleConfigValue.IntValue defineInRange(String key, int defaultValue, int min, int max) {
             return add(new SimpleConfigValue.IntValue(key, takeComment(), defaultValue, min, max));
         }
@@ -321,6 +326,7 @@ public final class ConfigSpec {
                 value.markNotSynced();
                 pendingNotSynced = false;
             }
+            value.setSection(current.name);
             current.values.add(value);
             return value;
         }

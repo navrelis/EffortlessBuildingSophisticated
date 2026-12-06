@@ -47,7 +47,7 @@ public class PowerLevelCommand {
 
     private static void logPowerLevel(CommandSourceStack source, Player player) {
         int powerLevel = AttachmentHandler.getPowerLevel(player);
-        source.sendSuccess(new TranslatableComponent("effortlessbuildingremastered.commands.powerlevel", player.getDisplayName(), powerLevel), false);
+        source.sendSuccess(new TranslatableComponent("effortlessbuildingexpanded.commands.powerlevel", player.getDisplayName(), powerLevel), false);
     }
 
     private static void setPowerLevel(CommandSourceStack source, Player player, int powerLevel) throws CommandSyntaxException {
@@ -59,6 +59,6 @@ public class PowerLevelCommand {
             Services.NETWORK.sendToPlayer(serverPlayer, new PowerLevelPacket(powerLevel));
         }
 
-        source.sendSuccess(new TranslatableComponent("effortlessbuildingremastered.commands.powerlevel.success", player.getDisplayName(), powerLevel), true);
+        source.sendSuccess(new TranslatableComponent("effortlessbuildingexpanded.commands.powerlevel.success", player.getDisplayName(), powerLevel), true);
     }
 }

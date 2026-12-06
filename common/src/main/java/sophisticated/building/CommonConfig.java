@@ -3,6 +3,9 @@ package sophisticated.building;
 import sophisticated.building.config.ConfigType;
 import sophisticated.building.config.ConfigValue;
 import sophisticated.building.config.IConfigBuilder;
+import sophisticated.building.config.NumberConfigValue;
+import sophisticated.building.config.PresetValue;
+import sophisticated.building.utilities.BalancePreset.Limit;
 import net.minecraft.world.entity.player.Player;
 import sophisticated.building.platform.Services;
 import sophisticated.building.utilities.SyncedValues;
@@ -18,8 +21,20 @@ public class CommonConfig {
     public static final MaxBlocksPlacedAtOnce maxBlocksPlacedAtOnce = new MaxBlocksPlacedAtOnce(builder);
     public static final MaxBlocksPerAxis maxBlocksPerAxis = new MaxBlocksPerAxis(builder);
     public static final MaxMirrorRadius maxMirrorRadius = new MaxMirrorRadius(builder);
+    //Not an option: marks the files already migrated to the 7.0.0 defaults (ConfigMigration). A file without it is older.
+    public static final ConfigValue<Integer> configVersion = defineConfigVersion(builder);
     // The loader's spec object (Fabric ConfigSpec, NeoForge ModConfigSpec), registered by the loader project.
     public static final Object spec = builder.build();
+
+    private static ConfigValue<Integer> defineConfigVersion(IConfigBuilder builder) {
+        builder.push("Version");
+        ConfigValue<Integer> value = builder
+                .comment("Internal: the config format version. Do not change.")
+                .notSynced()
+                .defineInRange("configVersion", 0, 0, 1000);
+        builder.pop();
+        return value;
+    }
 
     // The limits the client uses to build sets, in the order the server sends them (CommonConfigSyncPacket)
     private static final List<ConfigValue<Integer>> SYNCED = Collections.unmodifiableList(Arrays.asList(
@@ -46,6 +61,14 @@ public class CommonConfig {
         return SERVER_VALUES.pick(clientSide, SYNCED.indexOf(value), value.get());
     }
 
+    /**
+     * The limit of a power level: the active preset of the server config supplies it ({@link ServerConfig.Preset}), only
+     * with the custom preset the option itself counts.
+     */
+    private static ConfigValue<Integer> limit(ConfigValue<Integer> option, Limit limit, int level) {
+        return new PresetValue.Number<>((NumberConfigValue<Integer>) option, () -> ServerConfig.preset.current(), preset -> preset.limit(limit, level));
+    }
+
     public static class Reach {
         public final ConfigValue<Integer> creative;
         public final ConfigValue<Integer> level0;
@@ -60,19 +83,19 @@ public class CommonConfig {
                 .comment("How far away the player can place and break blocks.")
                 .defineInRange("reachCreative", 200, 0, 1000);
 
-            level0 = builder
+            level0 = limit(builder
                 .comment("Maximum reach in survival without upgrades",
                     "Consume Power Level upgrades to permanently increase this.")
-                .defineInRange("reachLevel0", 0, 0, 1000);
+                .defineInRange("reachLevel0", 8, 0, 1000), Limit.REACH, 0);
 
-            level1 = builder
-                .defineInRange("reachLevel1", 8, 0, 1000);
+            level1 = limit(builder
+                .defineInRange("reachLevel1", 16, 0, 1000), Limit.REACH, 1);
 
-            level2 = builder
-                .defineInRange("reachLevel2", 16, 0, 1000);
+            level2 = limit(builder
+                .defineInRange("reachLevel2", 32, 0, 1000), Limit.REACH, 2);
 
-            level3 = builder
-                .defineInRange("reachLevel3", 32, 0, 1000);
+            level3 = limit(builder
+                .defineInRange("reachLevel3", 48, 0, 1000), Limit.REACH, 3);
 
             builder.pop();
         }
@@ -90,22 +113,22 @@ public class CommonConfig {
 
             creative = builder
                 .comment("How many blocks can be placed in one click.")
-                .defineInRange("maxBlocksPlacedAtOnceCreative", 10000, 0, 100000);
+                .defineInRange("maxBlocksPlacedAtOnceCreative", 100000, 0, 1000000);
 
-            level0 = builder
+            level0 = limit(builder
                 .comment("In survival without upgrades",
                         "Consume Power Level upgrades to permanently increase this.",
-                        "Set to 0 to disable Effortless Building Remastered until the player has increased their Building Power Level.")
-                .defineInRange("maxBlocksPlacedAtOnceLevel0", 128, 0, 100000);
+                        "Set to 0 to disable Effortless Building Expanded until the player has increased their Building Power Level.")
+                .defineInRange("maxBlocksPlacedAtOnceLevel0", 256, 0, 100000), Limit.BLOCKS, 0);
 
-            level1 = builder
-                .defineInRange("maxBlocksPlacedAtOnceLevel1", 256, 0, 100000);
+            level1 = limit(builder
+                .defineInRange("maxBlocksPlacedAtOnceLevel1", 512, 0, 100000), Limit.BLOCKS, 1);
 
-            level2 = builder
-                .defineInRange("maxBlocksPlacedAtOnceLevel2", 512, 0, 100000);
+            level2 = limit(builder
+                .defineInRange("maxBlocksPlacedAtOnceLevel2", 1024, 0, 100000), Limit.BLOCKS, 2);
 
-            level3 = builder
-                .defineInRange("maxBlocksPlacedAtOnceLevel3", 2048, 0, 100000);
+            level3 = limit(builder
+                .defineInRange("maxBlocksPlacedAtOnceLevel3", 2048, 0, 100000), Limit.BLOCKS, 3);
 
             builder.pop();
         }
@@ -124,21 +147,21 @@ public class CommonConfig {
             creative = builder
                 .comment("How many blocks can be placed at once per axis when using build modes (e.g. walls).",
                         "Also affects the array modifier.")
-                .defineInRange("maxBlocksPerAxisCreative", 1000, 0, 1000);
+                .defineInRange("maxBlocksPerAxisCreative", 100000, 0, 1000000);
 
-            level0 = builder
+            level0 = limit(builder
                 .comment("In survival without upgrades",
                         "Consume Power Level upgrades to permanently increase this.")
-                .defineInRange("maxBlocksPerAxisLevel0", 8, 0, 1000);
+                .defineInRange("maxBlocksPerAxisLevel0", 16, 0, 1000), Limit.AXIS, 0);
 
-            level1 = builder
-                .defineInRange("maxBlocksPerAxisLevel1", 16, 0, 1000);
+            level1 = limit(builder
+                .defineInRange("maxBlocksPerAxisLevel1", 32, 0, 1000), Limit.AXIS, 1);
 
-            level2 = builder
-                .defineInRange("maxBlocksPerAxisLevel2", 24, 0, 1000);
+            level2 = limit(builder
+                .defineInRange("maxBlocksPerAxisLevel2", 48, 0, 1000), Limit.AXIS, 2);
 
-            level3 = builder
-                .defineInRange("maxBlocksPerAxisLevel3", 32, 0, 1000);
+            level3 = limit(builder
+                .defineInRange("maxBlocksPerAxisLevel3", 64, 0, 1000), Limit.AXIS, 3);
 
             builder.pop();
         }
@@ -158,19 +181,19 @@ public class CommonConfig {
                 .comment("The maximum (radial) mirror radius.")
                 .defineInRange("maxMirrorRadiusCreative", 200, 0, 1000);
 
-            level0 = builder
+            level0 = limit(builder
                 .comment("Maximum reach in survival without upgrades",
                         "Consume Reach Upgrades to permanently increase this.")
-                .defineInRange("maxMirrorRadiusLevel0", 16, 0, 1000);
+                .defineInRange("maxMirrorRadiusLevel0", 32, 0, 1000), Limit.MIRROR, 0);
 
-            level1 = builder
-                .defineInRange("maxMirrorRadiusLevel1", 32, 0, 1000);
+            level1 = limit(builder
+                .defineInRange("maxMirrorRadiusLevel1", 64, 0, 1000), Limit.MIRROR, 1);
 
-            level2 = builder
-                .defineInRange("maxMirrorRadiusLevel2", 48, 0, 1000);
+            level2 = limit(builder
+                .defineInRange("maxMirrorRadiusLevel2", 96, 0, 1000), Limit.MIRROR, 2);
 
-            level3 = builder
-                .defineInRange("maxMirrorRadiusLevel3", 64, 0, 1000);
+            level3 = limit(builder
+                .defineInRange("maxMirrorRadiusLevel3", 128, 0, 1000), Limit.MIRROR, 3);
 
             builder.pop();
         }

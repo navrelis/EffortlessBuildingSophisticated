@@ -38,7 +38,7 @@ public class ReachUpgrade1Item extends Item {
 				if (!world.isClientSide) {
 					powerLevel.increasePowerLevel();
 					AttachmentHandler.setPowerLevel(player, powerLevel);
-					SophisticatedBuilding.log(player, new TranslatableComponent("effortlessbuildingremastered.message.power_level_upgraded", powerLevel.getPowerLevel()));
+					SophisticatedBuilding.log(player, new TranslatableComponent("effortlessbuildingexpanded.message.power_level_upgraded", powerLevel.getPowerLevel()));
 
 					stack.shrink(1);
 
@@ -49,7 +49,7 @@ public class ReachUpgrade1Item extends Item {
 				return InteractionResultHolder.sidedSuccess(stack, world.isClientSide());
 			} else if (currentLevel > 0) {
 				if (!world.isClientSide && hand == InteractionHand.MAIN_HAND) {
-					SophisticatedBuilding.log(player, new TranslatableComponent("effortlessbuildingremastered.message.reach_upgrade_already_used", powerLevel.getPowerLevel()));
+					SophisticatedBuilding.log(player, new TranslatableComponent("effortlessbuildingexpanded.message.reach_upgrade_already_used", powerLevel.getPowerLevel()));
 
 					world.playSound((Player) null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1f, 1f);
 				}
@@ -61,7 +61,7 @@ public class ReachUpgrade1Item extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag tooltipFlag) {
-		tooltip.add(new TranslatableComponent("item.effortlessbuildingremastered.reach_upgrade.tooltip", CommonConfig.reach.level1.get()));
+		tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.reach_upgrade.tooltip", CommonConfig.reach.level1.get()));
 	}
 
 }

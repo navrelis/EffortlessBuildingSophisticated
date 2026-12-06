@@ -11,7 +11,7 @@ import sophisticated.building.gui.DiamondRandomizerBagContainer;
 
 import javax.annotation.Nullable;
 
-public class DiamondRandomizerBagItem extends AbstractRandomizerBagItem{
+public class DiamondRandomizerBagItem extends WeightedRandomizerBagItem {
     public static final int INV_SIZE = 27;
 
     @Override
