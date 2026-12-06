@@ -13,7 +13,7 @@ LOGO = os.path.join(REPO, 'docs', 'art-final', 'logo', 'icon_64.png')
 TITLE = os.path.join(REPO, 'release', 'curseforge-header', 'title.png')
 DIST = os.path.join(HERE, 'dist')
 SITE = 'Effortless Building Remastered'
-URLS = {'curseforge': 'https://www.curseforge.com/minecraft/mc-mods/effortlessbuilding-sophisticated',
+URLS = {'curseforge': 'https://www.curseforge.com/minecraft/mc-mods/effortlessbuilding-remastered',
         'github': 'https://github.com/navrelis/EffortlessBuildingSophisticated',
         'discord': 'https://discord.gg/VtxfC6mAq9',
         'original': 'https://www.curseforge.com/minecraft/mc-mods/effortless-building'}
