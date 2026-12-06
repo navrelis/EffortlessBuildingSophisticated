@@ -62,6 +62,17 @@ function Set-ServerMods([string]$Loader, [string]$Mod, [bool]$WithHarness) {
     if ($WithHarness) { Copy-Item (Get-HarnessJar $Loader) $mods }
 }
 
+# Stale mod configs (an older version's files, .bak copies) must never affect a run: every mod config of both mods is
+# deleted, the mods write fresh defaults on start. fml.toml and the other loader files stay.
+function Clear-ModConfigs([string]$Dir) {
+    $cfg = Join-Path $Dir 'config'
+    if (-not (Test-Path $cfg)) { return }
+    Get-ChildItem $cfg -Recurse -File | Where-Object { $_.Name -match '^(effortlessbuilding|sophisticatedbuilding)' } | ForEach-Object {
+        Remove-Item -Force $_.FullName
+        Write-Host "  removed stale config: $($_.FullName)"
+    }
+}
+
 # Starts a production server; stdout/stderr are copied to $Log. Returns the process.
 function Start-Server([string]$Loader, [string]$Log, [string[]]$ExtraJvm = @()) {
     $dir = Join-Path $Bench "servers/$Loader"
@@ -145,6 +156,7 @@ if (-not $SkipStartup -and -not $Checklist) {
     foreach ($loader in $Loaders) {
         foreach ($mod in @('none') + $Mods) {
             Set-ServerMods $loader $mod $false
+            Clear-ModConfigs (Join-Path $Bench "servers/$loader")
             Set-ServerProperties (Join-Path $Bench "servers/$loader") @{ 'level-name' = "startup-$mod" }
             for ($r = 0; $r -le $StartupRuns; $r++) {
                 $log = Join-Path $Logs "startup-$loader-$mod-$r.log"
@@ -170,6 +182,7 @@ if (-not $SkipBuilding) {
             Write-Host "Building benchmark: $label"
             $serverDir = Join-Path $Bench "servers/$loader"
             Set-ServerMods $loader $mod $true
+            Clear-ModConfigs $serverDir
             Set-ServerProperties $serverDir @{ 'level-name' = "bench-$mod" }
             Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $serverDir "bench-$mod")
             $out = Join-Path $Bench "out/$label"
@@ -190,6 +203,7 @@ if (-not $SkipBuilding) {
             New-Item -ItemType Directory -Force (Join-Path $clientDir 'mods'), (Join-Path $clientDir 'config') | Out-Null
             Get-ChildItem (Join-Path $clientDir 'mods') -File | Remove-Item -Force
             Copy-Item $ModJars["$loader/$mod"] (Join-Path $clientDir 'mods')
+            Clear-ModConfigs $clientDir
             Set-Content -Encoding ascii (Join-Path $clientDir 'options.txt') @(
                 'onboardAccessibility:false', 'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'tutorialStep:none',
                 'pauseOnLostFocus:false', 'maxFps:260', 'enableVsync:false', 'renderDistance:8', 'simulationDistance:8',
