@@ -1,0 +1,2684 @@
+{
+  "LICENSE.txt": {
+    "mtime": 1789402440.409723,
+    "seen": 1789405265.8027728,
+    "ast_hash": "aa0c40fac32f207fa82b039240accb1d",
+    "semantic_hash": "aa0c40fac32f207fa82b039240accb1d"
+  },
+  ".knowledge/decisions.md": {
+    "mtime": 0.0,
+    "seen": 1790327296.4825497,
+    "ast_hash": "df3ae6b6eb5e3a9835d5433c55c20c47",
+    "semantic_hash": "df3ae6b6eb5e3a9835d5433c55c20c47"
+  },
+  ".knowledge/log.md": {
+    "mtime": 1790325054.7311423,
+    "seen": 1790327296.4825523,
+    "ast_hash": "35229a1fbacc849d9d8185c9391c7244",
+    "semantic_hash": "35229a1fbacc849d9d8185c9391c7244"
+  },
+  ".knowledge/plan.md": {
+    "mtime": 0.0,
+    "seen": 1790327296.482553,
+    "ast_hash": "8a6758eb0e1a82000807e2b34ab91d2d",
+    "semantic_hash": "8a6758eb0e1a82000807e2b34ab91d2d"
+  },
+  ".knowledge/requirements.md": {
+    "mtime": 1790273991.5896034,
+    "seen": 1790327296.4825573,
+    "ast_hash": "567193fbcad2a5cba3106ccba0723fd5",
+    "semantic_hash": "567193fbcad2a5cba3106ccba0723fd5"
+  },
+  ".knowledge/report.md": {
+    "mtime": 1790326448.3216023,
+    "seen": 1790327296.4825563,
+    "ast_hash": "d382d90fdea9d2a526377715121e26fd",
+    "semantic_hash": "d382d90fdea9d2a526377715121e26fd"
+  },
+  ".github/workflows/upstream-watch.yml": {
+    "mtime": 1790270314.050891,
+    "seen": 1790327296.4825442,
+    "ast_hash": "4a46191515751bb36c3d16710d0ddb91",
+    "semantic_hash": "4a46191515751bb36c3d16710d0ddb91"
+  },
+  ".knowledge/handoff.md": {
+    "mtime": 1790326468.7342823,
+    "seen": 1790327296.4825513,
+    "ast_hash": "eec6761944695de3606ac0148b5ee396",
+    "semantic_hash": "eec6761944695de3606ac0148b5ee396"
+  },
+  ".knowledge/port-brief.md": {
+    "mtime": 1790289835.770877,
+    "seen": 1790327296.482554,
+    "ast_hash": "005a0c97e5c2c04a35476eba6199aea4",
+    "semantic_hash": "005a0c97e5c2c04a35476eba6199aea4"
+  },
+  ".knowledge/r4-backports.md": {
+    "mtime": 1790284806.0211022,
+    "seen": 1790327296.4825547,
+    "ast_hash": "1cfa05df4544de6cd534d736da0c77cb",
+    "semantic_hash": "1cfa05df4544de6cd534d736da0c77cb"
+  },
+  ".knowledge/r5-forward.md": {
+    "mtime": 1790285794.510285,
+    "seen": 1790327296.4825552,
+    "ast_hash": "73d79cccd452c633922bd68014e55bd0",
+    "semantic_hash": "73d79cccd452c633922bd68014e55bd0"
+  },
+  ".knowledge/test-all-versions-final.md": {
+    "mtime": 1790326421.2559838,
+    "seen": 1790327296.4825578,
+    "ast_hash": "66f68b3773e04eb607cd447a17edb041",
+    "semantic_hash": "66f68b3773e04eb607cd447a17edb041"
+  },
+  "CHANGELOG.md": {
+    "mtime": 1790320661.6266077,
+    "seen": 1790327296.4825585,
+    "ast_hash": "7c490c1a7835589932718ffa54c428e4",
+    "semantic_hash": "7c490c1a7835589932718ffa54c428e4"
+  },
+  "README.md": {
+    "mtime": 1790320629.661006,
+    "seen": 1790327296.4825592,
+    "ast_hash": "f3ffbb6f2a2fbde2189adb0a37d7be47",
+    "semantic_hash": "f3ffbb6f2a2fbde2189adb0a37d7be47"
+  },
+  "docs/ARCHITECTURE.md": {
+    "mtime": 1790288744.7008514,
+    "seen": 1790327296.48256,
+    "ast_hash": "a528884738a15229c1adfa653fcc272e",
+    "semantic_hash": "a528884738a15229c1adfa653fcc272e"
+  },
+  "docs/PORTING.md": {
+    "mtime": 1790320717.6661658,
+    "seen": 1790327296.4825604,
+    "ast_hash": "de1357664a38cfeb52cc713fdffbdc82",
+    "semantic_hash": "de1357664a38cfeb52cc713fdffbdc82"
+  },
+  "docs/RELEASING.md": {
+    "mtime": 1790288744.8951924,
+    "seen": 1790327296.4825613,
+    "ast_hash": "0fd04cbd5a717b8bb012dd6b6db39491",
+    "semantic_hash": "0fd04cbd5a717b8bb012dd6b6db39491"
+  },
+  "docs/TESTING.md": {
+    "mtime": 1790321153.104422,
+    "seen": 1790327296.4825618,
+    "ast_hash": "5d3ead669384f4f86b2f1c391b8c9da5",
+    "semantic_hash": "5d3ead669384f4f86b2f1c391b8c9da5"
+  },
+  "docs/history/ANALYSIS_AND_INSTRUCTIONS/01_REPO_OVERVIEW.md": {
+    "mtime": 1789405334.6136835,
+    "seen": 1790327296.4825623,
+    "ast_hash": "2a0c1bf344d3b95cdc8da2831df3e425",
+    "semantic_hash": "2a0c1bf344d3b95cdc8da2831df3e425"
+  },
+  "docs/history/ANALYSIS_AND_INSTRUCTIONS/02_UPSTREAM_SOPHISTICATED_FABRIC_1.21.1.md": {
+    "mtime": 1789405387.3611586,
+    "seen": 1790327296.4825628,
+    "ast_hash": "c0b2eb5e1d08eefaaa4713198629e1d3",
+    "semantic_hash": "c0b2eb5e1d08eefaaa4713198629e1d3"
+  },
+  "docs/history/ANALYSIS_AND_INSTRUCTIONS/03_ROOT_CAUSE_BUILDING_UPGRADE.md": {
+    "mtime": 1789405424.4244046,
+    "seen": 1790327296.4825633,
+    "ast_hash": "fefe46873ad34747c6409c9629cbdcec",
+    "semantic_hash": "fefe46873ad34747c6409c9629cbdcec"
+  },
+  "docs/history/ANALYSIS_AND_INSTRUCTIONS/04_RADIAL_MENU_AND_UNFINISHED_FEATURES.md": {
+    "mtime": 1789405456.2950723,
+    "seen": 1790327296.4825644,
+    "ast_hash": "4661cb349307210cf816aeab13ecc8d9",
+    "semantic_hash": "4661cb349307210cf816aeab13ecc8d9"
+  },
+  "docs/history/ANALYSIS_AND_INSTRUCTIONS/05_IMPLEMENTATION_TASKS.md": {
+    "mtime": 1789405543.9157076,
+    "seen": 1790327296.4825654,
+    "ast_hash": "febac95cd99149669d7b9ca784578119",
+    "semantic_hash": "febac95cd99149669d7b9ca784578119"
+  },
+  "docs/history/ANALYSIS_AND_INSTRUCTIONS/06_REVIEW_CHECKLIST.md": {
+    "mtime": 1789410467.953332,
+    "seen": 1790327296.4825664,
+    "ast_hash": "c431d3d999976b991cb5181f59ff5e8c",
+    "semantic_hash": "c431d3d999976b991cb5181f59ff5e8c"
+  },
+  "docs/history/ANALYSIS_AND_INSTRUCTIONS/07_SESSION_LOG.md": {
+    "mtime": 1790257802.2350714,
+    "seen": 1790327296.4825673,
+    "ast_hash": "001990c6788b5e039a62c4c384380b3f",
+    "semantic_hash": "001990c6788b5e039a62c4c384380b3f"
+  },
+  "docs/history/ANALYSIS_AND_INSTRUCTIONS/08_SURVIVAL_BREAKING_ANALYSIS.md": {
+    "mtime": 1789410332.8811712,
+    "seen": 1790327296.482568,
+    "ast_hash": "fe8f855245bb0514a8d84ab2626ca17b",
+    "semantic_hash": "fe8f855245bb0514a8d84ab2626ca17b"
+  },
+  "docs/history/ANALYSIS_AND_INSTRUCTIONS/09_SURVIVAL_BREAKING_TASKS.md": {
+    "mtime": 1789414379.5483966,
+    "seen": 1790327296.4825687,
+    "ast_hash": "d224227dd0421645298a6bd881df4056",
+    "semantic_hash": "d224227dd0421645298a6bd881df4056"
+  },
+  "docs/history/ANALYSIS_AND_INSTRUCTIONS/10_UPSTREAM_API_BREAK_4.1.1.md": {
+    "mtime": 1789492187.772377,
+    "seen": 1790327296.4825692,
+    "ast_hash": "d14ba4f5639b75c4844d6bef8176d7d0",
+    "semantic_hash": "d14ba4f5639b75c4844d6bef8176d7d0"
+  },
+  "docs/history/ANALYSIS_AND_INSTRUCTIONS/README.md": {
+    "mtime": 1789492961.6990173,
+    "seen": 1790327296.4825697,
+    "ast_hash": "3effe7901c449ca82f9fc7e0571cb7b5",
+    "semantic_hash": "3effe7901c449ca82f9fc7e0571cb7b5"
+  },
+  "docs/history/PATCH_NOTES_4.0.0.md": {
+    "mtime": 1778355074.3009944,
+    "seen": 1790327296.4825702,
+    "ast_hash": "e423d351ba7e58171994e3aaa98a4690",
+    "semantic_hash": "e423d351ba7e58171994e3aaa98a4690"
+  },
+  "docs/history/PATCH_NOTES_4.1.0.md": {
+    "mtime": 1789414966.8859463,
+    "seen": 1790327296.4825711,
+    "ast_hash": "22f46e3974f2497793dae1cae4b4a8d4",
+    "semantic_hash": "22f46e3974f2497793dae1cae4b4a8d4"
+  },
+  "docs/history/PATCH_NOTES_4.1.1.md": {
+    "mtime": 1789493884.7633324,
+    "seen": 1790327296.4825718,
+    "ast_hash": "5174d5d0a53514ee17b59d6fca90ee10",
+    "semantic_hash": "5174d5d0a53514ee17b59d6fca90ee10"
+  },
+  "docs/history/PATCH_NOTES_4.2.0.md": {
+    "mtime": 1790253284.1138275,
+    "seen": 1790327296.4825723,
+    "ast_hash": "d10b63b2aa61238d49f46d8aeb45aec4",
+    "semantic_hash": "d10b63b2aa61238d49f46d8aeb45aec4"
+  },
+  "docs/history/PATCH_NOTES_4.2.1.md": {
+    "mtime": 1790258298.4243972,
+    "seen": 1790327296.4825728,
+    "ast_hash": "997cc411a0d23e7a224803177bfaf987",
+    "semantic_hash": "997cc411a0d23e7a224803177bfaf987"
+  },
+  "templates/branch/.github/workflows/build.yml": {
+    "mtime": 1790279953.360985,
+    "seen": 1790327296.4825733,
+    "ast_hash": "065401ff77454dc9a9cf8b80ea7a2ef7",
+    "semantic_hash": "065401ff77454dc9a9cf8b80ea7a2ef7"
+  },
+  "upstream/README.md": {
+    "mtime": 1790263396.4700222,
+    "seen": 1790327296.4825742,
+    "ast_hash": "d58760ab4f34492745b9d8d08801bdb2",
+    "semantic_hash": "d58760ab4f34492745b9d8d08801bdb2"
+  },
+  "versions/1.21.1/README.md": {
+    "mtime": 1790315308.0715632,
+    "seen": 1790327296.482575,
+    "ast_hash": "6ed4eb2c9482f6b76b8217bc7a12d494",
+    "semantic_hash": "6ed4eb2c9482f6b76b8217bc7a12d494"
+  },
+  "versions/1.21.1/TESTING.md": {
+    "mtime": 1790297433.1133196,
+    "seen": 1790327296.4825754,
+    "ast_hash": "49b5a1d2e9511fd50024e9480c0ccebb",
+    "semantic_hash": "49b5a1d2e9511fd50024e9480c0ccebb"
+  },
+  "versions/1.21.1/changelog/PATCH_NOTES_4.0.0.md": {
+    "mtime": 1790263501.80713,
+    "seen": 1790327296.482576,
+    "ast_hash": "e423d351ba7e58171994e3aaa98a4690",
+    "semantic_hash": "e423d351ba7e58171994e3aaa98a4690"
+  },
+  "versions/1.21.1/changelog/PATCH_NOTES_4.1.0.md": {
+    "mtime": 1790263501.80813,
+    "seen": 1790327296.4825764,
+    "ast_hash": "a44f2085705b1c292a839ef9402ed673",
+    "semantic_hash": "a44f2085705b1c292a839ef9402ed673"
+  },
+  "versions/1.21.1/changelog/PATCH_NOTES_4.1.1.md": {
+    "mtime": 1790263501.80813,
+    "seen": 1790327296.482577,
+    "ast_hash": "ee849ce2fe717965a0c2c2efd06f50f0",
+    "semantic_hash": "ee849ce2fe717965a0c2c2efd06f50f0"
+  },
+  "versions/1.21.1/changelog/PATCH_NOTES_4.2.0.md": {
+    "mtime": 1790263501.8096335,
+    "seen": 1790327296.482578,
+    "ast_hash": "c89cfdf5b3115bb56c04e05dd2d335dd",
+    "semantic_hash": "c89cfdf5b3115bb56c04e05dd2d335dd"
+  },
+  "versions/1.21.1/changelog/PATCH_NOTES_4.2.1.md": {
+    "mtime": 1790263501.8096335,
+    "seen": 1790327296.4825785,
+    "ast_hash": "7bf34019e79b3ba8d1e760a591423937",
+    "semantic_hash": "7bf34019e79b3ba8d1e760a591423937"
+  },
+  "versions/1.21.1/common/src/main/resources/LICENSE_Ponder.txt": {
+    "mtime": 1790265270.8322916,
+    "seen": 1790327296.4825802,
+    "ast_hash": "a528d8cdecf853698a8d21cfe765af09",
+    "semantic_hash": "a528d8cdecf853698a8d21cfe765af09"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/textures/gui/license.txt": {
+    "mtime": 1790263501.5795796,
+    "seen": 1790327296.482581,
+    "ast_hash": "98d39059069b6255cfd4617aabd4de14",
+    "semantic_hash": "98d39059069b6255cfd4617aabd4de14"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/textures/special/license.txt": {
+    "mtime": 1790263501.598119,
+    "seen": 1790327296.4825819,
+    "ast_hash": "98d39059069b6255cfd4617aabd4de14",
+    "semantic_hash": "98d39059069b6255cfd4617aabd4de14"
+  },
+  "scripts/build-all-versions.ps1": {
+    "mtime": 1790269896.5003796,
+    "seen": 1790327296.4825823,
+    "ast_hash": "5e9f73c0122e2bc6bab798caff076704",
+    "semantic_hash": "5e9f73c0122e2bc6bab798caff076704"
+  },
+  "scripts/lib/GameWindow.ps1": {
+    "mtime": 1790276538.1167235,
+    "seen": 1790327296.4825828,
+    "ast_hash": "ebe9ea1e4d22d4e5b36293439d34054c",
+    "semantic_hash": "ebe9ea1e4d22d4e5b36293439d34054c"
+  },
+  "scripts/lib/GameWindowLock.ps1": {
+    "mtime": 1790290777.1571927,
+    "seen": 1790327296.4825835,
+    "ast_hash": "17830d2df7694326450e1c4e6ef45f6b",
+    "semantic_hash": "17830d2df7694326450e1c4e6ef45f6b"
+  },
+  "scripts/lib/TestAllVersions.Common.ps1": {
+    "mtime": 1790321000.4506676,
+    "seen": 1790327296.482584,
+    "ast_hash": "501a4c2963918267dbf7446d3737bbde",
+    "semantic_hash": "501a4c2963918267dbf7446d3737bbde"
+  },
+  "scripts/lib/TestAllVersions.Report.ps1": {
+    "mtime": 1790320402.2751782,
+    "seen": 1790327296.4825845,
+    "ast_hash": "4ec4ba25438d17963c32e3bf062bc528",
+    "semantic_hash": "4ec4ba25438d17963c32e3bf062bc528"
+  },
+  "scripts/move-game-window.ps1": {
+    "mtime": 1790276228.9254482,
+    "seen": 1790327296.4825854,
+    "ast_hash": "37da7120c5acd2660e0ddd2ca7917747",
+    "semantic_hash": "37da7120c5acd2660e0ddd2ca7917747"
+  },
+  "scripts/setup-worktrees.ps1": {
+    "mtime": 1790270383.2955296,
+    "seen": 1790327296.4825861,
+    "ast_hash": "38dbfee2f3e7fca120d9da92747e898e",
+    "semantic_hash": "38dbfee2f3e7fca120d9da92747e898e"
+  },
+  "scripts/sync-branch-infra.ps1": {
+    "mtime": 1790272506.3879685,
+    "seen": 1790327296.4825866,
+    "ast_hash": "6ed417db25b531eb518c93f78cd12402",
+    "semantic_hash": "6ed417db25b531eb518c93f78cd12402"
+  },
+  "scripts/test-all-versions.offline-tests.ps1": {
+    "mtime": 1790321096.5318632,
+    "seen": 1790327296.4825873,
+    "ast_hash": "debc4abd32719b55ac2ec7b23cb7ea18",
+    "semantic_hash": "debc4abd32719b55ac2ec7b23cb7ea18"
+  },
+  "scripts/test-all-versions.ps1": {
+    "mtime": 1790321019.113407,
+    "seen": 1790327296.4825878,
+    "ast_hash": "85042363a03eb846e68cf0393a89cd6b",
+    "semantic_hash": "85042363a03eb846e68cf0393a89cd6b"
+  },
+  "templates/branch/build-all.ps1": {
+    "mtime": 1790290530.9823303,
+    "seen": 1790327296.4825885,
+    "ast_hash": "9a36c9041d379de800da5c088b50fe17",
+    "semantic_hash": "9a36c9041d379de800da5c088b50fe17"
+  },
+  "templates/branch/release.ps1": {
+    "mtime": 1790288684.9844334,
+    "seen": 1790327296.4825892,
+    "ast_hash": "d0951e936f8e2bbc2b54a3193f1c0bc7",
+    "semantic_hash": "d0951e936f8e2bbc2b54a3193f1c0bc7"
+  },
+  "upstream/fetch-upstream.ps1": {
+    "mtime": 1790263341.1216674,
+    "seen": 1790327296.4825897,
+    "ast_hash": "28c8f0e4738a18b1116867b7e2a21d72",
+    "semantic_hash": "28c8f0e4738a18b1116867b7e2a21d72"
+  },
+  "upstream/manifest.json": {
+    "mtime": 1790263310.9562094,
+    "seen": 1790327296.4825907,
+    "ast_hash": "117adf3f115012ca52474c858c1bd060",
+    "semantic_hash": "117adf3f115012ca52474c858c1bd060"
+  },
+  "upstream/update-manifest.ps1": {
+    "mtime": 1790270244.8864372,
+    "seen": 1790327296.4825912,
+    "ast_hash": "0094d5d7d1142f6ddd0daee1289d5fdf",
+    "semantic_hash": "0094d5d7d1142f6ddd0daee1289d5fdf"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/AllGuiTextures.java": {
+    "mtime": 1790265677.7198348,
+    "seen": 1790327296.482592,
+    "ast_hash": "e767d9045519c95098cf717cc2bd1092",
+    "semantic_hash": "e767d9045519c95098cf717cc2bd1092"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/AllIcons.java": {
+    "mtime": 1790265677.720838,
+    "seen": 1790327296.4825928,
+    "ast_hash": "fe8ec5368c7d9ff0fc8a6b24be12a162",
+    "semantic_hash": "fe8ec5368c7d9ff0fc8a6b24be12a162"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/ClientConfig.java": {
+    "mtime": 1792369763.8412733,
+    "seen": 1792407971.4385788,
+    "ast_hash": "47de061c714127b3f24943635a545f42",
+    "semantic_hash": "47de061c714127b3f24943635a545f42"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/ClientEvents.java": {
+    "mtime": 1792369958.4375343,
+    "seen": 1792407971.4385855,
+    "ast_hash": "ace26d28e74dd982a94ab2dd04d71227",
+    "semantic_hash": "ace26d28e74dd982a94ab2dd04d71227"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/CommonConfig.java": {
+    "mtime": 1790265885.6317866,
+    "seen": 1790327296.4825947,
+    "ast_hash": "037ec7efa096452515e3ace8eb006f68",
+    "semantic_hash": "037ec7efa096452515e3ace8eb006f68"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/CommonEvents.java": {
+    "mtime": 1792369926.9977965,
+    "seen": 1792407971.4385881,
+    "ast_hash": "e93db3c817a08d27be7d41469b543d5a",
+    "semantic_hash": "e93db3c817a08d27be7d41469b543d5a"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/ServerConfig.java": {
+    "mtime": 1792369748.2862036,
+    "seen": 1792407971.4385898,
+    "ast_hash": "ab3dc6d8a36878dc67d1a9acb3d8bb65",
+    "semantic_hash": "ab3dc6d8a36878dc67d1a9acb3d8bb65"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/SophisticatedBuilding.java": {
+    "mtime": 1790265678.8006644,
+    "seen": 1790327296.4825966,
+    "ast_hash": "65277a59741bf8e0a010c5bbefd7d1ac",
+    "semantic_hash": "65277a59741bf8e0a010c5bbefd7d1ac"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/SophisticatedBuildingClient.java": {
+    "mtime": 1790265870.8489077,
+    "seen": 1790327296.482597,
+    "ast_hash": "9349c048da07bc93f0c737b34746a349",
+    "semantic_hash": "9349c048da07bc93f0c737b34746a349"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/attachment/AttachmentHandler.java": {
+    "mtime": 1790265677.7305794,
+    "seen": 1790327296.4825976,
+    "ast_hash": "a2680f45a1c6d307bf473447f5b8fae2",
+    "semantic_hash": "a2680f45a1c6d307bf473447f5b8fae2"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/attachment/PowerLevel.java": {
+    "mtime": 1790265677.741642,
+    "seen": 1790327296.4825983,
+    "ast_hash": "400cba097f88cc5979eaa6b61fe8e178",
+    "semantic_hash": "400cba097f88cc5979eaa6b61fe8e178"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/BaseBuildMode.java": {
+    "mtime": 1790265677.7529027,
+    "seen": 1790327296.482599,
+    "ast_hash": "c7966ee0661fcba3d0b108b40a3f3e7a",
+    "semantic_hash": "c7966ee0661fcba3d0b108b40a3f3e7a"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/BuildModeCategoryEnum.java": {
+    "mtime": 1790265677.7614317,
+    "seen": 1790327296.4825997,
+    "ast_hash": "08fd667fa72f8fcd7047084510d72dc8",
+    "semantic_hash": "08fd667fa72f8fcd7047084510d72dc8"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/BuildModeEnum.java": {
+    "mtime": 1790265677.7680368,
+    "seen": 1790327296.4826005,
+    "ast_hash": "60ebbc8a30486e62afe60f127040ce2c",
+    "semantic_hash": "60ebbc8a30486e62afe60f127040ce2c"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/BuildModes.java": {
+    "mtime": 1790265677.8801706,
+    "seen": 1790327296.482601,
+    "ast_hash": "c35e580beabb4b272ab4398f893b6225",
+    "semantic_hash": "c35e580beabb4b272ab4398f893b6225"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/IBuildMode.java": {
+    "mtime": 1790265677.8881867,
+    "seen": 1790327296.4826014,
+    "ast_hash": "611fdc3c6032953472b617398587fe35",
+    "semantic_hash": "611fdc3c6032953472b617398587fe35"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/ModeOptions.java": {
+    "mtime": 1790265677.8934126,
+    "seen": 1790327296.482602,
+    "ast_hash": "a232ba82f4db7ac2e7d1bce83f1ae231",
+    "semantic_hash": "a232ba82f4db7ac2e7d1bce83f1ae231"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/ThreeClicksBuildMode.java": {
+    "mtime": 1790265677.901044,
+    "seen": 1790327296.4826028,
+    "ast_hash": "0110d45ffd82258575bc2ac7b5f2e6da",
+    "semantic_hash": "0110d45ffd82258575bc2ac7b5f2e6da"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/TwoClicksBuildMode.java": {
+    "mtime": 1790265677.9095585,
+    "seen": 1790327296.4826035,
+    "ast_hash": "b25c9a3cef87c152690a5331ac054750",
+    "semantic_hash": "b25c9a3cef87c152690a5331ac054750"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/Circle.java": {
+    "mtime": 1790265677.778171,
+    "seen": 1790327296.482604,
+    "ast_hash": "6ddf40ebbffbbdd84f40fa1534319b7d",
+    "semantic_hash": "6ddf40ebbffbbdd84f40fa1534319b7d"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/Cone.java": {
+    "mtime": 1790265677.7855685,
+    "seen": 1790327296.4826047,
+    "ast_hash": "8cb5f97d0897e9bf93ee29a564ce6bff",
+    "semantic_hash": "8cb5f97d0897e9bf93ee29a564ce6bff"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/Cube.java": {
+    "mtime": 1790265677.7955823,
+    "seen": 1790327296.4826052,
+    "ast_hash": "f36da26935df95ef774a6fa4d9c22ede",
+    "semantic_hash": "f36da26935df95ef774a6fa4d9c22ede"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/Cylinder.java": {
+    "mtime": 1790265677.8058157,
+    "seen": 1790327296.482606,
+    "ast_hash": "e96d9c811c2a31f64caa1dab024eaa02",
+    "semantic_hash": "e96d9c811c2a31f64caa1dab024eaa02"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/DiagonalLine.java": {
+    "mtime": 1790265677.8113263,
+    "seen": 1790327296.4826064,
+    "ast_hash": "ca215c3493e3d006723779a6f7cbcb41",
+    "semantic_hash": "ca215c3493e3d006723779a6f7cbcb41"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/DiagonalWall.java": {
+    "mtime": 1790265677.8166842,
+    "seen": 1790327296.4826078,
+    "ast_hash": "e9a1772a58254702a754710ce5b902be",
+    "semantic_hash": "e9a1772a58254702a754710ce5b902be"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/Disabled.java": {
+    "mtime": 1790265677.8227077,
+    "seen": 1790327296.4826083,
+    "ast_hash": "86a3e7b6367554770757993f593bda3a",
+    "semantic_hash": "86a3e7b6367554770757993f593bda3a"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/Floor.java": {
+    "mtime": 1790265677.8302236,
+    "seen": 1790327296.482609,
+    "ast_hash": "1ff729acc5705339c181303d5797aefe",
+    "semantic_hash": "1ff729acc5705339c181303d5797aefe"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/Line.java": {
+    "mtime": 1790265677.8365483,
+    "seen": 1790327296.4826097,
+    "ast_hash": "50721a9d537659c6d945caac2d5d8d4c",
+    "semantic_hash": "50721a9d537659c6d945caac2d5d8d4c"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/Pyramid.java": {
+    "mtime": 1790265677.8426926,
+    "seen": 1790327296.4826102,
+    "ast_hash": "28d2d1cfd7ee7a6df458799c3332ded7",
+    "semantic_hash": "28d2d1cfd7ee7a6df458799c3332ded7"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/Single.java": {
+    "mtime": 1790265677.8482118,
+    "seen": 1790327296.482611,
+    "ast_hash": "6013daf77c427c30ccf05ac1f53eb4af",
+    "semantic_hash": "6013daf77c427c30ccf05ac1f53eb4af"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/SlopeFloor.java": {
+    "mtime": 1790265677.8549998,
+    "seen": 1790327296.4826114,
+    "ast_hash": "2ab75f5eb2afc1d39d23847c1e3c05c5",
+    "semantic_hash": "2ab75f5eb2afc1d39d23847c1e3c05c5"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/Sphere.java": {
+    "mtime": 1790265677.8615272,
+    "seen": 1790327296.4826121,
+    "ast_hash": "4441d17c11bc084f27389b8a7308a16f",
+    "semantic_hash": "4441d17c11bc084f27389b8a7308a16f"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/TerrainMound.java": {
+    "mtime": 1790265677.8672101,
+    "seen": 1790327296.4826124,
+    "ast_hash": "89969a8f3ccae7bea1a9e479e32c7702",
+    "semantic_hash": "89969a8f3ccae7bea1a9e479e32c7702"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/buildmodes/Wall.java": {
+    "mtime": 1790265677.8730042,
+    "seen": 1790327296.4826133,
+    "ast_hash": "bad7e05ca1a08270b06fcc308d72e645",
+    "semantic_hash": "bad7e05ca1a08270b06fcc308d72e645"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmodifier/Array.java": {
+    "mtime": 1790265677.9168038,
+    "seen": 1790327296.4826138,
+    "ast_hash": "aca598b489e9b3faaff76b8ef0866969",
+    "semantic_hash": "aca598b489e9b3faaff76b8ef0866969"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmodifier/BaseModifier.java": {
+    "mtime": 1790265677.9238372,
+    "seen": 1790327296.4826143,
+    "ast_hash": "e8c9d7eb39e3b09cefca1aa3e9b07f59",
+    "semantic_hash": "e8c9d7eb39e3b09cefca1aa3e9b07f59"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmodifier/BuildModifiers.java": {
+    "mtime": 1790265677.9314585,
+    "seen": 1790327296.4826148,
+    "ast_hash": "b7a2980ed06076f4de07319ed17b1a8c",
+    "semantic_hash": "b7a2980ed06076f4de07319ed17b1a8c"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmodifier/Mirror.java": {
+    "mtime": 1790265677.9374847,
+    "seen": 1790327296.4826157,
+    "ast_hash": "1986f904b1a24fa1b8f73ef73687e82f",
+    "semantic_hash": "1986f904b1a24fa1b8f73ef73687e82f"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/buildmodifier/RadialMirror.java": {
+    "mtime": 1790265817.5618184,
+    "seen": 1790327296.4826164,
+    "ast_hash": "061a9811a78d9f971182ac88900c4352",
+    "semantic_hash": "061a9811a78d9f971182ac88900c4352"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/client/ClientBackpackItemCache.java": {
+    "mtime": 1790265677.9536743,
+    "seen": 1790327296.4826171,
+    "ast_hash": "c2e0cebfda70c59f7f9e799da97bb7b3",
+    "semantic_hash": "c2e0cebfda70c59f7f9e799da97bb7b3"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/client/ClientBackpackToolCache.java": {
+    "mtime": 1790265677.9601781,
+    "seen": 1790327296.4826176,
+    "ast_hash": "6f3122871bbafb9d179fd121af1cc10d",
+    "semantic_hash": "6f3122871bbafb9d179fd121af1cc10d"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/client/ClientBreakCountdown.java": {
+    "mtime": 1792369786.4260864,
+    "seen": 1792407971.4385936,
+    "ast_hash": "1c0b49ca6114bf1ce308860ad4c12ded",
+    "semantic_hash": "1c0b49ca6114bf1ce308860ad4c12ded"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/client/ClientBuildingUpgradeState.java": {
+    "mtime": 1790265677.974104,
+    "seen": 1790327296.4826188,
+    "ast_hash": "38721b3bb285c62d7b8d6eba108eeb39",
+    "semantic_hash": "38721b3bb285c62d7b8d6eba108eeb39"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/client/gui/MaterialCostOverlay.java": {
+    "mtime": 1790265677.9821713,
+    "seen": 1790327296.4826193,
+    "ast_hash": "dc1596f7fb1b35f27b1ff17d4c6483e6",
+    "semantic_hash": "dc1596f7fb1b35f27b1ff17d4c6483e6"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/compatibility/CompatHelper.java": {
+    "mtime": 1790267515.3614807,
+    "seen": 1790327296.48262,
+    "ast_hash": "7428a2519b29295e611057c619b06b38",
+    "semantic_hash": "7428a2519b29295e611057c619b06b38"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/config/ConfigType.java": {
+    "mtime": 1790265678.0160458,
+    "seen": 1790327296.4826207,
+    "ast_hash": "4cbbd4615b9454a556a4b4bde81ab123",
+    "semantic_hash": "4cbbd4615b9454a556a4b4bde81ab123"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/config/ConfigValue.java": {
+    "mtime": 1790265678.021558,
+    "seen": 1790327296.4826212,
+    "ast_hash": "323f05647abe78d3b3dd70377847d1b2",
+    "semantic_hash": "323f05647abe78d3b3dd70377847d1b2"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/config/IConfigBuilder.java": {
+    "mtime": 1790265678.026067,
+    "seen": 1790327296.4826217,
+    "ast_hash": "b196b7dc22631193d63d86adc471cab1",
+    "semantic_hash": "b196b7dc22631193d63d86adc471cab1"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/AllKeys.java": {
+    "mtime": 1790265678.031729,
+    "seen": 1790327296.4826221,
+    "ast_hash": "166cf58304ac93030307dd2c840c0cc7",
+    "semantic_hash": "166cf58304ac93030307dd2c840c0cc7"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/AllSpecialTextures.java": {
+    "mtime": 1790265678.0392442,
+    "seen": 1790327296.4826226,
+    "ast_hash": "9c94ce7320d070eebbdee3b16e8b62ab",
+    "semantic_hash": "9c94ce7320d070eebbdee3b16e8b62ab"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/Create.java": {
+    "mtime": 1790265678.1304972,
+    "seen": 1790327296.4826236,
+    "ast_hash": "6c773197f2036b3fee94961531f01d53",
+    "semantic_hash": "6c773197f2036b3fee94961531f01d53"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/CreateClient.java": {
+    "mtime": 1790265678.136057,
+    "seen": 1790327296.4826243,
+    "ast_hash": "c075e2af22827eec90434f78187e8cc1",
+    "semantic_hash": "c075e2af22827eec90434f78187e8cc1"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/animation/AnimationTickHolder.java": {
+    "mtime": 1790265678.041247,
+    "seen": 1790327296.4826248,
+    "ast_hash": "62d9bcc56f8a142b81959f7b6ab39df2",
+    "semantic_hash": "62d9bcc56f8a142b81959f7b6ab39df2"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/animation/LerpedFloat.java": {
+    "mtime": 1790265678.0427501,
+    "seen": 1790327296.4826255,
+    "ast_hash": "eb0037207c3cd62a9305800f47e38086",
+    "semantic_hash": "eb0037207c3cd62a9305800f47e38086"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/data/Couple.java": {
+    "mtime": 1790265678.045753,
+    "seen": 1790327296.482626,
+    "ast_hash": "8b6ccbd3343d6035dbd89741690f9241",
+    "semantic_hash": "8b6ccbd3343d6035dbd89741690f9241"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/data/Iterate.java": {
+    "mtime": 1790265678.0467541,
+    "seen": 1790327296.4826267,
+    "ast_hash": "44338b71f7e9edfb574bddc061d2cef7",
+    "semantic_hash": "44338b71f7e9edfb574bddc061d2cef7"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/data/Pair.java": {
+    "mtime": 1790265678.0495496,
+    "seen": 1790327296.4826272,
+    "ast_hash": "624bc40f766859f1d7f90d759a6ba5c4",
+    "semantic_hash": "624bc40f766859f1d7f90d759a6ba5c4"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/gui/TickableGuiEventListener.java": {
+    "mtime": 1790265678.067602,
+    "seen": 1790327296.4826279,
+    "ast_hash": "140359ce61d3dddf13d6df8c56d97bfc",
+    "semantic_hash": "140359ce61d3dddf13d6df8c56d97bfc"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/gui/UIRenderHelper.java": {
+    "mtime": 1790265678.069602,
+    "seen": 1790327296.4826286,
+    "ast_hash": "0513f8b27b45124dd8a9b24a32f76454",
+    "semantic_hash": "0513f8b27b45124dd8a9b24a32f76454"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/gui/element/AbstractRenderElement.java": {
+    "mtime": 1790265678.0515537,
+    "seen": 1790327296.482629,
+    "ast_hash": "dff8726e5a985f77243ce7beff2b63f5",
+    "semantic_hash": "dff8726e5a985f77243ce7beff2b63f5"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/gui/element/BoxElement.java": {
+    "mtime": 1790265678.0535567,
+    "seen": 1790327296.4826298,
+    "ast_hash": "0ebd9bf97a062dc71cfead667f1a9546",
+    "semantic_hash": "0ebd9bf97a062dc71cfead667f1a9546"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/gui/element/DelegatedStencilElement.java": {
+    "mtime": 1790265678.0595691,
+    "seen": 1790327296.4826307,
+    "ast_hash": "5a6ae82bd84f49d39accc7ad254eb491",
+    "semantic_hash": "5a6ae82bd84f49d39accc7ad254eb491"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/gui/element/FadableScreenElement.java": {
+    "mtime": 1790265678.0615854,
+    "seen": 1790327296.4826312,
+    "ast_hash": "b5f27cf72e1aa603ca24284d82ad887d",
+    "semantic_hash": "b5f27cf72e1aa603ca24284d82ad887d"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/gui/element/RenderElement.java": {
+    "mtime": 1790265678.0630908,
+    "seen": 1790327296.482632,
+    "ast_hash": "f5569b1801947b0edf5e679db8b975ae",
+    "semantic_hash": "f5569b1801947b0edf5e679db8b975ae"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/gui/element/StencilElement.java": {
+    "mtime": 1790265678.065599,
+    "seen": 1790327296.4826326,
+    "ast_hash": "7ca5a59a769337ac40e820ba5597cae1",
+    "semantic_hash": "7ca5a59a769337ac40e820ba5597cae1"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/gui/widget/AbstractSimiWidget.java": {
+    "mtime": 1790266238.909871,
+    "seen": 1790327296.482633,
+    "ast_hash": "6afadd55917636e01ddd0faf4de07f1c",
+    "semantic_hash": "6afadd55917636e01ddd0faf4de07f1c"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/gui/widget/BoxWidget.java": {
+    "mtime": 1790265678.0782118,
+    "seen": 1790327296.4826338,
+    "ast_hash": "73ef40a797055e2ac9fb5320ba6eeafe",
+    "semantic_hash": "73ef40a797055e2ac9fb5320ba6eeafe"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/gui/widget/ElementWidget.java": {
+    "mtime": 1790265678.0859668,
+    "seen": 1790327296.4826343,
+    "ast_hash": "8d365b119b1ed790848132828a3e4ecd",
+    "semantic_hash": "8d365b119b1ed790848132828a3e4ecd"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/math/AngleHelper.java": {
+    "mtime": 1790265678.0879643,
+    "seen": 1790327296.482635,
+    "ast_hash": "39085e43fef1b6f3d4c874aab5f47f30",
+    "semantic_hash": "39085e43fef1b6f3d4c874aab5f47f30"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/outliner/AABBOutline.java": {
+    "mtime": 1790265678.0904708,
+    "seen": 1790327296.4826355,
+    "ast_hash": "f5cd072e66c44fcd00af9ca38e5d8e2d",
+    "semantic_hash": "f5cd072e66c44fcd00af9ca38e5d8e2d"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/outliner/BlockClusterOutline.java": {
+    "mtime": 1790265678.0954711,
+    "seen": 1790327296.4826362,
+    "ast_hash": "d4e0eb5df72cf3fbd660a002cd5435b1",
+    "semantic_hash": "d4e0eb5df72cf3fbd660a002cd5435b1"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/outliner/ChasingAABBOutline.java": {
+    "mtime": 1790265678.097988,
+    "seen": 1790327296.4826367,
+    "ast_hash": "6a7a05617b3eba60e14588eb5be8c8b6",
+    "semantic_hash": "6a7a05617b3eba60e14588eb5be8c8b6"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/outliner/Outline.java": {
+    "mtime": 1790265678.1006832,
+    "seen": 1790327296.4826374,
+    "ast_hash": "71e30a708a5665220a9ffe44d954976c",
+    "semantic_hash": "71e30a708a5665220a9ffe44d954976c"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/outliner/Outliner.java": {
+    "mtime": 1790265678.1101887,
+    "seen": 1790327296.482638,
+    "ast_hash": "3f53ea91da367725f8545c32b03f9f6e",
+    "semantic_hash": "3f53ea91da367725f8545c32b03f9f6e"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/render/BindableTexture.java": {
+    "mtime": 1790265678.1121871,
+    "seen": 1790327296.4826384,
+    "ast_hash": "133c84303af46140d71dc1149d5e4557",
+    "semantic_hash": "133c84303af46140d71dc1149d5e4557"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/render/DefaultSuperRenderTypeBuffer.java": {
+    "mtime": 1790265678.1177056,
+    "seen": 1790327296.482639,
+    "ast_hash": "95a501b8b9cc7234d79265cd86f89a43",
+    "semantic_hash": "95a501b8b9cc7234d79265cd86f89a43"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/render/OutlineRenderTypes.java": {
+    "mtime": 1790265678.1192172,
+    "seen": 1790327296.4826398,
+    "ast_hash": "7d8ca56904720b2b281c67606135029b",
+    "semantic_hash": "7d8ca56904720b2b281c67606135029b"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/render/SuperRenderTypeBuffer.java": {
+    "mtime": 1790265678.1222205,
+    "seen": 1790327296.4826403,
+    "ast_hash": "892ccaa262fadacef98ffa2ed792dae9",
+    "semantic_hash": "892ccaa262fadacef98ffa2ed792dae9"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/catnip/theme/Color.java": {
+    "mtime": 1790265678.1242278,
+    "seen": 1790327296.4826412,
+    "ast_hash": "9ec2219ef6d7e979c889574ed0386750",
+    "semantic_hash": "9ec2219ef6d7e979c889574ed0386750"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/events/ClientEvents.java": {
+    "mtime": 1790265678.139076,
+    "seen": 1790327296.4826417,
+    "ast_hash": "eea146aca05d6753377904e21934671f",
+    "semantic_hash": "eea146aca05d6753377904e21934671f"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/gui/AbstractSimiScreen.java": {
+    "mtime": 1790265907.3904374,
+    "seen": 1790327296.4826422,
+    "ast_hash": "3840a9e4361852ad8ae4c32f115f81e6",
+    "semantic_hash": "3840a9e4361852ad8ae4c32f115f81e6"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/gui/AllGuiTextures.java": {
+    "mtime": 1790265678.1483603,
+    "seen": 1790327296.4826427,
+    "ast_hash": "d85e39336febb4ee4619a55dfe1237f5",
+    "semantic_hash": "d85e39336febb4ee4619a55dfe1237f5"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/gui/AllIcons.java": {
+    "mtime": 1790265678.1505003,
+    "seen": 1790327296.4826434,
+    "ast_hash": "c6feabafc3c07ecb17c60314b4c80bf7",
+    "semantic_hash": "c6feabafc3c07ecb17c60314b4c80bf7"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/gui/container/IClearableMenu.java": {
+    "mtime": 1790265678.1515024,
+    "seen": 1790327296.482644,
+    "ast_hash": "934fd3fc8ca7ccee1cb2d5875f4292fb",
+    "semantic_hash": "934fd3fc8ca7ccee1cb2d5875f4292fb"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/gui/container/MenuBase.java": {
+    "mtime": 1790265678.1565206,
+    "seen": 1790327296.4826446,
+    "ast_hash": "22770fe585c7b51cae361958eb0917b4",
+    "semantic_hash": "22770fe585c7b51cae361958eb0917b4"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/gui/widget/AbstractSimiWidget.java": {
+    "mtime": 1790265678.1651332,
+    "seen": 1790327296.482645,
+    "ast_hash": "38646554817efec963c7989f98c5854c",
+    "semantic_hash": "38646554817efec963c7989f98c5854c"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/gui/widget/IconButton.java": {
+    "mtime": 1790265678.1666365,
+    "seen": 1790327296.482646,
+    "ast_hash": "5b6f27d795fe528c375a6f4c289c3a19",
+    "semantic_hash": "5b6f27d795fe528c375a6f4c289c3a19"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/gui/widget/Indicator.java": {
+    "mtime": 1790265678.17265,
+    "seen": 1790327296.4826465,
+    "ast_hash": "41dcf7008bdbb8fc77c82f0976dd8ff0",
+    "semantic_hash": "41dcf7008bdbb8fc77c82f0976dd8ff0"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/gui/widget/Label.java": {
+    "mtime": 1790265678.1796508,
+    "seen": 1790327296.482647,
+    "ast_hash": "9ed06be07daee10dffee30594c0c76bb",
+    "semantic_hash": "9ed06be07daee10dffee30594c0c76bb"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/gui/widget/ScrollInput.java": {
+    "mtime": 1790265678.1866863,
+    "seen": 1790327296.4826477,
+    "ast_hash": "e3bcb8add09f9d61544f43d751321b2f",
+    "semantic_hash": "e3bcb8add09f9d61544f43d751321b2f"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/gui/widget/SelectionScrollInput.java": {
+    "mtime": 1790265678.1932,
+    "seen": 1790327296.4826481,
+    "ast_hash": "90fe2329b338b365db9f845a935302c9",
+    "semantic_hash": "90fe2329b338b365db9f845a935302c9"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/gui/widget/TooltipArea.java": {
+    "mtime": 1790265678.2004402,
+    "seen": 1790327296.4826486,
+    "ast_hash": "ad49cc9a53cc8f26bba327ad1c634ed4",
+    "semantic_hash": "ad49cc9a53cc8f26bba327ad1c634ed4"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/item/ItemDescription.java": {
+    "mtime": 1790265678.2079592,
+    "seen": 1790327296.4826493,
+    "ast_hash": "e334d812b147d9fc2607986a7b3e5e1b",
+    "semantic_hash": "e334d812b147d9fc2607986a7b3e5e1b"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/item/ItemHelper.java": {
+    "mtime": 1790265678.215279,
+    "seen": 1790327296.4826498,
+    "ast_hash": "d204db2e94442c2e56fc3d554dba25a3",
+    "semantic_hash": "d204db2e94442c2e56fc3d554dba25a3"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/item/TagDependentIngredientItem.java": {
+    "mtime": 1790265678.2293642,
+    "seen": 1790327296.4826505,
+    "ast_hash": "d24c45f158d01e971aa79c9467bb4e0b",
+    "semantic_hash": "d24c45f158d01e971aa79c9467bb4e0b"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/item/TooltipHelper.java": {
+    "mtime": 1790265777.4337983,
+    "seen": 1790327296.4826512,
+    "ast_hash": "6fc61bc2bd0748af7ddfa71f8e4b3f08",
+    "semantic_hash": "6fc61bc2bd0748af7ddfa71f8e4b3f08"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/item/UncontainableBlockItem.java": {
+    "mtime": 1790265678.2391574,
+    "seen": 1790327296.482652,
+    "ast_hash": "115d988b35cce886cce131c40682aadf",
+    "semantic_hash": "115d988b35cce886cce131c40682aadf"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/item/render/PartialItemModelRenderer.java": {
+    "mtime": 1790265678.2224743,
+    "seen": 1790327296.4826524,
+    "ast_hash": "2b173061033f402ef9fd630f181703ff",
+    "semantic_hash": "2b173061033f402ef9fd630f181703ff"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/render/RenderTypes.java": {
+    "mtime": 1790265678.2456827,
+    "seen": 1790327296.482653,
+    "ast_hash": "5fa1c13417217daaef21d90a267217c0",
+    "semantic_hash": "5fa1c13417217daaef21d90a267217c0"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/utility/AbstractBlockBreakQueue.java": {
+    "mtime": 1790265678.2533634,
+    "seen": 1790327296.4826536,
+    "ast_hash": "30195e3cb1df3e5a4eb2d0557b1b88b9",
+    "semantic_hash": "30195e3cb1df3e5a4eb2d0557b1b88b9"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/utility/BlockHelper.java": {
+    "mtime": 1790265803.3847225,
+    "seen": 1790327296.482654,
+    "ast_hash": "70a811ee280f3f6de02eefb075484f1c",
+    "semantic_hash": "70a811ee280f3f6de02eefb075484f1c"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/utility/CameraAngleAnimationService.java": {
+    "mtime": 1790265678.2675593,
+    "seen": 1790327296.482655,
+    "ast_hash": "e70095ae14ee975a8d789cdac5dadb37",
+    "semantic_hash": "e70095ae14ee975a8d789cdac5dadb37"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/utility/Components.java": {
+    "mtime": 1790265678.270578,
+    "seen": 1790327296.4826555,
+    "ast_hash": "91ee7dcaa6d64fb5be2551f601677486",
+    "semantic_hash": "91ee7dcaa6d64fb5be2551f601677486"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/utility/Debug.java": {
+    "mtime": 1790265678.2773101,
+    "seen": 1790327296.4826562,
+    "ast_hash": "047349e1962c337adc40fc35642c755a",
+    "semantic_hash": "047349e1962c337adc40fc35642c755a"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/utility/ICoordinate.java": {
+    "mtime": 1790265678.2940772,
+    "seen": 1790327296.482657,
+    "ast_hash": "7b7c113475d3152ccbd0295fcd053807",
+    "semantic_hash": "7b7c113475d3152ccbd0295fcd053807"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/utility/IInteractionChecker.java": {
+    "mtime": 1790265678.299718,
+    "seen": 1790327296.4826574,
+    "ast_hash": "424b81967f575b5d57c29698f53c299b",
+    "semantic_hash": "424b81967f575b5d57c29698f53c299b"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/utility/IPartialSafeNBT.java": {
+    "mtime": 1790265678.3052804,
+    "seen": 1790327296.4826584,
+    "ast_hash": "d6c1c96e826266c9ada53f87cb708bcb",
+    "semantic_hash": "d6c1c96e826266c9ada53f87cb708bcb"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/utility/Lang.java": {
+    "mtime": 1790265678.3117874,
+    "seen": 1790327296.4826589,
+    "ast_hash": "fd14cf98befbf132ace8749802f1df5b",
+    "semantic_hash": "fd14cf98befbf132ace8749802f1df5b"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/utility/RaycastHelper.java": {
+    "mtime": 1790265678.318298,
+    "seen": 1790327296.4826593,
+    "ast_hash": "e8d41ef08e80f77621e93065ef2d9482",
+    "semantic_hash": "e8d41ef08e80f77621e93065ef2d9482"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/utility/ResetableLazy.java": {
+    "mtime": 1790265678.3249543,
+    "seen": 1790327296.4826605,
+    "ast_hash": "438ce30bea26a989491cf835967ae5d3",
+    "semantic_hash": "438ce30bea26a989491cf835967ae5d3"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/utility/ghost/GhostBlockParams.java": {
+    "mtime": 1790265678.2793097,
+    "seen": 1790327296.4826615,
+    "ast_hash": "df0d2aaca382a4c96ff2b8c519c9790f",
+    "semantic_hash": "df0d2aaca382a4c96ff2b8c519c9790f"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/utility/ghost/GhostBlockRenderer.java": {
+    "mtime": 1790265760.6224556,
+    "seen": 1790327296.482662,
+    "ast_hash": "496b24cd894a9be020085d7ec32590c6",
+    "semantic_hash": "496b24cd894a9be020085d7ec32590c6"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/create/foundation/utility/ghost/GhostBlocks.java": {
+    "mtime": 1790265678.288057,
+    "seen": 1790327296.4826624,
+    "ast_hash": "315dd4db422051ab9555fe4de579a493",
+    "semantic_hash": "315dd4db422051ab9555fe4de579a493"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/DiamondRandomizerBagContainer.java": {
+    "mtime": 1790265678.3869352,
+    "seen": 1790327296.4826632,
+    "ast_hash": "1e6b9e355706750368e85bb9b8af64c0",
+    "semantic_hash": "1e6b9e355706750368e85bb9b8af64c0"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/DiamondRandomizerBagScreen.java": {
+    "mtime": 1790265678.3954568,
+    "seen": 1790327296.4826636,
+    "ast_hash": "ea1a272fb6aacc991450ae8fae6f334a",
+    "semantic_hash": "ea1a272fb6aacc991450ae8fae6f334a"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/GoldenRandomizerBagContainer.java": {
+    "mtime": 1790265678.450382,
+    "seen": 1790327296.482664,
+    "ast_hash": "39c1c02e05c6ea5d7a07fa6d5f0cc1ad",
+    "semantic_hash": "39c1c02e05c6ea5d7a07fa6d5f0cc1ad"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/GoldenRandomizerBagScreen.java": {
+    "mtime": 1790265678.457888,
+    "seen": 1790327296.4826646,
+    "ast_hash": "f1e35c24fc7d07534f7b6ce8c446af5d",
+    "semantic_hash": "f1e35c24fc7d07534f7b6ce8c446af5d"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/OmegaRandomizerBagContainer.java": {
+    "mtime": 1790265678.4634116,
+    "seen": 1790327296.4826655,
+    "ast_hash": "7b40e70a70f4908493285b353b15bf01",
+    "semantic_hash": "7b40e70a70f4908493285b353b15bf01"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/OmegaRandomizerBagScreen.java": {
+    "mtime": 1790279905.534071,
+    "seen": 1790327296.482666,
+    "ast_hash": "882afc338548a35451d196b883181c16",
+    "semantic_hash": "882afc338548a35451d196b883181c16"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/RandomizerBagContainer.java": {
+    "mtime": 1790265678.4777362,
+    "seen": 1790327296.4826665,
+    "ast_hash": "2bf456f2e5068098d41e21f582c09374",
+    "semantic_hash": "2bf456f2e5068098d41e21f582c09374"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/RandomizerBagScreen.java": {
+    "mtime": 1790265678.4857867,
+    "seen": 1790327296.4826672,
+    "ast_hash": "ba72c97dbb0475b769c1d21e66af8025",
+    "semantic_hash": "ba72c97dbb0475b769c1d21e66af8025"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/ScreenElement.java": {
+    "mtime": 1790265678.492293,
+    "seen": 1790327296.4826677,
+    "ast_hash": "f968f151669bf7359b71dc82f9a443ec",
+    "semantic_hash": "f968f151669bf7359b71dc82f9a443ec"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/TemplateSlot.java": {
+    "mtime": 1790265678.496899,
+    "seen": 1790327296.4826684,
+    "ast_hash": "05b31918a1c229ffe4bb7fff66556a29",
+    "semantic_hash": "05b31918a1c229ffe4bb7fff66556a29"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/TemplateSlotContainer.java": {
+    "mtime": 1790265678.5041437,
+    "seen": 1790327296.4826689,
+    "ast_hash": "08bd8e6e8a4d8d06512247bc7473c09e",
+    "semantic_hash": "08bd8e6e8a4d8d06512247bc7473c09e"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/buildmode/PlayerSettingsGui.java": {
+    "mtime": 1792369979.8311458,
+    "seen": 1792407971.438595,
+    "ast_hash": "0a530bc734ae5d38fcd7af073b97178d",
+    "semantic_hash": "0a530bc734ae5d38fcd7af073b97178d"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/buildmode/RadialMenu.java": {
+    "mtime": 1790267515.1401236,
+    "seen": 1790327296.48267,
+    "ast_hash": "78878f3ed5e2498a990d064c8889ef69",
+    "semantic_hash": "78878f3ed5e2498a990d064c8889ef69"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/buildmodifier/ArrayEntry.java": {
+    "mtime": 1790265678.3456335,
+    "seen": 1790327296.4826705,
+    "ast_hash": "c4cacb22d7473747de43612e94b71af3",
+    "semantic_hash": "c4cacb22d7473747de43612e94b71af3"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/buildmodifier/BaseModifierEntry.java": {
+    "mtime": 1790265678.3541505,
+    "seen": 1790327296.482671,
+    "ast_hash": "82bede413f6103fa744ed23606bcf1fd",
+    "semantic_hash": "82bede413f6103fa744ed23606bcf1fd"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/buildmodifier/MirrorEntry.java": {
+    "mtime": 1790265678.361656,
+    "seen": 1790327296.4826715,
+    "ast_hash": "39340f94fe2cc1b351e0e681b19f0828",
+    "semantic_hash": "39340f94fe2cc1b351e0e681b19f0828"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/buildmodifier/ModifiersScreen.java": {
+    "mtime": 1790265907.443819,
+    "seen": 1790327296.4826725,
+    "ast_hash": "1f97137aad1b010aadb204ee751f4f0b",
+    "semantic_hash": "1f97137aad1b010aadb204ee751f4f0b"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/buildmodifier/ModifiersScreenList.java": {
+    "mtime": 1790265678.372555,
+    "seen": 1790327296.482673,
+    "ast_hash": "59e3d0e2ede7f28dd7ec87f077d76e80",
+    "semantic_hash": "59e3d0e2ede7f28dd7ec87f077d76e80"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/buildmodifier/RadialMirrorEntry.java": {
+    "mtime": 1790265678.3776705,
+    "seen": 1790327296.4826734,
+    "ast_hash": "e99a4f1dd6109dc1969016dd8fcfe340",
+    "semantic_hash": "e99a4f1dd6109dc1969016dd8fcfe340"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/elements/LabeledScrollInput.java": {
+    "mtime": 1790265678.4305277,
+    "seen": 1790327296.4826775,
+    "ast_hash": "aef37cd1bc4e8f059bbc7df84bac4214",
+    "semantic_hash": "aef37cd1bc4e8f059bbc7df84bac4214"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/gui/elements/MiniButton.java": {
+    "mtime": 1790265678.4381514,
+    "seen": 1790327296.482678,
+    "ast_hash": "419ba390043837b86d0386f89a03ca65",
+    "semantic_hash": "419ba390043837b86d0386f89a03ca65"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/inventory/IItemHandler.java": {
+    "mtime": 1790265678.5106537,
+    "seen": 1790327296.4826791,
+    "ast_hash": "a0bbf65ba008203cd8c0752bc09975a3",
+    "semantic_hash": "a0bbf65ba008203cd8c0752bc09975a3"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/inventory/ItemHandlerHelper.java": {
+    "mtime": 1790265841.620123,
+    "seen": 1790327296.4826798,
+    "ast_hash": "ab85b2126bedefe329daa8d53bcf1df6",
+    "semantic_hash": "ab85b2126bedefe329daa8d53bcf1df6"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/inventory/ItemStackHandler.java": {
+    "mtime": 1790265678.522498,
+    "seen": 1790327296.4826803,
+    "ast_hash": "d9043d0ab55916af0bec3aefb30a0a74",
+    "semantic_hash": "d9043d0ab55916af0bec3aefb30a0a74"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/item/AbstractRandomizerBagItem.java": {
+    "mtime": 1790265849.0194407,
+    "seen": 1790327296.4826808,
+    "ast_hash": "4f07942600262adb1300d7484a855744",
+    "semantic_hash": "4f07942600262adb1300d7484a855744"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/item/CompressedBlockItem.java": {
+    "mtime": 1790265678.5357044,
+    "seen": 1790327296.4826815,
+    "ast_hash": "a63570078379f8805fa03427950d982b",
+    "semantic_hash": "a63570078379f8805fa03427950d982b"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/item/DiamondRandomizerBagItem.java": {
+    "mtime": 1790265678.541235,
+    "seen": 1790327296.4826822,
+    "ast_hash": "243c9219d9de8aef4c06fb7db042a18b",
+    "semantic_hash": "243c9219d9de8aef4c06fb7db042a18b"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/item/GoldenRandomizerBagItem.java": {
+    "mtime": 1790265678.5477643,
+    "seen": 1790327296.4826827,
+    "ast_hash": "9b8afebfd617ab13c12c02cc1634584b",
+    "semantic_hash": "9b8afebfd617ab13c12c02cc1634584b"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/item/OmegaRandomizerBagItem.java": {
+    "mtime": 1790265678.555567,
+    "seen": 1790327296.4826834,
+    "ast_hash": "405f657d128db63240919258b02bffd5",
+    "semantic_hash": "405f657d128db63240919258b02bffd5"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/item/RandomizerBagItem.java": {
+    "mtime": 1790265678.5701015,
+    "seen": 1790327296.4826844,
+    "ast_hash": "1ccf80a703cd3198f912e301eff357a2",
+    "semantic_hash": "1ccf80a703cd3198f912e301eff357a2"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/item/ReachUpgrade1Item.java": {
+    "mtime": 1790265678.5777931,
+    "seen": 1790327296.482685,
+    "ast_hash": "38c81b1fb4da159bbf6481bff2a56973",
+    "semantic_hash": "38c81b1fb4da159bbf6481bff2a56973"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/item/ReachUpgrade2Item.java": {
+    "mtime": 1790265678.583885,
+    "seen": 1790327296.4826858,
+    "ast_hash": "827f7a88956842cbc9af68774f06f224",
+    "semantic_hash": "827f7a88956842cbc9af68774f06f224"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/item/ReachUpgrade3Item.java": {
+    "mtime": 1790265678.5903924,
+    "seen": 1790327296.4826865,
+    "ast_hash": "3e0e1a2a64875e3660906171d97db07f",
+    "semantic_hash": "3e0e1a2a64875e3660906171d97db07f"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/PacketHandler.java": {
+    "mtime": 1792369786.6579819,
+    "seen": 1792407971.4385974,
+    "ast_hash": "134d138f976cc606f9b2adef515cb7de",
+    "semantic_hash": "134d138f976cc606f9b2adef515cb7de"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/BackpackItemCountPacket.java": {
+    "mtime": 1790265678.595924,
+    "seen": 1790327296.482688,
+    "ast_hash": "5d4832e9684a563692dcb4063c306c25",
+    "semantic_hash": "5d4832e9684a563692dcb4063c306c25"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/BackpackToolsPacket.java": {
+    "mtime": 1790265678.602951,
+    "seen": 1790327296.4826884,
+    "ast_hash": "107ad07c4a76f5c6747eb570cef46bf6",
+    "semantic_hash": "107ad07c4a76f5c6747eb570cef46bf6"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/BreakCountdownPacket.java": {
+    "mtime": 1790265678.6104736,
+    "seen": 1790327296.4826891,
+    "ast_hash": "0ee0fb71256d5e7ba43975e6504f7a17",
+    "semantic_hash": "0ee0fb71256d5e7ba43975e6504f7a17"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/BuildingUpgradeStatePacket.java": {
+    "mtime": 1790265678.617823,
+    "seen": 1790327296.4826896,
+    "ast_hash": "b1e8c236400872421f815f9c24e25ec2",
+    "semantic_hash": "b1e8c236400872421f815f9c24e25ec2"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/IsQuickReplacingPacket.java": {
+    "mtime": 1790265678.6253283,
+    "seen": 1790327296.4826903,
+    "ast_hash": "d3d5fb4d5b3a9e13f7e5b6225b8ae992",
+    "semantic_hash": "d3d5fb4d5b3a9e13f7e5b6225b8ae992"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/IsUsingBuildModePacket.java": {
+    "mtime": 1790265678.632984,
+    "seen": 1790327296.4826908,
+    "ast_hash": "4a8356c5b3f2b9a318e3a06bf03f84b3",
+    "semantic_hash": "4a8356c5b3f2b9a318e3a06bf03f84b3"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/ModifierSettingsPacket.java": {
+    "mtime": 1790265685.7794719,
+    "seen": 1790327296.4826913,
+    "ast_hash": "46c0010844de9147b8b4b47ef98fa744",
+    "semantic_hash": "46c0010844de9147b8b4b47ef98fa744"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/OmegaBagWeightPacket.java": {
+    "mtime": 1790265678.647144,
+    "seen": 1790327296.4826918,
+    "ast_hash": "edafebc3d1aac115433e22160fc27c9a",
+    "semantic_hash": "edafebc3d1aac115433e22160fc27c9a"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/PerformRedoPacket.java": {
+    "mtime": 1790265678.6546602,
+    "seen": 1790327296.4826922,
+    "ast_hash": "b274c78e15e5ee702198277cae02d62e",
+    "semantic_hash": "b274c78e15e5ee702198277cae02d62e"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/PerformUndoPacket.java": {
+    "mtime": 1790265678.6611714,
+    "seen": 1790327296.482693,
+    "ast_hash": "d3a18a98f2ecaba98051cfb4990516c9",
+    "semantic_hash": "d3a18a98f2ecaba98051cfb4990516c9"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/PowerLevelPacket.java": {
+    "mtime": 1790265678.6682632,
+    "seen": 1790327296.4826934,
+    "ast_hash": "6fa1f29ce86bc011b6535a75afa561f5",
+    "semantic_hash": "6fa1f29ce86bc011b6535a75afa561f5"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/ServerBreakBlocksPacket.java": {
+    "mtime": 1790265678.677268,
+    "seen": 1790327296.482694,
+    "ast_hash": "ac48e6032b75b99050cc958256e98a2a",
+    "semantic_hash": "ac48e6032b75b99050cc958256e98a2a"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/ServerPlaceBlocksPacket.java": {
+    "mtime": 1790265678.6839588,
+    "seen": 1790327296.4826944,
+    "ast_hash": "2d99b5e91e6f9006cf04eeb156666143",
+    "semantic_hash": "2d99b5e91e6f9006cf04eeb156666143"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/TranslatedLogPacket.java": {
+    "mtime": 1790265678.6914763,
+    "seen": 1790327296.4826949,
+    "ast_hash": "d959d01a5451bfeda18d69235662ed4e",
+    "semantic_hash": "d959d01a5451bfeda18d69235662ed4e"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/platform/ClientServices.java": {
+    "mtime": 1790265678.7046144,
+    "seen": 1790327296.4826956,
+    "ast_hash": "999003370f8e9173bcf74cb4094d9476",
+    "semantic_hash": "999003370f8e9173bcf74cb4094d9476"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/platform/Services.java": {
+    "mtime": 1790265678.7414331,
+    "seen": 1790327296.4826963,
+    "ast_hash": "0ec505deda89c93d071e6dcd8d7e9aa7",
+    "semantic_hash": "0ec505deda89c93d071e6dcd8d7e9aa7"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/platform/services/IBackpackIntegration.java": {
+    "mtime": 1790265678.7091258,
+    "seen": 1790327296.4826968,
+    "ast_hash": "616ff49822900dacd9c9425d1e7b43a2",
+    "semantic_hash": "616ff49822900dacd9c9425d1e7b43a2"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/platform/services/IBlockEventHelper.java": {
+    "mtime": 1790265678.7181718,
+    "seen": 1790327296.4826972,
+    "ast_hash": "52c8b4b2bad9d035b35bf181da4d3a8e",
+    "semantic_hash": "52c8b4b2bad9d035b35bf181da4d3a8e"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/platform/services/IClientHelper.java": {
+    "mtime": 1790265678.7229898,
+    "seen": 1790327296.482698,
+    "ast_hash": "67522125d08ddafdcf44e79717f216a2",
+    "semantic_hash": "67522125d08ddafdcf44e79717f216a2"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/platform/services/IConfigHelper.java": {
+    "mtime": 1790265678.729093,
+    "seen": 1790327296.4826984,
+    "ast_hash": "921d1dff9096d827f6fc9538cb2ea465",
+    "semantic_hash": "921d1dff9096d827f6fc9538cb2ea465"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/platform/services/INetworkHelper.java": {
+    "mtime": 1790265678.7349195,
+    "seen": 1790327296.4826992,
+    "ast_hash": "be36b070ba55da2e70ebd0beaf0a3471",
+    "semantic_hash": "be36b070ba55da2e70ebd0beaf0a3471"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/platform/services/IPlatformHelper.java": {
+    "mtime": 1790265841.6454115,
+    "seen": 1790327296.4826999,
+    "ast_hash": "80097644d91faeaf12f58438a4d9021a",
+    "semantic_hash": "80097644d91faeaf12f58438a4d9021a"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/proxy/ClientProxy.java": {
+    "mtime": 1790265678.7494652,
+    "seen": 1790327296.4827008,
+    "ast_hash": "f2b461f751ee3b2d42eb511d9fe87bc9",
+    "semantic_hash": "f2b461f751ee3b2d42eb511d9fe87bc9"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/proxy/ServerProxy.java": {
+    "mtime": 1790265678.7554696,
+    "seen": 1790327296.4827013,
+    "ast_hash": "4acd66f4df444434cffe3d8043f8a8dc",
+    "semantic_hash": "4acd66f4df444434cffe3d8043f8a8dc"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/render/BlockPreviews.java": {
+    "mtime": 1790265730.0534925,
+    "seen": 1790327296.4827018,
+    "ast_hash": "fd95f2420d5b68b4fbb5d5977ecec131",
+    "semantic_hash": "fd95f2420d5b68b4fbb5d5977ecec131"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/render/BuildRenderTypes.java": {
+    "mtime": 1790265678.7710302,
+    "seen": 1790327296.4827023,
+    "ast_hash": "2c2b13d5dd62475bee81660cdfdf4821",
+    "semantic_hash": "2c2b13d5dd62475bee81660cdfdf4821"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/render/ModifierRenderer.java": {
+    "mtime": 1790265678.7792177,
+    "seen": 1790327296.4827027,
+    "ast_hash": "efea55e0b4c66db9c197a100735dcc9f",
+    "semantic_hash": "efea55e0b4c66db9c197a100735dcc9f"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/render/PreviewRenderHelper.java": {
+    "mtime": 1790265730.089192,
+    "seen": 1790327296.4827037,
+    "ast_hash": "e9ffc3678c60bd02369975068e3fc4ff",
+    "semantic_hash": "e9ffc3678c60bd02369975068e3fc4ff"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/render/RenderHandler.java": {
+    "mtime": 1792369972.954997,
+    "seen": 1792407971.4385996,
+    "ast_hash": "c89d4dd1d3b5d22279ca1b3b096c96b9",
+    "semantic_hash": "c89d4dd1d3b5d22279ca1b3b096c96b9"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/systems/BuildSettings.java": {
+    "mtime": 1790265678.8267436,
+    "seen": 1790327296.4827046,
+    "ast_hash": "d1ea899ae4c487ea0a8bef67ba20e5f8",
+    "semantic_hash": "d1ea899ae4c487ea0a8bef67ba20e5f8"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/systems/BuilderChain.java": {
+    "mtime": 1790265817.4456818,
+    "seen": 1790327296.4827054,
+    "ast_hash": "93c20671a4ba6e6aa002d7812f274eee",
+    "semantic_hash": "93c20671a4ba6e6aa002d7812f274eee"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/systems/BuilderFilter.java": {
+    "mtime": 1790265678.825533,
+    "seen": 1790327296.4827058,
+    "ast_hash": "e34319624c8d3ce812e01c7df5d65cf4",
+    "semantic_hash": "e34319624c8d3ce812e01c7df5d65cf4"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/systems/ItemUsageTracker.java": {
+    "mtime": 1790265678.833777,
+    "seen": 1790327296.4827068,
+    "ast_hash": "9783535850e1efafffa8f1685a67ccad",
+    "semantic_hash": "9783535850e1efafffa8f1685a67ccad"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/systems/ServerBlockPlacer.java": {
+    "mtime": 1792369911.3651307,
+    "seen": 1792407971.4386032,
+    "ast_hash": "ea3ab71e37aa527832b2e19ec2a0af21",
+    "semantic_hash": "ea3ab71e37aa527832b2e19ec2a0af21"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/systems/ServerBuildState.java": {
+    "mtime": 1790265678.847314,
+    "seen": 1790327296.4827077,
+    "ast_hash": "992403c553551a4499145f52a0cc854a",
+    "semantic_hash": "992403c553551a4499145f52a0cc854a"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/systems/UndoRedo.java": {
+    "mtime": 1790265678.8543367,
+    "seen": 1790327296.4827085,
+    "ast_hash": "d837710b22dedfa2a28f43b239f9df8d",
+    "semantic_hash": "d837710b22dedfa2a28f43b239f9df8d"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/BlockEntry.java": {
+    "mtime": 1790265678.8624835,
+    "seen": 1790327296.482709,
+    "ast_hash": "767926b4e9c6459ce64325da83b40078",
+    "semantic_hash": "767926b4e9c6459ce64325da83b40078"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/BlockPlacerHelper.java": {
+    "mtime": 1792370422.8060477,
+    "seen": 1792407971.4386075,
+    "ast_hash": "256fcd6703a413a1d7ffa821832f3d18",
+    "semantic_hash": "256fcd6703a413a1d7ffa821832f3d18"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/BlockSet.java": {
+    "mtime": 1790265870.797159,
+    "seen": 1790327296.4827101,
+    "ast_hash": "175c26bb5dc69e85e8a25a86e7a76f70",
+    "semantic_hash": "175c26bb5dc69e85e8a25a86e7a76f70"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/BlockUtilities.java": {
+    "mtime": 1790265678.8805933,
+    "seen": 1790327296.4827106,
+    "ast_hash": "3abd74c5ab77fc629fda7178ad10977d",
+    "semantic_hash": "3abd74c5ab77fc629fda7178ad10977d"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/BreakToolHelper.java": {
+    "mtime": 1792369845.7550447,
+    "seen": 1792407971.438609,
+    "ast_hash": "af1f3729700d8f0537f754b1c3fd16cd",
+    "semantic_hash": "af1f3729700d8f0537f754b1c3fd16cd"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/ClientBlockUtilities.java": {
+    "mtime": 1790265817.5095005,
+    "seen": 1790327296.4827118,
+    "ast_hash": "43e678893977820b8edceb91c802c1fd",
+    "semantic_hash": "43e678893977820b8edceb91c802c1fd"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/Color.java": {
+    "mtime": 1790265678.8997374,
+    "seen": 1790327296.4827123,
+    "ast_hash": "9d170a62197da65d26d4bd220ce60e43",
+    "semantic_hash": "9d170a62197da65d26d4bd220ce60e43"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/FixedStack.java": {
+    "mtime": 1790265678.9062817,
+    "seen": 1790327296.4827127,
+    "ast_hash": "f145acbf04048a43fe480edf0f9bc7ff",
+    "semantic_hash": "f145acbf04048a43fe480edf0f9bc7ff"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/InventoryHelper.java": {
+    "mtime": 1790265678.9123688,
+    "seen": 1790327296.4827137,
+    "ast_hash": "92b29e5df544f2109af639296984b485",
+    "semantic_hash": "92b29e5df544f2109af639296984b485"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/MathHelper.java": {
+    "mtime": 1790265678.9195957,
+    "seen": 1790327296.4827142,
+    "ast_hash": "e62e3110ca79277f805219a053d11039",
+    "semantic_hash": "e62e3110ca79277f805219a053d11039"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/MyPlaceContext.java": {
+    "mtime": 1790265678.9255998,
+    "seen": 1790327296.4827147,
+    "ast_hash": "799671611135886754c33b39a51b02b4",
+    "semantic_hash": "799671611135886754c33b39a51b02b4"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/NBTUtils.java": {
+    "mtime": 1790265678.9326296,
+    "seen": 1790327296.4827151,
+    "ast_hash": "9540c525d686cc55090e4ebf6a15d2b5",
+    "semantic_hash": "9540c525d686cc55090e4ebf6a15d2b5"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/PlaceChecker.java": {
+    "mtime": 1790265678.9405527,
+    "seen": 1790327296.4827156,
+    "ast_hash": "346c1472107cff54eca69e7dede891ef",
+    "semantic_hash": "346c1472107cff54eca69e7dede891ef"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/PlacementTemplates.java": {
+    "mtime": 1790265678.9480786,
+    "seen": 1790327296.482716,
+    "ast_hash": "c98363d0861dc184d6554eb8e83e634f",
+    "semantic_hash": "c98363d0861dc184d6554eb8e83e634f"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/PowerLevelCommand.java": {
+    "mtime": 1790265678.9545848,
+    "seen": 1790327296.4827166,
+    "ast_hash": "7f88e164bc85043074d63620fc72923b",
+    "semantic_hash": "7f88e164bc85043074d63620fc72923b"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/ReplaceRules.java": {
+    "mtime": 1790265678.960876,
+    "seen": 1790327296.4827173,
+    "ast_hash": "ac89582f03667f901833a1e5db42fe29",
+    "semantic_hash": "ac89582f03667f901833a1e5db42fe29"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/ReturnTypeAgnosticInvoker.java": {
+    "mtime": 1790265678.968385,
+    "seen": 1790327296.482718,
+    "ast_hash": "bd3292b34673a5ce10c10421cec6fd41",
+    "semantic_hash": "bd3292b34673a5ce10c10421cec6fd41"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/SurvivalHelper.java": {
+    "mtime": 1790265817.426003,
+    "seen": 1790327296.4827185,
+    "ast_hash": "7eaf193f6f22f947da695d464fdb82ba",
+    "semantic_hash": "7eaf193f6f22f947da695d464fdb82ba"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/TemplateSelector.java": {
+    "mtime": 1790265678.9824638,
+    "seen": 1790327296.482719,
+    "ast_hash": "098387a58655c9d8137d919e41fbf75f",
+    "semantic_hash": "098387a58655c9d8137d919e41fbf75f"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/ToolSelector.java": {
+    "mtime": 1792369734.7377007,
+    "seen": 1792407971.4386108,
+    "ast_hash": "0e0dada9d7082d649fc93b38da79c3e0",
+    "semantic_hash": "0e0dada9d7082d649fc93b38da79c3e0"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/lang/en_us.json": {
+    "mtime": 1790265678.99918,
+    "seen": 1790327296.4827206,
+    "ast_hash": "958bb0facfeda38b703aa1d2792c2abf",
+    "semantic_hash": "958bb0facfeda38b703aa1d2792c2abf"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/building_upgrade_1.json": {
+    "mtime": 1790265679.0102558,
+    "seen": 1790327296.4827216,
+    "ast_hash": "0636cc1b8f461e43a356bfefff5becfc",
+    "semantic_hash": "0636cc1b8f461e43a356bfefff5becfc"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/building_upgrade_2.json": {
+    "mtime": 1790265679.0157847,
+    "seen": 1790327296.482722,
+    "ast_hash": "85e5f23b6bfd2ba2d0cad8d464bd4869",
+    "semantic_hash": "85e5f23b6bfd2ba2d0cad8d464bd4869"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/building_upgrade_3.json": {
+    "mtime": 1790265679.0208127,
+    "seen": 1790327296.4827225,
+    "ast_hash": "9390ec907cffbf87faa9466f1a563d31",
+    "semantic_hash": "9390ec907cffbf87faa9466f1a563d31"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/building_upgrade_4.json": {
+    "mtime": 1790265679.0263188,
+    "seen": 1790327296.4827232,
+    "ast_hash": "c02041954e4232bcf727cee3cdcc444c",
+    "semantic_hash": "c02041954e4232bcf727cee3cdcc444c"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/building_upgrade_omega.json": {
+    "mtime": 1790265679.0303345,
+    "seen": 1790327296.482724,
+    "ast_hash": "1a3cfacc1a4fec0596c37cfdade54d80",
+    "semantic_hash": "1a3cfacc1a4fec0596c37cfdade54d80"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/compressed_cobbled_deepslate.json": {
+    "mtime": 1790265679.035853,
+    "seen": 1790327296.4827247,
+    "ast_hash": "115462b53f55453710f31cb0daa07497",
+    "semantic_hash": "115462b53f55453710f31cb0daa07497"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/compressed_cobblestone.json": {
+    "mtime": 1790265679.0416787,
+    "seen": 1790327296.4827251,
+    "ast_hash": "66013a125f50d56dcfb4405881c8653a",
+    "semantic_hash": "66013a125f50d56dcfb4405881c8653a"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/compressed_dirt.json": {
+    "mtime": 1790265679.0456815,
+    "seen": 1790327296.4827256,
+    "ast_hash": "255ebdae1f7e6444802e9f37c3872b02",
+    "semantic_hash": "255ebdae1f7e6444802e9f37c3872b02"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/compressed_sand.json": {
+    "mtime": 1790265679.051701,
+    "seen": 1790327296.482726,
+    "ast_hash": "3da24c40385fbb058ccfd357767e82e4",
+    "semantic_hash": "3da24c40385fbb058ccfd357767e82e4"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/diamond_randomizer_bag.json": {
+    "mtime": 1790265679.0566995,
+    "seen": 1790327296.4827266,
+    "ast_hash": "d69882deb63ac97f0ba3a20ba43352e0",
+    "semantic_hash": "d69882deb63ac97f0ba3a20ba43352e0"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/golden_randomizer_bag.json": {
+    "mtime": 1790265679.0667236,
+    "seen": 1790327296.482728,
+    "ast_hash": "0f9dccca4a5da8ce4b4bab3baa246071",
+    "semantic_hash": "0f9dccca4a5da8ce4b4bab3baa246071"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/omega_randomizer_bag.json": {
+    "mtime": 1790265679.0762577,
+    "seen": 1790327296.482729,
+    "ast_hash": "655f858dfe1915ac395bb69465dfbe89",
+    "semantic_hash": "655f858dfe1915ac395bb69465dfbe89"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/randomizer_bag.json": {
+    "mtime": 1790265679.0815904,
+    "seen": 1790327296.4827294,
+    "ast_hash": "47beb1338d88808d49d8593557b3770b",
+    "semantic_hash": "47beb1338d88808d49d8593557b3770b"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/reach_upgrade1.json": {
+    "mtime": 1790265679.0862215,
+    "seen": 1790327296.48273,
+    "ast_hash": "1969c6b9ac1742808a670360a7086788",
+    "semantic_hash": "1969c6b9ac1742808a670360a7086788"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/reach_upgrade2.json": {
+    "mtime": 1790265679.0918186,
+    "seen": 1790327296.4827309,
+    "ast_hash": "38119449077546a4fdfbda8ed2aabbb7",
+    "semantic_hash": "38119449077546a4fdfbda8ed2aabbb7"
+  },
+  "versions/1.21.1/common/src/main/resources/assets/sophisticatedbuilding/models/item/reach_upgrade3.json": {
+    "mtime": 1790265679.0958228,
+    "seen": 1790327296.4827316,
+    "ast_hash": "08d787b74e68a066f536b58c55bd5bd2",
+    "semantic_hash": "08d787b74e68a066f536b58c55bd5bd2"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbackpacks/tags/item/upgrade.json": {
+    "mtime": 1790265679.101892,
+    "seen": 1790327296.4827318,
+    "ast_hash": "3fc841cec0e1155bd20abdc95e62727d",
+    "semantic_hash": "3fc841cec0e1155bd20abdc95e62727d"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/building_upgrade_1.json": {
+    "mtime": 1790269725.8522003,
+    "seen": 1790327296.4827323,
+    "ast_hash": "b90a7aa5a47c6ade58cec0e7ebdc46f0",
+    "semantic_hash": "b90a7aa5a47c6ade58cec0e7ebdc46f0"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/building_upgrade_2.json": {
+    "mtime": 1790269725.9878035,
+    "seen": 1790327296.482733,
+    "ast_hash": "14aa9b29575f75ed8300d55d2b92830d",
+    "semantic_hash": "14aa9b29575f75ed8300d55d2b92830d"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/building_upgrade_3.json": {
+    "mtime": 1790269726.1142046,
+    "seen": 1790327296.4827335,
+    "ast_hash": "8e94b04e3f05b7aa651a89cbe54d0243",
+    "semantic_hash": "8e94b04e3f05b7aa651a89cbe54d0243"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/building_upgrade_4.json": {
+    "mtime": 1790269726.2441313,
+    "seen": 1790327296.482734,
+    "ast_hash": "57bf1df3fd4f30b594209cda6f3cf0e7",
+    "semantic_hash": "57bf1df3fd4f30b594209cda6f3cf0e7"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/building_upgrade_omega.json": {
+    "mtime": 1790269726.3918474,
+    "seen": 1790327296.482735,
+    "ast_hash": "21599c6877923f02fce759901e6ca1c7",
+    "semantic_hash": "21599c6877923f02fce759901e6ca1c7"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/compressed_cobbled_deepslate.json": {
+    "mtime": 1790265679.1350527,
+    "seen": 1790327296.4827354,
+    "ast_hash": "aded649b9863a20128c7e47be9a3cd34",
+    "semantic_hash": "aded649b9863a20128c7e47be9a3cd34"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/compressed_cobblestone.json": {
+    "mtime": 1790265679.1407142,
+    "seen": 1790327296.482736,
+    "ast_hash": "a604ac13096b5692272309d3e9853fbe",
+    "semantic_hash": "a604ac13096b5692272309d3e9853fbe"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/compressed_dirt.json": {
+    "mtime": 1790265679.1467135,
+    "seen": 1790327296.4827363,
+    "ast_hash": "280e4f4df97007950e3f5b40cb30eb96",
+    "semantic_hash": "280e4f4df97007950e3f5b40cb30eb96"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/compressed_sand.json": {
+    "mtime": 1790265679.150441,
+    "seen": 1790327296.4827368,
+    "ast_hash": "1f391e1a8b8fe5ace0d691e060fbc5c5",
+    "semantic_hash": "1f391e1a8b8fe5ace0d691e060fbc5c5"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/decompress_compressed_cobbled_deepslate.json": {
+    "mtime": 1790265679.1564434,
+    "seen": 1790327296.4827378,
+    "ast_hash": "3701e3ba50b3fdb4f25dbd4dd2e77a04",
+    "semantic_hash": "3701e3ba50b3fdb4f25dbd4dd2e77a04"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/decompress_compressed_cobblestone.json": {
+    "mtime": 1790265679.1609547,
+    "seen": 1790327296.4827383,
+    "ast_hash": "194e84f3ff9c89ec9cf71913cd4ae078",
+    "semantic_hash": "194e84f3ff9c89ec9cf71913cd4ae078"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/decompress_compressed_dirt.json": {
+    "mtime": 1790265679.1664689,
+    "seen": 1790327296.4827387,
+    "ast_hash": "a83706cd98a53cd08d7bb654859c2ada",
+    "semantic_hash": "a83706cd98a53cd08d7bb654859c2ada"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/decompress_compressed_sand.json": {
+    "mtime": 1790265679.1707678,
+    "seen": 1790327296.4827392,
+    "ast_hash": "a5c2e42392ea45821345416f312fe7c6",
+    "semantic_hash": "a5c2e42392ea45821345416f312fe7c6"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/diamond_randomizer_bag.json": {
+    "mtime": 1790265679.1764762,
+    "seen": 1790327296.4827397,
+    "ast_hash": "f4adfbcc47d4f539935064ae3a4431d5",
+    "semantic_hash": "f4adfbcc47d4f539935064ae3a4431d5"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/golden_randomizer_bag.json": {
+    "mtime": 1790265679.1813862,
+    "seen": 1790327296.4827404,
+    "ast_hash": "9cf61ca47f30161f847c4da2ae8b83ee",
+    "semantic_hash": "9cf61ca47f30161f847c4da2ae8b83ee"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/omega_randomizer_bag.json": {
+    "mtime": 1790265679.1873858,
+    "seen": 1790327296.4827409,
+    "ast_hash": "17bb95855944692f5302b0237fbe3e85",
+    "semantic_hash": "17bb95855944692f5302b0237fbe3e85"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/randomizer_bag.json": {
+    "mtime": 1790265679.1934009,
+    "seen": 1790327296.4827416,
+    "ast_hash": "6e3548eb48cefff626f3f144c963a234",
+    "semantic_hash": "6e3548eb48cefff626f3f144c963a234"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/reach_upgrade1.json": {
+    "mtime": 1790265679.1984372,
+    "seen": 1790327296.482742,
+    "ast_hash": "04abc507009bd1b9da0708cc3e4d4b38",
+    "semantic_hash": "04abc507009bd1b9da0708cc3e4d4b38"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/reach_upgrade2.json": {
+    "mtime": 1790265679.2044978,
+    "seen": 1790327296.4827425,
+    "ast_hash": "fc9ea67a842fa88ac8d2a3272ea4883c",
+    "semantic_hash": "fc9ea67a842fa88ac8d2a3272ea4883c"
+  },
+  "versions/1.21.1/common/src/main/resources/data/sophisticatedbuilding/recipe/reach_upgrade3.json": {
+    "mtime": 1790265679.2107663,
+    "seen": 1790327296.4827433,
+    "ast_hash": "e2d3d1b42d6082244916de5fb6eeaa25",
+    "semantic_hash": "e2d3d1b42d6082244916de5fb6eeaa25"
+  },
+  "versions/1.21.1/common/src/main/resources/sophisticatedbuilding.mixins.json": {
+    "mtime": 1790266151.7035618,
+    "seen": 1790327296.4827437,
+    "ast_hash": "643cb58863a357a3d1c76d78fa5fc179",
+    "semantic_hash": "643cb58863a357a3d1c76d78fa5fc179"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/ModErrorLogCapture.java": {
+    "mtime": 1790273198.90783,
+    "seen": 1790327296.4827442,
+    "ast_hash": "4b83a0b3d51f0535210b088dc843cdf9",
+    "semantic_hash": "4b83a0b3d51f0535210b088dc843cdf9"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/SmokeReport.java": {
+    "mtime": 1790273177.2567313,
+    "seen": 1790327296.482745,
+    "ast_hash": "95862009fe0986fd62885ec0ae40958c",
+    "semantic_hash": "95862009fe0986fd62885ec0ae40958c"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/SmokeTest.java": {
+    "mtime": 1790273157.579662,
+    "seen": 1790327296.4827454,
+    "ast_hash": "784b3db4dadcfc1ca922a9fafe50e45e",
+    "semantic_hash": "784b3db4dadcfc1ca922a9fafe50e45e"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/SmokeWatchdog.java": {
+    "mtime": 1790273186.5259244,
+    "seen": 1790327296.482746,
+    "ast_hash": "4dac1b0999e4d29e579112d130e0a532",
+    "semantic_hash": "4dac1b0999e4d29e579112d130e0a532"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/backpack/SmokeAccessorySlots.java": {
+    "mtime": 1790274856.6111572,
+    "seen": 1790327296.4827464,
+    "ast_hash": "5b4fab8d6b93a157985f795f0b9b815d",
+    "semantic_hash": "5b4fab8d6b93a157985f795f0b9b815d"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/backpack/SmokeBackpackScreens.java": {
+    "mtime": 1790296698.5806718,
+    "seen": 1790327296.4827468,
+    "ast_hash": "1ba4109cdd8fa362b2df64729891136b",
+    "semantic_hash": "1ba4109cdd8fa362b2df64729891136b"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/backpack/SmokeBackpacks.java": {
+    "mtime": 1790296678.516908,
+    "seen": 1790327296.4827473,
+    "ast_hash": "625cd9c2d0562df492af5cac71067076",
+    "semantic_hash": "625cd9c2d0562df492af5cac71067076"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/client/ClientDriver.java": {
+    "mtime": 1790296660.567418,
+    "seen": 1790327296.4827478,
+    "ast_hash": "13bec312e93c642de1202247f1b4f47d",
+    "semantic_hash": "13bec312e93c642de1202247f1b4f47d"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/client/ClientScenarios.java": {
+    "mtime": 1792410417.8951344,
+    "seen": 1792419396.3278854,
+    "ast_hash": "8e89f532d95e260f6e993d3b5b6cf015",
+    "semantic_hash": "8e89f532d95e260f6e993d3b5b6cf015"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/client/ClientWindow.java": {
+    "mtime": 1790278686.1181028,
+    "seen": 1790327296.4827492,
+    "ast_hash": "89981dbaeab49cab1b89ac97d78afc47",
+    "semantic_hash": "89981dbaeab49cab1b89ac97d78afc47"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/client/GuiScenarios.java": {
+    "mtime": 1792410460.8958511,
+    "seen": 1792419396.327889,
+    "ast_hash": "3443e33f47b9d232ddd70fa672c30a78",
+    "semantic_hash": "3443e33f47b9d232ddd70fa672c30a78"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/client/RadialMenuDriver.java": {
+    "mtime": 1790275095.0043802,
+    "seen": 1790327296.4827502,
+    "ast_hash": "3981ad2327f37282e5e99c08f98606b0",
+    "semantic_hash": "3981ad2327f37282e5e99c08f98606b0"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/client/SmokeClient.java": {
+    "mtime": 1790274055.273655,
+    "seen": 1790327296.4827507,
+    "ast_hash": "bbe20c263b884e662e174117a420e8df",
+    "semantic_hash": "bbe20c263b884e662e174117a420e8df"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/client/SmokeClientPlatform.java": {
+    "mtime": 1790275094.794416,
+    "seen": 1790327296.4827511,
+    "ast_hash": "08c41f15693a2884645c66a853ee4db5",
+    "semantic_hash": "08c41f15693a2884645c66a853ee4db5"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/server/ServerScenarios.java": {
+    "mtime": 1792370162.0091915,
+    "seen": 1792407971.4386134,
+    "ast_hash": "f5e962ff55ab8ff30d87f6367ac26d4e",
+    "semantic_hash": "f5e962ff55ab8ff30d87f6367ac26d4e"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/server/SmokeServer.java": {
+    "mtime": 1790273748.0544994,
+    "seen": 1790327296.4827526,
+    "ast_hash": "5d563a93dd62b362009e0d549c7ff7a8",
+    "semantic_hash": "5d563a93dd62b362009e0d549c7ff7a8"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/server/SmokeServerPlatform.java": {
+    "mtime": 1790273739.340476,
+    "seen": 1790327296.4827533,
+    "ast_hash": "5f00e098c0f5715c4582d20dbad6aee3",
+    "semantic_hash": "5f00e098c0f5715c4582d20dbad6aee3"
+  },
+  "versions/1.21.1/common/src/smoketest/java/sophisticated/building/smoketest/server/VanillaFakePlayers.java": {
+    "mtime": 1790275433.126815,
+    "seen": 1790327296.4827538,
+    "ast_hash": "5eac9cb4a7ed675081f8e33b359c80a2",
+    "semantic_hash": "5eac9cb4a7ed675081f8e33b359c80a2"
+  },
+  "versions/1.21.1/common/src/smoketestBackpacks/java/sophisticated/building/smoketest/backpack/SophisticatedBackpacksFixture.java": {
+    "mtime": 1790296691.700975,
+    "seen": 1790327296.4827542,
+    "ast_hash": "5a5bfe437352730d40f6e54d757e55ea",
+    "semantic_hash": "5a5bfe437352730d40f6e54d757e55ea"
+  },
+  "versions/1.21.1/common/src/smoketestBackpacks/java/sophisticated/building/smoketest/backpack/SophisticatedBackpacksScreens.java": {
+    "mtime": 1790296707.9330297,
+    "seen": 1790327296.4827547,
+    "ast_hash": "1f33a9869cdd0b1379a370d2d359d803",
+    "semantic_hash": "1f33a9869cdd0b1379a370d2d359d803"
+  },
+  "versions/1.21.1/common/src/test/java/sophisticated/building/BackpackContributionTest.java": {
+    "mtime": 1790265679.2208204,
+    "seen": 1790327296.4827554,
+    "ast_hash": "f3894bec1204637f63ce0e2b0262ba55",
+    "semantic_hash": "f3894bec1204637f63ce0e2b0262ba55"
+  },
+  "versions/1.21.1/common/src/test/java/sophisticated/building/BlockSetSkipTest.java": {
+    "mtime": 1790265679.2268274,
+    "seen": 1790327296.4827561,
+    "ast_hash": "20134c777526fd12ad7d8c129ad5c391",
+    "semantic_hash": "20134c777526fd12ad7d8c129ad5c391"
+  },
+  "versions/1.21.1/common/src/test/java/sophisticated/building/DiagonalWallFillTest.java": {
+    "mtime": 1790265679.232332,
+    "seen": 1790327296.4827566,
+    "ast_hash": "c49c37fb273a90e2a3ccd9d4b6cbdbd2",
+    "semantic_hash": "c49c37fb273a90e2a3ccd9d4b6cbdbd2"
+  },
+  "versions/1.21.1/common/src/test/java/sophisticated/building/LineThicknessTest.java": {
+    "mtime": 1790265679.2373345,
+    "seen": 1790327296.482757,
+    "ast_hash": "2f23220338a60fb99e3bcd582c01d134",
+    "semantic_hash": "2f23220338a60fb99e3bcd582c01d134"
+  },
+  "versions/1.21.1/common/src/test/java/sophisticated/building/ReplaceRulesTest.java": {
+    "mtime": 1790265679.2439516,
+    "seen": 1790327296.4827578,
+    "ast_hash": "6e195abf51d7c6f20a6409179c944b50",
+    "semantic_hash": "6e195abf51d7c6f20a6409179c944b50"
+  },
+  "versions/1.21.1/common/src/test/java/sophisticated/building/ReturnTypeAgnosticInvokerTest.java": {
+    "mtime": 1790265679.2494042,
+    "seen": 1790327296.4827583,
+    "ast_hash": "923beb07af4a9e5361ce532ca08dc490",
+    "semantic_hash": "923beb07af4a9e5361ce532ca08dc490"
+  },
+  "versions/1.21.1/common/src/test/java/sophisticated/building/TemplateSelectorTest.java": {
+    "mtime": 1790265679.2559648,
+    "seen": 1790327296.482759,
+    "ast_hash": "8e45ebcfb66463d1ee896297275dd2aa",
+    "semantic_hash": "8e45ebcfb66463d1ee896297275dd2aa"
+  },
+  "versions/1.21.1/common/src/test/java/sophisticated/building/ToolSelectorTest.java": {
+    "mtime": 1792370022.513661,
+    "seen": 1792407971.4386172,
+    "ast_hash": "e6c0ae8a3db897a4865e2b6fe058af90",
+    "semantic_hash": "e6c0ae8a3db897a4865e2b6fe058af90"
+  },
+  "versions/1.21.1/fabric/build.gradle": {
+    "mtime": 1790287336.7197108,
+    "seen": 1790327296.4827664,
+    "ast_hash": "1ea9771dc46aa060c660f1b90fb0595b",
+    "semantic_hash": "1ea9771dc46aa060c660f1b90fb0595b"
+  },
+  "versions/1.21.1/fabric/gradlew": {
+    "mtime": 1790268712.8642223,
+    "seen": 1790327296.482767,
+    "ast_hash": "cf6bb46b25d0768b3929c9b1377bf481",
+    "semantic_hash": "cf6bb46b25d0768b3929c9b1377bf481"
+  },
+  "versions/1.21.1/fabric/settings.gradle": {
+    "mtime": 1790265679.2780223,
+    "seen": 1790327296.4827676,
+    "ast_hash": "0060c9f9eb6f7ab34a11e74588df87cd",
+    "semantic_hash": "0060c9f9eb6f7ab34a11e74588df87cd"
+  },
+  "versions/1.21.1/fabric/src/gametest/java/sophisticated/building/gametest/GameTestSupport.java": {
+    "mtime": 1792370055.7502308,
+    "seen": 1792407971.4386203,
+    "ast_hash": "efa67c56475faf2c29d17a41654a7908",
+    "semantic_hash": "efa67c56475faf2c29d17a41654a7908"
+  },
+  "versions/1.21.1/fabric/src/gametest/java/sophisticated/building/gametest/InventoryHelperGameTest.java": {
+    "mtime": 1790265679.2931051,
+    "seen": 1790327296.482769,
+    "ast_hash": "abc71d44aba860b359c3fdbf7d0a3902",
+    "semantic_hash": "abc71d44aba860b359c3fdbf7d0a3902"
+  },
+  "versions/1.21.1/fabric/src/gametest/java/sophisticated/building/gametest/MergeGameTest.java": {
+    "mtime": 1790265679.2991087,
+    "seen": 1790327296.4827695,
+    "ast_hash": "4200af60a87a56b49c8dd4e9d92741b0",
+    "semantic_hash": "4200af60a87a56b49c8dd4e9d92741b0"
+  },
+  "versions/1.21.1/fabric/src/gametest/java/sophisticated/building/gametest/ProtectionGameTest.java": {
+    "mtime": 1790265679.3052304,
+    "seen": 1790327296.48277,
+    "ast_hash": "89fef5b35d96f5efce23f50a567632f4",
+    "semantic_hash": "89fef5b35d96f5efce23f50a567632f4"
+  },
+  "versions/1.21.1/fabric/src/gametest/java/sophisticated/building/gametest/SkipFirstGameTest.java": {
+    "mtime": 1790265679.3112357,
+    "seen": 1790327296.4827707,
+    "ast_hash": "2e6be62fa3a8d41db4a5eb6dcbed81cd",
+    "semantic_hash": "2e6be62fa3a8d41db4a5eb6dcbed81cd"
+  },
+  "versions/1.21.1/fabric/src/gametest/java/sophisticated/building/gametest/StorageDataGameTest.java": {
+    "mtime": 1790265679.3177402,
+    "seen": 1790327296.4827714,
+    "ast_hash": "d134b5f0b738bb1b35c764a95e5fc9e2",
+    "semantic_hash": "d134b5f0b738bb1b35c764a95e5fc9e2"
+  },
+  "versions/1.21.1/fabric/src/gametest/java/sophisticated/building/gametest/SurvivalReplaceGameTest.java": {
+    "mtime": 1790266497.3339791,
+    "seen": 1790327296.482772,
+    "ast_hash": "6ecb3b812322140a07a91572fcb18332",
+    "semantic_hash": "6ecb3b812322140a07a91572fcb18332"
+  },
+  "versions/1.21.1/fabric/src/gametest/java/sophisticated/building/gametest/UndoGameTest.java": {
+    "mtime": 1790265679.3337896,
+    "seen": 1790327296.4827728,
+    "ast_hash": "acd20f2c593b83e2f05c56f4cf8eed41",
+    "semantic_hash": "acd20f2c593b83e2f05c56f4cf8eed41"
+  },
+  "versions/1.21.1/fabric/src/gametest/resources/fabric.mod.json": {
+    "mtime": 1790265679.3423264,
+    "seen": 1790327296.4827733,
+    "ast_hash": "dc1db4064bf617d77f8c8a6d60b2bb3a",
+    "semantic_hash": "dc1db4064bf617d77f8c8a6d60b2bb3a"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/client/gui/BuildingUpgradeSettingsTab.java": {
+    "mtime": 1790265679.346832,
+    "seen": 1790327296.4827738,
+    "ast_hash": "56bc0371598e6b7028ab038e2cd10c09",
+    "semantic_hash": "56bc0371598e6b7028ab038e2cd10c09"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/config/ConfigFile.java": {
+    "mtime": 1790265679.3543665,
+    "seen": 1790327296.4827743,
+    "ast_hash": "bdfd268434761348acec665cf9eaa781",
+    "semantic_hash": "bdfd268434761348acec665cf9eaa781"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/config/ConfigSpec.java": {
+    "mtime": 1790266046.4695108,
+    "seen": 1790327296.4827747,
+    "ast_hash": "780b898aa240979f4540078be90086dc",
+    "semantic_hash": "780b898aa240979f4540078be90086dc"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/config/ModConfigs.java": {
+    "mtime": 1790266056.6965852,
+    "seen": 1790327296.4827752,
+    "ast_hash": "ac1faec79c0cb164badf11282e3e5fae",
+    "semantic_hash": "ac1faec79c0cb164badf11282e3e5fae"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/config/SimpleConfigValue.java": {
+    "mtime": 1790266046.3994455,
+    "seen": 1790327296.4827762,
+    "ast_hash": "59fe05c57a555459d0914accddb27f98",
+    "semantic_hash": "59fe05c57a555459d0914accddb27f98"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/fabric/FabricBootstrap.java": {
+    "mtime": 1790266104.9727073,
+    "seen": 1790327296.4827766,
+    "ast_hash": "9c7b691de76862499edbf02e7777d56c",
+    "semantic_hash": "9c7b691de76862499edbf02e7777d56c"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/fabric/FabricClientEvents.java": {
+    "mtime": 1790266140.5603633,
+    "seen": 1790327296.482777,
+    "ast_hash": "a528ec40de1a3ee440c2cdb241131804",
+    "semantic_hash": "a528ec40de1a3ee440c2cdb241131804"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/fabric/FabricClientNetworking.java": {
+    "mtime": 1790266087.4682243,
+    "seen": 1790327296.4827776,
+    "ast_hash": "e2f2707b5f2585d953e36cae70f9389a",
+    "semantic_hash": "e2f2707b5f2585d953e36cae70f9389a"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/fabric/FabricCommonEvents.java": {
+    "mtime": 1790274435.335811,
+    "seen": 1790327296.4827783,
+    "ast_hash": "c41526872a18659e740135bea94a06b8",
+    "semantic_hash": "c41526872a18659e740135bea94a06b8"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/fabric/FabricNetworking.java": {
+    "mtime": 1790266095.8441398,
+    "seen": 1790327296.4827788,
+    "ast_hash": "1f66a8229d4301b7f7df4fb7417e57b8",
+    "semantic_hash": "1f66a8229d4301b7f7df4fb7417e57b8"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/fabric/SophisticatedBuildingFabric.java": {
+    "mtime": 1790265679.4121923,
+    "seen": 1790327296.4827795,
+    "ast_hash": "8942041f6cf99ca58e279ce052556fce",
+    "semantic_hash": "8942041f6cf99ca58e279ce052556fce"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/fabric/SophisticatedBuildingFabricClient.java": {
+    "mtime": 1790265679.417241,
+    "seen": 1790327296.48278,
+    "ast_hash": "929c33ce99fe3bc8c842f904fa6b2e70",
+    "semantic_hash": "929c33ce99fe3bc8c842f904fa6b2e70"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/fabric/platform/FabricBlockEventHelper.java": {
+    "mtime": 1790266033.7948823,
+    "seen": 1790327296.4827805,
+    "ast_hash": "875cfb8ebb5c884ec37126535d4a9505",
+    "semantic_hash": "875cfb8ebb5c884ec37126535d4a9505"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/fabric/platform/FabricClientHelper.java": {
+    "mtime": 1790266033.8193688,
+    "seen": 1790327296.482781,
+    "ast_hash": "3690caabe8531ff40654d5b5fc0277b5",
+    "semantic_hash": "3690caabe8531ff40654d5b5fc0277b5"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/fabric/platform/FabricConfigHelper.java": {
+    "mtime": 1790266056.6730413,
+    "seen": 1790327296.4827814,
+    "ast_hash": "b5c0c13f2397e58b43f9dde0c04efd31",
+    "semantic_hash": "b5c0c13f2397e58b43f9dde0c04efd31"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/fabric/platform/FabricNetworkHelper.java": {
+    "mtime": 1790266017.1295552,
+    "seen": 1790327296.4827821,
+    "ast_hash": "301895f0fc9a6a9a1596bc88f27e73ca",
+    "semantic_hash": "301895f0fc9a6a9a1596bc88f27e73ca"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/fabric/platform/FabricPlatformHelper.java": {
+    "mtime": 1790266017.10544,
+    "seen": 1790327296.4827826,
+    "ast_hash": "bc9cc1f0e9398a85837e58c99de688cd",
+    "semantic_hash": "bc9cc1f0e9398a85837e58c99de688cd"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/gui/BuildingUpgradeContainer.java": {
+    "mtime": 1790265679.4212518,
+    "seen": 1790327296.4827833,
+    "ast_hash": "d25a05e0e6515ef660423ad8e8d2176f",
+    "semantic_hash": "d25a05e0e6515ef660423ad8e8d2176f"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/integration/BackpackIntegration.java": {
+    "mtime": 1790265973.7853248,
+    "seen": 1790327296.4827838,
+    "ast_hash": "5790cf9e815a7cf41c378bbf10fae3f4",
+    "semantic_hash": "5790cf9e815a7cf41c378bbf10fae3f4"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/integration/BackpackScanCompat.java": {
+    "mtime": 1790283240.4404266,
+    "seen": 1790327296.4827843,
+    "ast_hash": "13d9623383ed1e21dd9d6de949acd8f6",
+    "semantic_hash": "13d9623383ed1e21dd9d6de949acd8f6"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/integration/SophisticatedBackpacksClientIntegration.java": {
+    "mtime": 1790265679.4363277,
+    "seen": 1790327296.4827847,
+    "ast_hash": "3357ca047e88215ebb986cbdbf647b54",
+    "semantic_hash": "3357ca047e88215ebb986cbdbf647b54"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/integration/SophisticatedBackpacksIntegration.java": {
+    "mtime": 1790265679.442112,
+    "seen": 1790327296.4827852,
+    "ast_hash": "2ef1884e3fd07217e4fc6f813c3c4413",
+    "semantic_hash": "2ef1884e3fd07217e4fc6f813c3c4413"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/integration/ToolSwapperIntegration.java": {
+    "mtime": 1790265679.4483323,
+    "seen": 1790327296.4827857,
+    "ast_hash": "b7ea3cb44531b96bff249fdf865d96c6",
+    "semantic_hash": "b7ea3cb44531b96bff249fdf865d96c6"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/item/upgrade/BuildingUpgradeHelper.java": {
+    "mtime": 1790265986.362487,
+    "seen": 1790327296.4827864,
+    "ast_hash": "8c283e13078a219805f55c9849a72e65",
+    "semantic_hash": "8c283e13078a219805f55c9849a72e65"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/item/upgrade/BuildingUpgradeItem.java": {
+    "mtime": 1790265679.4641013,
+    "seen": 1790327296.482787,
+    "ast_hash": "3392a16d12bb2184981cda7ccf564fda",
+    "semantic_hash": "3392a16d12bb2184981cda7ccf564fda"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/item/upgrade/BuildingUpgradeWrapper.java": {
+    "mtime": 1790277865.2810738,
+    "seen": 1790327296.4827874,
+    "ast_hash": "ee3e641f5260046dc2b722b8ef21badc",
+    "semantic_hash": "ee3e641f5260046dc2b722b8ef21badc"
+  },
+  "versions/1.21.1/fabric/src/main/java/sophisticated/building/network/message/ServerConfigSyncPacket.java": {
+    "mtime": 1790266064.69937,
+    "seen": 1790327296.4827878,
+    "ast_hash": "9746ef6c1a823ba906e7c02713551f33",
+    "semantic_hash": "9746ef6c1a823ba906e7c02713551f33"
+  },
+  "versions/1.21.1/fabric/src/main/resources/fabric.mod.json": {
+    "mtime": 1790287321.5965757,
+    "seen": 1790327296.4827888,
+    "ast_hash": "4723df032eb4b813f7771074e8de1bbd",
+    "semantic_hash": "4723df032eb4b813f7771074e8de1bbd"
+  },
+  "versions/1.21.1/fabric/src/smoketest/java/sophisticated/building/smoketest/fabric/FabricSmokeServerPlatform.java": {
+    "mtime": 1790273892.293653,
+    "seen": 1790327296.4827893,
+    "ast_hash": "554244203fbf74a74241ff2d8c54ebea",
+    "semantic_hash": "554244203fbf74a74241ff2d8c54ebea"
+  },
+  "versions/1.21.1/fabric/src/smoketest/java/sophisticated/building/smoketest/fabric/FabricSmokeServerTests.java": {
+    "mtime": 1792370170.3246822,
+    "seen": 1792407971.4386222,
+    "ast_hash": "6ef863ccf3dd9cdd5543673cc862caef",
+    "semantic_hash": "6ef863ccf3dd9cdd5543673cc862caef"
+  },
+  "versions/1.21.1/fabric/src/smoketest/java/sophisticated/building/smoketest/fabric/FabricSmokeTest.java": {
+    "mtime": 1790273892.2267306,
+    "seen": 1790327296.4827905,
+    "ast_hash": "31342b50f3a5c6967585075ec79d9214",
+    "semantic_hash": "31342b50f3a5c6967585075ec79d9214"
+  },
+  "versions/1.21.1/fabric/src/smoketest/java/sophisticated/building/smoketest/fabric/FabricSmokeTestClient.java": {
+    "mtime": 1790273892.260658,
+    "seen": 1790327296.482791,
+    "ast_hash": "e4a78f8d465f629dbaad8aa31281e8a0",
+    "semantic_hash": "e4a78f8d465f629dbaad8aa31281e8a0"
+  },
+  "versions/1.21.1/fabric/src/smoketest/java/sophisticated/building/smoketest/fabric/TrinketsAccessorySlots.java": {
+    "mtime": 1790277400.5466757,
+    "seen": 1790327296.4827914,
+    "ast_hash": "32d0ce4b093f8561c46240b2a3420756",
+    "semantic_hash": "32d0ce4b093f8561c46240b2a3420756"
+  },
+  "versions/1.21.1/fabric/src/smoketest/resources/fabric.mod.json": {
+    "mtime": 1790273892.3720336,
+    "seen": 1790327296.4827921,
+    "ast_hash": "18fae124c5ac9764d928900d52cf6b41",
+    "semantic_hash": "18fae124c5ac9764d928900d52cf6b41"
+  },
+  "versions/1.21.1/fabric/src/test/java/sophisticated/building/ConfigSpecTest.java": {
+    "mtime": 1790266522.820581,
+    "seen": 1790327296.4827926,
+    "ast_hash": "8392988ee2877618a2ca53c5b22c2c2e",
+    "semantic_hash": "8392988ee2877618a2ca53c5b22c2c2e"
+  },
+  "versions/1.21.1/forge-1.21/build.gradle": {
+    "mtime": 1790318150.909215,
+    "seen": 1790327296.4827933,
+    "ast_hash": "f16f9af75621b9df0d9e5f7ec18524fc",
+    "semantic_hash": "f16f9af75621b9df0d9e5f7ec18524fc"
+  },
+  "versions/1.21.1/forge-1.21/gradlew": {
+    "mtime": 1790287811.202458,
+    "seen": 1790327296.4827936,
+    "ast_hash": "cf6bb46b25d0768b3929c9b1377bf481",
+    "semantic_hash": "cf6bb46b25d0768b3929c9b1377bf481"
+  },
+  "versions/1.21.1/forge-1.21/settings.gradle": {
+    "mtime": 1790287811.306286,
+    "seen": 1790327296.4827943,
+    "ast_hash": "fc25d38a118730eedab088da6cb4b366",
+    "semantic_hash": "fc25d38a118730eedab088da6cb4b366"
+  },
+  "versions/1.21.1/forge-1.21/src/main/java/sophisticated/building/forge/SophisticatedBuildingForge.java": {
+    "mtime": 1790287910.6329298,
+    "seen": 1790327296.4827948,
+    "ast_hash": "70772b6d170aad98f5dcf56881ceb9ab",
+    "semantic_hash": "70772b6d170aad98f5dcf56881ceb9ab"
+  },
+  "versions/1.21.1/forge-1.21/src/main/java/sophisticated/building/forge/SophisticatedBuildingForgeClient.java": {
+    "mtime": 1790288005.4890735,
+    "seen": 1790327296.4827955,
+    "ast_hash": "d10ad71fe41826813e17bf626ec9a81c",
+    "semantic_hash": "d10ad71fe41826813e17bf626ec9a81c"
+  },
+  "versions/1.21.1/forge-1.21/src/main/java/sophisticated/building/forge/mixin/GuiMixin.java": {
+    "mtime": 1790288005.8364117,
+    "seen": 1790327296.4827957,
+    "ast_hash": "235c03e0b2aec2e87bf96347c0e16f3e",
+    "semantic_hash": "235c03e0b2aec2e87bf96347c0e16f3e"
+  },
+  "versions/1.21.1/forge-1.21/src/main/resources/sophisticatedbuilding.forge.mixins.json": {
+    "mtime": 1790288005.9225495,
+    "seen": 1790327296.4827964,
+    "ast_hash": "f1d4bf5e66fcb3945867c06719b7700e",
+    "semantic_hash": "f1d4bf5e66fcb3945867c06719b7700e"
+  },
+  "versions/1.21.1/forge-1.21/src/smoketest/java/sophisticated/building/smoketest/forge/ForgeSmokeTest.java": {
+    "mtime": 1790288224.1371713,
+    "seen": 1790327296.4827971,
+    "ast_hash": "a65f2cf9c69f69ad2c407abfd3ca1d55",
+    "semantic_hash": "a65f2cf9c69f69ad2c407abfd3ca1d55"
+  },
+  "versions/1.21.1/forge/build.gradle": {
+    "mtime": 1790318383.725176,
+    "seen": 1790327296.4827976,
+    "ast_hash": "ebbddd748914481598e60f2c825586a5",
+    "semantic_hash": "ebbddd748914481598e60f2c825586a5"
+  },
+  "versions/1.21.1/forge/gradlew": {
+    "mtime": 1790268761.4195237,
+    "seen": 1790327296.482798,
+    "ast_hash": "cf6bb46b25d0768b3929c9b1377bf481",
+    "semantic_hash": "cf6bb46b25d0768b3929c9b1377bf481"
+  },
+  "versions/1.21.1/forge/settings.gradle": {
+    "mtime": 1790268766.3223107,
+    "seen": 1790327296.4827986,
+    "ast_hash": "6053f72d0ac7b0703ecaacce358eca74",
+    "semantic_hash": "6053f72d0ac7b0703ecaacce358eca74"
+  },
+  "versions/1.21.1/forge/src/main/java/sophisticated/building/forge/ForgeClientEvents.java": {
+    "mtime": 1790269535.4761345,
+    "seen": 1790327296.4827993,
+    "ast_hash": "dddcd0c61da9e0c9b814a08c40876553",
+    "semantic_hash": "dddcd0c61da9e0c9b814a08c40876553"
+  },
+  "versions/1.21.1/forge/src/main/java/sophisticated/building/forge/ForgeCommonEvents.java": {
+    "mtime": 1792369933.4638689,
+    "seen": 1792407971.4386237,
+    "ast_hash": "93616e5f4ede61ccbfb7cbefcf78fc85",
+    "semantic_hash": "93616e5f4ede61ccbfb7cbefcf78fc85"
+  },
+  "versions/1.21.1/forge/src/main/java/sophisticated/building/forge/ForgeNetworking.java": {
+    "mtime": 1790271086.189945,
+    "seen": 1790327296.4828005,
+    "ast_hash": "0ad199746b4788bc5926cb7dd52ff306",
+    "semantic_hash": "0ad199746b4788bc5926cb7dd52ff306"
+  },
+  "versions/1.21.1/forge/src/main/java/sophisticated/building/forge/PowerLevelCapability.java": {
+    "mtime": 1790269718.1936533,
+    "seen": 1790327296.482801,
+    "ast_hash": "0ecf11670eb2ec9a24785d46e660c846",
+    "semantic_hash": "0ecf11670eb2ec9a24785d46e660c846"
+  },
+  "versions/1.21.1/forge/src/main/java/sophisticated/building/forge/SophisticatedBuildingForge.java": {
+    "mtime": 1790269712.6489692,
+    "seen": 1790327296.4828014,
+    "ast_hash": "0f554dc46967a2bf09c0a07318ae23d9",
+    "semantic_hash": "0f554dc46967a2bf09c0a07318ae23d9"
+  },
+  "versions/1.21.1/forge/src/main/java/sophisticated/building/forge/SophisticatedBuildingForgeClient.java": {
+    "mtime": 1790269521.6760826,
+    "seen": 1790327296.4828022,
+    "ast_hash": "37df509ef8af58f28dbf2e05b86d2726",
+    "semantic_hash": "37df509ef8af58f28dbf2e05b86d2726"
+  },
+  "versions/1.21.1/forge/src/main/java/sophisticated/building/forge/platform/ForgeBlockEventHelper.java": {
+    "mtime": 1790269662.443286,
+    "seen": 1790327296.4828026,
+    "ast_hash": "05e809be472eb56c7cd0c5eadd08cd5a",
+    "semantic_hash": "05e809be472eb56c7cd0c5eadd08cd5a"
+  },
+  "versions/1.21.1/forge/src/main/java/sophisticated/building/forge/platform/ForgeClientHelper.java": {
+    "mtime": 1790269669.7940419,
+    "seen": 1790327296.482803,
+    "ast_hash": "da9888ff04a07f90e0aa294a745340e6",
+    "semantic_hash": "da9888ff04a07f90e0aa294a745340e6"
+  },
+  "versions/1.21.1/forge/src/main/java/sophisticated/building/forge/platform/ForgeConfigHelper.java": {
+    "mtime": 1790269679.0330462,
+    "seen": 1790327296.4828038,
+    "ast_hash": "b04828586cd621e1935d6862c343f2f5",
+    "semantic_hash": "b04828586cd621e1935d6862c343f2f5"
+  },
+  "versions/1.21.1/forge/src/main/java/sophisticated/building/forge/platform/ForgeNetworkHelper.java": {
+    "mtime": 1790269672.556047,
+    "seen": 1790327296.4828045,
+    "ast_hash": "d31cd198792b9188d22a181ce5c5941d",
+    "semantic_hash": "d31cd198792b9188d22a181ce5c5941d"
+  },
+  "versions/1.21.1/forge/src/main/java/sophisticated/building/forge/platform/ForgePlatformHelper.java": {
+    "mtime": 1790269631.7398577,
+    "seen": 1790327296.482805,
+    "ast_hash": "68e903d9baee91ad5ae5cf5fa305ebab",
+    "semantic_hash": "68e903d9baee91ad5ae5cf5fa305ebab"
+  },
+  "versions/1.21.1/forge/src/smoketest/java/sophisticated/building/smoketest/forge/ForgeSmokeClientPlatform.java": {
+    "mtime": 1790275423.8423748,
+    "seen": 1790327296.4828055,
+    "ast_hash": "40e1453cfb8297ebc4e9508c0a933206",
+    "semantic_hash": "40e1453cfb8297ebc4e9508c0a933206"
+  },
+  "versions/1.21.1/forge/src/smoketest/java/sophisticated/building/smoketest/forge/ForgeSmokeServerPlatform.java": {
+    "mtime": 1790275423.9145563,
+    "seen": 1790327296.4828062,
+    "ast_hash": "cca21e0075cdeb8e0c7a263e8dfb075c",
+    "semantic_hash": "cca21e0075cdeb8e0c7a263e8dfb075c"
+  },
+  "versions/1.21.1/forge/src/smoketest/java/sophisticated/building/smoketest/forge/ForgeSmokeServerTests.java": {
+    "mtime": 1792370170.2154286,
+    "seen": 1792407971.4386253,
+    "ast_hash": "bea1c40c250533f2e3a6fecd4c2f4620",
+    "semantic_hash": "bea1c40c250533f2e3a6fecd4c2f4620"
+  },
+  "versions/1.21.1/forge/src/smoketest/java/sophisticated/building/smoketest/forge/ForgeSmokeTest.java": {
+    "mtime": 1790277072.0499136,
+    "seen": 1790327296.4828076,
+    "ast_hash": "10baad37e1572bda0f482851d92f43f4",
+    "semantic_hash": "10baad37e1572bda0f482851d92f43f4"
+  },
+  "versions/1.21.1/forge/src/smoketest/java/sophisticated/building/smoketest/forge/ForgeSmokeTestClient.java": {
+    "mtime": 1790275423.766585,
+    "seen": 1790327296.482808,
+    "ast_hash": "dd34610033e9e18f1fc950b9d0579a75",
+    "semantic_hash": "dd34610033e9e18f1fc950b9d0579a75"
+  },
+  "versions/1.21.1/gradle/smoketest.gradle": {
+    "mtime": 1790276215.3361778,
+    "seen": 1790327296.4828088,
+    "ast_hash": "caa1c5c2a62238557d9a2fd9a45c3557",
+    "semantic_hash": "caa1c5c2a62238557d9a2fd9a45c3557"
+  },
+  "versions/1.21.1/neoforge/build.gradle": {
+    "mtime": 1790274617.6003919,
+    "seen": 1790327296.4828095,
+    "ast_hash": "0a7fd73343d5eabb651fef9ac7d4af11",
+    "semantic_hash": "0a7fd73343d5eabb651fef9ac7d4af11"
+  },
+  "versions/1.21.1/neoforge/gradlew": {
+    "mtime": 1790268722.5836675,
+    "seen": 1790327296.48281,
+    "ast_hash": "780b1d3e23a3b82154795f73df943a14",
+    "semantic_hash": "780b1d3e23a3b82154795f73df943a14"
+  },
+  "versions/1.21.1/neoforge/settings.gradle": {
+    "mtime": 1790265679.5071852,
+    "seen": 1790327296.482811,
+    "ast_hash": "7120543fe3110c19d676a642099f4f2d",
+    "semantic_hash": "7120543fe3110c19d676a642099f4f2d"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/client/gui/BuildingUpgradeSettingsTab.java": {
+    "mtime": 1790265679.5091853,
+    "seen": 1790327296.4828115,
+    "ast_hash": "00ace548785c434ce8c01f95440d5a37",
+    "semantic_hash": "00ace548785c434ce8c01f95440d5a37"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/compatibility/CuriosCompatHelper.java": {
+    "mtime": 1790265679.517542,
+    "seen": 1790327296.482812,
+    "ast_hash": "6a0fd789b3723ca7f47ef338472aebfc",
+    "semantic_hash": "6a0fd789b3723ca7f47ef338472aebfc"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/gui/BuildingUpgradeContainer.java": {
+    "mtime": 1790265679.5260544,
+    "seen": 1790327296.4828124,
+    "ast_hash": "94ed62805a265b8d9b3e702b8a58a92e",
+    "semantic_hash": "94ed62805a265b8d9b3e702b8a58a92e"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/integration/BackpackIntegration.java": {
+    "mtime": 1790266371.933471,
+    "seen": 1790327296.482813,
+    "ast_hash": "5d17a7aa7fb3b917f3aaa5a8a01fada1",
+    "semantic_hash": "5d17a7aa7fb3b917f3aaa5a8a01fada1"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/integration/BackpackScanCompat.java": {
+    "mtime": 1790283249.156233,
+    "seen": 1790327296.4828136,
+    "ast_hash": "aa34a4368851bd4b33a6c10fdafe6596",
+    "semantic_hash": "aa34a4368851bd4b33a6c10fdafe6596"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/integration/SophisticatedBackpacksClientIntegration.java": {
+    "mtime": 1790265679.5406718,
+    "seen": 1790327296.4828143,
+    "ast_hash": "06e22b01c2b7638e57451d4cfac011bd",
+    "semantic_hash": "06e22b01c2b7638e57451d4cfac011bd"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/integration/SophisticatedBackpacksIntegration.java": {
+    "mtime": 1790266268.3093219,
+    "seen": 1790327296.4828148,
+    "ast_hash": "2ef1884e3fd07217e4fc6f813c3c4413",
+    "semantic_hash": "2ef1884e3fd07217e4fc6f813c3c4413"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/integration/ToolSwapperIntegration.java": {
+    "mtime": 1790265679.5533152,
+    "seen": 1790327296.4828153,
+    "ast_hash": "649fe0f9199e931dd2ee3b883006436f",
+    "semantic_hash": "649fe0f9199e931dd2ee3b883006436f"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/item/upgrade/BuildingUpgradeHelper.java": {
+    "mtime": 1790265998.5832772,
+    "seen": 1790327296.4828162,
+    "ast_hash": "0dbdb500c085f6258443881f1092898c",
+    "semantic_hash": "0dbdb500c085f6258443881f1092898c"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/item/upgrade/BuildingUpgradeItem.java": {
+    "mtime": 1790265679.566383,
+    "seen": 1790327296.4828167,
+    "ast_hash": "43f71c1fd9fed7dd5c1f8d048a579223",
+    "semantic_hash": "43f71c1fd9fed7dd5c1f8d048a579223"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/item/upgrade/BuildingUpgradeWrapper.java": {
+    "mtime": 1790265679.5741608,
+    "seen": 1790327296.4828172,
+    "ast_hash": "204e7b95c1507b1eece6c41d79ac45db",
+    "semantic_hash": "204e7b95c1507b1eece6c41d79ac45db"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/neoforge/NeoForgeAttachments.java": {
+    "mtime": 1790266279.375241,
+    "seen": 1790327296.482818,
+    "ast_hash": "9702c2109af7e806af65c1d06cec9d1d",
+    "semantic_hash": "9702c2109af7e806af65c1d06cec9d1d"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/neoforge/NeoForgeClientEvents.java": {
+    "mtime": 1790266421.0377834,
+    "seen": 1790327296.4828186,
+    "ast_hash": "4cd0dce055ead195eeb579dfd1d6fcb2",
+    "semantic_hash": "4cd0dce055ead195eeb579dfd1d6fcb2"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/neoforge/NeoForgeCommonEvents.java": {
+    "mtime": 1792369933.3066597,
+    "seen": 1792407971.438627,
+    "ast_hash": "003c4d90e655c359561a090909272bdf",
+    "semantic_hash": "003c4d90e655c359561a090909272bdf"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/neoforge/NeoForgeNetworking.java": {
+    "mtime": 1790266383.3326533,
+    "seen": 1790327296.4828196,
+    "ast_hash": "b6c7043a8c767a0b7affed1b87f5404b",
+    "semantic_hash": "b6c7043a8c767a0b7affed1b87f5404b"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/neoforge/SophisticatedBuildingNeoForge.java": {
+    "mtime": 1790266397.7302122,
+    "seen": 1790327296.48282,
+    "ast_hash": "6338885f1c8f868a73981298c6ea24a1",
+    "semantic_hash": "6338885f1c8f868a73981298c6ea24a1"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/neoforge/SophisticatedBuildingNeoForgeClient.java": {
+    "mtime": 1790266410.0967448,
+    "seen": 1790327296.4828205,
+    "ast_hash": "01508e31ab46e943efaddfcbc10cd3fd",
+    "semantic_hash": "01508e31ab46e943efaddfcbc10cd3fd"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/neoforge/platform/NeoForgeBlockEventHelper.java": {
+    "mtime": 1790266330.7757976,
+    "seen": 1790327296.4828212,
+    "ast_hash": "cdf0efd7527a4b870f8e6f2d992a5947",
+    "semantic_hash": "cdf0efd7527a4b870f8e6f2d992a5947"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/neoforge/platform/NeoForgeClientHelper.java": {
+    "mtime": 1790266359.162501,
+    "seen": 1790327296.4828217,
+    "ast_hash": "9a8cecbc998b4a2ad661d3ec7ad9c64d",
+    "semantic_hash": "9a8cecbc998b4a2ad661d3ec7ad9c64d"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/neoforge/platform/NeoForgeConfigHelper.java": {
+    "mtime": 1790266342.3756678,
+    "seen": 1790327296.4828224,
+    "ast_hash": "e2b26f48f04fba54c343608211ae3a4f",
+    "semantic_hash": "e2b26f48f04fba54c343608211ae3a4f"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/neoforge/platform/NeoForgeNetworkHelper.java": {
+    "mtime": 1790266330.8000379,
+    "seen": 1790327296.482823,
+    "ast_hash": "382b842825c26851a0e9caea77a45c9b",
+    "semantic_hash": "382b842825c26851a0e9caea77a45c9b"
+  },
+  "versions/1.21.1/neoforge/src/main/java/sophisticated/building/neoforge/platform/NeoForgePlatformHelper.java": {
+    "mtime": 1790266302.3984826,
+    "seen": 1790327296.4828234,
+    "ast_hash": "0c00d52f8cabe1bb891ff49f54f172eb",
+    "semantic_hash": "0c00d52f8cabe1bb891ff49f54f172eb"
+  },
+  "versions/1.21.1/neoforge/src/smoketest/java/sophisticated/building/smoketest/neoforge/CuriosAccessorySlots.java": {
+    "mtime": 1790274791.1331732,
+    "seen": 1790327296.4828238,
+    "ast_hash": "2b93b7ba91762c6f837ed0a20fb3037f",
+    "semantic_hash": "2b93b7ba91762c6f837ed0a20fb3037f"
+  },
+  "versions/1.21.1/neoforge/src/smoketest/java/sophisticated/building/smoketest/neoforge/NeoForgeSmokeClientPlatform.java": {
+    "mtime": 1790275109.896075,
+    "seen": 1790327296.4828246,
+    "ast_hash": "b201302006d604d1519eb9cbc0420c1d",
+    "semantic_hash": "b201302006d604d1519eb9cbc0420c1d"
+  },
+  "versions/1.21.1/neoforge/src/smoketest/java/sophisticated/building/smoketest/neoforge/NeoForgeSmokeServerPlatform.java": {
+    "mtime": 1790274204.1949496,
+    "seen": 1790327296.482825,
+    "ast_hash": "5f90e729f530d725de1a81e4ff5ae440",
+    "semantic_hash": "5f90e729f530d725de1a81e4ff5ae440"
+  },
+  "versions/1.21.1/neoforge/src/smoketest/java/sophisticated/building/smoketest/neoforge/NeoForgeSmokeServerTests.java": {
+    "mtime": 1792370170.1137176,
+    "seen": 1792407971.4386287,
+    "ast_hash": "86dc6f583b8b621294f40ae418593a0a",
+    "semantic_hash": "86dc6f583b8b621294f40ae418593a0a"
+  },
+  "versions/1.21.1/neoforge/src/smoketest/java/sophisticated/building/smoketest/neoforge/SmokeTestNeoForge.java": {
+    "mtime": 1790274204.038944,
+    "seen": 1790327296.4828262,
+    "ast_hash": "163038b5d0547f9249ce19d8d3271529",
+    "semantic_hash": "163038b5d0547f9249ce19d8d3271529"
+  },
+  "versions/1.21.1/neoforge/src/smoketest/java/sophisticated/building/smoketest/neoforge/SmokeTestNeoForgeClient.java": {
+    "mtime": 1790274204.1102448,
+    "seen": 1790327296.4828267,
+    "ast_hash": "5d4caa864f36218f7ac8bd28c68491aa",
+    "semantic_hash": "5d4caa864f36218f7ac8bd28c68491aa"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/client/ClientBalanceState.java": {
+    "mtime": 1792369777.7165282,
+    "seen": 1792407971.4385915,
+    "ast_hash": "20264b70a8a2ff6882aec5afea761fa2",
+    "semantic_hash": "20264b70a8a2ff6882aec5afea761fa2"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/network/message/BalanceStatePacket.java": {
+    "mtime": 1792369777.832608,
+    "seen": 1792407971.4385984,
+    "ast_hash": "07a97871b0d7b302d5b158f655765baa",
+    "semantic_hash": "07a97871b0d7b302d5b158f655765baa"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/systems/BalancedBreaking.java": {
+    "mtime": 1792369830.281889,
+    "seen": 1792407971.438601,
+    "ast_hash": "51f5190a1979682f2c784ac4592da000",
+    "semantic_hash": "51f5190a1979682f2c784ac4592da000"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/BalanceCooldown.java": {
+    "mtime": 1792368898.2352593,
+    "seen": 1792407971.4386046,
+    "ast_hash": "57ca81361fafc2182a5fcc5f180f163c",
+    "semantic_hash": "57ca81361fafc2182a5fcc5f180f163c"
+  },
+  "versions/1.21.1/common/src/main/java/sophisticated/building/utilities/BalanceRules.java": {
+    "mtime": 1792369730.7905133,
+    "seen": 1792407971.438606,
+    "ast_hash": "1759a035840b230fe353fda316614a23",
+    "semantic_hash": "1759a035840b230fe353fda316614a23"
+  },
+  "versions/1.21.1/common/src/test/java/sophisticated/building/BalanceCooldownTest.java": {
+    "mtime": 1792368898.3748467,
+    "seen": 1792407971.4386148,
+    "ast_hash": "6ed558c5b28230d474903ee3acd1e7a3",
+    "semantic_hash": "6ed558c5b28230d474903ee3acd1e7a3"
+  },
+  "versions/1.21.1/common/src/test/java/sophisticated/building/BalanceRulesTest.java": {
+    "mtime": 1792370022.3794038,
+    "seen": 1792407971.4386158,
+    "ast_hash": "a362127718f4515a2fec2b8a67e697be",
+    "semantic_hash": "a362127718f4515a2fec2b8a67e697be"
+  },
+  "versions/1.21.1/fabric/src/gametest/java/sophisticated/building/gametest/BalancedBreakingGameTest.java": {
+    "mtime": 1792370845.3033888,
+    "seen": 1792407971.4386187,
+    "ast_hash": "da118474e1d61ed073ae4a6420e3a4e5",
+    "semantic_hash": "da118474e1d61ed073ae4a6420e3a4e5"
+  },
+  "versions/1.21.1/forge/src/smoketest/java/sophisticated/building/smoketest/forge/mixin/SmokeWindowMixin.java": {
+    "mtime": 1792412144.433527,
+    "seen": 1792419396.3278904,
+    "ast_hash": "d3d66a1103cdc809ead88cd6ca90ec01",
+    "semantic_hash": "d3d66a1103cdc809ead88cd6ca90ec01"
+  },
+  "versions/1.21.1/neoforge/src/smoketest/java/sophisticated/building/smoketest/neoforge/mixin/SmokeWindowMixin.java": {
+    "mtime": 1792412144.4654672,
+    "seen": 1792419396.3278913,
+    "ast_hash": "52d431d8e76534e2b755f95ec36747f8",
+    "semantic_hash": "52d431d8e76534e2b755f95ec36747f8"
+  }
+}

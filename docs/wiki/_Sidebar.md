@@ -1,0 +1,16 @@
+**[Home](Home)**
+
+- [Features at a glance](Features)
+- [Getting started](Getting-Started)
+- [Power level and reach](Power-Level-and-Reach)
+- [Build modes](Build-Modes)
+- [Modifiers](Modifiers)
+- [Replace modes and protection](Replace-Modes)
+- [Survival rules](Survival-Rules)
+- [Items and recipes](Items-and-Recipes)
+- [Sophisticated Backpacks integration](Sophisticated-Backpacks)
+- [Player Settings and HUD](Player-Settings-and-HUD)
+- [Configuration](Configuration)
+- [Controls and commands](Controls-and-Commands)
+- [Supported versions and compatibility](Supported-Versions)
+- [FAQ and troubleshooting](FAQ)

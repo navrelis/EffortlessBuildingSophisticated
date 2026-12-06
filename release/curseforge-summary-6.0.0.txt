@@ -1,0 +1,1 @@
+Effortless Building Remastered (formerly Sophisticated Building): a fork of Effortless Building with build modes, mirror and array, Sophisticated Backpacks support and balanced survival breaking, for Minecraft 1.16.3 to 26.3.

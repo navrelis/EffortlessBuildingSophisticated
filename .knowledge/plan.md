@@ -1,0 +1,184 @@
+# Plan
+
+## 5.1.0 (session 2026-10-19): reach re-sync after respawn + balanced survival breaking
+Usage tally (work units, long=2 short=1): Opus 2 (A3) / Sonnet 19 (A1, A2, F1, F2, B1, B2 long, A5, B2a long, B2b long, G1 short, K2 short, K4 short, K5 short, K6n short) -> Opus ~10%.
+
+| ID | Task | Model | Size/Diff | Depends | Status |
+|----|------|-------|-----------|---------|--------|
+| A1 | mc/1.21.1: re-send power level after respawn (CommonEvents.onPlayerRespawned) + test | Sonnet | short/easy | - | done |
+| A2 | mc/1.21.1: pure BalanceCooldown logic (rolling window, cooldown formula, persistence helpers) + unit tests | Sonnet | short/easy | - | done (942d396) |
+| A3 | mc/1.21.1: balanced breaking integration (configs, effective-state rule, durability x, exhaustion, hunger gate, cooldown enforce + persistence, S2C state, HUD, action bar, settings GUI toggle, lang, tests) | Opus | long/hard | A1, A2 | done (ab565a5, pushed) |
+| A4 | Port A1-A3 to the 16 other branches (groups) | Sonnet x2 | long/medium | A3 | done (all 16 branches, pushed) |
+| A5 | 5.1.0 release material (patch notes, CHANGELOG, CurseForge changelog, description, README/docs) | Sonnet | short/easy | A3 | done |
+| A6 | Verify all branches (test-all-versions), bump 5.1.0, commit, push, CurseForge upload, tags | lead | long | A4, A5 | done (161 pass; CF ids 9254487-9254534; tags) |
+| A7 | Graphify update (G1 Sonnet, incremental), report, final push | lead | short | A6 | done |
+
+DoD A1: after death the client's power level equals the server's without relog; test proof; all loaders build.
+DoD A2: formula, window expiry, clamp, persistence round-trip covered by unit tests; no Minecraft imports.
+DoD A3: option off = 5.0.2 behaviour exactly; option on = durability x, exhaustion, hunger gate, cooldown escalation/expiry, persistence across relog; dedicated vs singleplayer rule; HUD + action bar; all loaders build, unit tests, GameTests, runSmokeServer green.
+
+## 5.0.2 hotfix: NeoForge BlockDropsEvent crash with Apothic Enchanting (2026-10-02) - DONE
+User report (crash log, sophisticatedbuilding-neoforge-1.21.1-5.0.1, NeoForge 21.1.250, Apothic Enchanting 1.6.2):
+UnsupportedOperationException in BoonComponent when our survival break posts BlockDropsEvent with an immutable `List.of()`.
+Affected: NeoForge builds on mc/1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2 (neoforge + neoforge-26.1), 26.2.
+Not affected: Forge (no drops event on our path), NeoForge 1.20.4 (no BlockDropsEvent), Fabric.
+
+| ID | Task | Model | Depends | Status |
+|----|------|-------|---------|--------|
+| H1 | mc/1.21.1: fire BlockDropsEvent with the real drops as a mutable ItemEntity list, hand out what survives the event (cancel = no items/XP), all loaders' helpers adapted, NeoForge server smoke regression check | Opus | - | done (782d717 on mc/1.21.1) |
+| H2 | Port H1 to the other 7 branches (1.21.4 -> 26.2) | Sonnet x2 | H1 | done |
+| H3 | Verify per branch (build, unit tests, GameTests, runSmokeServer), commit, push, CI | lead | H2 | done (all 8 pushed; CI check pending) |
+| H4 | 5.0.2 release material (8 branch patch notes, CHANGELOG, CurseForge changelog), bump the 8 branches, CurseForge dry run, upload after user OK | lead/Sonnet | H3 | done (uploaded 9041129-9041156, tags pushed) |
+
+DoD H1/H2: no UnsupportedOperationException when a listener adds to the drops; items added by listeners reach the player like normal drops; removed items are not given; canceled event gives no items and no XP; Fabric/Forge behaviour unchanged; build + unit tests + GameTests + runSmokeServer (incl. new check) green.
+
+
+Status: open / in progress / in review / done. Chains: forward (1.21.1 -> 26.2) and backward (1.21.1 -> 1.16.x) can run in parallel once F1 is done.
+
+| ID | Task | Model | Depends | Parallel | Status |
+|----|------|-------|---------|----------|--------|
+| R1 | Read-only map: Fabric vs NeoForge 1.21.1 diff, loader touchpoints, Create stack, common/ split proposal | Sonnet | - | R2, R3 | done |
+| R2 | Download SB + Core jars per loader/MC into `upstream/`, manifest + fetch script | Sonnet | - | R1, R3 | done |
+| R3 | Toolchain matrix per MC/loader + merge analysis + proof builds (scratchpad) | Opus | - | R1, R2 | done |
+| F1 | Branch `mc/1.21.1`: restructure into `common/` + `fabric/` + `neoforge/`, tests green | Opus | R1, R3 | - | done |
+| F2 | Forge 1.21.1 loader folder (no SB for Forge 1.21.1) | Opus | F1 | - | done |
+| F3 | (merged into F1) vanilla preview renderer, Create stack dropped | Opus | - | - | done |
+| F4 | 1.21.1 dependency updates, version 4.3.0, jar naming, `release/` folders | Sonnet | F1 | - | done |
+| F5 | Per-branch CI (GitHub Actions) + build/export script into <loader>/release/ | Sonnet | F2, F4 | - | done |
+| F6a | Hub `main`: README + matrix, docs (architecture, porting, releasing), worktree + build-all-versions scripts, upstream refresh script + weekly watch workflow, cleanup/local/ | Sonnet | F1 | with F2, P-B1 | done |
+| F6b | Hub docs: CI + release sections after F5 | Sonnet | F5, F6a | - | open |
+| P-B1 | Port mc/1.20.4 (fabric + neoforge; forge later) | Opus | F4 | with F2, F6a | done |
+| P-F1 | Port mc/1.21.4 (fabric, neoforge SB, forge) | Opus | F2 | with P-B1, F5 | done |
+| P* | Ports, one task per branch (see matrix below); forward chain and backward chain | Opus | F1, F2 | 2 chains | open |
+| T1 | In-game smoke-test harness incl. Sophisticated Backpacks functional scenarios (sb.* checks), dev-only, runSmokeClient/runSmokeServer, result JSON + screenshots; mc/1.21.1 first, then every port | Opus | F5 | - | done |
+| T2 | scripts/test-all-versions.ps1 on main: runs build/unit/GameTest/smoke per branch+loader, report | Sonnet | - | with ports | done |
+| F7 | templates/branch on main (canonical CI/release/build-all, actions v5-era, ubuntu-24.04) + sync-branch-infra.ps1; applied to mc/1.20.4 + release jars | Sonnet | F5 | with T1, T2, P-F1 | done |
+| B1 | Fix OmegaRandomizerBagScreen native BufferBuilder leak (1.21.1, 1.20.4, then ports) | Sonnet | - | 1.20.4 first | done |
+| P-B1f | Forge 1.20.4 build | Opus | P-B1 | with H2 (own worktree) | done (42d4100); H4 harness in progress |
+| B2 | Forge 1.21.1 client crash (LootModifierManager; data pack flagged incompatible) | Opus (inside T1) | - | - | done (Forge upstream bug; our pack.mcmeta fixed) |
+| P-F2 | Port mc/1.21.5 (RenderPipeline rewrite, GameTest rework, B1 folded in) | Opus+Sonnet | P-F1 | with T1 | done (7a462c3, CI green) |
+| B1b | Leak fix on 1.21.4 | Sonnet | - | with P-F2 | done |
+| P-B2 | Port mc/1.20.1 (forge incl. NeoForge 1.20.1 compat, fabric SB port) | Opus | P-B1 | with P-F2 | done (cfa2acb, CI green) |
+| H1 | Adopt smoke harness on 1.21.4 (+ the 2 T1 prod fixes) | Opus | T1 | with P-F2, P-B2 | done (13e138d) |
+| B1c+CI-S | Leak fix on 1.21.1; CI template runs runSmokeServer; docs; stale-log fix | Sonnet | T1 | with H1 | done (main + mc/1.21.1 5d90c3b); sync other branches as each gets the harness |
+| H* | Adopt the smoke harness: 1.20.4 done (H2, e7dd5ce), 1.21.5 (H3) in progress, then every port | Opus | H1 | - | in progress |
+| Z  | Final: e2e check all branches, graphify refresh, report, push | lead | all | - | done (196 pass / 0 fail; graph g1) |
+
+## Definition of done
+- R1/R3: written report with paths/evidence; R3 proof builds actually run.
+- R2: jars verified (size, zip, sha1), manifest + fetch script idempotent, only manifest/script/README/.gitignore tracked.
+- F1: same behaviour as 4.2.1; Fabric 77 unit + 17/17 GameTests, NeoForge build green; no logic drift between loaders.
+- Each port: all loader builds green, unit tests green, dedicated server starts (with SB where it exists), jar in `<loader>/release/`, CI file present, manual checklist entry.
+
+## Branch matrix (SB = Sophisticated Backpacks integration available; others build without it)
+| Branch | Covers MC | Forge | NeoForge | Fabric | Chain |
+|---|---|---|---|---|---|
+| mc/1.21.1 | 1.21, 1.21.1 | yes (F2) | SB | SB (port) | base |
+| mc/1.21.4 | 1.21.4 | yes | SB | yes | fwd 1 |
+| mc/1.21.5 | 1.21.5 | yes | SB | yes | fwd 2 |
+| mc/1.21.8 | 1.21.8 | yes | SB | yes | fwd 3 (done 6c19f36) |
+| mc/1.21.10 | 1.21.10 | yes | SB | yes | fwd 4 |
+| mc/1.21.11 | 1.21.11 | yes | SB | yes | fwd 5 |
+| mc/26.1.2 | 26.1-26.1.2 (NeoForge 26.1.2 only) | yes | SB | yes | fwd 6 |
+| mc/26.2 | 26.2 | yes | SB | yes | fwd 7 |
+| mc/1.20.4 | 1.20.4 | yes | SB | SB (port) | back 1 |
+| mc/1.20.1 | 1.20.1 | SB (also NeoForge 1.20.1) | (Forge jar) | SB (port) | back 2 |
+| mc/1.19.2 | 1.19-1.19.2 (split 1.19 if runtime test fails) | SB | - | SB (port) | back 3 |
+| mc/1.18.2 | 1.18.2 | SB | - | yes (no SB port) | back 4 |
+| mc/1.18.1 | 1.18, 1.18.1 | SB | - | yes (no SB port) | back 5 |
+| mc/1.17.1 | 1.17.1 | SB | - | yes (no SB port) | back 6 |
+| mc/1.16.5 | 1.16.4, 1.16.5 | SB | - | yes (no SB port) | back 7 |
+| mc/1.16.3 | 1.16.3 | SB (no Tool Swapper) | - | yes (no SB port) | back 8 |
+Toolchains per cell: scratchpad TOOLCHAINS.md (R3); copied into the hub porting guide in F6.
+
+
+Session stopped early by the user on 2026-09-24; continue from handoff.md.
+| V1 | 1.21.1 jars on MC 1.21 (Fabric, NeoForge yes; Forge no) | Opus | - | - | done (f0dbd72) |
+| V2 | Forge 1.21 jar (forge-1.21/ on mc/1.21.1) | Opus | V1 | - | done (58ea037) |
+| B4 | 1.20.1 Forge unit tests fail on CI only (SecurityException signed IForgePlayer) | Opus | - | - | done |
+| B5 | fabric-api floor = tested version on every branch (was "*") | tbd | ports | - | done on finished branches; ports adopt it |
+| T4 | test-all-versions: parallel headless instances, shared window lock, report merge | Opus | T2 | - | done |
+| H5 | Harness: GUI screen checks (bags, settings GUI, SB settings tab) on every branch | Opus | H* | - | done (all 16 branches) |
+
+## Status 2026-09-25 (session stopped by usage limit)
+Done + pushed + CI green: mc/1.21.1 (+forge-1.21), 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 1.20.4,
+1.20.1, 1.19.2 (+forge-1.19), 1.18.2, 1.18.1 (+forge-1.18), 1.17.1. Paused: mc/1.16.5, mc/1.16.3 (local commits),
+H5 GUI checks on 13 branches (uncommitted). Open: final all-versions run, README matrix/CHANGELOG/PORTING, graphify,
+report. See handoff.md.
+
+## Session 2026-09-25 (continuation)
+Running agents: pb7 (finish mc/1.16.5 incl. 1.16.4 verdict), pb8 (mc/1.16.3 phase A; phase B = merge final 1.16.5 on the lead's message),
+h5b (1.21.4/1.21.5/1.21.8), h5c (1.21.10/1.21.11/26.1.2/26.2), h5d (1.20.4/1.20.1/1.19.2), h5e (1.18.2/1.18.1/1.17.1),
+d1 (override-skip vs configuration cache on forge-1.21/forge-1.19; README matrix, CHANGELOG, PORTING on main).
+Agents commit locally, the lead reviews and pushes. After that: final all-versions run (lead), report, graphify, memory.
+
+## Status 2026-09-25 end
+All 16 branches done, pushed, CI green; final all-versions run 196 pass / 0 fail. Open: user decision on original-code findings; load-only Fabric GameTest hangs. See handoff.md.
+
+## Round 2 (2026-09-25, user: finish PlayerSettingsGui, fix bag titles, fix all bugs, all versions)
+| ID | Task | Agent | Status |
+|---|---|---|---|
+| R2-GUI | 1.21.1 reference: PlayerSettingsGui = client config editor (radial + key), bag title fit, delete 6 dead widgets, harness checks, patch notes fixes section | h5b (resumed) in versions/1.21.1 | in progress |
+| R2-PLAY | 1.21.1 reference: snow-merge undo refund, no charge for failed placements, Disable+QuickReplace single-block outline, dupe/loss audit | b6 (resumed) in local/wt/r2play-1.21.1 (branch wip/r2play-1.21.1) | in progress |
+| d1e | Fabric GameTest hang under load: reproduce, thread dumps, root cause, fix | d1 (resumed) in versions/1.21.8, 1.18.2, 1.21.10 | in progress |
+| h5d2 | NeoForge 1.20.1 client with the Forge 1.20.1 jar | h5d (resumed) in versions/1.20.1 | in progress |
+| R2-PORT | port R2-GUI + R2-PLAY to the 15 other branches (h5b/h5c/h5d/h5e/pb7/pb8 groups) | resumed agents | open |
+| R2-Z | full test-all-versions run, report, push | lead | open |
+Agent budget: 9 of 10 spawned; round 2 uses resumed agents only.
+
+## Status 2026-09-25 evening (session stopped by the user) - see handoff.md
+5.0.0 released on CurseForge (48 jars). Round 3 (5.0.1 fixes) on all 17 branches, pushed; 1.19.2/1.20.1/1.20.4 only
+build + unit tests verified. Open: finish verification, 5.0.1 release material, bump, upload (user OK), client runs
+(user go), final run, report, graphify.
+
+## Session 2026-09-26: release 5.0.1
+| ID | Task | Model | Depends | Status |
+|---|---|---|---|---|
+| V3 | mc/1.19.2, 1.20.1, 1.20.4: runGametest, runServer (SB), runSmokeServer + NoSb, Fabric no-SB bytecode check (0 diffs) | lead (runs) | - | done (1.19.2 10 pass, 1.20.1 7, 1.20.4 9; 0 fail; bytecode 0 diffs) |
+| M1 | bump-version.ps1 keeps an existing PATCH_NOTES_<new>.md (no rename; 5.0.0 notes stay), -WhatIf + detached-worktree test | Sonnet | - | done (5b477f6) |
+| M2 | Release texts on main: CHANGELOG.md 5.0.1, release/curseforge-changelog-5.0.1.md, description section 13 "Known issues"; PATCH_NOTES_5.0.1.md on mc/1.21.1 (missing there) | Sonnet | - | done (cace3e5, mc/1.21.1 f788358) |
+| M3 | check-fabric-no-sb-bytecode.ps1: Common Protection API on the classpath (uncommitted from last session) - proven by V3 | lead | V3 | done (bebf6ce; 0 diffs on 1.19.2/1.20.1/1.20.4) |
+| B6 | Bump all 17 branches to 5.0.1, check 48 jars, commit per branch, push | lead (runs script) | V3, M1, M2 | done (17 branches, 48 jars 5.0.1, pushed) |
+| C6 | CurseForge dry run, user OK, upload, tag v5.0.1 | lead | B6 | done (user OK; 48 files, ids 8974400-8974447; tags v5.0.1 + v5.0.1+<mc>) |
+| K1 | Client smoke runs on every branch (only after "Clients erlaubt") | lead | B6 | blocked (user go) |
+| Z6 | test-all-versions final, report, graphify, memory, push | lead | B6 | open |
+
+## 5.1.0 client checks (2026-10-19, user: "a few" client tests, then upload if needed)
+| ID | Task | Model | Size | Status |
+|----|------|-------|------|--------|
+| K2 | mc/1.21.1 client smoke: client.respawn_power_level, client.balanced_breaking, client.balanced_settings_toggle; runSmokeClient fabric/neoforge/forge | Sonnet | short | done: 29386a7 on mc/1.21.1 (fabric 27/27, neoforge 27/27, forge 19/19, forge-1.21 19/19) |
+| K3 | runSmokeClient (existing checks) on 26.2, 1.20.1, 1.16.5 | lead | short | done: Fabric 3/3 pass; Forge harness crash; 1.16.5 packet bug found |
+| K4 | mc/1.16.5: register CommonConfigSyncPacket (CLIENTBOUND) + verify | Sonnet/lead | short | done: forge-1.16.4 + forge + fabric runSmokeClient pass (no_mod_errors); 85d1399 |
+| K5 | Smoke harness: SmokeWindowMixin that applies on Forge/NeoForge (1.16.5 forge, 1.21.1 forge/neoforge); other branches = follow-up | Sonnet | short | done on all branches (redirect for Mixin 0.8.4/0.8.5, unsafe=true for 0.8.7); every Forge/NeoForge client passes |
+| K6 | 5.1.1 for mc/1.16.5 only: notes, bump, upload (-JarDir), tag | lead + Sonnet | short | done: bump, push, tags, CurseForge upload (ids 9255707-9255709, 173 log entries) |
+| K7 | mc/1.19.4 Forge pack.mcmeta keys (Forge 45: forge:server_data_pack_format; data pack was TOO_NEW) | Sonnet/lead | short | done: fix 2bda9e7 (full test 7 pass/0 fail, client 16/16); user chose 5.1.2: release 6c35ea7 on mc/1.19.4, Forge jar only uploaded (CF file id 9256239), tags v5.1.2+1.19.4 / v5.1.2 |
+| K9 | 5.1.2 on every jar: notes (Sonnet), bump 16 branches, doc repair (Sonnet), jar CRC compare, commit/push, dry run, upload 47, tags | lead + Sonnet | long | done: CF log 221 entries, tags v5.1.2+<mc> on 17 branches |
+| K8 | report.md + incremental graph refresh + final push | lead/Sonnet | short | done: report.md, graph refresh (5253 nodes, b7a5b8e), status board pushed |
+
+## 5.2.0 balance rework (2026-12-05, lead #1)
+| ID | Task | Definition of done | Depends | Model | Size | Files | Wave | Status |
+|----|------|--------------------|---------|-------|------|-------|------|--------|
+| R1 | mc/1.21.1: block-weighted cooldown + hunger, tool/upgrade reductions, new defaults (on) | decisions 5.2.0 formula; unit tests + gametests green on fabric; all loaders build | - | Sonnet | long | `common/**` balance + config + tests, `fabric/src/gametest/**`, docs | 1 | done (458339d on mc/1.21.1; 4 loaders build) |
+| R2 | Port R1 to the 16 other branches | each branch builds, unit tests (+ gametests where present) green | R1 | Sonnet x3 | long | per branch | 2 | done (all 17 branches merged) |
+| R3 | 5.2.0 notes, bump 17 branches, push (no upload) | jars 5.2.0, pushed | R2 | lead + Sonnet | short | release docs | 3 | done (pushed, tags v5.2.0, CurseForge 48 files) |
+
+## Credits + 26.3 (2026-12-05, lead #1)
+| ID | Task | Definition of done | Depends | Model | Size | Files | Wave | Status |
+|----|------|--------------------|---------|-------|------|-------|------|--------|
+| C1 | Credits/license fix on main + 17 branches | no "Requioss"; LGPL-3.0-only everywhere | - | Sonnet | short | `README.md`, `LICENSE.txt`, `gradle/shared.properties` per branch | 1 | done (merged main + 17 branches) |
+| P1 | mc/26.3 port (Fabric, NeoForge, Forge) | builds, unit tests, gametests green; 5.2.0 jars | - | Sonnet | long | new branch | 1 | done (mc/26.3 pushed, tag v5.2.0+26.3) |
+| U1 | CurseForge 26.3 upload | after name decision | P1 | lead | short | - | 2 | blocked (user: name first) |
+| A1 | Art concept: new logo + item textures (randomizer bags, building/reach upgrades, upgrade template, compressed blocks) | concept doc + preview sheet for user approval; no textures replaced yet | - | Opus (user asked) | short | `docs/art-concept/**` | 1 | in review (user picks) |
+| W1 | Remove the text that pops up above the hotbar for some wheel modes (pyramid, mound), all branches | text gone, builds green | - | Sonnet | short | radial/HUD code per branch | 1 | done (merged 17 branches) |
+| A2 | Fable art: 5 versions each of reach, building, compressed, logo | docs/art-fable preview for user pick | A1 | Fable (user asked) | short | `docs/art-fable/**` | 1 | proposed (card) |
+| T1 | (replaced by N1-N6 below) | - | - | - | - | - | - | superseded |
+
+## 6.0.0 rename + art (2026-12-05, lead #2)
+| # | Task | Definition of done | Depends | Model | Size | Files | Wave | Status |
+|---|------|--------------------|---------|-------|------|-------|------|--------|
+| N1 | mc/1.21.1: rename to Effortless Building Remastered, id `effortlessbuildingremastered`, migration of old ids/data/configs | 4 loaders build; unit + game tests green; test proves old ids load; 5.2.0 world converts | - | Opus | long | mc/1.21.1 whole tree | 1 | done (49591de on mc/1.21.1; 4 builds, 51 gametests, server smoke 4 loaders incl. legacy_ids) |
+| N2 | Final art set in `docs/art-final/` (picked 16x16 textures under mod names, logo v4 recoloured to v1 bg, icon 128 + 400) | files present, preview sheet | - | Sonnet | short | `docs/art-final/**` | 1 | done (0ed2759) |
+| N3 | mc/1.21.1: install art-final textures + mod icon (fabric icon, mods.toml logoFile) | builds; icon visible in mod list | N1, N2 | Sonnet | short | assets textures, metadata | 2 | done (8bee062) |
+| N4 | In-game check 1.21.1 (runSmokeClient + screenshots, 5.2.0 world) | smoke green, screenshots reviewed | N3 | lead | short | - | 3 | done (fabric client smoke 24 shots, 0 missing textures; reach/compressed not on screen -> manual checklist) |
+| N5 | Port N1+N3 to 17 branches (4 Sonnet groups) | each branch builds + tests green | N4 | Sonnet x4 | long | per branch | 4 | done (all 17 merged + pushed) |
+| N6 | 6.0.0 release: notes, bump, tags, CF upload all jars, CF page (title, logo, summary, description) in user's Chrome | all jars on CF, page updated | N5 | lead + Sonnet | long | release docs | 5 | in progress (texts merged; release600 building jars) |

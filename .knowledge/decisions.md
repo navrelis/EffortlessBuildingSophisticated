@@ -1,0 +1,92 @@
+# Decisions
+
+- #1 is already fixed in code since 4.0.0 (MyPlaceContext receives the real player; crash log came from an older build). Add defensive try/catch around third-party getStateForPlacement. Reason: other mods can still throw during preview, and that runs in the client tick.
+- #4 fix places with the real inventory stack's data components (vanilla BlockItem.place order: BLOCK_ENTITY_DATA, applyComponentsFromItemStack, setPlacedBy with the player). Reason: the server currently places `new ItemStack(item)`, which drops all data.
+- Survival replace reuses the survival-breaking tool/durability/drops/delay code. Reason: user choice; consistent balance with 4.1.0 mass breaking.
+- Fabric gets real JSON config files (Gson, bundled with Minecraft). Reason: Fabric had no config file at all, so a "config option" would otherwise be impossible.
+- Fabric work first, NeoForge parity afterwards in one task. Reason: avoids two agents editing mirrored logic at the same time; Fabric is the primary target.
+- T3 runs in a git worktree so it can build in parallel with T1 without half-written code from the other agent breaking its compile.
+- Fabric server config sync skips server-only values (whitelist). Reason: clients never need them and names should not leak to every joining player.
+- Undo of a survival break now costs the block's item (derived from the state). Reason: it previously crashed (new ItemStack(null)); a free re-place would duplicate items since the drops were kept.
+- Server skipFirst uses identity (==) and never matches after decoding; left as is because Quick Replace in Disable mode relies on the server handling the first position. Reason: changing it would break creative/survival quick replace in Disable mode.
+- Survival: same-block targets are placed only as one-step merges (slab->double, +1 candle/pickle/egg), never mined; other same-block cases skipped. Server now rejects survival overwrites of non-replaceable blocks when survival replace is off. Reason: prevents mine-1-pay-1-get-2 dupes and closes a modified-client overwrite hole.
+- NeoForge keeps its uncapped Building Upgrade supply (tier only gates access); its tooltip is reworded instead of adding a cap + anchor. Reason: least-risk honest fix; a cap on NeoForge would need the Fabric anchor port and changes balance without being asked.
+- Version 4.2.1 for the limitation fixes. Reason: 4.2.0 jars may already be published by the user; a new version is safe either way.
+- The Fabric startup ERROR 'No data fixer registered for' is left alone: it comes from the unofficial Sophisticated Backpacks Fabric port (empty EntityType id), not from this mod.
+- Survival mod-breaking still refuses hardness>0 blocks without a tool (4.1.0 design, documented in ToolSelector); not changed. Reason: deliberate balance decision from the survival-breaking design, not a defect.
+- (Round 2, supersedes the NeoForge 'uncapped supply' decision above) NeoForge now caps Building Upgrade supply per build and keeps the held-block anchor like Fabric; tooltip restored. Reason: user asked to remove the loader difference.
+
+## Multi-version session (2026-09-24)
+- Scope = every MC version with an SB release, on every loader that exists for it; SB integration only where SB exists for that loader+version. Reason: user answer "every mc version where the SB release exists", original goal "available on Forge, NeoForge and Fabric".
+- Layout per version branch: MultiLoader-Template style (`common/` + loader folders, platform Services). Reason: ~40 builds; hand parity of two full copies already produced drift (Curios dedup, lang keys, recipe names).
+- Both config backends kept (Fabric JSON, NeoForge/Forge TOML) behind one common API. Reason: existing user config files keep working.
+- SB integration behind a common interface with a no-op default, SB classes per loader folder. Reason: Fabric port and official SB APIs differ; loaders/versions without SB must compile without it.
+- Create stack (Flywheel/Ponder/Catnip/Vanillin) dropped in favour of the vanilla preview renderer from the 1.21.11 draft. Reason: only one Catnip call site; the stack does not exist for most target versions or Forge; smaller jars.
+- Upstream jars git-ignored, manifest + fetch script committed on main. Reason: third-party binaries, public repo.
+- Builds must work from a clean clone (CurseMaven/Modrinth/public mavens only). Reason: CI and future-proofing; the old Fabric build depended on loom-cache files.
+- Recipe file names unified to the NeoForge names (`decompress_compressed_*`). Reason: one common resource set.
+- Standalone Gradle build per loader folder (common/ shared via srcDir, shared props in one root file), no root multi-project build. Reason: FG6 (Gradle 8.4-8.8) and Loom 1.18 (Gradle >=9.7, JDK 25) cannot share one Gradle build on older branches; same pattern on every branch.
+- Vendored the needed Catnip classes (MIT) instead of the 1.21.11 fallback renderer. Reason: the fallback draws opaque ghosts without checkerboard faces; vendoring keeps the 4.2.1 look with no runtime dependency.
+- Declared minimum loader versions = oldest version the code was actually run on. Reason: an untested low floor becomes a NoSuchMethodError crash for players.
+- One canonical copy of per-branch infra (CI workflow, release.ps1, build-all.ps1) in templates/branch on main, copied by scripts/sync-branch-infra.ps1. Reason: 16 branches would otherwise drift.
+
+## Session 2026-09-25, round 2 (user: "finish PlayerSettingsGui, fix randomizer bag, fix all bugs, all versions")
+- PlayerSettingsGui becomes the in-game editor of the existing client config (Visuals + Performance: preview toggles, preview scale, appear/break animation length, render distance, limits, throttling). Reason: its "shader type/speed" controls had no feature behind them (no shader exists since the Create stack was dropped); the client config is the real per-player setting set. Opened from the radial menu (existing OPEN_PLAYER_SETTINGS action) and a keybinding (unbound by default, like other optional keys). Saves to the loader's client config file (Fabric JSON, Forge/NeoForge TOML) on Done/close.
+- Randomizer bag titles: scaled down to fit the texture width (min scale), below that ellipsis + full title as tooltip. Reason: keeps the full name readable in every language and for renamed bags.
+- The 6 unused widget classes in gui/elements are deleted on every branch. Reason: dead code, no screen uses them.
+- The three bugs 4.2.1 left unchanged are fixed: snow-layer merge undo refunds the layer; a failed normal placement is not charged; Disable mode + Quick Replace on a single block shows its preview outline. Reason: user asked to fix all bugs.
+- Order: reference on mc/1.21.1 (GUI + gameplay in parallel worktrees, lead merges), then ports per branch by the agents that did H5, then a full test-all-versions run.
+
+## Round 3 (2026-09-25, after the 5.0.0 upload): bugs found while writing the description -> 5.0.1
+- Fix: Fabric per-player data (power level, modifier settings) persisted; server-side validation of reach/build limits
+  with the common config synced; Fabric claim/protection mods consulted (Fabric API break event, optional protection
+  API); Array per-axis limit enforced; offhand-bag filter accepts only the bag's blocks; previous build mode tracks radial
+  choices; dead lang/tooltips for unregistered items removed; hard-coded English -> translation keys; double-slab cost.
+- Keep (earlier balance decisions): Protect Tile Entities also protects during survival mass breaking; survival mass
+  breaking needs an effective tool. User may override.
+- (2026-09-26) Balance decisions kept (user): Protect Tile Entities also protects during survival mass breaking; mass breaking needs an effective tool. Terrain Mound gets no alpha label (user).
+- (2026-09-26) Tags: v<version> on main (as 5.0.0) plus v<version>+<mc> per branch (docs/RELEASING.md). Reason: per-branch tags point at the commit of each branch's jars.
+
+## 5.0.2 hotfix (2026-10-02)
+- NeoForge survival break posts BlockDropsEvent with the real drops (ItemEntity carriers, mutable list) and hands out exactly what survives the event; canceled = no items, no XP. Reason: matches NeoForge's own CommonHooks.handleBlockDrops, so drop-changing mods (Apothic Boon, auto-smelt, telekinesis) work instead of crashing or being ignored.
+- The carrier ItemEntities are never added to the world; their stacks go through the existing drop callback (backpack/inventory). Reason: keeps our drop routing unchanged.
+- 5.0.2 only on the 8 affected branches (all their loaders, since common/ changes); the 9 others stay 5.0.1. Upload via -JarDir with just those jars. Reason: releases are per branch (docs/RELEASING.md); re-uploading 9 unchanged branches would only be noise.
+
+## 5.1.0 (2026-10-19)
+- Reach "not permanent" = client not re-synced after respawn (server data was always kept). Fix: send PowerLevelPacket in onPlayerRespawned. Reason: vanilla creates a new client player on respawn; login/dimension change already re-send.
+- Balance on/off: dedicated server -> server config only; integrated server (singleplayer/LAN host) -> host's client setting OR server config. Reason: user: "client is for singleplayer, server decides for everyone"; the integrated server runs in the client JVM, so it can read the host's client config without a packet.
+- Cooldown uses real-time epoch millis stored in the player's saved data. Reason: user wants it to survive relog and offline time.
+- Cooldown formula: uses in last 30 min (incl. this one) n; cooldown = 15 s if n <= 10, else min(120 s, 15 s + (n-10)*5 s). Reason: user's 15 s base / 1-2 min heavy-use range; linear and predictable.
+- One-block operations exempt from all balance rules. Reason: they equal a vanilla break.
+- Split: pure cooldown logic (Sonnet) separate from the integration (Opus). Reason: keep Opus to the subtle part.
+- 5.1.0 upload through the project's own scripts/curseforge-upload.ps1 (not the generic uploader). Reason: all earlier releases of project 1414718 used it; plan metadata conventions (48 files, ranges, relations) live there.
+- Graph refresh only via the incremental Python recipe. Reason: `graphify update .` treats the ignored versions/ worktrees as removed and prunes ~3600 nodes.
+
+## 5.1.1 + client checks (2026-10-19, session 3)
+- Smoke harness SmokeWindowMixin on Forge 36 (1.16.5) uses @Redirect of EarlyProgressVisualization.handOffWindow instead of @Inject; on 1.21.1 Forge/NeoForge @At(unsafe = true). Reason: Mixin >= 0.8.3 refuses callback injections into constructors before RETURN; Forge 36's patched Mixin 0.8.4.12 has no `unsafe` attribute, Mixin 0.8.7 does. Dev-only, no release.
+- 5.1.1 only for mc/1.16.5 (3 jars), uploaded with -JarDir; the fix is client-side (packet registration), server unchanged. Reason: only branch with the bug; precedent 5.0.2.
+- 1.19.4 Forge pack fix released as 5.1.2 (user choice), only the Forge jar uploaded (Fabric 1.19.4 jar unchanged, stays 5.1.0 on CurseForge; branch source says 5.1.2). Reason: only the Forge jar changed; 5.1.1 was already used for 1.16.5.
+- 5.1.2 on every jar (user: one version everywhere). Reason: user wants a single version number across all files; no code change except Forge 1.19.4; 1.16.5 trio re-uploaded as 5.1.2 (5.1.1 files stay as older files).
+
+## 5.2.0 balance rework (2026-12-05)
+- Block weight w = clamp(hardness / 1.5, 0.1, 3.0) (stone = 1, deepslate 2, obsidian 3). Reason: "harder blocks cost like the seconds to break them", bounded so obsidian is not punishing.
+- Tool reduction r = clamp(0.05 * log2(speed / 4), 0, 0.20), speed = tool destroy speed on the block + (eff > 0 ? eff^2 + 1 : 0). Iron ~3%, netherite+Eff V ~16%. Reason: user: tools shorten it "only a little".
+- Cooldown = min(90 s, 2 s + 43 ms * sum(w * (1 - r))) * (1 - 0.05 * upgradeTier). Stone: 10 blocks 2.4 s, 64 blocks 4.7 s, 2048 blocks ~88 s. Reason: user's ~90 s for 2048, scaled down linearly.
+- Escalation per use kept in code but default step 0 (off). Reason: block weighting already prices big work; flat escalation was the complaint.
+- Hunger per block = 0.02 * min(w, 2) * (1 - r): 2048 stone ~41 exhaustion (~half bar), 2048 hard ~82 (~full bar). Reason: user's numbers.
+- Durability multiplier default 5 -> 2. Reason: 5x stopped netherite tools after ~400 blocks; user: think from the player's side.
+- Cost comes from the estimate the server already makes (estimateBreak / estimateReplaceMining loop every block once). Reason: no extra scan, no lag.
+- New config section/keys so the new defaults (incl. enabled = true) reach existing installs instead of their saved old values. Reason: saved config files keep old defaults.
+- (2026-12-05) License = LGPL-3.0-only everywhere (mod_license, README, LICENSE.txt notice). Reason: mod_license and README already say -only; upstream ships plain LGPL-3.0 text with no "or later" grant, so a fork must not widen it.
+- (2026-12-05) mc/26.3 cut from mc/26.2; versions from official sources (Forge 66.1.8 recommended; Fabric API 0.160.6+26.3 / loader 0.19.5 and NeoForge 26.3.0.1-beta seen upstream, worker checks for newer). SB integration only if an SB 26.3 file exists.
+- (2026-12-05) Art concept worker on Opus. Reason: user asked explicitly for Opus for the pixel art.
+- (2026-12-05) start_session silently drops a model above the lead's family (Fable from an Opus lead): art-fable started on Opus. Fixed with set_session_model claude-fable-5-2 + redo message. Always check get_session model after starting a Fable worker.
+- (2026-12-05) Name "Effortless Building Remastered", mod id `effortlessbuildingremastered`, old id migrated. Reason: user decision.
+- (2026-12-05) Java package `sophisticated.building` stays. Reason: invisible to players; renaming it on 18 branches is a huge diff with no gain.
+- (2026-12-05) Keybind ids/translation keys stay unchanged. Reason: options.txt stores them; changing them drops players' bindings.
+- (2026-12-05) Rename + art released together as 6.0.0. Reason: mod id change breaks addons/packs/datapacks referencing the old id.
+- (2026-12-05) Rename design N1 on Opus. Reason: cross-loader registry remapping + save/config migration is subtle; one wrong alias loses players' items.
+- (2026-12-05) Final art assembled once in `docs/art-final/` on main, ports copy from there. Reason: one source for 18 branches.
+- 2026-12-06 Logo recolour (lime/amber variants) via worker logo-fable: user asked for Fable 5.2; app ran it on Opus 5.5 (Fable not available to start). Reason: user request, art task.
+- 2026-12-06 Gallery screenshots redone on 1.21.1 (worker gallery, Sonnet) for the rename. Reason: user request, old shots show old name.
+- 2026-12-06 CurseForge description redesign (image cards + renders) via worker cf-design on Opus 5.5: design-heavy art direction across 3 reference projects. Reason: user request, design task.
