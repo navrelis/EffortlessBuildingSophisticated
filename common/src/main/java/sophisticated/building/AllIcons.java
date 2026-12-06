@@ -11,7 +11,15 @@ import net.minecraft.resources.Identifier;
 public class AllIcons implements ScreenElement {
     
     public static final Identifier ICON_ATLAS = SophisticatedBuilding.asResource("textures/gui/icons.png");
+    /** The 7.0.0 sheet (same layout): the wheel's "classic" icon style draws its mode icons from it. */
+    public static final Identifier CLASSIC_ICON_ATLAS = SophisticatedBuilding.asResource("textures/gui/icons_classic.png");
     public static final int ICON_ATLAS_SIZE = 256;
+
+    /** The texture gui/<file>.png of the art variant chosen in the client config (wheel.buttonIcons). */
+    public static Identifier variant(String file) {
+        return SophisticatedBuilding.asResource("textures/gui/variants/" + ClientConfig.wheel.buttonIcons.get() + "/" + file + ".png");
+    }
+
     private static int x = 0, y = -1;
     private int iconX;
     private int iconY;
@@ -112,6 +120,10 @@ public class AllIcons implements ScreenElement {
     }
 
     public void render(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ICON_ATLAS, x, y, iconX, iconY, 16, 16, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, variant("icons"), x, y, iconX, iconY, 16, 16, 256, 256);
+    }
+
+    public void renderClassic(GuiGraphicsExtractor guiGraphics, int x, int y) {
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, CLASSIC_ICON_ATLAS, x, y, iconX, iconY, 16, 16, 256, 256);
     }
 }
