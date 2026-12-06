@@ -44,8 +44,8 @@ public class RandomizerBagScreen extends AbstractContainerScreen<RandomizerBagCo
 	@Override
 	protected void renderLabels(PoseStack poseStack, int mouseX, int mouseY) {
 		GuiGraphics guiGraphics = new GuiGraphics(poseStack);
-		BagTitle.draw(guiGraphics, this.font, this.title, imageWidth, 0x404040);
-		guiGraphics.drawString(this.font, this.playerInventoryTitle, 8, imageHeight - 96 + 2, 0x404040, false);
+		BagTitle.draw(guiGraphics, this.font, this.title, imageWidth, 0xF2F5FA);
+		guiGraphics.drawString(this.font, this.playerInventoryTitle, 8, imageHeight - 96 + 2, 0xAEB6C2, false);
 	}
 
 	@Override

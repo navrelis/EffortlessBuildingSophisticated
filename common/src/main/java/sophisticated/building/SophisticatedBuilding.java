@@ -96,8 +96,6 @@ public final class SophisticatedBuilding {
     public static final Supplier<MenuType<DiamondRandomizerBagContainer>> DIAMOND_RANDOMIZER_BAG_CONTAINER = Services.PLATFORM.registerMenu("diamond_randomizer_bag", DiamondRandomizerBagContainer::new);
     public static final Supplier<MenuType<OmegaRandomizerBagContainer>> OMEGA_RANDOMIZER_BAG_CONTAINER = Services.PLATFORM.registerMenu("omega_randomizer_bag", OmegaRandomizerBagContainer::new);
 
-    private static boolean backpacksUpgradeContainersRegistered;
-
     private SophisticatedBuilding() {
     }
 
@@ -107,29 +105,6 @@ public final class SophisticatedBuilding {
      */
     public static void init() {
         logger.debug("Registered Effortless Building Expanded content on {}", Services.PLATFORM.getPlatformName());
-    }
-
-    /**
-     * Registers the Sophisticated Backpacks upgrade container types of the Building Upgrade items, once.
-     * Called by the loader projects when the registries are complete.
-     */
-    public static void registerBackpacksUpgradeContainers() {
-        if (backpacksUpgradeContainersRegistered || !CompatHelper.isSophisticatedBackpacksLoaded()) {
-            return;
-        }
-
-        try {
-            Services.backpacks().registerUpgradeContainers(
-                    BUILDING_UPGRADE_1.get(),
-                    BUILDING_UPGRADE_2.get(),
-                    BUILDING_UPGRADE_3.get(),
-                    BUILDING_UPGRADE_4.get(),
-                    BUILDING_UPGRADE_OMEGA.get());
-            backpacksUpgradeContainersRegistered = true;
-            logger.info("Registered Sophisticated Backpacks upgrade containers");
-        } catch (Exception | LinkageError e) {
-            logger.warn("Failed to register building upgrade containers: {}", e.toString());
-        }
     }
 
     /**

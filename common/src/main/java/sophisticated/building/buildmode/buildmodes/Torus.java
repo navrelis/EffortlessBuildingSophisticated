@@ -43,13 +43,17 @@ public class Torus extends ThreeClicksBuildMode {
 		int maxY = Math.max(y1, y3);
 		final double fcx = cx;
 		final double fcz = cz;
+		// A point ring (1x1 base) has its middle in the centre block
+		double centre = ox == 0 && oz == 0 ? 0 : Math.min(mx, mz);
+		// Nothing outside the clicked box: a tube thicker than the ring is cut there, and the shell closes the cut
 		ShapeMath.Solid solid = (x, y, z) -> {
+			if (x < minX || x > maxX || z < minZ || z > maxZ || y < minY || y > maxY) return false;
 			double dx = x - fcx;
 			double dz = z - fcz;
 			double len = Math.hypot(dx, dz);
 			double rho = Math.hypot(dx / mx, dz / mz);
 			// horizontal distance to the ring along the same ray from the centre
-			double q = rho < 1e-9 ? Math.min(mx, mz) : len * Math.abs(1 - 1 / rho);
+			double q = rho < 1e-9 ? centre : len * Math.abs(1 - 1 / rho);
 			double dy = y - cy;
 			return q * q + dy * dy < reach;
 		};
