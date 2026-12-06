@@ -10,6 +10,7 @@ import sophisticated.building.create.catnip.outliner.Outliner;
 import sophisticated.building.create.catnip.theme.Color;
 
 import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Preview outlines and ghost blocks, drawn by the outliner and ghost block renderer vendored from

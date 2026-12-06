@@ -9,6 +9,10 @@ import net.minecraft.world.item.component.CustomData;
  * often as one with weight 1.
  */
 public abstract class WeightedRandomizerBagItem extends AbstractRandomizerBagItem {
+    protected WeightedRandomizerBagItem(net.minecraft.world.item.Item.Properties properties) {
+        super(properties);
+    }
+
     private static final String WEIGHTS_TAG = "SlotWeights";
     private static final int DEFAULT_WEIGHT = 1;
     private static final int MIN_WEIGHT = 1;
@@ -26,7 +30,7 @@ public abstract class WeightedRandomizerBagItem extends AbstractRandomizerBagIte
         var tag = customData.copyTag();
         if (!tag.contains(WEIGHTS_TAG)) return DEFAULT_WEIGHT;
         
-        var weightsArray = tag.getIntArray(WEIGHTS_TAG);
+        var weightsArray = tag.getIntArray(WEIGHTS_TAG).orElse(new int[0]);
         if (weightsArray.length <= slotIndex) return DEFAULT_WEIGHT;
         
         return Math.max(MIN_WEIGHT, Math.min(MAX_WEIGHT, weightsArray[slotIndex]));
@@ -44,7 +48,7 @@ public abstract class WeightedRandomizerBagItem extends AbstractRandomizerBagIte
         
         int[] weights;
         if (tag.contains(WEIGHTS_TAG)) {
-            weights = tag.getIntArray(WEIGHTS_TAG);
+            weights = tag.getIntArray(WEIGHTS_TAG).orElse(new int[0]);
             if (weights.length < getInventorySize()) {
                 // Expand array
                 int[] newWeights = new int[getInventorySize()];

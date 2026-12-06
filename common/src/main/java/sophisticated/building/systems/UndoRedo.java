@@ -60,8 +60,8 @@ public class UndoRedo {
 		BlockEntity be = level.getBlockEntity(pos);
 		if (be == null) return;
 		//Only data of the same block entity type (the block may have been replaced by something else meanwhile)
-		if (!BlockEntityType.getKey(be.getType()).toString().equals(tag.getString("id"))) return;
-		be.loadWithComponents(tag, level.registryAccess());
+		if (!BlockEntityType.getKey(be.getType()).toString().equals(tag.getStringOr("id", ""))) return;
+		be.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), tag));
 		be.setChanged();
 		var state = level.getBlockState(pos);
 		level.sendBlockUpdated(pos, state, state, 3);

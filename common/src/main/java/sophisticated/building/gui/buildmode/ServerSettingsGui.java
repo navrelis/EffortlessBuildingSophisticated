@@ -4,6 +4,7 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
@@ -58,7 +59,7 @@ public class ServerSettingsGui extends Screen {
 
 	@Override
 	protected void init() {
-		double scroll = list != null ? list.getScrollAmount() : 0;
+		double scroll = list != null ? list.scrollAmount() : 0;
 		options.clear();
 		list = new SettingsList(minecraft, width, height - TOP - BOTTOM, TOP, ROW_HEIGHT);
 		String section = null;
@@ -131,7 +132,7 @@ public class ServerSettingsGui extends Screen {
 		}
 
 		@Override
-		protected int getScrollbarPosition() {
+		protected int scrollBarX() {
 			return getRowRight() + 6;
 		}
 
@@ -155,7 +156,8 @@ public class ServerSettingsGui extends Screen {
 		}
 
 		@Override
-		public void render(GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+		public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+			int top = getContentY(), left = getContentX(), width = getContentWidth(), height = getContentHeight();
 			guiGraphics.drawCenteredString(font, text, left + width / 2, top + (height - font.lineHeight) / 2 + 1, 0xFFFFAA00);
 		}
 
@@ -193,7 +195,8 @@ public class ServerSettingsGui extends Screen {
 		}
 
 		@Override
-		public void render(GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+		public void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+			int top = getContentY(), left = getContentX(), width = getContentWidth(), height = getContentHeight();
 			AbstractWidget widget = widget();
 			int controlWidth = Math.min(120, width / 2);
 			widget.setWidth(controlWidth);
@@ -206,7 +209,7 @@ public class ServerSettingsGui extends Screen {
 			String text = font.plainSubstrByWidth(key, width - controlWidth - 6);
 			guiGraphics.drawString(font, text, left, top + (height - font.lineHeight) / 2 + 1, 0xFFFFFF, false);
 			if (mouseX >= left && mouseX < left + width - controlWidth && mouseY >= top && mouseY < top + height) {
-				setTooltipForNextRenderPass(tooltip, DefaultTooltipPositioner.INSTANCE, true);
+				guiGraphics.setTooltipForNextFrame(font, tooltip.toCharSequence(Minecraft.getInstance()), DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, true);
 			}
 		}
 
@@ -314,12 +317,12 @@ public class ServerSettingsGui extends Screen {
 			}
 
 			@Override
-			public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-				if (isFocused() && (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)) {
+			public boolean keyPressed(KeyEvent event) {
+				if (isFocused() && (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER)) {
 					commit();
 					return true;
 				}
-				return super.keyPressed(keyCode, scanCode, modifiers);
+				return super.keyPressed(event);
 			}
 
 			@Override
