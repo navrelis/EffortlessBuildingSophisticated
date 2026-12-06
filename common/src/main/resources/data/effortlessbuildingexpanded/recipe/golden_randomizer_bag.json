@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "x#x",
+        "#O#",
+        "x#x"
+    ],
+    "key": {
+        "O": "minecraft:leather",
+        "#": "minecraft:gold_ingot",
+        "x": "minecraft:quartz"
+    },
+    "result": {
+        "count": 1,
+        "id": "effortlessbuildingexpanded:golden_randomizer_bag"
+    }
+}

@@ -59,7 +59,7 @@ public final class ModConfigs {
 
     private static void load(ConfigSpec spec) {
         Path directory = FabricLoader.getInstance().getConfigDir();
-        // Up to 5.2.0 the file was sophisticatedbuilding-<type>.json
+        // Older versions: sophisticatedbuilding-<type>.json, effortlessbuildingexpanded-<type>.json
         LegacyIds.copyConfig(directory.resolve(spec.getFileName()));
         ConfigFile.load(spec, directory, SophisticatedBuilding.logger);
     }

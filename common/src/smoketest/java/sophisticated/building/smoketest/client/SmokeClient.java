@@ -24,7 +24,7 @@ public final class SmokeClient {
     public static synchronized void init() {
         if (started || !SmokeTest.isClientMode()) return;
         started = true;
-        SmokeTest.LOGGER.info("Effortless Building Remastered client smoke test enabled, results in {}", SmokeTest.outDir());
+        SmokeTest.LOGGER.info("Effortless Building Expanded client smoke test enabled, results in {}", SmokeTest.outDir());
         ModErrorLogCapture.install();
         SmokeReport.get().installShutdownHook();
         SmokeWatchdog.start();

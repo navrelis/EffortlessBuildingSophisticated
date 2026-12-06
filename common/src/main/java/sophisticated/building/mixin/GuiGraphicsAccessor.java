@@ -14,5 +14,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface GuiGraphicsAccessor {
 
 	@Accessor("guiRenderState")
-	GuiRenderState effortlessbuildingremastered$getGuiRenderState();
+	GuiRenderState effortlessbuildingexpanded$getGuiRenderState();
 }

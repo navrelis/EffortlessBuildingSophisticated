@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " # ",
+        "#O#",
+        " # "
+    ],
+    "key": {
+        "#": "minecraft:leather",
+        "O": "#minecraft:planks"
+    },
+    "result": {
+        "count": 1,
+        "id": "effortlessbuildingexpanded:randomizer_bag"
+    }
+}
