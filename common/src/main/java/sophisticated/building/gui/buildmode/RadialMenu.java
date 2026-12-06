@@ -197,7 +197,7 @@ public class RadialMenu extends Screen {
 		super.tick();
 
 		// No action bar text (e.g. the mode name after a mode change) behind the wheel; the wheel shows the mode itself
-		minecraft.gui.setOverlayMessage(Component.empty(), false);
+		minecraft.gui.hud.setOverlayMessage(Component.empty(), false);
 
 		if (!ClientEvents.isKeybindDown(0)) {
 			onClose();
