@@ -26,6 +26,7 @@ import sophisticated.building.create.catnip.gui.UIRenderHelper;
 import sophisticated.building.create.catnip.theme.Color;
 import sophisticated.building.gui.SliderValues;
 import sophisticated.building.platform.ClientServices;
+import sophisticated.building.utilities.ServerSettingsState;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayList;
@@ -42,7 +43,7 @@ import java.util.function.DoubleFunction;
 @MethodsReturnNonnullByDefault
 public class PlayerSettingsGui extends Screen {
 
-	private static final String LANG = "effortlessbuildingremastered.player_settings.";
+	private static final String LANG = "effortlessbuildingexpanded.player_settings.";
 	private static final int ROW_HEIGHT = 24;
 	private static final int TOP = 32;
 	private static final int BOTTOM = 36;
@@ -57,7 +58,7 @@ public class PlayerSettingsGui extends Screen {
 	private Component hoveredTooltip;
 
 	public PlayerSettingsGui() {
-		super(Component.translatable("effortlessbuildingremastered.screen.player_settings"));
+		super(Component.translatable("effortlessbuildingexpanded.screen.player_settings"));
 	}
 
 	@Override
@@ -88,11 +89,17 @@ public class PlayerSettingsGui extends Screen {
 		addRenderableWidget(list);
 		list.setScrollAmount(scroll);
 
-		int buttonWidth = Math.min(150, (width - 30) / 2);
+		boolean serverSettings = ServerSettingsState.canEdit();
+		int buttons = serverSettings ? 3 : 2;
+		int buttonWidth = Math.min(150, (width - 10 * (buttons + 1)) / buttons);
+		int buttonX = (width - buttons * buttonWidth - (buttons - 1) * 10) / 2;
 		int buttonY = height - BOTTOM + 8;
-		resetButton = addRenderableWidget(new Button(width / 2 - buttonWidth - 5, buttonY, buttonWidth, 20,
-				Component.translatable(LANG + "reset"), button -> resetToDefaults()));
-		doneButton = addRenderableWidget(new Button(width / 2 + 5, buttonY, buttonWidth, 20, CommonComponents.GUI_DONE, button -> onClose()));
+		resetButton = addRenderableWidget(new Button(buttonX, buttonY, buttonWidth, 20, Component.translatable(LANG + "reset"), button -> resetToDefaults()));
+		if (serverSettings) {
+			// Only shown when the server says this player may edit its config (it checks again for every change)
+			addRenderableWidget(new Button(buttonX + buttonWidth + 10, buttonY, buttonWidth, 20, Component.translatable("effortlessbuildingexpanded.screen.server_settings"), button -> minecraft.setScreen(new ServerSettingsGui(this))));
+		}
+		doneButton = addRenderableWidget(new Button(buttonX + (buttons - 1) * (buttonWidth + 10), buttonY, buttonWidth, 20, CommonComponents.GUI_DONE, button -> onClose()));
 	}
 
 	private void add(SettingEntry<?> entry) {

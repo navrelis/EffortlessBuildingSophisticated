@@ -10,5 +10,5 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface ForgeRegistryAccessor {
 
     @Invoker("addAlias")
-    void effortlessbuildingremastered$addAlias(ResourceLocation from, ResourceLocation to);
+    void effortlessbuildingexpanded$addAlias(ResourceLocation from, ResourceLocation to);
 }
