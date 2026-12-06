@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_authors}"
+  ],
+  "icon": "effortlessbuildingremastered_logo.png",
+  "license": "${mod_license}",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "sophisticated.building.fabric.SophisticatedBuildingFabric"
+    ],
+    "client": [
+      "sophisticated.building.fabric.SophisticatedBuildingFabricClient"
+    ]
+  },
+  "mixins": [
+    "effortlessbuildingremastered.mixins.json",
+    "effortlessbuildingremastered.fabric.mixins.json"
+  ],
+  "accessWidener": "effortlessbuildingremastered.accesswidener",
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version_min}",
+    "minecraft": "${minecraft_dependency}",
+    "fabric-api": ">=${fabric_api_version_min}",
+    "java": ">=${java_version}"
+  },
+  "suggests": {
+    "sophisticatedbackpacks": "*",
+    "sophisticatedcore": "*",
+    "trinkets": "*"
+  }
+}
