@@ -200,6 +200,9 @@ public class RadialMenu extends Screen {
 	public void tick() {
 		super.tick();
 
+		// No action bar text (e.g. the mode name after a mode change) behind the wheel; the wheel shows the mode itself
+		minecraft.gui.setOverlayMessage(Component.empty(), false);
+
 		if (!ClientEvents.isKeybindDown(0)) {
 			onClose();
 		}
@@ -631,7 +634,8 @@ public class RadialMenu extends Screen {
 				if (hovered != null) {
 					final double x = Math.cos(hovered.sector.middle());
 					final double y = Math.sin(hovered.sector.middle());
-					final double textDistance = ringOuterEdge + 10;
+					// Clear of the ring and of its glow / pop highlight
+					final double textDistance = ringOuterEdge + 12;
 
 					int fixed_x = (int) (x * textDistance);
 					int fixed_y = (int) (y * textDistance) - font.lineHeight / 2;
@@ -643,7 +647,11 @@ public class RadialMenu extends Screen {
 						fixed_x -= font.width(text) / 2;
 					}
 
-					guiGraphics.drawString(font, text, (int) middleX + fixed_x, (int) middleY + fixed_y, whiteTextColor);
+					// Inside the screen, on a dark backing so it reads over the world and the HUD
+					int textX = Math.max(4, Math.min(width - 4 - font.width(text), (int) middleX + fixed_x));
+					int textY = Math.max(3, Math.min(height - 2 - font.lineHeight, (int) middleY + fixed_y));
+					guiGraphics.fill(textX - 3, textY - 2, textX + font.width(text) + 3, textY + font.lineHeight + 1, 0xC00C0E12);
+					guiGraphics.drawString(font, text, textX, textY, whiteTextColor);
 				}
 			}
 			case TOOLTIP -> {

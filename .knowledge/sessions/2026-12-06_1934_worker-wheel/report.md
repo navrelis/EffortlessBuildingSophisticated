@@ -36,3 +36,12 @@
 - Everything renders and hit-tests. Weak spots seen: background solid on the Modern palette leaves the dark segments
   barely visible (High Contrast uses black buttons on it instead); the outside label of a bottom mode sits over the
   hotbar; minimal shape + flat icons has little contrast on a bright sky (the Minimal preset uses outlined icons).
+
+## Task 3: stray "Cylinder" text under the hub, outside label
+- The text was not a wheel label: it was the vanilla action bar message of the last mode change, showing through the
+  ring. RadialMenu.tick now clears the action bar message while the wheel is open (so a click-selected mode's message
+  is also not shown while the wheel stays open; the hub shows the mode).
+- labels=outside: text 12 px outside the ring (clear of glow/pop), kept inside the screen, on a dark backing.
+- Evidence: fabric `gradlew test runSmokeClient` rc=0, "PASSED (28 checks, 0 failed)"; all 29 screenshots and the
+  contact sheet re-taken (screenshots/preset-modern.png, labels-outside.png checked: no text over the segments).
+- Open: NeoForge not rebuilt after this change (same common code, no loader-specific calls added).
