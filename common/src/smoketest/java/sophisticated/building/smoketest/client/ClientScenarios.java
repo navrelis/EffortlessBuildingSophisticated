@@ -125,6 +125,8 @@ final class ClientScenarios {
         check("client.player_settings_gui", gui::playerSettingsGui);
         check("client.modifier_entry_widgets", gui::modifierEntryWidgets);
         check("client.radial_option_icons", gui::radialOptionIcons);
+        check("client.wheel_styles", gui::wheelStyles);
+        check("client.wheel_modern_variants", gui::wheelModernVariants);
 
         runBackpackScenarios();
     }

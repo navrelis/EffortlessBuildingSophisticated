@@ -1,9 +1,11 @@
 package sophisticated.building;
 
+import sophisticated.building.config.ChoiceConfigValue;
 import sophisticated.building.config.ConfigType;
 import sophisticated.building.config.ConfigValue;
 import sophisticated.building.config.IConfigBuilder;
 import sophisticated.building.config.NumberConfigValue;
+import sophisticated.building.gui.buildmode.WheelStyle;
 import sophisticated.building.platform.Services;
 
 /**
@@ -16,6 +18,7 @@ public class ClientConfig {
     public static final Visuals visuals = new Visuals(builder);
     public static final Performance performance = new Performance(builder);
     public static final Gameplay gameplay = new Gameplay(builder);
+    public static final Wheel wheel = new Wheel(builder);
     // The loader's spec object (Fabric ConfigSpec, NeoForge ModConfigSpec), registered by the loader project.
     public static final Object spec = builder.build();
 
@@ -126,6 +129,54 @@ public class ClientConfig {
                     .define("balancedBreakingEnabled", true);
 
             builder.pop();
+        }
+    }
+
+    /** Look of the build mode wheel, see {@link WheelStyle}. */
+    public static class Wheel {
+        public final ChoiceConfigValue preset;
+        public final ChoiceConfigValue background;
+        public final ChoiceConfigValue shape;
+        public final ChoiceConfigValue icons;
+        public final ChoiceConfigValue labels;
+        public final ChoiceConfigValue highlight;
+
+        public Wheel(IConfigBuilder builder) {
+            builder.comment("Look of the build mode wheel (the radial menu).",
+                            "The preset sets every part; a part set to anything but \"preset\" overrides it.")
+                   .push("Wheel");
+
+            preset = builder
+                    .comment("Theme of the wheel: colours and the default of every part below.")
+                    .defineChoice("preset", WheelStyle.id(WheelStyle.Preset.MODERN), WheelStyle.choices(WheelStyle.Preset.class, false));
+
+            background = builder
+                    .comment("What is drawn behind the wheel: nothing, a dark gradient, the blurred world, a solid colour or the vanilla menu background.")
+                    .defineChoice("background", WheelStyle.FROM_PRESET, WheelStyle.choices(WheelStyle.Background.class, true));
+
+            shape = builder
+                    .comment("Shape of the mode buttons: ring segments, circles, rounded squares, hexagons or no shape at all.")
+                    .defineChoice("shape", WheelStyle.FROM_PRESET, WheelStyle.choices(WheelStyle.Shape.class, true));
+
+            icons = builder
+                    .comment("Style of the mode icons: flat with a category coloured shade, outlined, on a category coloured disc,",
+                            "one colour, or the classic shaded icons.")
+                    .defineChoice("icons", WheelStyle.FROM_PRESET, WheelStyle.choices(WheelStyle.Icons.class, true));
+
+            labels = builder
+                    .comment("Where the hovered mode's name is shown: in the middle of the wheel, outside the ring, as a tooltip or not at all.")
+                    .defineChoice("labels", WheelStyle.FROM_PRESET, WheelStyle.choices(WheelStyle.Labels.class, true));
+
+            highlight = builder
+                    .comment("How the hovered mode or button is marked: glow, fill, outline ring, pop out or underline.")
+                    .defineChoice("highlight", WheelStyle.FROM_PRESET, WheelStyle.choices(WheelStyle.Highlight.class, true));
+
+            builder.pop();
+        }
+
+        /** The style these values give. */
+        public WheelStyle style() {
+            return WheelStyle.of(preset.get(), background.get(), shape.get(), icons.get(), labels.get(), highlight.get());
         }
     }
 }
