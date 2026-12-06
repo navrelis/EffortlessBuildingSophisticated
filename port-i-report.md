@@ -15,11 +15,17 @@ Release dirs (6.0.0 jars) = mc/26.3's; mod_version 7.0.0, minecraft_version 26.3
 - BUG found in the 26.2 port (not in 26.3 only): the blanket remastered->expanded rename also changed the OLD id in LegacyIds.OLD_MODIDS,
   LegacyIdsTest, ModConfigs comment. Fixed here (old ids = sophisticatedbuilding, effortlessbuildingremastered). mc/26.2 branch of port-d has it still.
 
+## Follow-up: creativecap commits (lead request)
+mc/1.21.1 head 718928f7 holds 9 commits (I10: large builds, ShapeList, ConfigMigration, UndoTrim, preview caps) that port-d never merged (its base was 29deba8b).
+Applied `git diff 29deba8b mc/1.21.1` with apply -3 (no conflicts, compiled unchanged on 26.3); LargeBuildGameTest converted to the 26.x
+GameTest API (env large_build). BlockSet.markChanged/getChangeCount, MaterialCostOverlay, BlockClusterOutline are present (checked).
+Flaky gametests (pre-existing in the 26.2 port, fresh run passes, later runs fail): ConfigScope.baseline of tests running in the same default batch raced
+(preset left "custom", persisted in config) -> baseline now shared (first captures, last restores); BuildRequestGameTest took another test's delayed entry -> filter by player.
+
 ## Verification (all green)
-- `./build-all.ps1`: fabric/forge/neoforge BUILD SUCCESSFUL. Unit tests: fabric 275, neoforge 256, forge 256 (0 failed).
-- Fabric `runGametest`: All 98 required tests passed.
+- `./build-all.ps1`: fabric/forge/neoforge BUILD SUCCESSFUL. Unit tests: fabric 283, neoforge 261, forge 261 (0 failed).
+- Fabric `runGametest`: All 99 required tests passed, 4 consecutive runs.
 - `runSmokeServer`: Fabric PASSED 9 checks, 0 failed, 1 skipped; NeoForge PASSED 18 checks, 0 failed, 1 skipped.
-- Commits: see `git log` (last: "26.3: fix legacy item id gametest" + this report).
 
 ## Skipped / open
 - runSmokeClient / Forge runSmokeServer not run (not requested). Forge-1.21 dir and fabric/neoforge BackpackIntegration stay deleted as in 26.2.
