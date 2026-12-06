@@ -75,3 +75,5 @@
 # Task 3: detail pass on mode icons A
 ## Status: IN PROGRESS (final glyphs generated and committed; smoke 8 = b42y1nc1i running, in-game shot not yet looked at)
 - Smoke 7 (earlier state of the pass) PASSED 32 checks. Changed list and before/after sheet follow when smoke 8 is read.
+- Smoke 8 PASSED 32 checks; its hub shot showed the spiral reading as an arrow -> redrawn as a striped screw of treads
+  around a post (committed). Smoke 9 = baxx3gd0v running, not yet read; final list of changed icons follows.
