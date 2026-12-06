@@ -554,6 +554,11 @@ public class RadialMenu extends Screen {
 			mode.icon.renderClassic(guiGraphics, x, y);
 			return;
 		}
+		String shaded = ClientConfig.wheel.modeIcons.get();
+		if (style.icons() == WheelStyle.Icons.FLAT && !shaded.equals("glyphs")) {
+			guiGraphics.blit(SophisticatedBuilding.asResource("textures/gui/mode_icons/" + shaded + ".png"), x, y, 0, mode.ordinal() * 16, 0, 16, 16, 512, 16);
+			return;
+		}
 		WheelStyle.Palette palette = style.palette();
 		int u = mode.ordinal() * 16;
 		int main = argb(palette.icon(), 1f);

@@ -141,6 +141,7 @@ public class ClientConfig {
         public final ChoiceConfigValue labels;
         public final ChoiceConfigValue highlight;
         public final ChoiceConfigValue buttonIcons;
+        public final ChoiceConfigValue modeIcons;
 
         public Wheel(IConfigBuilder builder) {
             builder.comment("Look of the build mode wheel (the radial menu).",
@@ -176,6 +177,12 @@ public class ClientConfig {
                     .comment("Art of the side and option buttons and of the modifier screen's buttons, to compare the candidates:",
                             "a = shaded faces with an ink outline, b = soft gradient, c = flat with a drop shadow, d = pixel bevel.")
                     .defineChoice("buttonIcons", "a", java.util.List.of("a", "b", "c", "d"));
+
+            modeIcons = builder
+                    .comment("Art of the mode icons in the wheel while icons = flat, to compare the candidates: glyphs = the flat two-tone glyphs,",
+                            "shaded with an ink outline: a = all in the category colour, b = white front and coloured top,",
+                            "c = steel with a coloured lit face, d = white top and coloured body.")
+                    .defineChoice("modeIcons", "a", java.util.List.of("glyphs", "a", "b", "c", "d"));
 
             builder.pop();
         }
