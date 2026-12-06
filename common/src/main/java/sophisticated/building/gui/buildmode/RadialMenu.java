@@ -441,7 +441,7 @@ public class RadialMenu extends Screen {
 				begin += SEGMENT_INSET;
 				end -= SEGMENT_INSET;
 				ring(buffer, middleX, middleY, begin, end, inner, outer, base);
-				if (selected) ring(buffer, middleX, middleY, begin, end, inner, outer, argb(selectedColor, 0.55f));
+				if (selected) ring(buffer, middleX, middleY, begin, end, inner, outer, argb(selectedColor, ringStyle.categoryAccent() ? 0.85f : 0.55f));
 				if (hover > 0.01f) {
 					switch (style.highlight()) {
 						case FILL -> ring(buffer, middleX, middleY, begin, end, inner, outer, argb(accent, 0.75f * hover));

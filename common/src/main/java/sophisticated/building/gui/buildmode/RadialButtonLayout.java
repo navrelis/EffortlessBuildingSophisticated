@@ -142,9 +142,15 @@ public final class RadialButtonLayout {
         return sectors;
     }
 
-    /** Factor (at most 1, at least 0.6) by which a ring of radius {@code outer} shrinks to fit the screen. */
+    /** Space kept free below the ring for the hotbar with the health and food bars above it. */
+    public static final double HOTBAR_RESERVE = 40;
+
+    /**
+     * Factor (at most 1, at least 0.6) by which a ring of radius {@code outer} shrinks to fit the screen and stay clear
+     * of the hotbar.
+     */
     public static double ringScale(double screenWidth, double screenHeight, double outer) {
-        double room = Math.min(screenWidth, screenHeight) / 2 - MARGIN;
+        double room = Math.min(screenWidth / 2 - MARGIN, screenHeight / 2 - HOTBAR_RESERVE);
         return Math.max(0.6, Math.min(1, room / outer));
     }
 }

@@ -45,3 +45,30 @@
 - Evidence: fabric `gradlew test runSmokeClient` rc=0, "PASSED (28 checks, 0 failed)"; all 29 screenshots and the
   contact sheet re-taken (screenshots/preset-modern.png, labels-outside.png checked: no text over the segments).
 - Open: NeoForge not rebuilt after this change (same common code, no loader-specific calls added).
+
+## Task 4: four Modern variants (presets modern, modern_flat, modern_soft, modern_compact; modern stays default)
+- Implemented as WheelStyle.Preset values with a Ring record (radii, category arc / tint / accent, track, hub); lang
+  names "Modern", "Modern Flat", "Modern Soft", "Modern Compact". Commits 984c3db8 (pass 1) + the final commit.
+- Passes: 1) shots at 427x240 s2, 480x270 s4 (1920x1080), 320x240 (640x480). Findings: ring bottom and hover glow
+  ran 7 px into the health bar on 240-high GUIs (all); B without hub let the world show through under the name;
+  D hover (white underline) and selected (weak tint) hard to tell apart; D white "selected" fill hid white icons.
+  Fixes: ringScale keeps 40 px clear above the screen bottom (RadialButtonLayout.HOTBAR_RESERVE, ring 0.91x on
+  240-high GUIs, full size from 270), A accent pale (hover) vs saturated blue (selected), B got a hub, D selected =
+  category colour at 85 %, hover = glow. 2) re-shot, checked overlap, contrast, hover vs selected, clipping, hotbar:
+  no icon overlap, no clipped label, ring clear of the health bar; last fix D active side buttons blue instead of white.
+- Validation: fabric `gradlew test runSmokeClient` rc=0 "PASSED (29 checks, 0 failed)" (new check
+  client.wheel_modern_variants); neoforge `gradlew build` rc=0 on the final code. No per-frame allocations added
+  (variants only read constants of the preset).
+- Screenshots: screenshots/variant-<a-d>-{hover,button,scale4,small}.png + contact-sheet-modern.png (all other
+  shots and contact-sheet.png re-taken too; 3 new preset-modern_* shots).
+
+| Variant | Strengths | Weaknesses |
+|---|---|---|
+| A Modern | clearest grouping (gaps + category arc + icon shades); hover (pale glow) and active (blue) easy to tell apart | most elements; long names wrap to 2 lines and drop the category line |
+| B Modern Flat | calmest; strong blue hover fill | categories only by icon shade; grey "active" is weak, esp. on side buttons; names wrap on 240-high GUIs |
+| C Modern Soft | largest hub: name + category on one line; buttons read as separate targets, soft glow | faint track; rounded squares nearly touch (1 px gap) on 240-high GUIs |
+| D Modern Compact | smallest ring (76 px), more room for side buttons, categories obvious at a glance | most colourful; one-colour icons lose depth (Cylinder is a blob in the hub); names wrap |
+
+- Recommendation: keep A as default; C is the best alternative (pick it if a larger, quieter hub is preferred).
+- Open: all presets now shrink to 0.91x on 240-high GUIs (default 854x480 window) to stay clear of the hotbar.
+  Forge loaders not built. Not pushed. No background tasks running.

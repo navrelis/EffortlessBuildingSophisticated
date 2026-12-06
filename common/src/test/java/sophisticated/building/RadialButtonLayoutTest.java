@@ -159,11 +159,15 @@ class RadialButtonLayoutTest {
 
     @Test
     void theRingShrinksOnlyOnScreensTooSmallForIt() {
-        for (double[] size : SIZES) {
+        // 1920x1080 at GUI scale 4, 3 and 2: full size
+        for (double[] size : new double[][]{{480, 270}, {640, 360}, {960, 540}}) {
             assertEquals(1, RadialButtonLayout.ringScale(size[0], size[1], 88), size[0] + "x" + size[1]);
         }
-        assertEquals((90 - 4) / 88.0, RadialButtonLayout.ringScale(320, 180, 88), 1e-9);
-        assertEquals(0.6, RadialButtonLayout.ringScale(100, 60, 88));
+        // 240 high (default window, smallest GUI): the ring ends above the hotbar and the health bar
+        assertEquals((120 - RadialButtonLayout.HOTBAR_RESERVE) / 88, RadialButtonLayout.ringScale(427, 240, 88), 1e-9);
+        assertEquals(1, RadialButtonLayout.ringScale(427, 240, 76));
+        assertEquals((140 / 2.0 - RadialButtonLayout.MARGIN) / 88, RadialButtonLayout.ringScale(140, 400, 88), 1e-9);
+        assertEquals(0.6, RadialButtonLayout.ringScale(320, 180, 88));
     }
 
     @Test

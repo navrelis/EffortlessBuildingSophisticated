@@ -64,18 +64,18 @@ public record WheelStyle(Preset preset, Background background, Shape shape, Icon
     public enum Preset {
         MODERN(Background.DIM, Shape.SEGMENTS, Icons.FLAT, Labels.CENTER, Highlight.GLOW, STANDARD_RING,
                 new Palette(0xB4141A24, 0x9C1E2634, 0xBFE6FF, 0x2F86E0, 0xFFFFFF, 0xAEB6C2, 0xF2F5FA, 0x0B0E14)),
-        // Flat: one grey band, no arc and no hub; the icon shades alone show the category
+        // Flat: one grey dial, no arc; the icon shades alone show the category
         MODERN_FLAT(Background.DIM, Shape.SEGMENTS, Icons.FLAT, Labels.CENTER, Highlight.FILL,
-                new Ring(50, 88, false, 0, false, false, false),
+                new Ring(50, 88, false, 0, false, false, true),
                 new Palette(0xC41F2125, 0xB01F2125, 0x3D8BFF, 0x8E98A6, 0xFFFFFF, 0xB8BCC4, 0xFFFFFF, 0x0B0E14)),
         // Soft: rounded buttons on a faint track around a large hub
         MODERN_SOFT(Background.DIM, Shape.ROUNDED, Icons.FLAT, Labels.CENTER, Highlight.GLOW,
                 new Ring(58, 88, true, 0, false, true, true),
                 new Palette(0xB8232A3A, 0xA8232A3A, 0x9FDCFF, 0x3F8FE8, 0xFFFFFF, 0xB4BCCB, 0xF2F5FA, 0x0B0E14)),
         // Compact: a smaller ring whose segments carry their category colour
-        MODERN_COMPACT(Background.DIM, Shape.SEGMENTS, Icons.MONOCHROME, Labels.CENTER, Highlight.UNDERLINE,
+        MODERN_COMPACT(Background.DIM, Shape.SEGMENTS, Icons.MONOCHROME, Labels.CENTER, Highlight.GLOW,
                 new Ring(44, 76, false, 0.3f, true, false, true),
-                new Palette(0xC0161A22, 0xA01E2634, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xAEB6C2, 0xFFFFFF, 0x0B0E14)),
+                new Palette(0xC0161A22, 0xA01E2634, 0xFFFFFF, 0x5AA2FF, 0xFFFFFF, 0xAEB6C2, 0xFFFFFF, 0x0B0E14)),
         CLASSIC(Background.DIM, Shape.SEGMENTS, Icons.CLASSIC, Labels.OUTSIDE, Highlight.FILL, STANDARD_RING,
                 new Palette(0x80000000, 0x80808080, 0x99CCFF, 0x0080FF, 0xFFFFFF, 0xCCCCCC, 0xFFFFFF, 0x000000)),
         MINIMAL(Background.NONE, Shape.MINIMAL, Icons.OUTLINED, Labels.CENTER, Highlight.UNDERLINE, STANDARD_RING,
