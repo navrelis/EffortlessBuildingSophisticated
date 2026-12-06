@@ -277,7 +277,7 @@ public final class ServerScenarios {
         player.getInventory().setItem(0, new ItemStack(Items.IRON_PICKAXE));
         player.getFoodData().setFoodLevel(20);
         List<BlockPos> first = row(helper, 3);
-        List<BlockPos> second = row(helper, LINE);
+        List<BlockPos> second = row(helper, LINE).stream().map(pos -> pos.south(2)).toList();
         setAll(helper, first, Blocks.STONE);
         setAll(helper, second, Blocks.DIRT);
         var progressive = SophisticatedBuilding.SERVER_BLOCK_PLACER.progressiveBreak();

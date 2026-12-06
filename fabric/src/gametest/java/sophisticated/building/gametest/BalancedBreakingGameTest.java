@@ -498,7 +498,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                         expectEquals(helper, "blocks mined", 3, airCount(helper, row));
                         ItemStack left = player.getInventory().getItem(PICKAXE_SLOT);
                         helper.assertTrue(left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left);
-                        expectEquals(helper, "pickaxe uses left", 1, left.getMaxDamage() - left.getDamageValue());
+                        expectEquals(helper, "pickaxe uses left", ToolWear.maxUses(multiplier), left.getMaxDamage() - left.getDamageValue());
                     } finally {
                         config.close();
                         removePlayer(player);
