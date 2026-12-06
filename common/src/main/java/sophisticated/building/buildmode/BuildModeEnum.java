@@ -50,7 +50,7 @@ public enum BuildModeEnum {
     }
 
     public String getNameKey() {
-        return "effortlessbuildingremastered.mode." + name;
+        return "effortlessbuildingexpanded.mode." + name;
     }
 
 }

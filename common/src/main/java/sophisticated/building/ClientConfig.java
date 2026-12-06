@@ -7,7 +7,7 @@ import sophisticated.building.config.NumberConfigValue;
 import sophisticated.building.platform.Services;
 
 /**
- * Client-side configuration for Effortless Building Remastered.
+ * Client-side configuration for Effortless Building Expanded.
  * These settings affect only the visual appearance and client-side behavior, except {@link Gameplay}, which applies to
  * the worlds this client hosts (singleplayer, LAN).
  */
@@ -85,7 +85,7 @@ public class ClientConfig {
         public final NumberConfigValue<Integer> maxMiniBlockPreviews;
 
         public Performance(IConfigBuilder builder) {
-            builder.comment("Performance settings for Effortless Building Remastered.",
+            builder.comment("Performance settings for Effortless Building Expanded.",
                            "Adjust these if experiencing lag or frame drops.")
                    .push("Performance");
 

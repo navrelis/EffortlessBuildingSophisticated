@@ -147,7 +147,7 @@ public class ServerBlockPlacer {
         }
 
         if (!ServerConfig.survivalBreaking.enabled.get()) {
-            SophisticatedBuilding.message(player, true, "effortlessbuildingremastered.message.survival_breaking_disabled");
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.survival_breaking_disabled");
             return;
         }
 
@@ -248,14 +248,14 @@ public class ServerBlockPlacer {
         }
 
         if (survivalBreaksAttempted > 0 && survivalBreaksSucceeded == 0) {
-            SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingremastered.message.survival_break_nothing", "", true);
+            SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingexpanded.message.survival_break_nothing", "", true);
         }
 
         SophisticatedBuilding.UNDO_REDO.addUndo(player, undoSet);
 
         //Redo: nothing at all could be restored (as opposed to a partial success)
         if (restoring && undoSet.isEmpty() && !notAppliedSet.isEmpty()) {
-            SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingremastered.message.redo_nothing", "", true);
+            SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingexpanded.message.redo_nothing", "", true);
         }
 
         return notAppliedSet;
@@ -293,7 +293,7 @@ public class ServerBlockPlacer {
 
         //Nothing at all could be undone (as opposed to a partial success)
         if (redoSet.isEmpty() && !notUndoneSet.isEmpty()) {
-            SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingremastered.message.undo_nothing", "", true);
+            SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingexpanded.message.undo_nothing", "", true);
         }
 
         return notUndoneSet;
@@ -452,12 +452,12 @@ public class ServerBlockPlacer {
     private boolean checkAndNotifyAllowedToUseMod(Player player) {
 
         if (!player.getAbilities().mayBuild) {
-            SophisticatedBuilding.message(player, false, "effortlessbuildingremastered.message.not_allowed_to_build");
+            SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.not_allowed_to_build");
             return false;
         }
 
         if (!isAllowedToUseMod(player)) {
-            SophisticatedBuilding.message(player, false, "effortlessbuildingremastered.message.not_allowed_to_use_mod");
+            SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.not_allowed_to_use_mod");
             return false;
         }
         return true;
@@ -492,13 +492,13 @@ public class ServerBlockPlacer {
         // position() and blockPosition()
         BlockPos center = new BlockPos(player.getX(), player.getY(), player.getZ());
         if (!BuildLimits.startWithinReach(center.distSqr(blocks.firstPos), startReach)) {
-            SophisticatedBuilding.message(player, true, "effortlessbuildingremastered.message.request_out_of_reach");
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_out_of_reach");
             return false;
         }
         BlockPos last = blocks.lastPos != null ? blocks.lastPos : blocks.firstPos;
         if (!BuildLimits.extentWithinAxisLimit(last.getX() - blocks.firstPos.getX(), last.getY() - blocks.firstPos.getY(),
                 last.getZ() - blocks.firstPos.getZ(), maxPerAxis)) {
-            SophisticatedBuilding.message(player, true, "effortlessbuildingremastered.message.request_over_axis_limit", maxPerAxis);
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_over_axis_limit", maxPerAxis);
             return false;
         }
         CompoundTag modifiers = Services.PLATFORM.getPersistentData(player).getCompound(ModifierSettingsPacket.DATA_KEY);
@@ -509,7 +509,7 @@ public class ServerBlockPlacer {
             int distance = Math.max(Math.abs(pos.getX() - center.getX()),
                     Math.max(Math.abs(pos.getY() - center.getY()), Math.abs(pos.getZ() - center.getZ())));
             if (distance > maxDistance) {
-                SophisticatedBuilding.message(player, true, "effortlessbuildingremastered.message.request_out_of_reach");
+                SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_out_of_reach");
                 return false;
             }
         }
@@ -527,7 +527,7 @@ public class ServerBlockPlacer {
             for (BlockEntry block : unskipped.subList(allowed, unskipped.size())) {
                 blocks.remove(block.blockPos);
             }
-            SophisticatedBuilding.message(player, true, "effortlessbuildingremastered.message.request_capped", maxAtOnce);
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_capped", maxAtOnce);
         }
         return true;
     }
@@ -535,19 +535,19 @@ public class ServerBlockPlacer {
     private boolean validateBlockSet(Player player, BlockSet blocks) {
 
         if (blocks.isEmpty()) {
-            SophisticatedBuilding.message(player, false, "effortlessbuildingremastered.message.no_blocks");
+            SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.no_blocks");
             return false;
         }
         //Vanilla already handled the only block
         if (!blocks.hasUnskippedEntries()) return false;
         if (blocks.size() > ServerConfig.validation.maxBlocksPlacedAtOnce.get()) {
-            SophisticatedBuilding.message(player, false, "effortlessbuildingremastered.message.too_many_blocks", ServerConfig.validation.maxBlocksPlacedAtOnce.get());
+            SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.too_many_blocks", ServerConfig.validation.maxBlocksPlacedAtOnce.get());
             return false;
         }
 
         //Dont allow mixing breaking and placing blocks
         if (isMixedPlacingAndBreaking(blocks)) {
-            SophisticatedBuilding.message(player, false, "effortlessbuildingremastered.message.mixed_place_break");
+            SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.mixed_place_break");
             return false;
         }
 

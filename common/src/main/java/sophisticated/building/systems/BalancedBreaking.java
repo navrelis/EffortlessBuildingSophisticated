@@ -84,9 +84,9 @@ public final class BalancedBreaking {
         int minFoodLevel = ServerConfig.balancedBreaking.minFoodLevel.get();
         BalanceRules.Refusal refusal = BalanceRules.check(remaining, player.getFoodData().getFoodLevel(), minFoodLevel);
         if (refusal == BalanceRules.Refusal.COOLDOWN) {
-            SophisticatedBuilding.message(player, true, "effortlessbuildingremastered.message.balanced_cooldown", BalanceRules.displaySeconds(remaining));
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.balanced_cooldown", BalanceRules.displaySeconds(remaining));
         } else if (refusal == BalanceRules.Refusal.HUNGER) {
-            SophisticatedBuilding.message(player, true, "effortlessbuildingremastered.message.balanced_too_hungry", minFoodLevel);
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.balanced_too_hungry", minFoodLevel);
         }
         if (refusal != BalanceRules.Refusal.NONE) {
             sendState(player, placing ? BalanceStatePacket.REFUSED_PLACEMENT : BalanceStatePacket.REFUSED_BREAK);

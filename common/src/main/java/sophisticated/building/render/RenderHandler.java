@@ -37,7 +37,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Main render class for Effortless Building Remastered. The loader projects call {@link #onRenderWorld} and
+ * Main render class for Effortless Building Expanded. The loader projects call {@link #onRenderWorld} and
  * {@link #onRenderOutlines} from their level render stages and {@link #onRenderGui} from their HUD hook.
  */
 public class RenderHandler {
@@ -102,9 +102,9 @@ public class RenderHandler {
 		drawRandomizerBagHUD(guiGraphics);
 	}
 
-	private static final Component placingText = new TranslatableComponent("effortlessbuildingremastered.hud.placing_hint");
+	private static final Component placingText = new TranslatableComponent("effortlessbuildingexpanded.hud.placing_hint");
 
-	private static final Component breakingText = new TranslatableComponent("effortlessbuildingremastered.hud.breaking_hint");
+	private static final Component breakingText = new TranslatableComponent("effortlessbuildingexpanded.hud.breaking_hint");
 
 	private static void renderSubText(GuiGraphics guiGraphics) {
 		var state = SophisticatedBuildingClient.BUILDER_CHAIN.getBuildingState();
@@ -207,7 +207,7 @@ public class RenderHandler {
 		// Show the estimated mining delay next to the tool icons, before the player clicks.
 		if (plan.delayTicks > 0) {
 			String seconds = String.format(Locale.ROOT, "%.1f", plan.delayTicks / 20f);
-			String text = I18n.get("effortlessbuildingremastered.hud.break_estimate", seconds);
+			String text = I18n.get("effortlessbuildingexpanded.hud.break_estimate", seconds);
 			Font font = Minecraft.getInstance().font;
 			guiGraphics.drawString(font, text, x + i * 20 + 4, y + 4, 0xffffffff, true);
 		}
@@ -229,7 +229,7 @@ public class RenderHandler {
 		int total = ClientBreakCountdown.totalTicks();
 		int blockCount = ClientBreakCountdown.totalBlockCount();
 		String seconds = String.format(Locale.ROOT, "%.1f", remaining / 20f);
-		String key = ClientBreakCountdown.onlyPlacing() ? "effortlessbuildingremastered.hud.replace_countdown" : "effortlessbuildingremastered.hud.break_countdown";
+		String key = ClientBreakCountdown.onlyPlacing() ? "effortlessbuildingexpanded.hud.replace_countdown" : "effortlessbuildingexpanded.hud.break_countdown";
 		String text = I18n.get(key, blockCount, seconds);
 
 		int textX = screenWidth / 2;
@@ -264,7 +264,7 @@ public class RenderHandler {
 				&& !SophisticatedBuildingClient.BUILD_SETTINGS.isQuickReplacing()) return;
 
 		Font font = mc.font;
-		String text = I18n.get("effortlessbuildingremastered.hud.balanced_cooldown", BalanceRules.displaySeconds(remaining));
+		String text = I18n.get("effortlessbuildingexpanded.hud.balanced_cooldown", BalanceRules.displaySeconds(remaining));
 		int textY = mc.getWindow().getGuiScaledHeight() / 2 + 24;
 		if (ClientBreakCountdown.hasActive()) {
 			//Below the countdown's text and progress bar

@@ -51,7 +51,7 @@ public abstract class BaseModifierEntry<T extends BaseModifier> extends Modifier
                 screen.moveModifierUp(this);
                 onValueChanged();
             });
-        moveUpButton.setToolTip(Components.translatable("effortlessbuildingremastered.gui.modifier.move_up"));
+        moveUpButton.setToolTip(Components.translatable("effortlessbuildingexpanded.gui.modifier.move_up"));
         listeners.add(moveUpButton);
         
         moveDownButton = new MiniButton(0, 0, 9, 9)
@@ -60,7 +60,7 @@ public abstract class BaseModifierEntry<T extends BaseModifier> extends Modifier
                 screen.moveModifierDown(this);
                 onValueChanged();
             });
-        moveDownButton.setToolTip(Components.translatable("effortlessbuildingremastered.gui.modifier.move_down"));
+        moveDownButton.setToolTip(Components.translatable("effortlessbuildingexpanded.gui.modifier.move_down"));
         listeners.add(moveDownButton);
         
         removeButton = new MiniButton(0, 0, 9, 9)
@@ -68,7 +68,7 @@ public abstract class BaseModifierEntry<T extends BaseModifier> extends Modifier
             .withCallback(() -> {
                 screen.removeModifier(this);
             });
-        removeButton.setToolTip(Components.translatable("effortlessbuildingremastered.gui.modifier.remove"));
+        removeButton.setToolTip(Components.translatable("effortlessbuildingexpanded.gui.modifier.remove"));
         listeners.add(removeButton);
         
         reachLabel = new Label(0, 0, Components.immutableEmpty()).withShadow();
@@ -119,8 +119,8 @@ public abstract class BaseModifierEntry<T extends BaseModifier> extends Modifier
 
     public void onValueChanged() {
         if (modifier.enabled)
-            enableButton.setToolTip(Components.translatable("effortlessbuildingremastered.gui.modifier.disable"));
+            enableButton.setToolTip(Components.translatable("effortlessbuildingexpanded.gui.modifier.disable"));
         else
-            enableButton.setToolTip(Components.translatable("effortlessbuildingremastered.gui.modifier.enable"));
+            enableButton.setToolTip(Components.translatable("effortlessbuildingexpanded.gui.modifier.enable"));
     }
 }

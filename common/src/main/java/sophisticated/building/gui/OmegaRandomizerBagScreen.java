@@ -59,7 +59,7 @@ public class OmegaRandomizerBagScreen extends AbstractContainerScreen<OmegaRando
 		// Add reset weights button to the right of the GUI
 		int buttonX = leftPos + imageWidth + 4;
 		int buttonY = topPos + 4;
-		resetWeightsButton = new Button(buttonX, buttonY, 40, 16, new TranslatableComponent("effortlessbuildingremastered.gui.omega_bag.reset"), this::onResetWeightsPressed);
+		resetWeightsButton = new Button(buttonX, buttonY, 40, 16, new TranslatableComponent("effortlessbuildingexpanded.gui.omega_bag.reset"), this::onResetWeightsPressed);
 		this.addRenderableWidget(resetWeightsButton);
 	}
 	
@@ -272,9 +272,9 @@ public class OmegaRandomizerBagScreen extends AbstractContainerScreen<OmegaRando
 			if (mouseX >= slotX && mouseX < slotX + 16 && mouseY >= slotY && mouseY < slotY + 16 && totalWeight > 0) {
 				float percentage = (weight * 100.0f) / totalWeight;
 				List<Component> tooltip = new ArrayList<>();
-				tooltip.add(new TranslatableComponent("effortlessbuildingremastered.gui.omega_bag.weight", weight).withStyle(ChatFormatting.GOLD));
-				tooltip.add(new TranslatableComponent("effortlessbuildingremastered.gui.omega_bag.chance", String.format("%.1f", percentage)).withStyle(ChatFormatting.YELLOW));
-				tooltip.add(new TranslatableComponent("effortlessbuildingremastered.gui.omega_bag.scroll").withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC));
+				tooltip.add(new TranslatableComponent("effortlessbuildingexpanded.gui.omega_bag.weight", weight).withStyle(ChatFormatting.GOLD));
+				tooltip.add(new TranslatableComponent("effortlessbuildingexpanded.gui.omega_bag.chance", String.format("%.1f", percentage)).withStyle(ChatFormatting.YELLOW));
+				tooltip.add(new TranslatableComponent("effortlessbuildingexpanded.gui.omega_bag.scroll").withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC));
 				
 				// Offset tooltip to not overlap with item name tooltip (render below and to the right)
 				guiGraphics.renderComponentTooltip(font, tooltip, (int)mouseX + 12, (int)mouseY + 24);

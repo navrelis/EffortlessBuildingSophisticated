@@ -58,7 +58,7 @@ public final class ServerScenarios {
     /** Success details and skip reasons by check name, read by the reporter. */
     static final Map<String, String> DETAILS = new ConcurrentHashMap<>();
     /** System property of the standalone smoke run (set by gradle/smoketest.gradle for -PsmokeNoSb=true). */
-    static final String NO_SB_PROPERTY = "effortlessbuildingremastered.smoketest.noSb";
+    static final String NO_SB_PROPERTY = "effortlessbuildingexpanded.smoketest.noSb";
     static final Map<String, String> SKIPPED = new ConcurrentHashMap<>();
 
     public static final int TIMEOUT_TICKS = 400;

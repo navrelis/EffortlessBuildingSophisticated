@@ -68,7 +68,7 @@ public final class ForgeNetworking {
 					// Logged like NeoForge logs a failed payload task, not rethrown
 					SophisticatedBuilding.logger.error("Failed to process a synchronized task of the payload: {}", payload.id(), e);
 					if (payload.failureKey() != null) {
-						context.getNetworkManager().disconnect(new TranslatableComponent("effortlessbuildingremastered.networking." + payload.failureKey() + ".failed", e.toString()));
+						context.getNetworkManager().disconnect(new TranslatableComponent("effortlessbuildingexpanded.networking." + payload.failureKey() + ".failed", e.toString()));
 					}
 				}
 			});

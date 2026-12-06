@@ -47,7 +47,7 @@ import java.util.function.DoubleFunction;
 @MethodsReturnNonnullByDefault
 public class PlayerSettingsGui extends Screen {
 
-	private static final String LANG = "effortlessbuildingremastered.player_settings.";
+	private static final String LANG = "effortlessbuildingexpanded.player_settings.";
 	private static final int ROW_HEIGHT = 24;
 	private static final int TOP = 32;
 	private static final int BOTTOM = 36;
@@ -63,7 +63,7 @@ public class PlayerSettingsGui extends Screen {
 	private Component pendingTooltip;
 
 	public PlayerSettingsGui() {
-		super(new TranslatableComponent("effortlessbuildingremastered.screen.player_settings"));
+		super(new TranslatableComponent("effortlessbuildingexpanded.screen.player_settings"));
 	}
 
 	@Override

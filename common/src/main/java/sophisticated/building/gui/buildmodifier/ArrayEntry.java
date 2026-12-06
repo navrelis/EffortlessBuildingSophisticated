@@ -22,14 +22,14 @@ public class ArrayEntry extends BaseModifierEntry<Array> {
 	protected ScrollInput countInput;
 
 	public ArrayEntry(ModifiersScreen screen, BaseModifier array) {
-		super(screen, (Array) array, new TranslatableComponent("effortlessbuildingremastered.gui.modifier.array"), AllGuiTextures.ARRAY_ENTRY);
+		super(screen, (Array) array, new TranslatableComponent("effortlessbuildingexpanded.gui.modifier.array"), AllGuiTextures.ARRAY_ENTRY);
 
 		offsetInputs.clear();
 
 		for (int i = 0; i < 3; i++) {
 			final int index = i;
 			var scrollInput = new LabeledScrollInput(0, 0, 18, 18)
-				.titled(new TranslatableComponent(i == 0 ? "effortlessbuildingremastered.gui.modifier.x_offset" : i == 1 ? "effortlessbuildingremastered.gui.modifier.y_offset" : "effortlessbuildingremastered.gui.modifier.z_offset"))
+				.titled(new TranslatableComponent(i == 0 ? "effortlessbuildingexpanded.gui.modifier.x_offset" : i == 1 ? "effortlessbuildingexpanded.gui.modifier.y_offset" : "effortlessbuildingexpanded.gui.modifier.z_offset"))
 				.calling(value -> {
 					modifier.offset = MathHelper.with(modifier.offset, index, value);
 					onValueChanged();
@@ -41,7 +41,7 @@ public class ArrayEntry extends BaseModifierEntry<Array> {
 
 		countInput = new LabeledScrollInput(0, 0, 18, 18)
 			.withRange(1, 100)
-			.titled(new TranslatableComponent("effortlessbuildingremastered.gui.modifier.count"))
+			.titled(new TranslatableComponent("effortlessbuildingexpanded.gui.modifier.count"))
 			.calling(value -> {
 				modifier.count = value;
 				onValueChanged();

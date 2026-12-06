@@ -63,7 +63,7 @@ public final class PacketHandler {
 	 * One payload type in one direction.
 	 *
 	 * @param failureKey Forge disconnects with the translation key
-	 *                   {@code effortlessbuildingremastered.networking.<failureKey>.failed} when the handler throws;
+	 *                   {@code effortlessbuildingexpanded.networking.<failureKey>.failed} when the handler throws;
 	 *                   null to only drop the failure. On Fabric the game's task queue logs it.
 	 */
 	public record Payload<T extends ModPayload>(ResourceLocation id,

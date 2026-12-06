@@ -186,12 +186,12 @@ public class BuilderChain {
                         validCount++;
                     }
                     if (validCount <= 0) {
-                        SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingremastered.message.survival_break_nothing", "", true);
+                        SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingexpanded.message.survival_break_nothing", "", true);
                         cancel();
                         return;
                     }
                     if (invalidCount > 0) {
-                        SophisticatedBuilding.logTranslate(player, invalidCount + " ", "effortlessbuildingremastered.message.survival_break_partial", "", true);
+                        SophisticatedBuilding.logTranslate(player, invalidCount + " ", "effortlessbuildingexpanded.message.survival_break_partial", "", true);
                     }
                 }
 
