@@ -1,4 +1,4 @@
-# Generates the CurseForge description header for Effortless Building Remastered: title.png, button-discord.png,
+# Generates the CurseForge description header for Effortless Building Expanded: title.png, button-discord.png,
 # button-wiki.png, preview.png next to this script. Ported from Simple Storage Remastered's header.ps1 (same style).
 # Needs PowerShell 7 + System.Drawing and the Windows fonts "Arial Black" (title) and "Verdana" bold (button labels).
 #   pwsh release/curseforge-header/header.ps1
@@ -263,7 +263,7 @@ $gold = P @{ High = 0xFFF8C4; Top = 0xFFE25A; Mid1 = 0xFFC02E; Mid2 = 0xFFA51C; 
 $lime = P @{ High = 0xF0FFC8; Top = 0xB4F05A; Mid1 = 0x72D41E; Mid2 = 0x5FBC16; Bot = 0x3A8C0A; Side0 = 0x2A7406; Side1 = 0x123E04; Outline = 0x0A1E02; Rim = 0x1E4C08; Split = 0.52 }
 $em1 = 30.0; while (([Hdr]::TextMask('EFFORTLESS BUILDING', $font, $em1 + 0.5, 1.5, $round, $ys)).W -le ($LW - 2 * $ro - 6)) { $em1 += 0.5 }
 $m1 = [Hdr]::Soften([Hdr]::TextMask('EFFORTLESS BUILDING', $font, $em1, 0.5, $round, $ys), $soft)
-$m2 = [Hdr]::Soften([Hdr]::TextMask('REMASTERED', $font, $em1 * 1.1, 4.5, $round, $ys), $soft)
+$m2 = [Hdr]::Soften([Hdr]::TextMask('EXPANDED', $font, $em1 * 1.1, 4.5, $round, $ys), $soft)
 $d1 = [int][Math]::Round($m1.H * 0.2); $d2 = [int][Math]::Round($m2.H * 0.2)
 $y1 = $ro + 2; $y2 = $y1 + $m1.H + $d1 - 4
 $tc = [Cv]::new($LW, $y2 + $m2.H + $d2 + $ro + 3)
