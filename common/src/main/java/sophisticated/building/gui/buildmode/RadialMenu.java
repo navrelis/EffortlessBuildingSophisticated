@@ -22,7 +22,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
 import sophisticated.building.ClientConfig;
 import sophisticated.building.ClientEvents;
 import sophisticated.building.SophisticatedBuilding;
@@ -118,7 +117,7 @@ public class RadialMenu extends Screen {
 	private boolean mouseInitialized;
 
 	public RadialMenu() {
-		super(new TranslatableComponent("effortlessbuildingexpanded.screen.radial_menu"));
+		super(Components.translatable("effortlessbuildingexpanded.screen.radial_menu"));
 	}
 
 	/** The side buttons (actions and build mode options) as last drawn. */
