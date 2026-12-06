@@ -1,0 +1,17 @@
+{"label":"fabric-ours","mod":"ours","check":"build_mode.LINE","pass":true,"detail":"in the build mode enum (radial menu)"}
+{"label":"fabric-ours","mod":"ours","check":"build_mode.WALL","pass":true,"detail":"in the build mode enum (radial menu)"}
+{"label":"fabric-ours","mod":"ours","check":"build_mode.FLOOR","pass":true,"detail":"in the build mode enum (radial menu)"}
+{"label":"fabric-ours","mod":"ours","check":"build_mode.CUBE","pass":true,"detail":"in the build mode enum (radial menu)"}
+{"label":"fabric-ours","mod":"ours","check":"build_mode.DIAGONAL_LINE","pass":true,"detail":"in the build mode enum (radial menu)"}
+{"label":"fabric-ours","mod":"ours","check":"build_mode.DIAGONAL_WALL","pass":true,"detail":"in the build mode enum (radial menu)"}
+{"label":"fabric-ours","mod":"ours","check":"build_mode.SLOPE_FLOOR","pass":true,"detail":"in the build mode enum (radial menu)"}
+{"label":"fabric-ours","mod":"ours","check":"build_mode.CIRCLE","pass":true,"detail":"in the build mode enum (radial menu)"}
+{"label":"fabric-ours","mod":"ours","check":"build_mode.CYLINDER","pass":true,"detail":"in the build mode enum (radial menu)"}
+{"label":"fabric-ours","mod":"ours","check":"build_mode.SPHERE","pass":true,"detail":"in the build mode enum (radial menu)"}
+{"label":"fabric-ours","mod":"ours","check":"build_mode.PYRAMID","pass":true,"detail":"in the build mode enum (radial menu)"}
+{"label":"fabric-ours","mod":"ours","check":"build_mode.CONE","pass":true,"detail":"in the build mode enum (radial menu)"}
+{"label":"fabric-ours","mod":"ours","check":"build_mode.TERRAIN_MOUND","pass":true,"detail":"in the build mode enum (radial menu)"}
+{"label":"fabric-ours","mod":"ours","check":"line_thickness_option","pass":true,"detail":"LINE offers a thickness option"}
+{"label":"fabric-ours","mod":"ours","check":"adventure_mode_refused","pass":true,"detail":"adventure player, 1024 block floor: placed 0"}
+{"label":"fabric-ours","mod":"ours","check":"break_event_cancel_respected","pass":true,"detail":"Fabric API PlayerBlockBreakEvents.BEFORE refused in the box: broken 0 of 1024"}
+{"label":"fabric-ours","mod":"ours","check":"survival_undo_redo_refund","pass":false,"detail":"survival floor, 1088 stone: after place 1024 blocks/64 stone, after undo 1024/64, after redo 1024/64"}

@@ -122,7 +122,7 @@ final class Checklist {
         KeyMapping mapping = BenchClient.get(() -> {
             for (KeyMapping k : mc.options.keyMappings) {
                 String name = k.getName().toLowerCase();
-                if (name.contains("effortlessbuilding") && name.contains(what)) return k;
+                if ((name.contains("effortlessbuilding") || name.contains("sophisticatedbuilding")) && name.contains(what)) return k;
             }
             throw new IllegalStateException("no " + what + " key mapping of " + adapter.mod);
         });
