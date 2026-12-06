@@ -50,7 +50,7 @@ public record WheelStyle(Preset preset, Background background, Shape shape, Icon
                 new Palette(0xB4141A24, 0x9C1E2634, 0x4CC2FF, 0x2F86E0, 0xFFFFFF, 0xAEB6C2, 0xF2F5FA, 0x0B0E14)),
         CLASSIC(Background.DIM, Shape.SEGMENTS, Icons.CLASSIC, Labels.OUTSIDE, Highlight.FILL,
                 new Palette(0x80000000, 0x80808080, 0x99CCFF, 0x0080FF, 0xFFFFFF, 0xCCCCCC, 0xFFFFFF, 0x000000)),
-        MINIMAL(Background.NONE, Shape.MINIMAL, Icons.MONOCHROME, Labels.CENTER, Highlight.UNDERLINE,
+        MINIMAL(Background.NONE, Shape.MINIMAL, Icons.OUTLINED, Labels.CENTER, Highlight.UNDERLINE,
                 new Palette(0x66000000, 0x66000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xC0C0C0, 0xFFFFFF, 0x000000)),
         GLASS(Background.GLASS, Shape.CIRCLES, Icons.OUTLINED, Labels.CENTER, Highlight.RING,
                 new Palette(0x48FFFFFF, 0x40FFFFFF, 0xFFFFFF, 0x9FD8FF, 0xFFFFFF, 0xDDE6F0, 0xFFFFFF, 0x1A2230)),

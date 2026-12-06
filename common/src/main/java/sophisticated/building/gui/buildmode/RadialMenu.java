@@ -67,6 +67,7 @@ public class RadialMenu extends Screen {
 	private static final double RING_OUTER = 88;
 	/** Radians left free between two mode categories. */
 	private static final double CATEGORY_GAP = 0.05;
+	private static final double SEGMENT_INSET = 0.008;
 	/** Mode glyphs, one 16 x 16 cell per mode ordinal: row 0 main layer, row 1 shade layer (white, tinted when drawn). */
 	private static final ResourceLocation WHEEL_ICONS = SophisticatedBuilding.asResource("textures/gui/wheel_icons.png");
 	private static final List<RadialButtonLayout.Sector> SECTORS = sectors();
@@ -423,6 +424,9 @@ public class RadialMenu extends Screen {
 			if (style.shape() == WheelStyle.Shape.SEGMENTS) {
 				double inner = ringInnerEdge;
 				double outer = ringOuterEdge;
+				// A hairline between neighbouring segments
+				begin += SEGMENT_INSET;
+				end -= SEGMENT_INSET;
 				ring(buffer, middleX, middleY, begin, end, inner, outer, palette.base());
 				if (selected) ring(buffer, middleX, middleY, begin, end, inner, outer, argb(palette.selected(), 0.55f));
 				if (hover > 0.01f) {
