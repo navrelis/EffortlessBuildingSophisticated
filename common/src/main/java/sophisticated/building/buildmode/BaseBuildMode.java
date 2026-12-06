@@ -1,5 +1,6 @@
 package sophisticated.building.buildmode;
 
+import java.util.Collections;
 import net.minecraft.core.BlockPos;
 import sophisticated.building.utilities.BlockSet;
 
@@ -8,12 +9,12 @@ import java.util.List;
 public abstract class BaseBuildMode implements IBuildMode {
 
 	protected int clicks;
-	protected List<BlockPos> anchors = List.of();
+	protected List<BlockPos> anchors = Collections.emptyList();
 
 	@Override
 	public void initialize() {
 		clicks = 0;
-		anchors = List.of();
+		anchors = Collections.emptyList();
 	}
 
 	@Override

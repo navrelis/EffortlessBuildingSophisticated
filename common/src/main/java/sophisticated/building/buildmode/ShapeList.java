@@ -1,5 +1,6 @@
 package sophisticated.building.buildmode;
 
+import java.util.Collections;
 import net.minecraft.core.BlockPos;
 
 import java.util.ArrayList;
@@ -49,7 +50,7 @@ public final class ShapeList extends ArrayList<BlockPos> {
                 }
             }
             for (int i = 0; i < 3; i++) volume *= (long) max[i] - min[i] + 1;
-            if (volume > MAX_SCAN_VOLUME || volume < 0) return List.of(first);
+            if (volume > MAX_SCAN_VOLUME || volume < 0) return Collections.singletonList(first);
         }
         try {
             return generator.get();

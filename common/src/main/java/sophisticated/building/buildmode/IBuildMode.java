@@ -1,5 +1,6 @@
 package sophisticated.building.buildmode;
 
+import java.util.Collections;
 import net.minecraft.core.BlockPos;
 import sophisticated.building.utilities.BlockSet;
 
@@ -21,11 +22,11 @@ public interface IBuildMode {
 	 * get the same list. One anchor: the clicked block alone.
 	 */
 	default List<BlockPos> getBlocks(BuildParams.Options options, List<BlockPos> anchors, int axisLimit) {
-		return List.of(anchors.get(0));
+		return Collections.singletonList(anchors.get(0));
 	}
 
 	/** The anchors the last {@link #findCoordinates} used, empty when it found none (then the start block is the build). */
 	default List<BlockPos> getAnchors() {
-		return List.of();
+		return Collections.emptyList();
 	}
 }

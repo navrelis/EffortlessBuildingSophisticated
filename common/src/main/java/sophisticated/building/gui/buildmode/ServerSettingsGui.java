@@ -1,5 +1,6 @@
 package sophisticated.building.gui.buildmode;
 
+import java.util.Collections;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.chat.TextComponent;
 
@@ -181,12 +182,12 @@ public class ServerSettingsGui extends Screen {
 
 		@Override
 		public List<? extends GuiEventListener> children() {
-			return List.of();
+			return Collections.emptyList();
 		}
 
 		@Override
 		public List<? extends NarratableEntry> narratables() {
-			return List.of();
+			return Collections.emptyList();
 		}
 	}
 
@@ -233,12 +234,12 @@ public class ServerSettingsGui extends Screen {
 
 		@Override
 		public List<? extends GuiEventListener> children() {
-			return List.of(widget());
+			return Collections.singletonList(widget());
 		}
 
 		@Override
 		public List<? extends NarratableEntry> narratables() {
-			return List.of(widget());
+			return Collections.singletonList(widget());
 		}
 	}
 

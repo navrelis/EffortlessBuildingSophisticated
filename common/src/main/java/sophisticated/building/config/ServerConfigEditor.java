@@ -25,11 +25,77 @@ public final class ServerConfigEditor {
     /** Permission level needed to change {@link ServerConfig.Admin#configPermissionLevel} itself (the console has it). */
     public static final int ADMIN_LEVEL = 4;
 
-    public record Entry(String path, ConfigValue<?> value, Object spec) {
+    public static final class Entry {
+        private final String path;
+        private final ConfigValue<?> value;
+        private final Object spec;
+
+        public Entry(String path, ConfigValue<?> value, Object spec) {
+            this.path = path;
+            this.value = value;
+            this.spec = spec;
+        }
+
+        public String path() { return path; }
+
+        public ConfigValue<?> value() { return value; }
+
+        public Object spec() { return spec; }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (!(o instanceof Entry)) return false;
+            Entry e = (Entry) o;
+            return path.equals(e.path) && value.equals(e.value) && java.util.Objects.equals(spec, e.spec);
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(path, value, spec);
+        }
+
+        @Override
+        public String toString() {
+            return "Entry[path=" + path + ", value=" + value + ", spec=" + spec + "]";
+        }
     }
 
     /** What happened: a translation key for the player and its arguments. */
-    public record Outcome(boolean ok, String key, Object... args) {
+    public static final class Outcome {
+        private final boolean ok;
+        private final String key;
+        private final Object[] args;
+
+        public Outcome(boolean ok, String key, Object... args) {
+            this.ok = ok;
+            this.key = key;
+            this.args = args;
+        }
+
+        public boolean ok() { return ok; }
+
+        public String key() { return key; }
+
+        public Object[] args() { return args; }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (!(o instanceof Outcome)) return false;
+            Outcome e = (Outcome) o;
+            return ok == e.ok && key.equals(e.key) && java.util.Arrays.equals(args, e.args);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * java.util.Objects.hash(ok, key) + java.util.Arrays.hashCode(args);
+        }
+
+        @Override
+        public String toString() {
+            return "Outcome[ok=" + ok + ", key=" + key + ", args=" + java.util.Arrays.toString(args) + "]";
+        }
     }
 
     private static List<Entry> entries;

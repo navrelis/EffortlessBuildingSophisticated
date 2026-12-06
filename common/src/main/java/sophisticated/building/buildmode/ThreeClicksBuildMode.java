@@ -1,5 +1,7 @@
 package sophisticated.building.buildmode;
 
+import java.util.Arrays;
+import java.util.Collections;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -44,7 +46,7 @@ public abstract class ThreeClicksBuildMode extends BaseBuildMode {
 			}
 
 			Player player = SophisticatedBuildingClient.clientPlayer();
-			var secondPos = findSecondPos(player, firstBlockEntry.blockPos, true);
+			BlockPos secondPos = findSecondPos(player, firstBlockEntry.blockPos, true);
 			secondBlockEntry = new BlockEntry(secondPos);
 		} else {
 			//Third click, place blocks
@@ -56,7 +58,7 @@ public abstract class ThreeClicksBuildMode extends BaseBuildMode {
 
 	@Override
 	public void findCoordinates(BlockSet blocks) {
-		anchors = List.of();
+		anchors = Collections.emptyList();
 		if (clicks == 0) return;
 
 		Player player = SophisticatedBuildingClient.clientPlayer();
@@ -66,13 +68,13 @@ public abstract class ThreeClicksBuildMode extends BaseBuildMode {
 		if (clicks == 1) {
 			lastPos = findSecondPos(player, firstPos, true);
 			if (lastPos == null) return;
-			anchors = List.of(firstPos, lastPos);
+			anchors = Collections.unmodifiableList(Arrays.asList(firstPos, lastPos));
 		} else {
 			if (secondBlockEntry == null || secondBlockEntry.blockPos == null) return;
 			BlockPos secondPos = secondBlockEntry.blockPos;
 			lastPos = findThirdPos(player, firstPos, secondPos, true);
 			if (lastPos == null) return;
-			anchors = List.of(firstPos, secondPos, lastPos);
+			anchors = Collections.unmodifiableList(Arrays.asList(firstPos, secondPos, lastPos));
 		}
 
 		blocks.clear();
@@ -88,15 +90,15 @@ public abstract class ThreeClicksBuildMode extends BaseBuildMode {
 	@Override
 	public List<BlockPos> getBlocks(BuildParams.Options options, List<BlockPos> anchors, int axisLimit) {
 		BlockPos first = anchors.get(0);
-		if (anchors.size() < 2) return List.of(first);
+		if (anchors.size() < 2) return Collections.singletonList(first);
 		//Limit amount of blocks you can place per row
 		BlockPos second = limitToAxis(first, anchors.get(1), axisLimit);
 		int x1 = first.getX(), y1 = first.getY(), z1 = first.getZ();
 		if (anchors.size() == 2) {
-			return ShapeList.bounded(scansVolume(), first, List.of(second), () -> getIntermediateBlocks(options, axisLimit, x1, y1, z1, second.getX(), second.getY(), second.getZ()));
+			return ShapeList.bounded(scansVolume(), first, Collections.singletonList(second), () -> getIntermediateBlocks(options, axisLimit, x1, y1, z1, second.getX(), second.getY(), second.getZ()));
 		}
 		BlockPos third = limitToAxis(first, anchors.get(2), axisLimit);
-		return ShapeList.bounded(scansVolume(), first, List.of(second, third), () -> getFinalBlocks(options, axisLimit, x1, y1, z1, second.getX(), second.getY(), second.getZ(), third.getX(), third.getY(), third.getZ()));
+		return ShapeList.bounded(scansVolume(), first, Collections.unmodifiableList(Arrays.asList(second, third)), () -> getFinalBlocks(options, axisLimit, x1, y1, z1, second.getX(), second.getY(), second.getZ(), third.getX(), third.getY(), third.getZ()));
 	}
 
 	//Whether the shape walks the whole box of the clicks (and is refused for a huge box, see ShapeList); false: its work follows its blocks
