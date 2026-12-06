@@ -15,7 +15,7 @@ Same file names as `release/curseforge-images-6.0.0/` where the scene still exis
 | `07-quick-replace-preview.png` | `disable_quick_replace_preview` | Quick Replace preview in Disable mode |
 | `08-omega-bag-weights.png` | `omega_randomizer_bag_weights` | Dark Omega Randomizer Bag screen with weight tooltip |
 | `09-player-settings.png` | `card_player_settings_wheel` | Player Settings scrolled to the wheel section |
-| `11-items.png` | `card_creative_tab` | The inventory screen with the mod's items (the scenario's creative tab selection did not show the mod tab) |
+| `11-items.png` | `art_inventory` | The inventory with the mod's items next to vanilla ones (new bag, upgrade and compressed block textures). The creative tab shot (`card_creative_tab`) showed the Building Blocks tab, not the mod tab, so it is not used |
 | `12-player-settings-visuals.png` | `player_settings` | Player Settings, Visuals section (used on the card) |
 | `13-wheel-classic.png` | `wheel_preset-classic` | The Classic wheel preset |
 
