@@ -225,7 +225,8 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 ### I8 port state (2026-12-06 ~15:40)
 | Branch | State | Next |
 |---|---|---|
-| 1.21.4, 1.21.5 | port-a running | - |
+| 1.21.4 | DONE: merged 14b9cd28 into mc/1.21.4 (98 GameTests, smoke F/N/Forge) | - |
+| 1.21.5 | WIP port-1.21.5 fd87ab18 (no compile) | card port-a2 |
 | 1.21.8 | WIP claude/fervent-cray-850d0e (Fabric main compiles) | port-b2 running |
 | 1.21.10 | port-b3 running | - |
 | 1.21.11 | WIP claude/affectionate-leakey-3e49d2 (Fabric main) | card port-c2 (finish) |
@@ -233,7 +234,7 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | 26.2 | WIP claude/nifty-lederberg-d3aca0 | port-d2 running |
 | 26.3 | port-i running | - |
 | 1.20.4, 1.20.1 | port-e running | - |
-| 1.19.4 | WIP b1454f6a claude/intelligent-chatterjee-e7af83 (Fabric green, 2/97 GameTests fail, Forge not run) | finish (blocked: slots) |
+| 1.19.4 | WIP b1454f6a claude/intelligent-chatterjee-e7af83 (Fabric green, 2/97 GameTests fail, Forge not run) | card port-f2 |
 | 1.19.2 | not started | (blocked: slots) |
 | 1.18.2, 1.18.1 | WIP claude/determined-maxwell-35d35e | port-g2 running |
 | 1.17.1, 1.16.5, 1.16.3 | port-h running | - |
