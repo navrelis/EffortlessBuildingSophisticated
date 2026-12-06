@@ -26,14 +26,6 @@ public interface IBackpackIntegration {
         return null;
     }
 
-    /** Registers the backpack upgrade container types for the Building Upgrade items. */
-    default void registerUpgradeContainers(Item... upgradeItems) {
-    }
-
-    /** Client only: registers the Building Upgrade settings tab of the backpack screen. */
-    default void registerUpgradeTab() {
-    }
-
     /**
      * {tier (1-5), max blocks} of the best enabled Building Upgrade the player carries, {0, 0} if none; both from one
      * scan of the backpacks. Server only.

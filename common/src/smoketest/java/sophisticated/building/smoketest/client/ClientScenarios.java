@@ -808,7 +808,7 @@ final class ClientScenarios {
         } else {
             check("sb.worn_backpack", () -> wornBackpack(backpacks, "accessory", lane(8)));
         }
-        check("sb.upgrade_settings_tab", () -> gui.upgradeSettingsTab(backpacks));
+        check("sb.backpack_upgrade_switch", () -> gui.backpackUpgradeSwitch(backpacks));
     }
 
     private static final class BackpackHolder {

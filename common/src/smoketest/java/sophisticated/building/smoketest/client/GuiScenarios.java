@@ -893,10 +893,10 @@ final class GuiScenarios {
     //region Sophisticated Backpacks
 
     /**
-     * The backpack screen with a Building Upgrade: use the backpack, open the upgrade's settings tab, click its enable
-     * toggle; the server's upgrade is disabled and the client's upgrade state follows.
+     * The backpack screen with a Building Upgrade: use the backpack; the upgrade adds no settings tab, and the
+     * backpack's own on/off switch disables it on the server, with the client's upgrade state following.
      */
-    String upgradeSettingsTab(SmokeBackpacks backpacks) {
+    String backpackUpgradeSwitch(SmokeBackpacks backpacks) {
         SmokeBackpackScreens screens = SmokeBackpackScreens.find().orElseThrow(() -> new AssertionError(
                 "This loader build has the Sophisticated Backpacks integration but its smoke source set registers no SmokeBackpackScreens"));
         d.server(server -> {
@@ -915,22 +915,17 @@ final class GuiScenarios {
         d.waitTicks(3);
         String screenName = d.client(() -> d.mc.screen.getClass().getSimpleName());
 
-        SmokeBackpackScreens.Point icon = d.client(() -> screens.buildingTabIcon(d.mc.screen));
-        if (icon == null) throw new AssertionError(screenName + " shows no Building Upgrade settings tab");
-        d.clickAt(icon.x(), icon.y());
-        d.waitUntil("the Building Upgrade settings tab to open", 20, () -> screens.isBuildingTabOpen(d.mc.screen));
-        d.waitTicks(2);
-
-        SmokeBackpackScreens.Point toggle = d.client(() -> screens.buildingTabToggle(d.mc.screen));
-        if (toggle == null) throw new AssertionError("The open Building Upgrade settings tab has no enable toggle");
-        d.clickAt(toggle.x(), toggle.y());
+        int tabs = d.client(() -> screens.upgradeSettingsTabs(d.mc.screen));
+        if (tabs != 0) throw new AssertionError(screenName + " shows " + tabs + " upgrade settings tab(s), the Building Upgrade must add none");
+        d.screenshot("sb_backpack_upgrade_switch");
+        boolean switched = d.client(() -> screens.switchOffUpgrade(d.mc.screen, 0));
+        if (!switched) throw new AssertionError(screenName + " offers no on/off switch for the Building Upgrade in upgrade slot 0");
         d.waitUntilServer("the server's Building Upgrade to be disabled", 40,
                 server -> !backpacks.isBuildingUpgradeEnabled(ClientDriver.serverPlayer(server).getInventory().getItem(0)));
         d.waitTicks(2);
-        d.screenshot("sb_upgrade_settings_tab");
         closeScreen("backpack screen");
         d.waitUntil("the client to see no active Building Upgrade", 100, () -> !ClientBuildingUpgradeState.hasUpgrade());
-        return "Using the backpack opened " + screenName + ", the Building Upgrade tab opened on a click, its toggle disabled the upgrade"
+        return "Using the backpack opened " + screenName + " with no upgrade settings tab, the backpack's upgrade switch disabled the upgrade"
                 + " on the server (stored on the upgrade) and the client's upgrade state followed";
     }
 
