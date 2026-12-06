@@ -37,7 +37,7 @@ class ServerConfigEditorTest {
         assertEquals(100000, CommonConfig.maxBlocksPlacedAtOnce.creative.getDefault());
         assertEquals(100000, CommonConfig.maxBlocksPerAxis.creative.getDefault());
         assertEquals(1000000, ServerConfig.validation.maxBlocksPlacedAtOnce.getDefault());
-        assertEquals(4096, ServerConfig.memory.maxBlocksPerTick.getDefault());
+        assertEquals(2048, ServerConfig.memory.maxBlocksPerTick.getDefault());
     }
 
     @Test

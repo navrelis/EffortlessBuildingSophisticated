@@ -322,6 +322,14 @@ public class ServerBlockPlacer {
             return applyBlockEntry(player, block, candidates, templates, false, balanced);
         }
 
+        boolean undo(BlockEntry block) {
+            return undoBlockEntry(player, block, candidates, templates);
+        }
+
+        boolean redo(BlockEntry block) {
+            return applyBlockEntry(player, block, candidates, templates, true, false);
+        }
+
         void finish() {
             SophisticatedBuilding.ITEM_USAGE_TRACKER.calculateMissingItems(player);
             if (!player.isCreative()) {
@@ -343,8 +351,8 @@ public class ServerBlockPlacer {
         if (!checkAndNotifyAllowedToUseMod(player)) return blocks;
         if (!validateBlockSet(player, blocks)) return blocks;
         //A large build is applied in chunks over several ticks (LargeBuilds), as one undo entry
-        if (!restoring && blocks.size() > ServerConfig.memory.maxBlocksPerTick.get()) {
-            largeBuilds.start(player, blocks);
+        if (blocks.size() > ServerConfig.memory.maxBlocksPerTick.get()) {
+            largeBuilds.start(player, blocks, restoring ? LargeBuilds.Kind.REDO : LargeBuilds.Kind.PLACE);
             return new BlockSet();
         }
 
@@ -397,6 +405,10 @@ public class ServerBlockPlacer {
     public BlockSet undoBlockSet(Player player, BlockSet blocks) {
 
         if (!SophisticatedBuilding.UNDO_REDO.isAllowedToUndo(player)) return blocks;
+        if (blocks.size() > ServerConfig.memory.maxBlocksPerTick.get()) {
+            largeBuilds.start(player, blocks, LargeBuilds.Kind.UNDO);
+            return new BlockSet();
+        }
 
         SophisticatedBuilding.ITEM_USAGE_TRACKER.initialize();
         UndoRedo.startOperation();

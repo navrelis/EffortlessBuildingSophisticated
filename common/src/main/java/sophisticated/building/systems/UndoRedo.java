@@ -85,6 +85,31 @@ public class UndoRedo {
 		trim(player);
 	}
 
+	//The blocks of a redo go back on the undo stack without clearing the rest of the redo stack
+	public void addUndoKeepingRedo(Player player, BlockSet blockSet) {
+		redoing = true;
+		try {
+			addUndo(player, blockSet);
+		} finally {
+			redoing = false;
+		}
+	}
+
+	//Entries a large undo or redo did not do stay on the stack they came from
+	public void returnToUndo(Player player, BlockSet blockSet) {
+		if (blockSet.isEmpty()) return;
+		var stack = undoStacks.get(player.getUUID());
+		if (stack == null) addUndoKeepingRedo(player, blockSet);
+		else {
+			stack.push(blockSet);
+			trim(player);
+		}
+	}
+
+	public void returnToRedo(Player player, BlockSet blockSet) {
+		addRedo(player, blockSet);
+	}
+
 	public void addRedo(Player player, BlockSet blockSet) {
 		if (blockSet.isEmpty() || !isAllowedToUndo(player)) return;
 

@@ -14,10 +14,11 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * Large placements and breaks (more blocks than {@code Memory.maxBlocksPerTick}) are applied in chunks over several
+ * Large placements, breaks, undos and redos (more blocks than {@code Memory.maxBlocksPerTick}) are applied in chunks over several
  * ticks instead of in one: the server shares {@code maxBlocksPerTick} blocks per tick between all running jobs, each
- * getting an equal part. The blocks a job applied form one undo entry, added when it ends (finished, undo key,
- * logout, dimension change). Jobs live in memory only. Server thread only.
+ * getting an equal part. The blocks a placement applied form one undo entry, added when it ends (finished, undo key,
+ * logout, dimension change); an undo or redo hands its result to the other stack then, and what it did not reach
+ * stays on its own stack. Jobs live in memory only. Server thread only.
  */
 public class LargeBuilds {
 
@@ -30,14 +31,20 @@ public class LargeBuilds {
         this.placer = placer;
     }
 
+    public enum Kind { PLACE, UNDO, REDO }
+
     private static final class Job {
+        final Kind kind;
         final Player player;
         final ResourceKey<Level> dimension;
         final BlockSet blocks;
         final Iterator<BlockEntry> iterator;
+        //What the job did (the new undo entry of a placement, the redo entry of an undo...) and what it could not do
         final BlockSet undoSet = new BlockSet();
+        final BlockSet failed = new BlockSet();
 
-        Job(Player player, BlockSet blocks) {
+        Job(Player player, BlockSet blocks, Kind kind) {
+            this.kind = kind;
             this.player = player;
             this.dimension = player.level().dimension();
             this.blocks = blocks;
@@ -49,8 +56,8 @@ public class LargeBuilds {
         return jobs.size();
     }
 
-    void start(Player player, BlockSet blocks) {
-        jobs.add(new Job(player, blocks));
+    void start(Player player, BlockSet blocks, Kind kind) {
+        jobs.add(new Job(player, blocks, kind));
     }
 
     /** Once per server tick. */
@@ -80,7 +87,12 @@ public class LargeBuilds {
                 BlockEntry block = job.iterator.next();
                 if (job.blocks.isSkipped(block)) continue;
                 done++;
-                if (batch.apply(block, false)) job.undoSet.add(block);
+                boolean ok = switch (job.kind) {
+                    case PLACE -> batch.apply(block, false);
+                    case UNDO -> batch.undo(block);
+                    case REDO -> batch.redo(block);
+                };
+                (ok ? job.undoSet : job.failed).add(block);
             }
         } finally {
             batch.finish();
@@ -112,6 +124,22 @@ public class LargeBuilds {
 
     private void end(Job job) {
         jobs.remove(job);
-        SophisticatedBuilding.UNDO_REDO.addUndo(job.player, job.undoSet);
+        var history = SophisticatedBuilding.UNDO_REDO;
+        if (job.kind == Kind.PLACE) {
+            history.addUndo(job.player, job.undoSet);
+            return;
+        }
+        //Undo and redo: the entries not reached yet or not possible stay where they came from
+        while (job.iterator.hasNext()) {
+            BlockEntry block = job.iterator.next();
+            if (!job.blocks.isSkipped(block)) job.failed.add(block);
+        }
+        if (job.kind == Kind.UNDO) {
+            history.addRedo(job.player, job.undoSet);
+            history.returnToUndo(job.player, job.failed);
+        } else {
+            history.addUndoKeepingRedo(job.player, job.undoSet);
+            history.returnToRedo(job.player, job.failed);
+        }
     }
 }

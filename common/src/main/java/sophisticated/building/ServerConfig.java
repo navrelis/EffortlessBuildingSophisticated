@@ -121,7 +121,7 @@ public class ServerConfig {
             maxBlocksPerTick = builder
                     .comment("Large placements and breaks are applied in chunks over several ticks. This many blocks are applied per tick on the whole server, shared equally between the running builds.",
                             "A build of at most this many blocks is applied at once.")
-                    .defineInRange("maxBlocksPerTick", 4096, 64, 1000000);
+                    .defineInRange("maxBlocksPerTick", 2048, 64, 1000000);
 
             maxUndoBlocks = builder
                     .comment("How many blocks the undo and redo history of one player may hold together. The oldest entries are dropped beyond it (the newest is always kept).")
