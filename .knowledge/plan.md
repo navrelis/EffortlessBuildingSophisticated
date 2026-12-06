@@ -200,10 +200,10 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | # | Task | Definition of done | Depends | Model | Size | Files | Wave | Status |
 |---|------|--------------------|---------|-------|------|-------|------|--------|
 | I1 | Security + bag fixes: S1-S5, S7, B1-B4, B9, refusal feedback (8.2) + hostile-packet GameTests | each finding has a test or GameTest; all loaders build; tests green | V5 | Sonnet | long | systems/ServerBlockPlacer, utilities/BlockSet, ModifierLimits, BuildLimits, network/message/*Packet (place/break/modifier/undo/redo), bag item, lang | 1 | in progress |
-| I2 | Terrain Mound rewrite + shape fixes (hollow shell, ellipsoid, cone tip, Slope Floor thickness) | unit tests per shape (symmetry, closed hollow, counts); renders match prototype | V6 | Sonnet | long | buildmode/buildmodes/*, shape tests | 1 | in progress |
+| I2 | Terrain Mound rewrite + shape fixes (hollow shell, ellipsoid, cone tip, Slope Floor thickness) | unit tests per shape (symmetry, closed hollow, counts); renders match prototype | V6 | Sonnet | long | buildmode/buildmodes/*, shape tests | 1 | done (806ba04a) |
 | I3 | Undo/redo (B5 redo clear, B6 BE data) + preview recompute on input change (P1) | tests for undo/redo; preview unchanged visually; all builds green | V5 | Sonnet | medium | systems/UndoRedo, BuildModeHistory, client preview classes | 1 | in progress |
 | I4 | Design A: compact server-authoritative build packet + version handshake | ~50 B/op, mismatch -> resync, old clients rejected cleanly, GameTests | I1 | Opus | long | network, BuilderChain, ServerBlockPlacer | 2 | open |
 | I5 | Design B: /ebr config command + permission + sync, then server settings screen | command + screen on all loaders, tests | - | Sonnet | long | CommonEvents, config, new command/screen, CommonConfigSyncPacket, lang | 2 | open |
-| I6 | New shapes (e.g. Dome, Arch, Torus) with icons | modes + options + icons + tests | I2 | Sonnet | medium | buildmode/*, icons, lang | 2 | open |
+| I6 | New shapes (e.g. Dome, Arch, Torus) with icons | modes + options + icons + tests | I2 | Sonnet | medium | buildmode/*, icons, lang | 2 | in progress |
 | I7 | P2 spread builds over ticks, P3, 8.1 per-dimension list, B7/B8 check | config, tests | I4 | Sonnet | medium | ServerBlockPlacer, config | 3 | open |
 | I8 | Port I1-I7 to 17 branches, test-all-versions, bump 6.1.0, changelog | all branches green | I1-I7 | Sonnet x3 | long | versions/* | 4 | open |
