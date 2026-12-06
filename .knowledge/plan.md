@@ -195,7 +195,7 @@ build + unit tests verified. Open: finish verification, 5.0.1 release material, 
 | V5 | Audit: bugs/perf/security all versions, secure compact build packet design, in-game server config, AE2 need | `docs/comparison/audit-core.md` with ranked findings (file:line), designs, recommendation | V1 | Fable | long | `docs/comparison/audit-core.md` | 2 | in progress |
 | V6 | Audit: quality of every build mode, esp. Cone, Pyramid, Terrain Mound; renders before/after proposal | `docs/comparison/audit-modes.md` + images in `docs/comparison/modes/` | V1 | Fable | long | `docs/comparison/audit-modes.md`, `docs/comparison/modes/**` | 2 | in progress |
 
-## 6.1.0 improvements (user chose all, plus new shapes; 2026-12-06)
+## 7.0.0 improvements (was planned as 6.1.0) (user chose all, plus new shapes; 2026-12-06)
 Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to the 17 other branches. Specs: docs/comparison/audit-core.md, audit-modes.md.
 | # | Task | Definition of done | Depends | Model | Size | Files | Wave | Status |
 |---|------|--------------------|---------|-------|------|-------|------|--------|

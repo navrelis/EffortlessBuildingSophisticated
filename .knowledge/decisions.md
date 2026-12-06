@@ -98,3 +98,4 @@
 - (2026-12-06) audit-core + audit-modes on Fable 5.2: user asked explicitly for two Fable 5.2 workers (review pass: bugs, perf, secure compact packets, in-game server config, AE2 need, build-mode quality). Read-only audits first, implementation after the user picks.
 - (2026-12-06) Rebrand 6.1.0: display name "Effortless Building Expanded" (user choice). Mod id `effortlessbuildingremastered` stays: a second id change right after 6.0.0 breaks addons, datapacks, packs and worlds again for no player-visible gain; the id is invisible to players.
 - (2026-12-06) New Pages project `effortlessbuilding-expanded` (effortlessbuilding-expanded.pages.dev); old project `effortlessbuilding` becomes a 301 redirect. CF title + slug change done in the browser at release.
+- (2026-12-06) Release number 7.0.0 instead of 6.1.0 (user asked, lead agreed): rebrand + new network protocol (old clients cannot join new servers) + stricter placement rules are breaking changes.
