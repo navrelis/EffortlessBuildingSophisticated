@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:function",
-  "function": "effortlessbuildingremastered_smoketest:server_drops_event_add",
-  "environment": "effortlessbuildingremastered:smoke_drops_add",
-  "structure": "effortlessbuildingremastered:smoketest_empty",
-  "max_ticks": 400,
-  "required": true
-}

@@ -25,7 +25,7 @@ public abstract class LevelRendererMixin {
     private LevelTargetBundle targets;
 
     @Inject(method = "addLateDebugPass", at = @At("TAIL"))
-    private void effortlessbuildingremastered$addPreviewPass(FrameGraphBuilder frameGraph, Vec3 cameraPosition, FogParameters fog, CallbackInfo ci) {
+    private void effortlessbuildingexpanded$addPreviewPass(FrameGraphBuilder frameGraph, Vec3 cameraPosition, FogParameters fog, CallbackInfo ci) {
         ForgeClientEvents.addPreviewPass(frameGraph, targets);
     }
 }

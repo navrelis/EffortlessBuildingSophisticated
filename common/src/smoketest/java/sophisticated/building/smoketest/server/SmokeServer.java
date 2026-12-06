@@ -34,7 +34,7 @@ public final class SmokeServer {
         GlobalTestReporter.replaceWith(new Reporter());
     }
 
-    /** The test instance "effortlessbuildingremastered:sb_tier_cap" becomes the check "sb.tier_cap". */
+    /** The test instance "effortlessbuildingexpanded:sb_tier_cap" becomes the check "sb.tier_cap". */
     static String checkName(GameTestInfo info) {
         String name = info.id().getPath();
         String method = name.substring(name.lastIndexOf('.') + 1);
