@@ -3,12 +3,18 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class SlopeFloor extends ThreeClicksBuildMode {
+
+	@Override
+	protected boolean scansVolume() {
+		return false;
+	}
 
 	//Add slope floor from first to second
 	public static List<BlockPos> getSlopeFloorBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
@@ -18,7 +24,7 @@ public class SlopeFloor extends ThreeClicksBuildMode {
 
 	/** Pure version (no player, no options). The slope is always 1 block thick: the Line thickness option does not apply. */
 	public static List<BlockPos> getSlopeFloorBlocks(int axisLimit, boolean shortEdge, int x1, int y1, int z1, int x2, int z2, int y3) {
-		List<BlockPos> list = new ArrayList<>();
+		List<BlockPos> list = new ShapeList();
 
 		//Determine whether to use x or z axis to slope up
 		boolean onXAxis = true;

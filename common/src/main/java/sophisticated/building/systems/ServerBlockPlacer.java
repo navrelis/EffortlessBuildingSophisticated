@@ -41,9 +41,14 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ServerBlockPlacer {
     private boolean isPlacingOrBreakingBlocks = false;
     private final ProgressiveBreak progressiveBreak = new ProgressiveBreak(this);
+    private final LargeBuilds largeBuilds = new LargeBuilds(this);
 
     public ProgressiveBreak progressiveBreak() {
         return progressiveBreak;
+    }
+
+    public LargeBuilds largeBuilds() {
+        return largeBuilds;
     }
 
 //region Delays
@@ -70,6 +75,7 @@ public class ServerBlockPlacer {
         requestBudget.forget(player.getUUID());
         BuildRequests.forget(player);
         progressiveBreak.stop(player);
+        largeBuilds.stop(player);
         delayedEntries.removeIf(entry -> entry.player.getUUID().equals(player.getUUID()));
     }
 
@@ -184,6 +190,7 @@ public class ServerBlockPlacer {
                 iterator.remove();
             }
         }
+        largeBuilds.tick();
         progressiveBreak.tick();
     }
 
@@ -335,6 +342,11 @@ public class ServerBlockPlacer {
 
         if (!checkAndNotifyAllowedToUseMod(player)) return blocks;
         if (!validateBlockSet(player, blocks)) return blocks;
+        //A large build is applied in chunks over several ticks (LargeBuilds), as one undo entry
+        if (!restoring && blocks.size() > ServerConfig.memory.maxBlocksPerTick.get()) {
+            largeBuilds.start(player, blocks);
+            return new BlockSet();
+        }
 
         SophisticatedBuilding.ITEM_USAGE_TRACKER.initialize();
         UndoRedo.startOperation();

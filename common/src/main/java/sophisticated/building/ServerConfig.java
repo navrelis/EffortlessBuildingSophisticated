@@ -107,6 +107,8 @@ public class ServerConfig {
 
     public static class Memory {
         public final ConfigValue<Integer> undoStackSize;
+        public final ConfigValue<Integer> maxBlocksPerTick;
+        public final ConfigValue<Integer> maxUndoBlocks;
 
         public Memory(IConfigBuilder builder) {
             builder.push("Memory");
@@ -115,6 +117,15 @@ public class ServerConfig {
                     .comment("How many sets of blocks are remembered for the undo functionality, per player.")
                     .worldRestart()
                     .defineInRange("undoStackSize", 50, 10, 200);
+
+            maxBlocksPerTick = builder
+                    .comment("Large placements and breaks are applied in chunks over several ticks. This many blocks are applied per tick on the whole server, shared equally between the running builds.",
+                            "A build of at most this many blocks is applied at once.")
+                    .defineInRange("maxBlocksPerTick", 4096, 64, 1000000);
+
+            maxUndoBlocks = builder
+                    .comment("How many blocks the undo and redo history of one player may hold together. The oldest entries are dropped beyond it (the newest is always kept).")
+                    .defineInRange("maxUndoBlocks", 300000, 1000, 10000000);
 
             builder.pop();
         }

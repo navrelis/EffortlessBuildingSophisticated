@@ -103,6 +103,7 @@ public class UndoRedo {
 
 		//A running break job stops first; its broken blocks become the undo entry the next undo restores
 		if (SophisticatedBuilding.SERVER_BLOCK_PLACER.progressiveBreak().cancel(player)) return true;
+		if (SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().cancel(player)) return true;
 
 		if (!undoStacks.containsKey(player.getUUID())) return false;
 

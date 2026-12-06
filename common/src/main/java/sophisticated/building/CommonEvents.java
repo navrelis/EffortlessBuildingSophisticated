@@ -69,6 +69,7 @@ public final class CommonEvents {
         LAST_BACKPACK_TOOLS.clear();
         BalancedBreaking.onServerStopped();
         SophisticatedBuilding.SERVER_BLOCK_PLACER.progressiveBreak().clear();
+        SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().clear();
     }
 
     /**
