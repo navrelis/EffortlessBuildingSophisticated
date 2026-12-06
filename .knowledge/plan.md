@@ -238,5 +238,5 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | 1.19.4 | DONE: merged db2d8e9b into mc/1.19.4 (290 unit, 98 GameTests, smoke F/Forge) | - |
 | 1.19.2 | not started | (blocked: slots) |
 | 1.18.2, 1.18.1 | WIP port-1.18.1 (local_4efe9525, resumed) | review |
-| 1.17.1 | port-1.17.1b 950a8cae green, sent back: perf restore missing (port cbf0314a) | merge after fix |
+| 1.17.1 | DONE: 8d32390e merged (perf restore, smoke F/Forge at 950a8cae) | - |
 | 1.16.5, 1.16.3 | not started | blocked: slots |
