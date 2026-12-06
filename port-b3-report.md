@@ -16,4 +16,5 @@ Method: `git merge -s ours 3ae47c20`, then `git merge mc/1.21.1` (718928f7): 60 
 ## Open points
 - ServerConfigEditGameTest preset test sets the preset to `balanced` first: another test leaves `custom` behind (batches share config).
 - BuildRequestGameTest picks the queued entry of its own player (entries were shared across tests).
+- Restored after lead check: MaterialCostOverlay cache, BlockClusterOutline reuse (+Outliner), 2 unit tests (1.21.10 lacked them). Other 1.21.1-only files absent (StencilElement, PartialItemModelRenderer, RenderTypes, TagDependentIngredientItem) are dead code 1.21.10 removed.
 - README/TESTING kept the 1.21.10 text (7.0.0 doc changes of 1.21.1 not merged). Old 6.0.0 release jars untouched. Forge/NeoForge gametests not run (only build + NeoForge smoke).
