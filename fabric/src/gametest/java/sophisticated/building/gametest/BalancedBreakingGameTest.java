@@ -682,7 +682,7 @@ public class BalancedBreakingGameTest {
     public void survivalReplaceMiningIsBalanced(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         player.getInventory().setItem(1, new ItemStack(Items.DIRT, 2));
-        player.getInventory().getSelectedSlot() = 1; //placed items must be held
+        player.getInventory().setSelectedSlot(1); //placed items must be held
         var config = ConfigScope.baseline();
         enable();
         fabricValue(ServerConfig.survivalReplace.enabled).set(true);
