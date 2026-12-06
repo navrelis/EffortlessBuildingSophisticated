@@ -22,6 +22,7 @@ adaptation, LegacyIds old-id fix, gametest fixes. HEAD = see `git log -1`.
 - Forge-1.21 dir and fabric/neoforge BackpackIntegration files stay deleted (not on 26.2).
 
 ## Open points
+- Restored after lead check (`-s ours` base dropped them): MaterialCostOverlay tally cache, BlockClusterOutline reuse + 2 tests; other diffs vs mc/1.21.1 are render-API rewrites only.
 - Release jars in */release are still the 6.0.0 ones (no 7.0.0 jars built; not part of the task).
 - Client smoke (runSmokeClient) not run. Gametest 99 includes flaky-by-order risk for tests using ConfigScope.baseline() in the
   default environment (same cause as server_preset); not seen failing otherwise.
