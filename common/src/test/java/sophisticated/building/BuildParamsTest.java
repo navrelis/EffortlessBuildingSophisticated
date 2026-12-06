@@ -61,24 +61,45 @@ class BuildParamsTest {
 	private TerrainMound.Type type = TerrainMound.Type.MOUND;
 
 	private static int valueCount(String option) {
-		return switch (option) {
-			case "THICKNESS", "CUBE" -> 3;
-			case "TYPE" -> 5;
-			default -> 2;
-		};
+		switch (option) {
+			case "THICKNESS":
+			case "CUBE":
+				return 3;
+			case "TYPE":
+				return 5;
+			default:
+				return 2;
+		}
 	}
 
 	private void set(String option, int value) {
 		switch (option) {
-			case "FILL" -> hollow = value == 1;
-			case "CUBE" -> cube = BuildParams.CubeFill.values()[value];
-			case "EDGE" -> shortEdge = value == 0;
-			case "THICKNESS" -> thickness = 1 + 2 * value;
-			case "CIRCLE" -> corner = value == 0;
-			case "NOISE" -> noise = value == 1;
-			case "CAPS" -> caps = value == 1;
-			case "TYPE" -> type = TerrainMound.Type.values()[value];
-			default -> throw new IllegalArgumentException(option);
+			case "FILL":
+				hollow = value == 1;
+				break;
+			case "CUBE":
+				cube = BuildParams.CubeFill.values()[value];
+				break;
+			case "EDGE":
+				shortEdge = value == 0;
+				break;
+			case "THICKNESS":
+				thickness = 1 + 2 * value;
+				break;
+			case "CIRCLE":
+				corner = value == 0;
+				break;
+			case "NOISE":
+				noise = value == 1;
+				break;
+			case "CAPS":
+				caps = value == 1;
+				break;
+			case "TYPE":
+				type = TerrainMound.Type.values()[value];
+				break;
+			default:
+				throw new IllegalArgumentException(option);
 		}
 	}
 
@@ -105,8 +126,8 @@ class BuildParamsTest {
 				for (int i = 0; i < opts.length; i++) set(opts[i], counter[i]);
 				BuildParams.Options options = options();
 				for (BlockPos[] a : ANCHORS) {
-					h = h * 31 + hash(mode.getBlocks(options, List.of(a[0], a[1]), AXIS));
-					if (mode instanceof ThreeClicksBuildMode) h = h * 31 + hash(mode.getBlocks(options, List.of(a), AXIS));
+					h = h * 31 + hash(mode.getBlocks(options, java.util.Arrays.asList(a[0], a[1]), AXIS));
+					if (mode instanceof ThreeClicksBuildMode) h = h * 31 + hash(mode.getBlocks(options, java.util.Arrays.asList(a), AXIS));
 				}
 				//Next combination, the first option changes slowest
 				int i = opts.length - 1;
@@ -120,9 +141,9 @@ class BuildParamsTest {
 	@Test
 	void oneAnchorIsTheClickedBlock() {
 		BlockPos pos = new BlockPos(3, 70, -2);
-		assertEquals(List.of(pos), new Cube().getBlocks(BuildParams.Options.DEFAULT, List.of(pos), AXIS));
-		assertEquals(List.of(pos), new Line().getBlocks(BuildParams.Options.DEFAULT, List.of(pos), AXIS));
-		assertEquals(List.of(pos), new Single().getBlocks(BuildParams.Options.DEFAULT, List.of(pos), AXIS));
+		assertEquals(java.util.Arrays.asList(pos), new Cube().getBlocks(BuildParams.Options.DEFAULT, java.util.Arrays.asList(pos), AXIS));
+		assertEquals(java.util.Arrays.asList(pos), new Line().getBlocks(BuildParams.Options.DEFAULT, java.util.Arrays.asList(pos), AXIS));
+		assertEquals(java.util.Arrays.asList(pos), new Single().getBlocks(BuildParams.Options.DEFAULT, java.util.Arrays.asList(pos), AXIS));
 	}
 
 	//Modifiers depend only on their settings and the axis limit: a set rebuilt from the saved settings gives the same blocks
@@ -153,7 +174,7 @@ class BuildParamsTest {
 		assertEquals(a.keySet(), b.keySet());
 		for (BlockEntry entry : a) {
 			BlockEntry other = b.get(entry.blockPos);
-			assertEquals(List.of(entry.mirrorX, entry.mirrorY, entry.mirrorZ, entry.rotation), List.of(other.mirrorX, other.mirrorY, other.mirrorZ, other.rotation));
+			assertEquals(java.util.Arrays.asList(entry.mirrorX, entry.mirrorY, entry.mirrorZ, entry.rotation), java.util.Arrays.asList(other.mirrorX, other.mirrorY, other.mirrorZ, other.rotation));
 		}
 		org.junit.jupiter.api.Assertions.assertTrue(a.size() > 5 * 4, "modifiers added blocks: " + a.size());
 	}

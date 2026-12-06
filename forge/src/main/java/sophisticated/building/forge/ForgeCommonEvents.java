@@ -100,7 +100,8 @@ public class ForgeCommonEvents {
 
 	@SubscribeEvent
 	public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
-		if (!(event.getEntity() instanceof ServerPlayer player)) return;
+		if (!(event.getEntity() instanceof ServerPlayer)) return;
+		ServerPlayer player = (ServerPlayer) event.getEntity();
 		if (event.getSlot() != EquipmentSlot.MAINHAND) return;
 
 		CommonEvents.onMainHandChanged(player, event.getTo());

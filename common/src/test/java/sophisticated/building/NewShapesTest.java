@@ -103,7 +103,7 @@ class NewShapesTest {
 		Set<BlockPos> s = set(steps);
 		for (int y = 0; y <= 20; y++) {
 			final int fy = y;
-			List<BlockPos> layer = steps.stream().filter(p -> p.getY() == fy).toList();
+			List<BlockPos> layer = steps.stream().filter(p -> p.getY() == fy).collect(java.util.stream.Collectors.toList());
 			assertTrue(!layer.isEmpty(), "layer " + y);
 			if (y < 20) { // the next step touches this one (shares an edge or corner column)
 				assertTrue(layer.stream().anyMatch(p -> s.stream().anyMatch(q -> q.getY() == fy + 1 && Math.abs(q.getX() - p.getX()) <= 1 && Math.abs(q.getZ() - p.getZ()) <= 1)), "gap after layer " + y);

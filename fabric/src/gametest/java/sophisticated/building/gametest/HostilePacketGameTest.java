@@ -65,7 +65,7 @@ public class HostilePacketGameTest implements FabricGameTest {
     }
 
     private static BlockSet single(BlockPos pos, BlockEntry entry) {
-        return new BlockSet(List.of(entry), pos, pos, false);
+        return new BlockSet(java.util.Arrays.asList(entry), pos, pos, false);
     }
 
     private static int pending(ServerPlayer player, boolean breakingOnly) {
@@ -87,7 +87,7 @@ public class HostilePacketGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void honestRequestIsAccepted(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 4));
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos pos = helper.absolutePos(REL);
             sendPlace(player, single(pos, place(pos, STONE)), 0);
             expectEquals(helper, "queued requests", 1, pending(player, false));
@@ -101,7 +101,7 @@ public class HostilePacketGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void stateOfAnotherItemIsRefused(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.DIRT, 4));
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos pos = helper.absolutePos(REL);
             sendPlace(player, single(pos, new BlockEntry(pos, Blocks.DIAMOND_BLOCK.defaultBlockState(), Items.DIRT)), 0);
             expectEquals(helper, "queued requests", 0, pending(player, false));
@@ -114,7 +114,7 @@ public class HostilePacketGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void statesWithoutAnItemAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.DIRT, 4));
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos pos = helper.absolutePos(REL);
             BlockState[] states = {Blocks.LAVA.defaultBlockState(), Blocks.WATER.defaultBlockState(), Blocks.FIRE.defaultBlockState(),
                     Blocks.NETHER_PORTAL.defaultBlockState(), Blocks.END_PORTAL.defaultBlockState(), Blocks.AIR.defaultBlockState()};
@@ -139,7 +139,7 @@ public class HostilePacketGameTest implements FabricGameTest {
         for (GameType mode : new GameType[]{GameType.SURVIVAL, GameType.CREATIVE}) {
             for (net.minecraft.world.item.Item item : items) {
                 ServerPlayer player = spawnPlayer(helper, mode);
-                try (var config = ConfigScope.baseline()) {
+                try (ConfigScope config = ConfigScope.baseline()) {
                     GameTestSupport.assertFalse(player.hasPermissions(2), "The test player must not be an operator");
                     player.getInventory().setItem(0, new ItemStack(item, 2));
                     BlockState state = ((net.minecraft.world.item.BlockItem) item).getBlock().defaultBlockState();
@@ -156,7 +156,7 @@ public class HostilePacketGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void itemThatIsNotHeldIsRefused(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.DIRT, 4));
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             player.getInventory().setItem(1, new ItemStack(Items.STONE, 4));
             BlockPos pos = helper.absolutePos(REL);
             sendPlace(player, single(pos, place(pos, STONE)), 0);
@@ -172,7 +172,7 @@ public class HostilePacketGameTest implements FabricGameTest {
         ItemStack bag = new ItemStack(SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get());
         SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get().getBagInventory(bag).setStackInSlot(0, new ItemStack(Items.STONE, 1));
         ServerPlayer player = survivalHolding(helper, bag);
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             player.getInventory().setItem(1, new ItemStack(Items.DIRT, 4));
             player.getInventory().setItem(2, new ItemStack(Items.STONE, 4));
             BlockPos pos = helper.absolutePos(REL);
@@ -191,7 +191,7 @@ public class HostilePacketGameTest implements FabricGameTest {
     public void placePacketCannotBreakAndBreakPacketCannotPlace(GameTestHelper helper) {
         ServerPlayer survival = survivalHolding(helper, new ItemStack(Items.STONE, 4));
         ServerPlayer creative = spawnPlayer(helper, GameType.CREATIVE);
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos stonePos = helper.absolutePos(REL);
             helper.setBlock(REL, Blocks.STONE);
             sendPlace(survival, single(stonePos, new BlockEntry(stonePos, null, Items.STONE)), 0);
@@ -247,16 +247,16 @@ public class HostilePacketGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void farAndOverflowingPositionsAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 64));
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(REL);
             int[] xs = {Integer.MIN_VALUE, Integer.MAX_VALUE, 30_000_000, -30_000_000, start.getX() + 100};
             for (int x : xs) {
                 BlockPos far = new BlockPos(x, start.getY(), start.getZ());
-                sendPlace(player, new BlockSet(List.of(place(start, STONE), place(far, STONE)), start, start, false), 0);
-                sendPlace(player, new BlockSet(List.of(place(far, STONE)), far, far, false), 0);
+                sendPlace(player, new BlockSet(java.util.Arrays.asList(place(start, STONE), place(far, STONE)), start, start, false), 0);
+                sendPlace(player, new BlockSet(java.util.Arrays.asList(place(far, STONE)), far, far, false), 0);
             }
             BlockPos high = new BlockPos(start.getX(), Integer.MAX_VALUE, start.getZ());
-            sendPlace(player, new BlockSet(List.of(place(start, STONE), place(high, STONE)), start, start, false), 0);
+            sendPlace(player, new BlockSet(java.util.Arrays.asList(place(start, STONE), place(high, STONE)), start, start, false), 0);
             expectEquals(helper, "queued requests", 0, pending(player, false));
         } finally {
             removePlayer(player);
@@ -271,14 +271,14 @@ public class HostilePacketGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void manyModifiersAreCappedAndStripped(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 64));
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             ListTag list = new ListTag();
             for (int i = 0; i < 2000; i++) {
                 CompoundTag mirror = new CompoundTag();
                 mirror.putString("type", "Mirror");
                 mirror.putBoolean("enabled", true);
                 mirror.putInt("radius", 1_000_000);
-                mirror.putString("junk", "x".repeat(200));
+                mirror.putString("junk", String.join("", java.util.Collections.nCopies(200, "x")));
                 list.add(mirror);
             }
             CompoundTag array = new CompoundTag();
@@ -302,7 +302,7 @@ public class HostilePacketGameTest implements FabricGameTest {
             //The reach of 2000 mirrors would have allowed this block; with the cap it is out of reach
             BlockPos start = helper.absolutePos(REL);
             BlockPos far = start.above(400);
-            sendPlace(player, new BlockSet(List.of(place(start, STONE), place(far, STONE)), start, start, false), 0);
+            sendPlace(player, new BlockSet(java.util.Arrays.asList(place(start, STONE), place(far, STONE)), start, start, false), 0);
             expectEquals(helper, "queued requests with a block 400 above", 0, pending(player, false));
         } finally {
             removePlayer(player);
@@ -317,7 +317,7 @@ public class HostilePacketGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void parallelBreaksAreQueuedOnePerPlayer(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             player.getInventory().setItem(0, new ItemStack(Items.IRON_PICKAXE));
             fabricValue(ServerConfig.validation.maxRequestsPerSecond).set(1000);
             for (int x = 1; x <= 5; x++) helper.setBlock(new BlockPos(x, 1, 1), Blocks.STONE);
@@ -335,7 +335,7 @@ public class HostilePacketGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void packetFloodIsLimitedPerSecond(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 64));
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             fabricValue(ServerConfig.validation.maxRequestsPerSecond).set(5);
             for (int i = 0; i < 12; i++) {
                 BlockPos pos = helper.absolutePos(new BlockPos(1 + i % 6, 1, 1 + i / 6));
@@ -351,7 +351,7 @@ public class HostilePacketGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void queueIsBoundedAndTheApplyTimeIsClamped(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 64));
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             fabricValue(ServerConfig.validation.maxRequestsPerSecond).set(1000);
             long now = helper.getLevel().getGameTime();
             for (int i = 0; i < 30; i++) {
@@ -381,7 +381,7 @@ public class HostilePacketGameTest implements FabricGameTest {
         ServerLevel overworld = helper.getLevel();
         ServerLevel nether = overworld.getServer().getLevel(Level.NETHER);
         GameTestSupport.assertTrue(nether != null, "The test server has no nether");
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos pos = helper.absolutePos(REL);
             sendPlace(player, single(pos, place(pos, STONE)), 0);
             expectEquals(helper, "queued requests", 1, pending(player, false));
@@ -408,7 +408,7 @@ public class HostilePacketGameTest implements FabricGameTest {
             ItemStack bag = new ItemStack(SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get());
             SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get().getBagInventory(bag).setStackInSlot(0, new ItemStack(Items.STONE, 1));
             ServerPlayer player = survivalHolding(helper, bag);
-            try (var config = ConfigScope.baseline()) {
+            try (ConfigScope config = ConfigScope.baseline()) {
                 player.getInventory().setItem(1, new ItemStack(Items.STONE, stock));
                 helper.setBlock(REL, Blocks.COBBLESTONE);
                 BlockPos floor = helper.absolutePos(REL);
@@ -429,7 +429,7 @@ public class HostilePacketGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void brokenIceCountsAsBroken(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             player.getInventory().setItem(0, new ItemStack(Items.IRON_PICKAXE));
             helper.setBlock(REL, Blocks.STONE);
             helper.setBlock(REL.above(), Blocks.ICE);
@@ -437,7 +437,7 @@ public class HostilePacketGameTest implements FabricGameTest {
             SophisticatedBuilding.SERVER_BLOCK_PLACER.applyBlockSet(player, single(ice, breaking(ice)));
             //Fabric never turns ice into water (FabricBlockEventHelper.doesBrokenIceTurnIntoWater), NeoForge and Forge do: only the fixed branch
             GameTestSupport.assertFalse(helper.getBlockState(REL.above()).is(Blocks.ICE), "The ice should be gone");
-            var undo = SophisticatedBuilding.UNDO_REDO.undoStacks.get(player.getUUID());
+            sophisticated.building.utilities.FixedStack<sophisticated.building.utilities.BlockSet> undo = SophisticatedBuilding.UNDO_REDO.undoStacks.get(player.getUUID());
             GameTestSupport.assertTrue(undo != null && !undo.isEmpty(), "The broken ice should be on the undo stack");
         } finally {
             removePlayer(player);

@@ -20,7 +20,7 @@ class PreviewCacheTest {
 
     @Test
     void sameInputsDoNotRecompute() {
-        var cache = new PreviewCache();
+        PreviewCache cache = new PreviewCache();
         cache.shouldRecompute(inputs());
         assertFalse(cache.shouldRecompute(inputs()));
         assertFalse(cache.shouldRecompute(inputs()));
@@ -29,9 +29,9 @@ class PreviewCacheTest {
     @Test
     void everySingleInputChangeRecomputes() {
         for (int i = 0; i < inputs().length; i++) {
-            var cache = new PreviewCache();
+            PreviewCache cache = new PreviewCache();
             cache.shouldRecompute(inputs());
-            var changed = inputs();
+            Object[] changed = inputs();
             changed[i] = "changed";
             assertTrue(cache.shouldRecompute(changed), "input " + i);
             assertFalse(cache.shouldRecompute(changed), "input " + i + " is remembered");
@@ -40,7 +40,7 @@ class PreviewCacheTest {
 
     @Test
     void nullInputsAreCompared() {
-        var cache = new PreviewCache();
+        PreviewCache cache = new PreviewCache();
         cache.shouldRecompute((Object) null);
         assertFalse(cache.shouldRecompute((Object) null));
         assertTrue(cache.shouldRecompute("hit"));
@@ -48,7 +48,7 @@ class PreviewCacheTest {
 
     @Test
     void invalidateRecomputes() {
-        var cache = new PreviewCache();
+        PreviewCache cache = new PreviewCache();
         cache.shouldRecompute(inputs());
         cache.invalidate();
         assertTrue(cache.shouldRecompute(inputs()));
@@ -57,7 +57,7 @@ class PreviewCacheTest {
 
     @Test
     void oldResultIsRecomputedForInventoryCounts() {
-        var cache = new PreviewCache();
+        PreviewCache cache = new PreviewCache();
         cache.shouldRecompute(inputs());
         for (int i = 1; i < PreviewCache.MAX_AGE_TICKS; i++) assertFalse(cache.shouldRecompute(inputs()), "tick " + i);
         assertTrue(cache.shouldRecompute(inputs()));

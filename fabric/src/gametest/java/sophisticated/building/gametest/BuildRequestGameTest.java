@@ -52,7 +52,7 @@ public class BuildRequestGameTest implements FabricGameTest {
     }
 
     private static BuildParams params(BuildModeEnum mode, BlockPos... anchors) {
-        return new BuildParams(mode, BuildParams.Options.DEFAULT, List.of(anchors), Direction.NORTH, Direction.UP,
+        return new BuildParams(mode, BuildParams.Options.DEFAULT, java.util.Arrays.asList(anchors), Direction.NORTH, Direction.UP,
                 new Vec3(0.5, 1, 0.5), BuildSettings.ReplaceMode.ONLY_AIR);
     }
 
@@ -89,13 +89,13 @@ public class BuildRequestGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void requestRoundTripsAndBuildsTheServersPositions(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BuildRequestPacket request = honest(player, line(helper, 4), 0);
             BuildRequestPacket decoded = roundTrip(request);
             expectEquals(helper, "decoded request", request, decoded);
             expectEquals(helper, "status", Status.ACCEPTED, BuildRequests.handle(player, decoded));
             expectEquals(helper, "queued requests", 1, pending(player));
-            ServerBlockPlacer.DelayedEntry entry = SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries().stream().filter(e -> e.player() == player).findFirst().orElseThrow();
+            ServerBlockPlacer.DelayedEntry entry = SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries().stream().filter(e -> e.player() == player).findFirst().get();
             expectEquals(helper, "queued blocks", 4, entry.blocks().size());
             for (BlockEntry block : entry.blocks()) expectEquals(helper, "state", Blocks.STONE.defaultBlockState(), block.newBlockState);
         } finally {
@@ -107,7 +107,7 @@ public class BuildRequestGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void otherPositionsThanThePreviewAreAMismatch(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BuildRequestPacket request = honest(player, line(helper, 4), 0);
             expectRefused(helper, player, "another hash", Status.MISMATCH, withCountAndHash(request, request.count(), request.hash() + 1));
             expectRefused(helper, player, "another count", Status.MISMATCH, withCountAndHash(request, request.count() - 1, request.hash()));
@@ -120,7 +120,7 @@ public class BuildRequestGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void clicksOutOfReachAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos far = player.blockPosition().above(60);
             expectRefused(helper, player, "a first click 60 blocks up", Status.REJECTED, honest(player, params(BuildModeEnum.DISABLED, far), 0));
             BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
@@ -135,7 +135,7 @@ public class BuildRequestGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void countsOverTheLimitAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BuildRequestPacket request = honest(player, line(helper, 4), 0);
             int limit = AttachmentHandler.getMaxBlocksPlacedAtOnce(player, false);
             expectRefused(helper, player, "a count over the limit", Status.REJECTED, withCountAndHash(request, limit + 1, request.hash()));
@@ -148,7 +148,7 @@ public class BuildRequestGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void forgedSlotDelayOrMissingHelloAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             player.getInventory().setItem(3, new ItemStack(Items.DIAMOND_BLOCK, 64));
             BuildParams params = line(helper, 4);
             expectRefused(helper, player, "a slot that is not selected", Status.REJECTED, honest(player, params, 3));
@@ -166,14 +166,14 @@ public class BuildRequestGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void anchorCountsAndHitPositionsMustFitTheMode(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             fabricValue(sophisticated.building.ServerConfig.validation.maxRequestsPerSecond).set(1000);
             BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
             expectRefused(helper, player, "a three-click mode with one click", Status.REJECTED, honest(player, params(BuildModeEnum.CUBE, start), 0));
             expectRefused(helper, player, "a one-click mode with three clicks", Status.REJECTED,
                     honest(player, params(BuildModeEnum.SINGLE, start, start.east(), start.east(2)), 0));
             for (double bad : new double[]{Double.NaN, 1e30, Double.NEGATIVE_INFINITY, -0.5}) {
-                BuildParams params = new BuildParams(BuildModeEnum.SINGLE, BuildParams.Options.DEFAULT, List.of(start), Direction.NORTH,
+                BuildParams params = new BuildParams(BuildModeEnum.SINGLE, BuildParams.Options.DEFAULT, java.util.Arrays.asList(start), Direction.NORTH,
                         Direction.UP, new Vec3(0.5, bad, 0.5), BuildSettings.ReplaceMode.ONLY_AIR);
                 expectRefused(helper, player, "hit y " + bad, Status.REJECTED, honest(player, params, 0));
             }

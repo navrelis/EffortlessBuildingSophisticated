@@ -10,14 +10,14 @@ class BlockEntityBudgetTest {
 
     @Test
     void blockAboveThePerBlockLimitIsRefusedWithoutSpendingBudget() {
-        var budget = new BlockEntityBudget();
+        BlockEntityBudget budget = new BlockEntityBudget();
         assertFalse(budget.tryTake(BlockEntityBudget.MAX_BYTES_PER_BLOCK + 1));
         assertTrue(budget.tryTake(BlockEntityBudget.MAX_BYTES_PER_BLOCK));
     }
 
     @Test
     void operationBudgetRunsOut() {
-        var budget = new BlockEntityBudget();
+        BlockEntityBudget budget = new BlockEntityBudget();
         int blocks = BlockEntityBudget.MAX_BYTES_PER_OPERATION / BlockEntityBudget.MAX_BYTES_PER_BLOCK;
         for (int i = 0; i < blocks; i++) assertTrue(budget.tryTake(BlockEntityBudget.MAX_BYTES_PER_BLOCK), "block " + i);
         assertFalse(budget.tryTake(1), "budget spent");
@@ -25,7 +25,7 @@ class BlockEntityBudgetTest {
 
     @Test
     void smallBlocksFitUntilTheBudgetIsSpent() {
-        var budget = new BlockEntityBudget();
+        BlockEntityBudget budget = new BlockEntityBudget();
         int taken = 0;
         while (budget.tryTake(1000)) taken++;
         assertTrue(taken == BlockEntityBudget.MAX_BYTES_PER_OPERATION / 1000);

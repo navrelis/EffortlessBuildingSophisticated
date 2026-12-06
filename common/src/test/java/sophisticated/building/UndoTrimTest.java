@@ -26,7 +26,7 @@ class UndoTrimTest {
 		undo.push(b);
 		undo.push(c);
 		UndoRedo.trim(undo, null, 550);
-		assertEquals(java.util.List.of(b, c), undo.elements());
+		assertEquals(java.util.Arrays.asList(b, c), undo.elements());
 		assertEquals(c, undo.pop());
 		assertEquals(b, undo.pop());
 		assertTrue(undo.isEmpty());
@@ -59,9 +59,9 @@ class UndoTrimTest {
 		FixedStack<BlockSet> undo = new FixedStack<>(new BlockSet[3]);
 		BlockSet[] sets = {set(1), set(2), set(3), set(4), set(5)};
 		for (BlockSet s : sets) undo.push(s);
-		assertEquals(java.util.List.of(sets[2], sets[3], sets[4]), undo.elements());
+		assertEquals(java.util.Arrays.asList(sets[2], sets[3], sets[4]), undo.elements());
 		UndoRedo.trim(undo, null, 9);
-		assertEquals(java.util.List.of(sets[3], sets[4]), undo.elements());
+		assertEquals(java.util.Arrays.asList(sets[3], sets[4]), undo.elements());
 		assertEquals(sets[4], undo.pop());
 	}
 }

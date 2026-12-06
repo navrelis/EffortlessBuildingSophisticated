@@ -92,7 +92,8 @@ public final class GameTestSupport {
         EmbeddedChannel channel = CHANNELS.get(player.getUUID());
         Object message;
         while (channel != null && (message = channel.readOutbound()) != null) {
-            if (message instanceof net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket packet) {
+            if (message instanceof net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket) {
+                net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket packet = (net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket) message;
                 java.util.List<sophisticated.building.network.PacketHandler.Payload<?>> known = new ArrayList<>(sophisticated.building.network.PacketHandler.CLIENTBOUND);
                 known.add(new sophisticated.building.network.PacketHandler.Payload<>(sophisticated.building.network.message.ServerConfigSyncPacket.ID, sophisticated.building.network.message.ServerConfigSyncPacket::new, null, null));
                 for (sophisticated.building.network.PacketHandler.Payload<?> payload : known) {
@@ -122,7 +123,7 @@ public final class GameTestSupport {
     /** The Fabric config value behind a loader-neutral one, to set it in a test. */
     public static <T> SimpleConfigValue<T> fabricValue(ConfigValue<T> value) {
         //The options a preset governs: the option itself, not the effective value
-        return (SimpleConfigValue<T>) (value instanceof PresetValue<T> governed ? governed.option() : value);
+        return (SimpleConfigValue<T>) (value instanceof PresetValue ? ((PresetValue<T>) value).option() : value);
     }
 
     public static final class ConfigScope implements AutoCloseable {
