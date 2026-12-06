@@ -3,6 +3,8 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.buildmode.BuildModes;
 import sophisticated.building.buildmode.ModeOptions;
@@ -14,6 +16,11 @@ import java.util.List;
 import java.util.Set;
 
 public class Line extends TwoClicksBuildMode {
+
+	@Override
+	protected boolean scansVolume() {
+		return false;
+	}
 
 	public static BlockPos findLine(Player player, BlockPos firstPos, boolean skipRaytrace) {
 		Vec3 look = BuildModes.getPlayerLookVec(player);
@@ -64,8 +71,8 @@ public class Line extends TwoClicksBuildMode {
 		return BlockPos.containing(selected.lineBound);
 	}
 
-	public static List<BlockPos> getLineBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return getLineBlocks(x1, y1, z1, x2, y2, z2, thicknessOf(ModeOptions.getLineThickness()));
+	public static List<BlockPos> getLineBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
+		return getLineBlocks(x1, y1, z1, x2, y2, z2, options.thickness());
 	}
 
 	/**
@@ -89,7 +96,7 @@ public class Line extends TwoClicksBuildMode {
 	 * 1-thick since Wall/Floor reuse them directly for their hollow outlines (F3).
 	 */
 	public static List<BlockPos> getLineBlocks(int x1, int y1, int z1, int x2, int y2, int z2, int thickness) {
-		List<BlockPos> centerLine = new ArrayList<>();
+		List<BlockPos> centerLine = new ShapeList();
 
 		if (x1 != x2) {
 			addXLineBlocks(centerLine, x1, x2, y1, z1);
@@ -158,8 +165,8 @@ public class Line extends TwoClicksBuildMode {
 	}
 
 	@Override
-	protected List<BlockPos> getAllBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return getLineBlocks(player, x1, y1, z1, x2, y2, z2);
+	protected List<BlockPos> getAllBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
+		return getLineBlocks(options, axisLimit, x1, y1, z1, x2, y2, z2);
 	}
 
 	static class Criteria {

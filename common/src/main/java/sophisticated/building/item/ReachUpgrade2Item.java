@@ -39,7 +39,7 @@ public class ReachUpgrade2Item extends Item {
 				if (!world.isClientSide) {
 					powerLevel.increasePowerLevel();
 					AttachmentHandler.setPowerLevel(player, powerLevel);
-					SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingremastered.message.power_level_upgraded", powerLevel.getPowerLevel()));
+					SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingexpanded.message.power_level_upgraded", powerLevel.getPowerLevel()));
 
 					stack.shrink(1);
 
@@ -50,13 +50,13 @@ public class ReachUpgrade2Item extends Item {
 				return InteractionResult.SUCCESS;
 			} else if (currentLevel < 1) {
 				if (!world.isClientSide) {
-					SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingremastered.message.reach_upgrade_needs_1"));
+					SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingexpanded.message.reach_upgrade_needs_1"));
 
 					world.playSound((Player) null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1f, 1f);
 				}
 			} else if (currentLevel > 1) {
 				if (!world.isClientSide) {
-					SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingremastered.message.reach_upgrade_already_used", powerLevel.getPowerLevel()));
+					SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingexpanded.message.reach_upgrade_already_used", powerLevel.getPowerLevel()));
 
 					world.playSound((Player) null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1f, 1f);
 				}
@@ -67,8 +67,8 @@ public class ReachUpgrade2Item extends Item {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag tooltipFlag) {
-		tooltip.accept(Component.translatable("item.effortlessbuildingremastered.reach_upgrade.tooltip", CommonConfig.reach.level2.get()));
-		tooltip.accept(Component.translatable("item.effortlessbuildingremastered.reach_upgrade.tooltip.previous"));
+	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
+		tooltip.add(Component.translatable("item.effortlessbuildingexpanded.reach_upgrade.tooltip", CommonConfig.reach.level2.get()));
+		tooltip.add(Component.translatable("item.effortlessbuildingexpanded.reach_upgrade.tooltip.previous"));
 	}
 }

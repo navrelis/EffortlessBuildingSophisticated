@@ -17,7 +17,7 @@ import sophisticated.building.smoketest.server.SmokeServerTests;
 import java.util.function.Consumer;
 
 /**
- * Forge glue of the smoke harness (mod "effortlessbuildingremastered_smoketest", only loaded by runSmokeClient /
+ * Forge glue of the smoke harness (mod "effortlessbuildingexpanded_smoketest", only loaded by runSmokeClient /
  * runSmokeServer). Registers the server scenarios as game test functions; their test instances are data (see
  * {@link SmokeServerTests}). Forge 55's game test launch target starts a plain dedicated server that runs no tests, so
  * {@link SmokeServerRunner} runs them there.
