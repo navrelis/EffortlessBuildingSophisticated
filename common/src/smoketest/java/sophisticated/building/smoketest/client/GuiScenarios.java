@@ -834,6 +834,10 @@ final class GuiScenarios {
         d.clientRun(() -> d.mc.screen.onClose());
         d.waitUntil("the player settings to close", 40, () -> d.mc.screen == null);
 
+        // The creative screen only stays open for a player in creative (it hands over to the inventory otherwise)
+        net.minecraft.world.level.GameType modeBefore = d.client(() -> d.mc.gameMode.getPlayerMode());
+        d.serverRun(server -> ClientDriver.serverPlayer(server).setGameMode(net.minecraft.world.level.GameType.CREATIVE));
+        d.waitUntil("the client to be in creative", 60, () -> d.mc.gameMode.getPlayerMode() == net.minecraft.world.level.GameType.CREATIVE);
         d.clientRun(() -> d.mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(
                 d.mc.player, d.mc.player.connection.enabledFeatures(), true)));
         d.waitTicks(5);
@@ -853,6 +857,8 @@ final class GuiScenarios {
         d.screenshot("card_creative_tab");
         d.clientRun(() -> d.mc.setScreen(null));
         d.waitUntil("the creative screen to close", 20, () -> d.mc.screen == null);
+        d.serverRun(server -> ClientDriver.serverPlayer(server).setGameMode(modeBefore));
+        d.waitUntil("the game mode to be restored", 60, () -> d.mc.gameMode.getPlayerMode() == modeBefore);
         return "Gallery shots taken: player settings wheel section and the mod's creative tab";
     }
 
