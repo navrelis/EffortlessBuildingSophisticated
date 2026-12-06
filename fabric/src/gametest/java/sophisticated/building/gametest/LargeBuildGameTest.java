@@ -38,12 +38,21 @@ public class LargeBuildGameTest implements FabricGameTest {
         var creativeLimit = fabricValue(CommonConfig.maxBlocksPlacedAtOnce.creative);
         int oldLimit = creativeLimit.get();
         creativeLimit.set(creativeLimit.getDefault());
+        //The area is bigger than what the test structure keeps loaded: placing in unloaded chunks is refused
+        BlockPos areaStart = helper.absolutePos(new BlockPos(1, 2, 1));
+        for (int cx = areaStart.getX() >> 4; cx <= (areaStart.getX() + X) >> 4; cx++) {
+            for (int cz = areaStart.getZ() >> 4; cz <= (areaStart.getZ() + Z) >> 4; cz++) { helper.getLevel().setChunkForced(cx, cz, true); helper.getLevel().getChunk(cx, cz); }
+        }
         Runnable restore = () -> {
+            for (int cx = areaStart.getX() >> 4; cx <= (areaStart.getX() + X) >> 4; cx++) {
+                for (int cz = areaStart.getZ() >> 4; cz <= (areaStart.getZ() + Z) >> 4; cz++) helper.getLevel().setChunkForced(cx, cz, false);
+            }
             creativeLimit.set(oldLimit);
             config.close();
             removePlayer(player);
         };
-        BlockPos start = helper.absolutePos(new BlockPos(1, 2, 1));
+        //High above the natural terrain of the 1.17 test world (blocks that are already stone are not changed, so not in the undo entry)
+        BlockPos start = helper.absolutePos(new BlockPos(1, 2, 1)).above(120);
         List<BlockEntry> entries = new ArrayList<>(X * Y * Z);
         for (int x = 0; x < X; x++) {
             for (int y = 0; y < Y; y++) {
@@ -107,8 +116,8 @@ public class LargeBuildGameTest implements FabricGameTest {
                 .thenExecute(() -> {
                     try {
                         SophisticatedBuilding.logger.info("LARGEBUILD undo of {} blocks: maxTickMs={}", total, max[0] / 1_000_000);
-                        helper.assertBlockPresent(Blocks.AIR, new BlockPos(1, 2, 1));
-                        helper.assertBlockPresent(Blocks.AIR, new BlockPos(X, Y + 1, Z));
+                        GameTestSupport.assertTrue(helper.getLevel().getBlockState(start).isAir(), "first block not undone");
+                        GameTestSupport.assertTrue(helper.getLevel().getBlockState(start.offset(X - 1, Y - 1, Z - 1)).isAir(), "last block not undone");
                     } finally {
                         restore.run();
                     }

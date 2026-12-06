@@ -59,6 +59,7 @@ public final class GameTestSupport {
         CHANNELS.put(player.getUUID(), new EmbeddedChannel(connection));
         player.connection = new ServerGamePacketListenerImpl(server, connection, player);
         level.addNewPlayer(player);
+        server.getPlayerList().getPlayers().add(player);
         // At the test structure, like a player building there (the server checks the reach of build requests)
         Vec3 standAt = helper.absoluteVec(new Vec3(3.5, 1, 3.5));
         player.moveTo(standAt.x, standAt.y, standAt.z);
@@ -76,6 +77,7 @@ public final class GameTestSupport {
         ServerBuildState.setIsQuickReplacing(player, false);
         SophisticatedBuilding.UNDO_REDO.clear(player);
         CHANNELS.remove(player.getUUID());
+        player.getServer().getPlayerList().getPlayers().remove(player);
         MinecraftServer server = player.getServer();
         if (server != null && server.getPlayerList().getPlayer(player.getUUID()) != null) {
             server.getPlayerList().remove(player);
@@ -91,7 +93,9 @@ public final class GameTestSupport {
         Object message;
         while (channel != null && (message = channel.readOutbound()) != null) {
             if (message instanceof net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket packet) {
-                for (sophisticated.building.network.PacketHandler.Payload<?> payload : sophisticated.building.network.PacketHandler.CLIENTBOUND) {
+                java.util.List<sophisticated.building.network.PacketHandler.Payload<?>> known = new ArrayList<>(sophisticated.building.network.PacketHandler.CLIENTBOUND);
+                known.add(new sophisticated.building.network.PacketHandler.Payload<>(sophisticated.building.network.message.ServerConfigSyncPacket.ID, sophisticated.building.network.message.ServerConfigSyncPacket::new, null, null));
+                for (sophisticated.building.network.PacketHandler.Payload<?> payload : known) {
                     if (payload.id().equals(packet.getIdentifier())) {
                         payloads.add(payload.reader().apply(packet.getData()));
                     }

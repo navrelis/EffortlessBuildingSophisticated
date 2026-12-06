@@ -128,7 +128,7 @@ public class LegacyIdsGameTest implements FabricGameTest {
         CompoundTag stack = new CompoundTag();
         stack.putByte("Slot", (byte) slot);
         stack.putString("id", old + ":" + path);
-        stack.putInt("count", count);
+        stack.putByte("Count", (byte) count);
         return stack;
     }
 }
