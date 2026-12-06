@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " # ",
+    "#O#",
+    " # "
+  ],
+  "key": {
+    "O": "minecraft:spyglass",
+    "#": "minecraft:iron_ingot"
+  },
+  "result": {
+    "count": 1,
+    "id": "effortlessbuildingexpanded:reach_upgrade1"
+  }
+}

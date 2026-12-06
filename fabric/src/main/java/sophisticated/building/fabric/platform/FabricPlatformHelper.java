@@ -72,17 +72,17 @@ public final class FabricPlatformHelper implements IPlatformHelper {
 
     @Override
     public void setPowerLevel(Player player, PowerLevel powerLevel) {
-        FabricPlayerData.of(player).effortlessbuildingremastered$setPowerLevel(powerLevel);
+        FabricPlayerData.of(player).effortlessbuildingexpanded$setPowerLevel(powerLevel);
     }
 
     @Override
     public boolean hasPowerLevel(Player player) {
-        return FabricPlayerData.of(player).effortlessbuildingremastered$getPowerLevel() != null;
+        return FabricPlayerData.of(player).effortlessbuildingexpanded$getPowerLevel() != null;
     }
 
     @Override
     public CompoundTag getPersistentData(Player player) {
-        return FabricPlayerData.of(player).effortlessbuildingremastered$getData();
+        return FabricPlayerData.of(player).effortlessbuildingexpanded$getData();
     }
 
     @Override

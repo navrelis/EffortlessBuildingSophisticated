@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:function",
-  "function": "effortlessbuildingremastered_smoketest:server_drops_event_cancel",
-  "environment": "effortlessbuildingremastered:smoke_drops_cancel",
-  "structure": "effortlessbuildingremastered:smoketest_empty",
-  "max_ticks": 400,
-  "required": true
-}

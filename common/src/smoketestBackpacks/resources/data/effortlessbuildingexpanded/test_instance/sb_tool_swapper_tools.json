@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "effortlessbuildingexpanded_smoketest:sb_tool_swapper_tools",
+  "environment": "effortlessbuildingexpanded:smoke_6",
+  "structure": "effortlessbuildingexpanded:smoketest_empty",
+  "max_ticks": 400,
+  "required": true
+}
