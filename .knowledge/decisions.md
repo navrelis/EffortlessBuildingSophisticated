@@ -106,3 +106,4 @@
 - (2026-12-06) Creative cap raise bundled with the compact packet task (I4): today's per-block packet and one-tick placement make 100k blocks a lag spike; only safe with the compact packet + tick spreading.
 - (2026-12-06) I4 (compact server-authoritative build packet) on Opus: security boundary + BuildParams refactor across every mode/modifier with client/server determinism (bags seed, hash). Steps: BuildParams refactor first (no protocol change), then new packet + version handshake. I10 (creative cap, tick spread) after I4 and xray merge, Sonnet.
 - (2026-12-06) Worker reports from mc/* branches: lead strips `.knowledge/` and root report files at merge and copies them to main's `.knowledge/sessions/`.
+- (2026-12-06) User allowed archiving workers merged into mc/* (Handoffer cleanup only checks main); 14 finished workers archived. Wiki strips (worker strips) and V4 card run parallel to I4.
