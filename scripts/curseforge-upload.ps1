@@ -1,7 +1,7 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-    Uploads the release jars of every version branch to CurseForge (project 1414718, Effortless Building Remastered)
+    Uploads the release jars of every version branch to CurseForge (project 1414718, Effortless Building Expanded)
     through the CurseForge upload API. Dry run by default.
 
 .DESCRIPTION
