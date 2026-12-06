@@ -35,6 +35,7 @@ public final class RequestChecks {
     private RequestChecks() {
     }
 
+    //asItem: wall torches, wall signs, banners, heads and coral fans are placed by the item of their standing block; fluids and fire have no item (AIR)
     /** The translation key of why the place request is refused, or null when every block passes. */
     @Nullable
     public static String rejectPlacement(Player player, BlockSet blocks) {
@@ -44,7 +45,7 @@ public final class RequestChecks {
             if (blocks.isSkipped(entry)) continue;
             BlockState state = entry.newBlockState;
             if (BlockUtilities.isNullOrAir(state) || !(entry.item instanceof BlockItem blockItem)
-                    || state.getBlock() != blockItem.getBlock()) {
+                    || state.getBlock().asItem() != blockItem) {
                 return BLOCK_MISMATCH;
             }
             if (!operator && isOperatorBlock(state.getBlock())) return BLOCK_OPERATOR_ONLY;
