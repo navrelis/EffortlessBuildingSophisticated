@@ -103,3 +103,4 @@
 - (2026-12-06) balance worker on Fable 5.2 (user request): feature review + balance proposal; user wants balanced breaking to take time while breaking (capped 60 s) instead of a lockout cooldown.
 - (2026-12-06) Balance 7.0 (user): P1 progressive breaking (60 s cap, no lockout) yes; P2 tools up to 40 % yes; P3+P4 friendlier levels (max stays 2048 blocks) yes; P5 hunger halved (0.01) but durability multiplier 1.5 (user wants 1.5-2x, not 1x); P6 presets, P7 survival replace on, P9 bags yes; P8 NO: Building Upgrade caps (32/64/128/256/2048) and recipes stay.
 - (2026-12-06) P1 + P2 on Opus (multi-tick break job with an undo set open across ticks, cancel/logout/dimension paths); P3-P7, P9 on Sonnet after the mod id change (recipe/data paths move).
+- (2026-12-06) Creative cap raise bundled with the compact packet task (I4): today's per-block packet and one-tick placement make 100k blocks a lag spike; only safe with the compact packet + tick spreading.
