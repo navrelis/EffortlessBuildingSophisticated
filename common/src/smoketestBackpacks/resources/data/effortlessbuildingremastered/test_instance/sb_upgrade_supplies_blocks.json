@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "effortlessbuildingremastered_smoketest:sb_upgrade_supplies_blocks",
+  "environment": "effortlessbuildingremastered:smoke_3",
+  "structure": "effortlessbuildingremastered:smoketest_empty",
+  "max_ticks": 400,
+  "required": true
+}
