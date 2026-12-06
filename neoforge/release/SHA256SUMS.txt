@@ -1,1 +1,1 @@
-bfa1206c1f705bb3984698ebdedb71dc11fc3f586d2a911b62bb5eddda024786  effortlessbuildingexpanded-neoforge-1.21.10-7.1.0.jar
+40e81b50655b214e94ae566a9b04a6689fffee57c3e7faf593ef154c80026372  effortlessbuildingexpanded-neoforge-1.21.10-7.1.0.jar
