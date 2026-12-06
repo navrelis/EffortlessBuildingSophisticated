@@ -7,6 +7,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.attachment.AttachmentHandler;
+import sophisticated.building.buildmode.BaseBuildMode;
 import sophisticated.building.buildmode.BuildModeEnum;
 import sophisticated.building.buildmode.BuildParams;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
@@ -191,7 +192,8 @@ public final class BuildRequests {
 			blocks.add(new BlockEntry(pos));
 		}
 		blocks.firstPos = params.anchors().get(0);
-		blocks.lastPos = params.anchors().get(params.anchors().size() - 1);
+		//Limited like the shape: a click past the blocks per axis builds the shortened shape the preview showed
+		blocks.lastPos = BaseBuildMode.limitToAxis(blocks.firstPos, params.anchors().get(params.anchors().size() - 1), axisLimit);
 
 		BuildModifiers modifiers = new BuildModifiers();
 		modifiers.deserializeNBT(ModifierLimits.sanitize(Services.PLATFORM.getPersistentData(player).getCompoundOrEmpty(ModifierSettingsPacket.DATA_KEY),
