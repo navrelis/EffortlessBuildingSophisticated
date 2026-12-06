@@ -25,3 +25,4 @@ button-wiki.png https://media.forgecdn.net/attachments/2347/49/button-wiki-png.p
 11-versions https://media.forgecdn.net/attachments/2346/871/11-versions-png.png
 12-credits https://media.forgecdn.net/attachments/2346/872/12-credits-png.png
 13-why-expanded https://media.forgecdn.net/attachments/2346/869/13-why-expanded-png.png
+- (2026-12-07) User found card 07-survival still shows the removed breaking cooldown. Sent to worker bench: rewrite 07 for progressive breaking + fact-check all cards 01-13 and the template; user re-uploads changed cards, then swap URLs in the description.
