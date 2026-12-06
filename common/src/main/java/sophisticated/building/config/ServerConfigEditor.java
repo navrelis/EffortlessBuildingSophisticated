@@ -1,9 +1,12 @@
 package sophisticated.building.config;
 
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import sophisticated.building.CommonConfig;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
+import sophisticated.building.network.message.CommonConfigSyncPacket;
+import sophisticated.building.network.message.ServerSettingsPacket;
 import sophisticated.building.platform.Services;
 
 import java.lang.reflect.Field;
@@ -116,7 +119,22 @@ public final class ServerConfigEditor {
             return new Outcome(false, "effortlessbuildingremastered.commands.config.not_loaded", entry.path());
         }
         SophisticatedBuilding.logger.info("Server config {} is now {}", entry.path(), ConfigEditing.format(parsed));
+        onChanged(server);
         return new Outcome(true, "effortlessbuildingremastered.commands.config.changed", entry.path(), ConfigEditing.format(parsed));
+    }
+
+    /** Tells every player the new values: the power level limits, the server config (Fabric; the other loaders sync it themselves) and the Server Settings data. */
+    private static void onChanged(MinecraftServer server) {
+        Services.CONFIG.syncServerConfig(server);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            Services.NETWORK.sendToPlayer(player, CommonConfigSyncPacket.fromCurrent());
+            sendSettings(player);
+        }
+    }
+
+    public static void sendSettings(ServerPlayer player) {
+        IntPredicate permission = player.createCommandSourceStack()::hasPermission;
+        Services.NETWORK.sendToPlayer(player, ServerSettingsPacket.forPlayer(canEdit(permission), canEditPermissionLevel(permission)));
     }
 
     private static String shorten(String text) {

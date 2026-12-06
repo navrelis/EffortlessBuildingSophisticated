@@ -163,6 +163,8 @@
   "effortlessbuildingremastered.networking.break_countdown.failed": "Failed to sync the break countdown: %s",
   "effortlessbuildingremastered.networking.common_config_sync.failed": "Failed to receive the server's power level limits: %s",
   "effortlessbuildingremastered.networking.balance_state.failed": "Failed to sync the balanced breaking state: %s",
+  "effortlessbuildingremastered.networking.server_settings.failed": "Failed to receive the server settings: %s",
+  "effortlessbuildingremastered.networking.set_server_config_value.failed": "Failed to change a server setting: %s",
   "effortlessbuildingremastered.networking.translated_log.failed": "Failed to log a translated message: %s",
   "effortlessbuildingremastered.gui.upgrade.enabled": "Enabled",
   "effortlessbuildingremastered.gui.upgrade.disabled": "Disabled",

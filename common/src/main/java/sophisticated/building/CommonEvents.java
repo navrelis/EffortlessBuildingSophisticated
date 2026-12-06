@@ -13,6 +13,7 @@ import net.minecraft.world.level.Level;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.attachment.PowerLevel;
 import sophisticated.building.compatibility.CompatHelper;
+import sophisticated.building.config.ServerConfigEditor;
 import sophisticated.building.inventory.IItemHandler;
 import sophisticated.building.item.AbstractRandomizerBagItem;
 import sophisticated.building.network.message.BackpackItemCountPacket;
@@ -118,6 +119,7 @@ public final class CommonEvents {
         sendBuildingUpgradeState(player, true);
         sendBackpackTools(player, true);
         BalancedBreaking.sendState(player);
+        ServerConfigEditor.sendSettings(player);
     }
 
     public static void onPlayerLoggedOut(ServerPlayer player) {
@@ -141,6 +143,7 @@ public final class CommonEvents {
         sendBuildingUpgradeState(player, true);
         sendBackpackTools(player, true);
         BalancedBreaking.sendState(player);
+        ServerConfigEditor.sendSettings(player);
     }
 
     /**
@@ -161,6 +164,7 @@ public final class CommonEvents {
         sendBuildingUpgradeState(player, true);
         sendBackpackTools(player, true);
         BalancedBreaking.sendState(player);
+        ServerConfigEditor.sendSettings(player);
     }
 
     /**
