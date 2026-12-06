@@ -42,7 +42,9 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 // Receives block placed events, then finds additional blocks we want to place through various systems,
 // and then sends them to the server to be placed
@@ -51,6 +53,8 @@ public class BuilderChain {
 
     private final BlockSet blocks = new BlockSet().limitedToClientMax();
     private net.minecraft.world.item.Item previousHeldItem;
+    //The randomizer bag picks of the preview and the build (BagPicks); a new one after each build
+    private long bagSeed = ThreadLocalRandom.current().nextLong();
     private int soundTime = 0;
     private BlockEntry startPosForPlacing;
     private BlockPos startPosForBreaking;
@@ -121,10 +125,6 @@ public class BuilderChain {
                 blocks.skipFirst = vanillaHandlesFirst(buildMode);
                 if (!blocks.hasUnskippedEntries()) return;
 
-                // Randomize block states fresh before sending to server
-                // Use fresh random selection per block position.
-                randomizeBlockStatesFresh(player, player.getItemInHand(InteractionHand.MAIN_HAND));
-
                 //Survival replace: the server first mines the blocks in the way, so the appear animation waits for it
                 Set<BlockPos> minedPositions = new HashSet<>();
                 if (!player.isCreative() && SophisticatedBuildingClient.BUILD_SETTINGS.isQuickReplacing()) {
@@ -141,6 +141,7 @@ public class BuilderChain {
                 long placeTime = player.level().getGameTime();
                 if (blocks.size() > 1) placeTime += ClientConfig.visuals.appearAnimationLength.get();
                 Services.NETWORK.sendToServer(new ServerPlaceBlocksPacket(blocks, placeTime));
+                bagSeed = ThreadLocalRandom.current().nextLong();
             }
         }
     }
@@ -498,12 +499,15 @@ public class BuilderChain {
         //Keep track of itemstack usage
         SophisticatedBuildingClient.ITEM_USAGE_TRACKER.initialize();
 
+        Map<BlockPos, ItemStack> bagPicks = heldItem.getItem() instanceof AbstractRandomizerBagItem bag
+                ? bag.pickForPositions(heldItem, blocks.keySet(), bagSeed, player) : null;
+
         var iter = blocks.entrySet().iterator();
         while (iter.hasNext()) {
             var blockEntry = iter.next().getValue();
 
-            //Determine itemstack - pass position for per-position randomization
-            ItemStack itemStack = determineItemStack(player, heldItem, blockEntry.blockPos);
+            //Determine itemstack: the held block, or the bag's pick for this position
+            ItemStack itemStack = determineItemStack(heldItem, bagPicks, blockEntry.blockPos);
             if (itemStack == null || itemStack.isEmpty()) {
                 iter.remove();
                 continue;
@@ -563,27 +567,6 @@ public class BuilderChain {
         return mined;
     }
 
-    /**
-     * Randomize block states fresh right before placing.
-     * Uses fresh random selection per block position in randomizer bag builds.
-     * Only affects randomizer bag items - regular blocks are unchanged.
-     */
-    private void randomizeBlockStatesFresh(Player player, ItemStack heldItem) {
-        if (!CompatHelper.isItemBlockProxy(heldItem, false)) return;
-        if (heldItem.getItem() instanceof BlockItem) return;
-        if (lookingAt == null || lookingAt.getType() != HitResult.Type.BLOCK) return;
-        
-        BuildParams params = currentParams(player);
-
-        for (BlockEntry blockEntry : blocks) {
-            // Get a fresh random block for each position
-            ItemStack itemStack = CompatHelper.getItemBlockFromStackFresh(heldItem, player);
-            if (itemStack == null || itemStack.isEmpty()) continue;
-            
-            blockEntry.setItemAndFindNewBlockState(itemStack, player.level(), player, params.facing(), params.face(), params.hit());
-        }
-    }
-
     //What the player did for the current build: the mode with its options, the anchors of the last preview (the start
     //block when the mode has none), the facing, the face and hit position of the first click, and the replace mode
     private BuildParams currentParams(Player player) {
@@ -595,18 +578,10 @@ public class BuilderChain {
                 SophisticatedBuildingClient.BUILD_SETTINGS.getReplaceMode());
     }
 
-    private ItemStack determineItemStack(Player player, ItemStack heldItem, BlockPos blockPos) {
-        if (heldItem.getItem() instanceof BlockItem) {
-            return heldItem;
-        }
-
-        if (CompatHelper.isItemBlockProxy(heldItem, false)) {
-            // Use per-position cached random selection for preview stability
-            // Each position gets its own stable random, only from available inventory
-            return CompatHelper.getItemBlockForPosition(heldItem, blockPos, player);
-        }
-
-        return null;
+    @Nullable
+    private static ItemStack determineItemStack(ItemStack heldItem, @Nullable Map<BlockPos, ItemStack> bagPicks, BlockPos blockPos) {
+        if (heldItem.getItem() instanceof BlockItem) return heldItem;
+        return bagPicks == null ? null : bagPicks.get(blockPos);
     }
 
     private void onBlocksChanged(Player player) {
