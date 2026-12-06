@@ -82,6 +82,7 @@ public class UndoRedo {
 		}
 
 		undoStacks.get(player.getUUID()).push(blockSet);
+		trim(player);
 	}
 
 	public void addRedo(Player player, BlockSet blockSet) {
@@ -93,6 +94,31 @@ public class UndoRedo {
 		}
 
 		redoStacks.get(player.getUUID()).push(blockSet);
+		trim(player);
+	}
+
+	//Keeps the blocks remembered for a player (undo and redo together) within maxUndoBlocks: the oldest entries go
+	//first, the undo stack before the redo stack; the newest entry of a stack always stays, however large
+	private void trim(Player player) {
+		FixedStack<BlockSet> undo = undoStacks.get(player.getUUID());
+		FixedStack<BlockSet> redo = redoStacks.get(player.getUUID());
+		trim(undo, redo, ServerConfig.memory.maxUndoBlocks.get());
+	}
+
+	public static void trim(FixedStack<BlockSet> undo, FixedStack<BlockSet> redo, long maxBlocks) {
+		long total = blocks(undo) + blocks(redo);
+		for (FixedStack<BlockSet> stack : java.util.Arrays.asList(undo, redo)) {
+			if (stack == null) continue;
+			while (total > maxBlocks && stack.elements().size() > 1) {
+				total -= stack.removeOldest().size();
+			}
+		}
+	}
+
+	private static long blocks(FixedStack<BlockSet> stack) {
+		long total = 0;
+		if (stack != null) for (BlockSet set : stack.elements()) total += set.size();
+		return total;
 	}
 
 	public boolean undo(Player player) {
