@@ -2,7 +2,7 @@ package sophisticated.building.buildmode.buildmodes;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
-import sophisticated.building.buildmode.ModeOptions;
+import sophisticated.building.buildmode.BuildParams;
 import sophisticated.building.buildmode.ShapeMath;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
@@ -16,9 +16,9 @@ import java.util.List;
  */
 public class Arch extends ThreeClicksBuildMode {
 
-	public static List<BlockPos> getArchBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
-		return getArchBlocks(ModeOptions.getFill() != ModeOptions.ActionEnum.FULL,
-				Line.thicknessOf(ModeOptions.getLineThickness()), x1, y1, z1, x2, z2, y3);
+	public static List<BlockPos> getArchBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
+		return getArchBlocks(options.hollow(),
+				options.thickness(), x1, y1, z1, x2, z2, y3);
 	}
 
 	/** Pure version (no options). Thickness is the depth in blocks, centred on the first click. */
@@ -70,12 +70,12 @@ public class Arch extends ThreeClicksBuildMode {
 	}
 
 	@Override
-	protected List<BlockPos> getIntermediateBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
+	protected List<BlockPos> getIntermediateBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
 		return Line.getLineBlocks(x1, y1, z1, x2, y1, z2, 1);
 	}
 
 	@Override
-	protected List<BlockPos> getFinalBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
-		return getArchBlocks(player, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+	protected List<BlockPos> getFinalBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
+		return getArchBlocks(options, axisLimit, x1, y1, z1, x2, y2, z2, x3, y3, z3);
 	}
 }

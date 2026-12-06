@@ -3,7 +3,7 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import sophisticated.building.buildmode.ModeOptions;
+import sophisticated.building.buildmode.BuildParams;
 import sophisticated.building.buildmode.ShapeMath;
 import sophisticated.building.buildmode.TwoClicksBuildMode;
 
@@ -12,9 +12,9 @@ import java.util.List;
 
 public class Circle extends TwoClicksBuildMode {
 
-	public static List<BlockPos> getCircleBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return getCircleBlocks(ModeOptions.getCircleStart() == ModeOptions.ActionEnum.CIRCLE_START_CORNER,
-				ModeOptions.getFill() != ModeOptions.ActionEnum.FULL, x1, y1, z1, x2, y2, z2);
+	public static List<BlockPos> getCircleBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
+		return getCircleBlocks(options.circleCorner(),
+				options.hollow(), x1, y1, z1, x2, y2, z2);
 	}
 
 	/** Pure version (no options). */
@@ -90,7 +90,7 @@ public class Circle extends TwoClicksBuildMode {
 	}
 
 	@Override
-	protected List<BlockPos> getAllBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return getCircleBlocks(player, x1, y1, z1, x2, y2, z2);
+	protected List<BlockPos> getAllBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
+		return getCircleBlocks(options, axisLimit, x1, y1, z1, x2, y2, z2);
 	}
 }

@@ -19,7 +19,9 @@ import sophisticated.building.ClientEvents;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.SophisticatedBuildingClient;
 import sophisticated.building.attachment.AttachmentHandler;
+import sophisticated.building.buildmode.BuildParams;
 import sophisticated.building.buildmode.BuildModeEnum;
+import sophisticated.building.buildmode.ModeOptions;
 import sophisticated.building.client.ClientBreakCountdown;
 import sophisticated.building.client.ClientBreakProgress;
 import sophisticated.building.network.message.CancelBreakPacket;
@@ -167,7 +169,7 @@ public class BuilderChain {
 
             //Use new start position for breaking, because we assumed the player was gonna place
             blocks.setStartPos(new BlockEntry(startPosForBreaking));
-            SophisticatedBuildingClient.BUILD_MODIFIERS.findCoordinates(blocks, player);
+            SophisticatedBuildingClient.BUILD_MODIFIERS.findCoordinates(blocks, AttachmentHandler.getMaxBlocksPerAxis(player, false));
             SophisticatedBuildingClient.BUILDER_FILTER.filterOnCoordinates(blocks, player);
             findExistingBlockStates(player.level());
             SophisticatedBuildingClient.BUILDER_FILTER.filterOnExistingBlockStates(blocks, player);
@@ -375,7 +377,7 @@ public class BuilderChain {
         }
 
         SophisticatedBuildingClient.BUILD_MODES.findCoordinates(blocks, player);
-        SophisticatedBuildingClient.BUILD_MODIFIERS.findCoordinates(blocks, player);
+        SophisticatedBuildingClient.BUILD_MODIFIERS.findCoordinates(blocks, AttachmentHandler.getMaxBlocksPerAxis(player, false));
         SophisticatedBuildingClient.BUILDER_FILTER.filterOnCoordinates(blocks, player);
 
         //Vanilla alone handles a single block in Disable mode (with Quick Replace the mod replaces it instead)
@@ -491,9 +493,7 @@ public class BuilderChain {
     private void findNewBlockStates(Player player, ItemStack heldItem) {
         if (buildingState == BuildingState.BREAKING) return;
 
-        var originalDirection = player.getDirection();
-        var clickedFace = lookingAt.getDirection();
-        Vec3 relativeHitVec = lookingAt.getLocation().subtract(Vec3.atLowerCornerOf(lookingAt.getBlockPos()));
+        BuildParams params = currentParams(player);
 
         //Keep track of itemstack usage
         SophisticatedBuildingClient.ITEM_USAGE_TRACKER.initialize();
@@ -511,7 +511,7 @@ public class BuilderChain {
 
             //Find new blockstate
             blockEntry.invalid = false;
-            blockEntry.setItemAndFindNewBlockState(itemStack, player.level(), player, originalDirection, clickedFace, relativeHitVec);
+            blockEntry.setItemAndFindNewBlockState(itemStack, player.level(), player, params.facing(), params.face(), params.hit());
 
             //Filter on new blockstate
             if (SophisticatedBuildingClient.BUILDER_FILTER.filterOnNewBlockState(blockEntry, player)) {
@@ -573,17 +573,26 @@ public class BuilderChain {
         if (heldItem.getItem() instanceof BlockItem) return;
         if (lookingAt == null || lookingAt.getType() != HitResult.Type.BLOCK) return;
         
-        var originalDirection = player.getDirection();
-        var clickedFace = lookingAt.getDirection();
-        Vec3 relativeHitVec = lookingAt.getLocation().subtract(Vec3.atLowerCornerOf(lookingAt.getBlockPos()));
+        BuildParams params = currentParams(player);
 
         for (BlockEntry blockEntry : blocks) {
             // Get a fresh random block for each position
             ItemStack itemStack = CompatHelper.getItemBlockFromStackFresh(heldItem, player);
             if (itemStack == null || itemStack.isEmpty()) continue;
             
-            blockEntry.setItemAndFindNewBlockState(itemStack, player.level(), player, originalDirection, clickedFace, relativeHitVec);
+            blockEntry.setItemAndFindNewBlockState(itemStack, player.level(), player, params.facing(), params.face(), params.hit());
         }
+    }
+
+    //What the player did for the current build: the mode with its options, the anchors of the last preview (the start
+    //block when the mode has none), the facing, the face and hit position of the first click, and the replace mode
+    private BuildParams currentParams(Player player) {
+        var mode = SophisticatedBuildingClient.BUILD_MODES.getBuildMode();
+        List<BlockPos> anchors = mode.instance.getAnchors();
+        if (anchors.isEmpty()) anchors = blocks.firstPos == null ? List.of() : List.of(blocks.firstPos);
+        Vec3 hit = lookingAt.getLocation().subtract(Vec3.atLowerCornerOf(lookingAt.getBlockPos()));
+        return new BuildParams(mode, ModeOptions.current(), anchors, player.getDirection(), lookingAt.getDirection(), hit,
+                SophisticatedBuildingClient.BUILD_SETTINGS.getReplaceMode());
     }
 
     private ItemStack determineItemStack(Player player, ItemStack heldItem, BlockPos blockPos) {
