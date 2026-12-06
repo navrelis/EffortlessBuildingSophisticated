@@ -754,13 +754,6 @@ final class GuiScenarios {
             d.scrollAt(countCenter.x(), countCenter.y(), 1.0);
             d.waitUntil("the mouse wheel to raise the Count input", 20, () -> array.count == countBefore + 1);
             d.screenshot("modifier_widgets");
-            var buttonIcons = ClientConfig.wheel.buttonIcons;
-            for (String variant : buttonIcons.getChoices()) {
-                d.clientRun(() -> buttonIcons.set(variant));
-                d.waitTicks(3);
-                d.screenshot("icons_" + variant + "_widgets");
-            }
-            d.clientRun(() -> buttonIcons.set(buttonIcons.getDefault()));
 
             Point close = d.client(() -> center(widget(d.mc.screen, "closeButton", AbstractWidget.class)));
             d.clickAt(close.x(), close.y());
@@ -824,6 +817,13 @@ final class GuiScenarios {
             d.pointAt(hover.x(), hover.y());
             d.waitTicks(5);
             d.screenshot("art_modifiers");
+            var buttonIcons = ClientConfig.wheel.buttonIcons;
+            for (String variant : buttonIcons.getChoices()) {
+                d.clientRun(() -> buttonIcons.set(variant));
+                d.waitTicks(3);
+                d.screenshot("icons_" + variant + "_widgets");
+            }
+            d.clientRun(() -> buttonIcons.set(buttonIcons.getDefault()));
         } finally {
             d.clientRun(() -> {
                 for (BaseModifier added : new ArrayList<>(SophisticatedBuildingClient.BUILD_MODIFIERS.getModifierSettingsList())) {

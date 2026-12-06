@@ -116,7 +116,10 @@ def wall_fill(hollow):
         solid -= {(x, y) for x in range(4, 9) for y in range(7, 12)}
     for (x, y) in solid:
         g.p[(x, y)] = 'NS' if (x - 1) % 4 == 3 or (y - 4) % 4 == 3 else 'NF'
-    return g.extrude(2, 'N', solid)
+    g.extrude(2, 'N', solid)
+    if hollow:
+        g.clear(lambda x, y: 4 <= x <= 8 and 7 <= y <= 11)
+    return g
 
 
 def cube_fill(kind):
@@ -282,8 +285,8 @@ def tones(v, acc):
         t = {'NP': (242, 245, 250), 'NT': wheel_acc, 'NF': (242, 245, 250), 'NS': dark(acc, 0.3),
              'CP': wheel_acc, 'CT': wheel_acc, 'CF': wheel_acc, 'CS': dark(acc, 0.3)}
     else:
-        t = {'NP': (208, 216, 230), 'NT': light(acc, 0.4), 'NF': (208, 216, 230), 'NS': dark(acc, 0.28),
-             'CP': wheel_acc, 'CT': light(acc, 0.55), 'CF': wheel_acc, 'CS': dark(acc, 0.4)}
+        t = {'NP': (226, 232, 242), 'NT': light(acc, 0.45), 'NF': (226, 232, 242), 'NS': dark(acc, 0.25),
+             'CP': wheel_acc, 'CT': light(acc, 0.55), 'CF': wheel_acc, 'CS': dark(acc, 0.25)}
     t = {k: (c, 255) for k, c in t.items()}
     t.update({'D1': ((174, 182, 194), 190), 'D2': ((174, 182, 194), 110), 'IN': ((10, 13, 19), 235)})
     return t
@@ -331,17 +334,18 @@ def render(g, acc, v):
                 continue
             m = tone[(x, y)][0]
             same = lambda n: n in px and isinstance(tone[n], str) and tone[n][0] == m and tone[n][1] in 'PF'
-            if not same((x, y + 1)) or not same((x + 1, y)):
-                out[(x, y)] = (mix(c, t[m + 'S'][0] if m == 'C' else (120, 136, 164), 0.75), a)
-            elif not same((x, y - 1)) or not same((x - 1, y)):
-                out[(x, y)] = (light(c, 0.85), a)
+            # shapes of 1 px stay plain, 2 px get the shade only
+            if (not same((x, y + 1)) and same((x, y - 1))) or (not same((x + 1, y)) and same((x - 1, y))):
+                out[(x, y)] = (mix(c, t[m + 'S'][0] if m == 'C' else (120, 136, 164), 0.6), a)
+            elif (not same((x, y - 1)) and same((x, y + 2))) or (not same((x - 1, y)) and same((x + 2, y))):
+                out[(x, y)] = (light(c, 0.9), a)
         for (x, y), (c, a) in list(out.items()):
             if (x, y) not in px:
                 continue
             for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
                 if n not in px and 0 <= n[0] < 16 and 0 <= n[1] < 16:
                     prev = out.get(n)
-                    line = mix(px[(x, y)][0], INK, 0.72) if isinstance(tone[(x, y)], str) and tone[(x, y)] != 'IN' else INK
+                    line = mix(px[(x, y)][0], INK, 0.82) if isinstance(tone[(x, y)], str) and tone[(x, y)] != 'IN' else INK
                     out[n] = (line if prev is None else mix(prev[0], line, 0.5), 255)
     img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
     for (x, y), (c, a) in out.items():

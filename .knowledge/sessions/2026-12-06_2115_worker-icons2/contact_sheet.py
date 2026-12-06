@@ -11,9 +11,9 @@ rows = []
 for v in variants:
     s = lambda n: Image.open(os.path.join(shots, 'icons_%s_%s.png' % (v, n))).convert('RGB')
     undo = s('undo').crop((0, 110, 854, 400))
-    terrain = s('terrain').crop((600, 110, 854, 400))
+    terrain = s('terrain').crop((600, 130, 854, 420))
     cyl = s('cylinder').crop((600, 110, 854, 400))
-    wid = s('widgets').crop((40, 0, 740, 280))
+    wid = s('widgets').crop((200, 240, 660, 370))
     sheet = Image.open(os.path.join(H, 'sheet-%s.png' % v)).convert('RGB')
     sheet = sheet.resize((sheet.width * 3 // 4, sheet.height * 3 // 4), Image.NEAREST)
     w = max(undo.width + terrain.width + cyl.width + 16, sheet.width + wid.width + 8)

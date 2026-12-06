@@ -7,3 +7,7 @@
 - Left: in-game critique passes 1 and 2 per variant, fabric test + runSmokeClient, neoforge build, contact sheet,
   comparison table and recommendation, gui/{icons,widgets,create_icons,building_icons}.png = recommended variant.
 - Unverified: everything in game (no smoke result read yet). Background task br4sv8eba (runSmokeClient) still running.
+- Pass 1 (smoke run 1, PASSED 31 checks, shots looked at): D too dull and its skeleton cube faint -> brighter base,
+  bevel only on shapes >= 2 px, darker outline; hollow wall hole had inner faces that read as a dot -> clean hole;
+  widget shots moved to the Mirror entry (the only place widgets.png buttons are drawn). Smoke run 2 (b8g7se6fq)
+  running in the background, not yet looked at.
