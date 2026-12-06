@@ -62,7 +62,9 @@ public class Pyramid extends ThreeClicksBuildMode {
 
 	@Override
 	protected List<BlockPos> getIntermediateBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return Floor.getFloorBlocks(player, x1, y1, z1, x2, y2, z2);
+		List<BlockPos> base = new ArrayList<>();
+		Floor.addFloorBlocks(base, x1, x2, y1, z1, z2);
+		return base;
 	}
 
 	@Override
