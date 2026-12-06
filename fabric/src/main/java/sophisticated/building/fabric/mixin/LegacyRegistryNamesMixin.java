@@ -1,0 +1,36 @@
+package sophisticated.building.fabric.mixin;
+
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import sophisticated.building.LegacyIds;
+
+/**
+ * Registry lookups by name resolve the mod's old ids ({@code sophisticatedbuilding:*}, up to 5.2.0) to the new ones,
+ * so items saved by an old version (inventories, chests, backpacks, item frames: {@code ItemStack.of} reads them
+ * through {@code get}) load as the renamed items. Fabric API for 1.18.1 has no registry aliases; this is the same
+ * lookup-time resolution.
+ */
+@Mixin(MappedRegistry.class)
+abstract class LegacyRegistryNamesMixin {
+
+    @ModifyVariable(method = {
+            "get(Lnet/minecraft/resources/ResourceLocation;)Ljava/lang/Object;",
+            "containsKey(Lnet/minecraft/resources/ResourceLocation;)Z"
+    }, at = @At("HEAD"), argsOnly = true)
+    private ResourceLocation effortlessbuildingremastered$remapLegacyName(ResourceLocation name) {
+        return LegacyIds.remap(name);
+    }
+
+    @ModifyVariable(method = {
+            "get(Lnet/minecraft/resources/ResourceKey;)Ljava/lang/Object;",
+            "containsKey(Lnet/minecraft/resources/ResourceKey;)Z"
+    }, at = @At("HEAD"), argsOnly = true)
+    private ResourceKey<Object> effortlessbuildingremastered$remapLegacyKey(ResourceKey<Object> key) {
+        return LegacyIds.remap(((Registry<Object>) (Object) this).key(), key);
+    }
+}
