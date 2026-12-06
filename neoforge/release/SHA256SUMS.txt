@@ -1,1 +1,1 @@
-3f3d0d48268dba87db25fb0a777a024a84a534502de6b2b1450f7398e9130a2a  effortlessbuildingexpanded-neoforge-1.21.5-7.1.0.jar
+65c1e3aa6e8bab8826f8ac4b0e3ca284c35a02cddd8c87ea18f8fa5a67794536  effortlessbuildingexpanded-neoforge-1.21.5-7.1.0.jar
