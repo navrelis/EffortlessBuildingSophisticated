@@ -136,7 +136,7 @@ public final class ServerScenarios {
         List<BlockEntry> entries = List.of(new BlockEntry(snowPos, snow2, Items.SNOW), new BlockEntry(candlePos, candle2, Items.CANDLE));
         //Placed items must be held: one request per held item
         sendPlace(player, new BlockSet(List.of(entries.get(0)), snowPos, snowPos, false));
-        player.getInventory().selected = 1;
+        player.getInventory().setSelectedSlot(1);
         sendPlace(player, new BlockSet(List.of(entries.get(1)), candlePos, candlePos, false));
 
         helper.startSequence()
@@ -250,7 +250,7 @@ public final class ServerScenarios {
             expectEquals(helper, "get", 1, runCommand(dispatcher, console, "ebr config get Validation.maxRequestsPerSecond"));
             expectEquals(helper, "refused value", 0, runCommand(dispatcher, console, "ebr config set Validation.maxRequestsPerSecond 5000"));
             expectEquals(helper, "value after a refused one", 77, value.get());
-            expectEquals(helper, "no permission", -1, runCommand(dispatcher, console.withPermission(1), "ebr config set Validation.maxRequestsPerSecond 5"));
+            expectEquals(helper, "no permission", -1, runCommand(dispatcher, console.withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.MODERATOR), "ebr config set Validation.maxRequestsPerSecond 5"));
             expectEquals(helper, "value without permission", 77, value.get());
             expectEquals(helper, "reset", 1, runCommand(dispatcher, console, "ebr config reset Validation.maxRequestsPerSecond"));
             expectEquals(helper, "value after reset", value.getDefault(), value.get());
@@ -334,7 +334,7 @@ public final class ServerScenarios {
                 CompoundTag saved = new CompoundTag();
                 saved.putString("id", old + ":" + path);
                 saved.putInt("count", 3);
-                ItemStack stack = ItemStack.parseOptional(helper.getLevel().registryAccess(), saved);
+                ItemStack stack = ItemStack.OPTIONAL_CODEC.parse(helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE), saved).getOrThrow();
                 expectEquals(helper, "item of a stack saved as " + old + ":" + path, item, stack.getItem());
                 expectEquals(helper, "count of the old " + path + " stack", 3, stack.getCount());
             }
@@ -345,18 +345,20 @@ public final class ServerScenarios {
         powerLevel.setPowerLevel(2);
         AttachmentHandler.setPowerLevel(player, powerLevel);
         Services.PLATFORM.getPersistentData(player).putLongArray(BalancedBreaking.LEGACY_DATA_KEY, new long[]{1, 2});
-        CompoundTag saved = player.saveWithoutId(new CompoundTag());
+        TagValueOutput output = TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, player.registryAccess());
+        player.saveWithoutId(output);
+        CompoundTag saved = output.buildResult();
         saved.remove("UUID");
         for (String old : LegacyIds.OLD_MODIDS) {
             CompoundTag legacy = saved.copy();
             toLegacyKeys(legacy, old);
             ServerPlayer restored = SmokeServerPlatform.get().createPlayer(helper.getLevel(), GameType.SURVIVAL);
-            restored.load(legacy);
+            restored.load(TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), legacy));
             expectEquals(helper, "power level saved under the old id " + old, 2, AttachmentHandler.getPowerLevel(restored));
             //What the login does (CommonEvents.onPlayerLoggedIn; the fake players here have no connection to send its packets to)
             LegacyIds.renameKeys(Services.PLATFORM.getPersistentData(restored));
             CompoundTag data = Services.PLATFORM.getPersistentData(restored);
-            expectEquals(helper, "balance cooldown saved under the old key of " + old, "[1, 2]", Arrays.toString(data.getLongArray(BalancedBreaking.LEGACY_DATA_KEY)));
+            expectEquals(helper, "balance cooldown saved under the old key of " + old, "[1, 2]", Arrays.toString(data.getLongArray(BalancedBreaking.LEGACY_DATA_KEY).orElseThrow()));
             helper.assertFalse(data.contains(old + ":balanceCooldown"), "the old balance cooldown key is still there");
         data.remove(BalancedBreaking.LEGACY_DATA_KEY);
         }
@@ -603,7 +605,7 @@ public final class ServerScenarios {
         BuildParams params = new BuildParams(BuildModeEnum.LINE, BuildParams.Options.DEFAULT, List.of(line.getFirst(), line.getLast()),
                 Direction.NORTH, Direction.UP, new Vec3(0.5, 1, 0.5), BuildSettings.ReplaceMode.ONLY_AIR);
         BlockSet positions = BuildRequests.positions(player, params);
-        BuildRequestPacket packet = roundTrip(new BuildRequestPacket(false, false, true, params, player.getInventory().selected, 1L, 0,
+        BuildRequestPacket packet = roundTrip(new BuildRequestPacket(false, false, true, params, player.getInventory().getSelectedSlot(), 1L, 0,
                 positions.size(), BuildRequests.positionHash(positions.keySet())), BuildRequestPacket.CODEC);
         HelloPacket.Handler.handle(roundTrip(new HelloPacket(HelloPacket.PROTOCOL), HelloPacket.CODEC), player);
         BuildRequestPacket.Handler.handle(packet, player);
