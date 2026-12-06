@@ -3,6 +3,7 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import sophisticated.building.buildmode.BuildParams;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.buildmode.BuildModes;
 import sophisticated.building.buildmode.ModeOptions;
@@ -64,8 +65,8 @@ public class Line extends TwoClicksBuildMode {
 		return BlockPos.containing(selected.lineBound);
 	}
 
-	public static List<BlockPos> getLineBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return getLineBlocks(x1, y1, z1, x2, y2, z2, thicknessOf(ModeOptions.getLineThickness()));
+	public static List<BlockPos> getLineBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
+		return getLineBlocks(x1, y1, z1, x2, y2, z2, options.thickness());
 	}
 
 	/**
@@ -158,8 +159,8 @@ public class Line extends TwoClicksBuildMode {
 	}
 
 	@Override
-	protected List<BlockPos> getAllBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return getLineBlocks(player, x1, y1, z1, x2, y2, z2);
+	protected List<BlockPos> getAllBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
+		return getLineBlocks(options, axisLimit, x1, y1, z1, x2, y2, z2);
 	}
 
 	static class Criteria {

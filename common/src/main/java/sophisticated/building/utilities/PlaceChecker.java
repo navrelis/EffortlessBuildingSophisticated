@@ -9,12 +9,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import sophisticated.building.SophisticatedBuildingClient;
 
 public class PlaceChecker {
 
     //SchematicPrinter::shouldPlaceBlock
-    public static boolean shouldPlaceBlock(Level world, BlockEntry blockEntry) {
+    public static boolean shouldPlaceBlock(Level world, BlockEntry blockEntry, boolean protectTileEntities) {
         if (world == null || blockEntry == null)
             return false;
 
@@ -45,7 +44,7 @@ public class PlaceChecker {
         if (toReplace.getDestroySpeed(world, pos) == -1
             || (toReplaceOther != null && toReplaceOther.getDestroySpeed(world, pos) == -1))
             return false;
-        if (SophisticatedBuildingClient.BUILD_SETTINGS.shouldProtectTileEntities() && toReplaceOther != null && toReplaceOther.hasBlockEntity())
+        if (protectTileEntities && toReplaceOther != null && toReplaceOther.hasBlockEntity())
             return false;
 
         boolean isNormalCube = state.isRedstoneConductor(world, pos);

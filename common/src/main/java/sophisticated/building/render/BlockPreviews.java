@@ -51,7 +51,7 @@ public class BlockPreviews {
 		if (coordinates.isEmpty()) return;
 
 		PreviewRenderHelper.showCluster("pending-break", coordinates, "thin_checkered",
-				1 / 16f, 0.8f, 0.1f, 0.1f, 1f);
+				1 / 16f, 0.8f, 0.1f, 0.1f, 1f, true);
 	}
 
 	public void drawPlacedBlocks() {
@@ -126,12 +126,12 @@ public class BlockPreviews {
 
 			if (!validCoordinates.isEmpty()) {
 				PreviewRenderHelper.showCluster(outlineID, validCoordinates, "thin_checkered",
-						1 / 16f, 0.8f, 0.1f, 0.1f, 1f);
+						1 / 16f, 0.8f, 0.1f, 0.1f, 1f, true);
 			}
 			if (!invalidCoordinates.isEmpty()) {
 				Object invalidOutlineID = blockCount > 1 ? (blocks.firstPos + "-invalid") : "single-invalid";
 				PreviewRenderHelper.showCluster(invalidOutlineID, invalidCoordinates, "thin_checkered",
-						1 / 16f, 0.35f, 0.35f, 0.35f, 1f);
+						1 / 16f, 0.35f, 0.35f, 0.35f, 1f, true);
 			}
 		}
 
@@ -150,7 +150,7 @@ public class BlockPreviews {
 				if (pos.getZ() > maxZ) maxZ = pos.getZ();
 			}
 			BlockPos dim = new BlockPos(maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1);
-			SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingremastered.message.selection_size", blockCount, dim.getX(), dim.getZ(), dim.getY()), true);
+			SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingexpanded.message.selection_size", blockCount, dim.getX(), dim.getZ(), dim.getY()), true);
 		}
 	}
 
@@ -299,6 +299,16 @@ public class BlockPreviews {
 		placedBlocksList.add(new PlacedBlocksEntry(ClientEvents.ticksInGame, false, new BlockSet(blocks)));
 
 		PreviewRenderHelper.keepOutline(blocks.firstPos, ClientConfig.visuals.appearAnimationLength.get());
+	}
+
+	/** The server refused the last build of that kind: its appear or dissolve animation stops. */
+	public void cancelLast(boolean breaking) {
+		for (int i = placedBlocksList.size() - 1; i >= 0; i--) {
+			if (placedBlocksList.get(i).breaking == breaking) {
+				placedBlocksList.remove(i);
+				return;
+			}
+		}
 	}
 
 	public void onBlocksBroken(BlockSet blocks) {

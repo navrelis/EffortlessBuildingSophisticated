@@ -22,18 +22,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Every translation key written out in the mod's code exists in en_us.json: string literals that are whole keys of the
- * mod ({@code effortlessbuildingremastered.*}, {@code key.effortlessbuildingremastered.*}, {@code item.effortlessbuildingremastered.*}) and
+ * mod ({@code effortlessbuildingexpanded.*}, {@code key.effortlessbuildingexpanded.*}, {@code item.effortlessbuildingexpanded.*}) and
  * {@code Lang.translateDirect("x")} keys (prefixed with the mod id). Keys built at runtime (build mode and action names)
  * are not covered. Scans ../common/src/main/java and the loader's own src/main/java (the test runs in a loader folder).
  */
 class LangKeysTest {
 
-    private static final Pattern FULL_KEY = Pattern.compile("\"((?:key\\.|item\\.)?effortlessbuildingremastered\\.[a-z0-9_.]*[a-z0-9_])\"");
+    private static final Pattern FULL_KEY = Pattern.compile("\"((?:key\\.|item\\.)?effortlessbuildingexpanded\\.[a-z0-9_.]*[a-z0-9_])\"");
     private static final Pattern TRANSLATE_DIRECT = Pattern.compile("translateDirect\\(\"([a-zA-Z0-9_.]+)\"");
     private static final Pattern LANG_ENTRY = Pattern.compile("^\\s*\"([^\"]+)\"\\s*:", Pattern.MULTILINE);
 
     private static Set<String> langKeys() throws IOException {
-        try (InputStream in = LangKeysTest.class.getResourceAsStream("/assets/effortlessbuildingremastered/lang/en_us.json")) {
+        try (InputStream in = LangKeysTest.class.getResourceAsStream("/assets/effortlessbuildingexpanded/lang/en_us.json")) {
             assertNotNull(in, "en_us.json is not on the test classpath");
             String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             Set<String> keys = new HashSet<>();
@@ -66,14 +66,14 @@ class LangKeysTest {
             Matcher full = FULL_KEY.matcher(code);
             while (full.find()) {
                 String key = full.group(1);
-                if (key.endsWith(".json") || key.startsWith("effortlessbuildingremastered.smoketest")) continue;
+                if (key.endsWith(".json") || key.startsWith("effortlessbuildingexpanded.smoketest")) continue;
                 checked++;
                 if (!lang.contains(key)) missing.add(key + " (" + file.getFileName() + ")");
             }
             Matcher direct = TRANSLATE_DIRECT.matcher(code);
             while (direct.find()) {
                 checked++;
-                String key = "effortlessbuildingremastered." + direct.group(1);
+                String key = "effortlessbuildingexpanded." + direct.group(1);
                 if (!lang.contains(key)) missing.add(key + " (" + file.getFileName() + ")");
             }
         }

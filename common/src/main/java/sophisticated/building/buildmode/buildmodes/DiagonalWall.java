@@ -2,6 +2,7 @@ package sophisticated.building.buildmode.buildmodes;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import sophisticated.building.buildmode.BuildParams;
 import sophisticated.building.buildmode.ModeOptions;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
@@ -12,11 +13,6 @@ import java.util.Set;
 
 public class DiagonalWall extends ThreeClicksBuildMode {
 
-	//Add diagonal wall from first to second, filled (F4 default/legacy behaviour)
-	public static List<BlockPos> getDiagonalWallBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
-		return getDiagonalWallBlocks(player, x1, y1, z1, x2, y2, z2, x3, y3, z3, false);
-	}
-
 	/**
 	 * Diagonal wall between the diagonal line (first-&gt;second) and the third-click height.
 	 * FULL (hollow = false) is the original behaviour: every y level between lowest and highest
@@ -24,7 +20,7 @@ public class DiagonalWall extends ThreeClicksBuildMode {
 	 * highest y plus the vertical columns at the two ends of the line for the y values in between;
 	 * when lowest == highest both reduce to the plain line.
 	 */
-	public static List<BlockPos> getDiagonalWallBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3, boolean hollow) {
+	public static List<BlockPos> getDiagonalWallBlocks(int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3, boolean hollow) {
 		//Get diagonal line blocks (always 1 block thick, regardless of the Line Thickness option;
 		//uses the pure overload directly so this never depends on client ModeOptions state)
 		List<BlockPos> diagonalLineBlocks = DiagonalLine.getDiagonalLineBlocks(x1, y1, z1, x2, y2, z2, 1, 1);
@@ -71,13 +67,13 @@ public class DiagonalWall extends ThreeClicksBuildMode {
 	}
 
 	@Override
-	protected List<BlockPos> getIntermediateBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
+	protected List<BlockPos> getIntermediateBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
 		return DiagonalLine.getDiagonalLineBlocks(x1, y1, z1, x2, y2, z2, 1, 1);
 	}
 
 	@Override
-	protected List<BlockPos> getFinalBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
-		boolean hollow = ModeOptions.getFill() == ModeOptions.ActionEnum.HOLLOW;
-		return getDiagonalWallBlocks(player, x1, y1, z1, x2, y2, z2, x3, y3, z3, hollow);
+	protected List<BlockPos> getFinalBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
+		boolean hollow = options.hollow();
+		return getDiagonalWallBlocks(x1, y1, z1, x2, y2, z2, x3, y3, z3, hollow);
 	}
 }

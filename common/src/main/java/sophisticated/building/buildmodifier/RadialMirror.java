@@ -1,6 +1,6 @@
 package sophisticated.building.buildmodifier;
 
-import net.minecraft.client.Minecraft;
+import sophisticated.building.SophisticatedBuildingClient;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
@@ -25,13 +25,10 @@ public class RadialMirror extends BaseModifier {
 
 	public RadialMirror() {
 		super();
-		var player = Minecraft.getInstance().player;
-		if (player != null)
-			position = Vec3.atLowerCornerOf(Minecraft.getInstance().player.blockPosition());
 	}
 
 	@Override
-	public void findCoordinates(BlockSet blocks, Player player) {
+	public void findCoordinates(BlockSet blocks, int axisLimit) {
 		if (!enabled) return;
 
 		var originalBlocks = new BlockSet(blocks);
@@ -44,7 +41,7 @@ public class RadialMirror extends BaseModifier {
 
 	@Override
 	public void onPowerLevelChanged(int powerLevel) {
-		radius = AttachmentHandler.getMaxMirrorRadius(Minecraft.getInstance().player, false);
+		radius = AttachmentHandler.getMaxMirrorRadius(SophisticatedBuildingClient.clientPlayer(), false);
 	}
 
 	public void performRadialMirror(BlockSet blocks, BlockEntry blockEntry) {

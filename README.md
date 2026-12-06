@@ -1,6 +1,6 @@
-# Effortless Building Remastered - Minecraft 1.19.4
+# Effortless Building Expanded - Minecraft 1.19.4
 
-This branch (`mc/1.19.4`) holds Effortless Building Remastered for Minecraft 1.19.4 on Fabric and Forge. It is a port of the
+This branch (`mc/1.19.4`) holds Effortless Building Expanded for Minecraft 1.19.4 on Fabric and Forge. It is a port of the
 `mc/1.19.2` branch (with the 1.19.3/1.19.4 API changes the `mc/1.20.1` branch already has) with the same layout:
 loader-neutral code lives once in `common/`, and every loader folder is a standalone Gradle build that compiles
 `common/` together with its own sources into one mod jar.
@@ -71,7 +71,7 @@ creative tab registry and older loader APIs; the port keeps the behaviour wherev
 * Payloads implement the mod's own `ModPayload` (`write(FriendlyByteBuf)`, a reading constructor and a
   `ResourceLocation` id; same ids and fields as on 1.21.1). Fabric sends them on the channel named by the id. Forge
   identifies the messages of a `SimpleChannel` by their class, so all payloads travel on one channel,
-  `effortlessbuildingremastered:main`, as one message that carries the payload id before the body (`ForgeNetworking`); both
+  `effortlessbuildingexpanded:main`, as one message that carries the payload id before the body (`ForgeNetworking`); both
   sides need the mod (protocol version "1", as the 1.21.1 Forge build).
 * GUI: 1.19.4 renders with a `PoseStack` and `GuiComponent`'s static helpers. `common/.../client/gui/GuiGraphics` is a
   small class with the subset of 1.20's `GuiGraphics` the mod uses (`fill`, `blit`, `blitNineSliced`, `drawString`,
@@ -82,7 +82,7 @@ creative tab registry and older loader APIs; the port keeps the behaviour wherev
 * Creative tab: Minecraft 1.19.4 builds tabs from a `CreativeModeTab.Builder` but has no tab registry;
   `IPlatformHelper.registerCreativeTab(path, builder -> ...)` lets Fabric create it with `FabricItemGroup.builder` and
   Forge in `CreativeModeTabEvent.Register`. Same icon and item order as 1.21.1's `displayItems`; its title key is
-  `itemGroup.effortlessbuildingremastered.main`.
+  `itemGroup.effortlessbuildingexpanded.main`.
 * Blocks: "replaceable" is the block material's flag (`getMaterial().isReplaceable()`), the ice-to-water check uses the
   material too (1.20 replaced block materials with block state flags).
 * Sophisticated Core 0.5.109 (Fabric port for 1.19.4): no `IUpgradeCountLimitConfig`, no upgrade groups and no conflict
@@ -90,7 +90,7 @@ creative tab registry and older loader APIs; the port keeps the behaviour wherev
   `canAddUpgradeTo` refuses a second one (message `gui.sophisticatedcore.error.add.building_upgrade_conflict`, as the
   `forge-1.19` folder of `mc/1.19.2`); a different tier replaces an installed one after taking the old one out.
   `BackpackWrapperLookup.get(stack)` returns an `Optional` (a Porting Lib `LazyOptional` on the newer ports).
-* Fabric: `fabric/src/main/resources/effortlessbuildingremastered.accesswidener` makes `RenderType.create` (with its sort
+* Fabric: `fabric/src/main/resources/effortlessbuildingexpanded.accesswidener` makes `RenderType.create` (with its sort
   flags) and `RenderType.CompositeState` accessible for the render types of the previews and outlines (Fabric API 0.87
   does not widen them). The game tests use a vanilla `ServerPlayer` on an embedded-channel connection added to the
   level (as on 1.19.2). No client world change event in this Fabric API, so world load/unload is detected at the start
@@ -121,10 +121,10 @@ cd forge  && ./gradlew build          # reobfuscated jar in forge/build/libs, ru
 
 The Player Settings screen (`gui/buildmode/PlayerSettingsGui`) edits the client config (`ClientConfig`: Visuals and
 Performance). It opens from the radial menu (button above Modifier Settings, action `OPEN_PLAYER_SETTINGS`) and with
-the key "Open Player Settings" (unbound by default, category Effortless Building Remastered; `ClientEvents.PLAYER_SETTINGS_KEY`).
+the key "Open Player Settings" (unbound by default, category Effortless Building Expanded; `ClientEvents.PLAYER_SETTINGS_KEY`).
 Switches are ON/OFF buttons, numbers are sliders over the config ranges (`gui/SliderValues`); changes apply at once,
 "Reset to Defaults" restores them, Done/Escape/the key write the loader's file through `IConfigHelper#save`
-(`config/effortlessbuildingremastered-client.json` on Fabric, `config/effortlessbuildingremastered-client.toml` on Forge). The radial
+(`config/effortlessbuildingexpanded-client.json` on Fabric, `config/effortlessbuildingexpanded-client.toml` on Forge). The radial
 menu's Mini Block Preview toggle writes the same `showMiniBlockPreview` setting. The mini block previews are the small
 ghosts of the new block (`previewScale`) that `BlockPreviews.renderBlockPreviews` draws inside the outline;
 `maxMiniBlockPreviews` caps how many (0 = no limit). On 1.19.4 the screen draws the dimmed world itself and its list

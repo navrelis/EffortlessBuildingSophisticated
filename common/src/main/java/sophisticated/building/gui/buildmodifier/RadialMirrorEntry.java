@@ -32,7 +32,7 @@ public class RadialMirrorEntry extends BaseModifierEntry<RadialMirror> {
 	protected DecimalFormat df = new DecimalFormat("#.#");
 
 	public RadialMirrorEntry(ModifiersScreen screen, BaseModifier radialMirror) {
-		super(screen, (RadialMirror) radialMirror, Component.translatable("effortlessbuildingremastered.gui.modifier.radial_mirror"), AllGuiTextures.RADIAL_MIRROR_ENTRY);
+		super(screen, (RadialMirror) radialMirror, Component.translatable("effortlessbuildingexpanded.gui.modifier.radial_mirror"), AllGuiTextures.RADIAL_MIRROR_ENTRY);
 
 		positionInputs = new Vector<>();
 
@@ -42,7 +42,7 @@ public class RadialMirrorEntry extends BaseModifierEntry<RadialMirror> {
 			final int index = i;
 			var scrollInput = new LabeledScrollInput(0, 0, 36, 18)
 				.showControlScrollsSlowerTooltip()
-				.titled(Component.translatable(i == 0 ? "effortlessbuildingremastered.gui.modifier.x_position" : i == 1 ? "effortlessbuildingremastered.gui.modifier.y_position" : "effortlessbuildingremastered.gui.modifier.z_position"))
+				.titled(Component.translatable(i == 0 ? "effortlessbuildingexpanded.gui.modifier.x_position" : i == 1 ? "effortlessbuildingexpanded.gui.modifier.y_position" : "effortlessbuildingexpanded.gui.modifier.z_position"))
 				.format(integer -> Component.literal(df.format(integer / 2.0)))
 				.withStepFunction(stepContext -> stepContext.shift ? 20 : stepContext.control ? 1 : 2)
 				.calling(value -> {
@@ -60,7 +60,7 @@ public class RadialMirrorEntry extends BaseModifierEntry<RadialMirror> {
 				modifier.position = Vec3.atLowerCornerOf(Minecraft.getInstance().player.blockPosition());
 				onValueChanged();
 			});
-		playerPositionButton.setToolTip(Components.translatable("effortlessbuildingremastered.gui.modifier.player_position"));
+		playerPositionButton.setToolTip(Components.translatable("effortlessbuildingexpanded.gui.modifier.player_position"));
 		listeners.add(playerPositionButton);
 
 		//Toggle offset button
@@ -87,7 +87,7 @@ public class RadialMirrorEntry extends BaseModifierEntry<RadialMirror> {
 		//Slices
 		slicesInput = new LabeledScrollInput(0, 0, 27, 18)
 			.withRange(3, 1000)
-			.titled(Component.translatable("effortlessbuildingremastered.gui.modifier.slices"))
+			.titled(Component.translatable("effortlessbuildingexpanded.gui.modifier.slices"))
 			.calling(value -> {
 				modifier.slices = value;
 				onValueChanged();
@@ -107,8 +107,8 @@ public class RadialMirrorEntry extends BaseModifierEntry<RadialMirror> {
 		radiusInput = new LabeledScrollInput(0, 0, 27, 18)
 			.withRange(0, AttachmentHandler.getMaxMirrorRadius(Minecraft.getInstance().player, false))
 			.titled(Minecraft.getInstance().player.isCreative() ?
-					Component.translatable("effortlessbuildingremastered.gui.modifier.radius") :
-					Component.translatable("effortlessbuildingremastered.gui.modifier.radius_upgrade"))
+					Component.translatable("effortlessbuildingexpanded.gui.modifier.radius") :
+					Component.translatable("effortlessbuildingexpanded.gui.modifier.radius_upgrade"))
 			.calling(value -> {
 				modifier.radius = value;
 				onValueChanged();
@@ -200,41 +200,41 @@ public class RadialMirrorEntry extends BaseModifierEntry<RadialMirror> {
 		//Toggle offset button
 		if (modifier.position.x == Math.floor(modifier.position.x)) {
 			toggleOffsetButton.setIcon(AllIcons.I_BLOCK_CENTER);
-			toggleOffsetButton.setToolTip(Components.translatable("effortlessbuildingremastered.gui.modifier.block_center"));
+			toggleOffsetButton.setToolTip(Components.translatable("effortlessbuildingexpanded.gui.modifier.block_center"));
 		}
 		else {
 			toggleOffsetButton.setIcon(AllIcons.I_BLOCK_CORNER);
-			toggleOffsetButton.setToolTip(Components.translatable("effortlessbuildingremastered.gui.modifier.block_corner"));
+			toggleOffsetButton.setToolTip(Components.translatable("effortlessbuildingexpanded.gui.modifier.block_corner"));
 		}
 
 		//Toggle alternate button
 		if (modifier.alternate) {
 			alternateButton.setIcon(AllIcons.I_ALTERNATE_ON);
-			alternateButton.setToolTip(Components.translatable("effortlessbuildingremastered.gui.modifier.alternate_on"));
+			alternateButton.setToolTip(Components.translatable("effortlessbuildingexpanded.gui.modifier.alternate_on"));
 		}
 		else {
 			alternateButton.setIcon(AllIcons.I_ALTERNATE_OFF);
-			alternateButton.setToolTip(Components.translatable("effortlessbuildingremastered.gui.modifier.alternate_off"));
+			alternateButton.setToolTip(Components.translatable("effortlessbuildingexpanded.gui.modifier.alternate_off"));
 		}
 
 		//Show lines button
 		if (modifier.drawLines) {
 			showLinesButton.setIcon(AllIcons.I_SHOW_LINES);
-			showLinesButton.setToolTip(Components.translatable("effortlessbuildingremastered.gui.modifier.show_lines"));
+			showLinesButton.setToolTip(Components.translatable("effortlessbuildingexpanded.gui.modifier.show_lines"));
 		}
 		else {
 			showLinesButton.setIcon(AllIcons.I_HIDE_LINES);
-			showLinesButton.setToolTip(Components.translatable("effortlessbuildingremastered.gui.modifier.show_lines"));
+			showLinesButton.setToolTip(Components.translatable("effortlessbuildingexpanded.gui.modifier.show_lines"));
 		}
 
 		//Show areas button
 		if (modifier.drawPlanes) {
 			showAreasButton.setIcon(AllIcons.I_SHOW_AREAS);
-			showAreasButton.setToolTip(Components.translatable("effortlessbuildingremastered.gui.modifier.show_areas"));
+			showAreasButton.setToolTip(Components.translatable("effortlessbuildingexpanded.gui.modifier.show_areas"));
 		}
 		else {
 			showAreasButton.setIcon(AllIcons.I_HIDE_AREAS);
-			showAreasButton.setToolTip(Components.translatable("effortlessbuildingremastered.gui.modifier.show_areas"));
+			showAreasButton.setToolTip(Components.translatable("effortlessbuildingexpanded.gui.modifier.show_areas"));
 		}
 	}
 }
