@@ -1,1 +1,1 @@
-Build walls, floors, lines, cubes and whole structures in one click, with mirror, array and radial copies, undo/redo and survival-friendly mass breaking. Feeds builds straight from Sophisticated Backpacks.
+A building QoL mod that makes building faster and easier: build modes for walls, floors, lines and cubes, mirror, array and radial copies, undo/redo, survival mass breaking and Sophisticated Backpacks support.
