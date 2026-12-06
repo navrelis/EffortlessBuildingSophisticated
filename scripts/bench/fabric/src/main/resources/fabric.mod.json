@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "ebbench",
+  "version": "1.0.0",
+  "name": "EB benchmark harness",
+  "description": "Measures building operations of Effortless Building (Remastered) for scripts/bench. Dev-only, never shipped.",
+  "license": "LGPL-3.0-only",
+  "environment": "*",
+  "mixins": ["ebbench.mixins.json", "ebbench.fabric.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.9", "minecraft": "1.21.1" }
+}

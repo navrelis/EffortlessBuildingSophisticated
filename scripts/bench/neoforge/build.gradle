@@ -1,0 +1,39 @@
+// Benchmark harness mod "ebbench" for NeoForge 1.21.1 (dev-only, never part of the mod). See ../README.md.
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.147'
+}
+
+version = '1.0.0'
+base { archivesName = 'ebbench-neoforge-1.21.1' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets.main {
+    java.srcDir '../common/src/main/java'
+    resources.srcDir '../common/src/main/resources'
+}
+
+def prop = { String name, String fallback -> (findProperty(name) ?: fallback) as String }
+
+neoForge {
+    version = '21.1.251'
+    mods { ebbench { sourceSet(sourceSets.main) } }
+    runs {
+        // The benchmark client: joins the bench server (or opens a world), runs the scenarios, writes JSONL, exits.
+        // The mod under test comes from <benchClientDir>/mods.
+        client {
+            client()
+            gameDirectory = file(prop('benchClientDir', 'run/client'))
+            loadedMods = [mods.ebbench]
+            logLevel = org.slf4j.event.Level.INFO
+            jvmArguments.addAll('-Xms4G', '-Xmx4G')
+            programArguments.addAll(prop('benchJoin', '--quickPlayMultiplayer localhost:25599').split(' ') as List)
+            programArguments.addAll('--width', '1280', '--height', '720')
+            systemProperty 'ebbench.mode', 'client'
+            systemProperty 'ebbench.out', prop('benchOut', file('run/out').absolutePath)
+            systemProperty 'ebbench.label', prop('benchLabel', 'dev')
+            systemProperty 'ebbench.runs', prop('benchRuns', '5')
+            systemProperty 'ebbench.scenarios', prop('benchScenarios', 'all')
+        }
+    }
+}
