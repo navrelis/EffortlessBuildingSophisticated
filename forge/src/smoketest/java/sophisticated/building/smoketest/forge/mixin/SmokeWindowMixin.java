@@ -18,7 +18,7 @@ import sophisticated.building.smoketest.client.SmokeWindowHints;
 abstract class SmokeWindowMixin {
 
     @Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fml/loading/ImmediateWindowHandler;setupMinecraftWindow(IILjava/lang/String;JLjava/util/function/Supplier;)J", remap = false, unsafe = true))
-    private void effortlessbuildingremastered_smoketest$createWithoutFocus(CallbackInfo ci) {
+    private void effortlessbuildingexpanded_smoketest$createWithoutFocus(CallbackInfo ci) {
         SmokeWindowHints.beforeWindowCreation();
     }
 }

@@ -1,6 +1,7 @@
 package sophisticated.building.fabric.mixin;
 
 import net.minecraft.nbt.CompoundTag;
+import java.util.Optional;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.entity.player.Player;
@@ -18,41 +19,44 @@ import sophisticated.building.fabric.FabricPlayerData;
 abstract class PlayerDataMixin implements FabricPlayerData.Holder {
 
     @Unique
-    private PowerLevel effortlessbuildingremastered$powerLevel;
+    private PowerLevel effortlessbuildingexpanded$powerLevel;
     @Unique
-    private CompoundTag effortlessbuildingremastered$data = new CompoundTag();
+    private CompoundTag effortlessbuildingexpanded$data = new CompoundTag();
 
     @Override
-    public PowerLevel effortlessbuildingremastered$getPowerLevel() {
-        return effortlessbuildingremastered$powerLevel;
+    public PowerLevel effortlessbuildingexpanded$getPowerLevel() {
+        return effortlessbuildingexpanded$powerLevel;
     }
 
     @Override
-    public void effortlessbuildingremastered$setPowerLevel(PowerLevel powerLevel) {
-        effortlessbuildingremastered$powerLevel = powerLevel;
+    public void effortlessbuildingexpanded$setPowerLevel(PowerLevel powerLevel) {
+        effortlessbuildingexpanded$powerLevel = powerLevel;
     }
 
     @Override
-    public CompoundTag effortlessbuildingremastered$getData() {
-        return effortlessbuildingremastered$data;
+    public CompoundTag effortlessbuildingexpanded$getData() {
+        return effortlessbuildingexpanded$data;
     }
 
     @Override
-    public void effortlessbuildingremastered$setData(CompoundTag data) {
-        effortlessbuildingremastered$data = data;
+    public void effortlessbuildingexpanded$setData(CompoundTag data) {
+        effortlessbuildingexpanded$data = data;
     }
 
     // Minecraft 1.21.6+: entities are saved through ValueOutput / ValueInput; the mod's data is one compound tag
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
-    private void effortlessbuildingremastered$save(ValueOutput output, CallbackInfo ci) {
+    private void effortlessbuildingexpanded$save(ValueOutput output, CallbackInfo ci) {
         CompoundTag tag = FabricPlayerData.save((Player) (Object) this);
         if (tag != null) output.store(FabricPlayerData.TAG, CompoundTag.CODEC, tag);
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-    private void effortlessbuildingremastered$load(ValueInput input, CallbackInfo ci) {
-        // Up to 5.2.0 the data was saved under the old mod id
-        FabricPlayerData.load((Player) (Object) this, input.read(FabricPlayerData.TAG, CompoundTag.CODEC)
-                .or(() -> input.read(LegacyIds.OLD_MODID, CompoundTag.CODEC)).orElseGet(CompoundTag::new));
+    private void effortlessbuildingexpanded$load(ValueInput input, CallbackInfo ci) {
+        // Older versions saved the data under an old mod id (newest first)
+        Optional<CompoundTag> found = input.read(FabricPlayerData.TAG, CompoundTag.CODEC);
+        for (int i = LegacyIds.OLD_MODIDS.size() - 1; i >= 0 && found.isEmpty(); i--) {
+            found = input.read(LegacyIds.OLD_MODIDS.get(i), CompoundTag.CODEC);
+        }
+        FabricPlayerData.load((Player) (Object) this, found.orElseGet(CompoundTag::new));
     }
 }

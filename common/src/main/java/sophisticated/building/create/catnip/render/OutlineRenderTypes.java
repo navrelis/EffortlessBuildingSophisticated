@@ -13,8 +13,10 @@ import net.minecraft.util.Util;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.create.AllSpecialTextures;
 
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+
 
 /**
  * Render types of the outliner. Adapted from Catnip ({@code sophisticated.building.create.catnip.render.PonderRenderTypes},
@@ -51,6 +53,33 @@ public final class OutlineRenderTypes {
 			.sortOnUpload()
 			.bufferSize(256)
 			.createRenderSetup()));
+
+	//Translucent, no depth test and no depth write: draws through terrain (break preview, occluded part)
+	private static final Function<Boolean, RenderPipeline> XRAY_PIPELINE = Util.memoize(cull ->
+		RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+			.withLocation(Identifier.fromNamespaceAndPath(SophisticatedBuilding.MODID, "pipeline/outline_xray" + (cull ? "_cull" : "")))
+			.withShaderDefine("ALPHA_CUTOUT", 0.1F)
+			.withSampler("Sampler1")
+			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+			.withCull(cull)
+			.withDepthStencilState(Optional.empty())
+			.build());
+
+	private static final BiFunction<Identifier, Boolean, RenderType> OUTLINE_XRAY_TEXTURED = Util.memoize((texture, cull) ->
+		RenderType.create(createLayerName("outline_xray" + (cull ? "_faces" : "")), RenderSetup.builder(XRAY_PIPELINE.apply(cull))
+			.withTexture("Sampler0", texture)
+			.useLightmap()
+			.useOverlay()
+			.sortOnUpload()
+			.createRenderSetup()));
+
+	public static RenderType outlineXray() {
+		return OUTLINE_XRAY_TEXTURED.apply(AllSpecialTextures.BLANK.getLocation(), false);
+	}
+
+	public static RenderType outlineXrayFaces(Identifier texture) {
+		return OUTLINE_XRAY_TEXTURED.apply(texture, true);
+	}
 
 	public static RenderType outlineSolid() {
 		return OUTLINE_SOLID;

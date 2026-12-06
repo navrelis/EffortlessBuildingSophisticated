@@ -83,7 +83,7 @@ public final class GuiQuads implements GuiElementRenderState {
 		int x0 = (int) Math.floor(minX);
 		int y0 = (int) Math.floor(minY);
 		bounds = new ScreenRectangle(x0, y0, (int) Math.ceil(maxX) - x0, (int) Math.ceil(maxY) - y0).transformMaxBounds(pose);
-		((GuiGraphicsAccessor) graphics).effortlessbuildingremastered$getGuiRenderState().addGuiElement(this);
+		((GuiGraphicsAccessor) graphics).effortlessbuildingexpanded$getGuiRenderState().addGuiElement(this);
 	}
 
 	@Override
