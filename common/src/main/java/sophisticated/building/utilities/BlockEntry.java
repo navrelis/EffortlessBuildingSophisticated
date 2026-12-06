@@ -35,6 +35,10 @@ public class BlockEntry {
     public Item item;
     //Invalid block entries will be marked red and won't be sent to server
     public boolean invalid = false;
+    //Server only, creative only (survival drops the contents, restoring them would duplicate items): block entity data
+    //of the block before the build (restored by undo) and before the undo (restored by redo). Never sent over the network.
+    public net.minecraft.nbt.CompoundTag oldBlockEntityTag;
+    public net.minecraft.nbt.CompoundTag newBlockEntityTag;
 
     public BlockEntry(BlockPos blockPos) {
         this.blockPos = blockPos;

@@ -27,14 +27,14 @@ public final class SmokeServer {
     public static synchronized void init() {
         if (started || !SmokeTest.isServerMode()) return;
         started = true;
-        SmokeTest.LOGGER.info("Effortless Building Remastered server smoke test enabled, results in {}", SmokeTest.outDir());
+        SmokeTest.LOGGER.info("Effortless Building Expanded server smoke test enabled, results in {}", SmokeTest.outDir());
         ModErrorLogCapture.install();
         SmokeReport.get().installShutdownHook();
         SmokeWatchdog.start();
         GlobalTestReporter.replaceWith(new Reporter());
     }
 
-    /** The test instance "effortlessbuildingremastered:sb_tier_cap" becomes the check "sb.tier_cap". */
+    /** The test instance "effortlessbuildingexpanded:sb_tier_cap" becomes the check "sb.tier_cap". */
     static String checkName(GameTestInfo info) {
         String name = info.id().getPath();
         String method = name.substring(name.lastIndexOf('.') + 1);

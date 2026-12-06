@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "effortlessbuildingexpanded_smoketest:server_refused_place_not_charged",
+  "environment": "effortlessbuildingexpanded:smoke_refused",
+  "structure": "effortlessbuildingexpanded:smoketest_empty",
+  "max_ticks": 400,
+  "required": true
+}
