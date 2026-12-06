@@ -246,7 +246,7 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 
 | # | Task | Definition of done | Depends | Model | Size | Files | Wave | Status |
 |---|------|--------------------|---------|-------|------|-------|------|--------|
-| HF1 | Block limit: migration root cause + clickable [Raise limit] for ops | old 10000 migrated once, tests, SUGGEST_COMMAND works | - | Sonnet | M | `ConfigMigration.java`, `ServerConfig.java`, `ServerBlockPlacer.java` (validateBlockSet), `en_us.json` (message keys) | 1 | in progress (limit) |
+| HF1 | Block limit: migration root cause + clickable [Raise limit] for ops | old 10000 migrated once, tests, SUGGEST_COMMAND works | - | Sonnet | M | `ConfigMigration.java`, `ServerConfig.java`, `ServerBlockPlacer.java` (validateBlockSet), `en_us.json` (message keys) | 1 | done (17d55424 on mc/1.21.1, in-game untested) |
 | HF2 | Radial wheel: modern default, per-part styles (4-5 each) + presets, better icons | findings, options in config GUI, screenshots of presets | - | Fable | L | `gui/buildmode/*`, `ClientConfig.java`, gui textures, `en_us.json` (gui keys) | 1 | in progress (wheel) |
 | HF3 | Audit every build mode: preview + placement correctness | mode table ok/fixed/open, tests per mode | - | Fable | L | `buildmode/*`, `render/BlockPreviews.java` | 1 | in progress (modes) |
 | HF4 | Port HF1-3 to the other 17 branches, hotfix release | builds green everywhere, user approves upload | HF1-3 | Sonnet | L | per branch | 2 | open |
