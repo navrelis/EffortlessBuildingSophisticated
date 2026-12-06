@@ -1,1 +1,1 @@
-0ab770ed4f9baebc70fefb8a35966d90fc347f3a7f2583f9d72c92a5e24b72b5  effortlessbuildingremastered-neoforge-1.21.8-6.0.0.jar
+d678066351cbd258c53cebab9dbb5e93203838d882341a15aeea686f19fac8bb  effortlessbuildingexpanded-neoforge-1.21.8-7.0.0.jar
