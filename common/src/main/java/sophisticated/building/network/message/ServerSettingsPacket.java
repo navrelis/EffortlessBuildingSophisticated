@@ -17,12 +17,86 @@ import java.util.List;
  * sent on join and to everyone after each change. The Server Settings screen shows exactly this; the client's own copy of
  * the server config is not used for it. The server re-checks the permission on every change.
  */
-public record ServerSettingsPacket(boolean canEdit, boolean canEditPermissionLevel, List<Value> values) implements ModPayload {
+public final class ServerSettingsPacket implements ModPayload {
+	private final boolean canEdit;
+	private final boolean canEditPermissionLevel;
+	private final List<Value> values;
+
+	public ServerSettingsPacket(boolean canEdit, boolean canEditPermissionLevel, List<Value> values) {
+		this.canEdit = canEdit;
+		this.canEditPermissionLevel = canEditPermissionLevel;
+		this.values = values;
+	}
+
+	public boolean canEdit() {
+		return canEdit;
+	}
+
+	public boolean canEditPermissionLevel() {
+		return canEditPermissionLevel;
+	}
+
+	public List<Value> values() {
+		return values;
+	}
+
+	@Override
+	public boolean equals(Object other) {
+		if (this == other) return true;
+		if (!(other instanceof ServerSettingsPacket)) return false;
+		ServerSettingsPacket o = (ServerSettingsPacket) other;
+		return canEdit == o.canEdit && canEditPermissionLevel == o.canEditPermissionLevel && java.util.Objects.equals(values, o.values);
+	}
+
+	@Override
+	public int hashCode() {
+		return java.util.Objects.hash(canEdit, canEditPermissionLevel, values);
+	}
+
+	@Override
+	public String toString() {
+		return "ServerSettingsPacket[canEdit=" + canEdit + ", canEditPermissionLevel=" + canEditPermissionLevel + ", values=" + values + "]";
+	}
+
 
 	/** More values than the config has; the decoder refuses longer lists. */
 	public static final int MAX_VALUES = 128;
 
-	public record Value(String path, String value) {
+	public static final class Value {
+		private final String path;
+		private final String value;
+
+		public Value(String path, String value) {
+			this.path = path;
+			this.value = value;
+		}
+
+		public String path() {
+			return path;
+		}
+
+		public String value() {
+			return value;
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			if (this == other) return true;
+			if (!(other instanceof Value)) return false;
+			Value o = (Value) other;
+			return java.util.Objects.equals(path, o.path) && java.util.Objects.equals(value, o.value);
+		}
+
+		@Override
+		public int hashCode() {
+			return java.util.Objects.hash(path, value);
+		}
+
+		@Override
+		public String toString() {
+			return "Value[path=" + path + ", value=" + value + "]";
+		}
+
 	}
 
 	public ServerSettingsPacket(FriendlyByteBuf buf) {

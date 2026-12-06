@@ -14,7 +14,41 @@ import sophisticated.building.network.ModPayload;
  * {@code refused} is {@link #REFUSED_BREAK} or {@link #REFUSED_PLACEMENT} when this packet answers a refused request
  * (hunger): the client then drops the pending outline of that request at once instead of waiting for its timeout.
  */
-public record BalanceStatePacket(boolean active, int refused) implements ModPayload {
+public final class BalanceStatePacket implements ModPayload {
+	private final boolean active;
+	private final int refused;
+
+	public BalanceStatePacket(boolean active, int refused) {
+		this.active = active;
+		this.refused = refused;
+	}
+
+	public boolean active() {
+		return active;
+	}
+
+	public int refused() {
+		return refused;
+	}
+
+	@Override
+	public boolean equals(Object other) {
+		if (this == other) return true;
+		if (!(other instanceof BalanceStatePacket)) return false;
+		BalanceStatePacket o = (BalanceStatePacket) other;
+		return active == o.active && refused == o.refused;
+	}
+
+	@Override
+	public int hashCode() {
+		return java.util.Objects.hash(active, refused);
+	}
+
+	@Override
+	public String toString() {
+		return "BalanceStatePacket[active=" + active + ", refused=" + refused + "]";
+	}
+
 	public static final int REFUSED_NONE = 0;
 	public static final int REFUSED_BREAK = 1;
 	public static final int REFUSED_PLACEMENT = 2;

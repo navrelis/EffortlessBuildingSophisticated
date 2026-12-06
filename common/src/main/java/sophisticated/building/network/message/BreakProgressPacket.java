@@ -13,7 +13,59 @@ import sophisticated.building.client.ClientBreakProgress;
  * the broken blocks of {@code total}; {@code placing} marks a survival replace job. The client counts
  * {@code ticksLeft} down between packets for the HUD bar.
  */
-public record BreakProgressPacket(int total, int done, int ticksLeft, int state, boolean placing) implements ModPayload {
+public final class BreakProgressPacket implements ModPayload {
+	private final int total;
+	private final int done;
+	private final int ticksLeft;
+	private final int state;
+	private final boolean placing;
+
+	public BreakProgressPacket(int total, int done, int ticksLeft, int state, boolean placing) {
+		this.total = total;
+		this.done = done;
+		this.ticksLeft = ticksLeft;
+		this.state = state;
+		this.placing = placing;
+	}
+
+	public int total() {
+		return total;
+	}
+
+	public int done() {
+		return done;
+	}
+
+	public int ticksLeft() {
+		return ticksLeft;
+	}
+
+	public int state() {
+		return state;
+	}
+
+	public boolean placing() {
+		return placing;
+	}
+
+	@Override
+	public boolean equals(Object other) {
+		if (this == other) return true;
+		if (!(other instanceof BreakProgressPacket)) return false;
+		BreakProgressPacket o = (BreakProgressPacket) other;
+		return total == o.total && done == o.done && ticksLeft == o.ticksLeft && state == o.state && placing == o.placing;
+	}
+
+	@Override
+	public int hashCode() {
+		return java.util.Objects.hash(total, done, ticksLeft, state, placing);
+	}
+
+	@Override
+	public String toString() {
+		return "BreakProgressPacket[total=" + total + ", done=" + done + ", ticksLeft=" + ticksLeft + ", state=" + state + ", placing=" + placing + "]";
+	}
+
 	public static final int RUNNING = 0;
 	public static final int PAUSED = 1;
 	public static final int FINISHED = 2;

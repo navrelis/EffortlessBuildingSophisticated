@@ -29,8 +29,83 @@ import java.util.List;
  * @param seed  the randomizer bag seed of the preview ({@link sophisticated.building.item.BagPicks})
  * @param delay ticks until the blocks are placed (the client's appear animation), at most 40
  */
-public record BuildRequestPacket(boolean breaking, boolean skipFirst, boolean protectTileEntities, BuildParams params,
-								 int slot, long seed, int delay, int count, int hash) implements ModPayload {
+public final class BuildRequestPacket implements ModPayload {
+	private final boolean breaking;
+	private final boolean skipFirst;
+	private final boolean protectTileEntities;
+	private final BuildParams params;
+	private final int slot;
+	private final long seed;
+	private final int delay;
+	private final int count;
+	private final int hash;
+
+	public BuildRequestPacket(boolean breaking, boolean skipFirst, boolean protectTileEntities, BuildParams params, int slot, long seed, int delay, int count, int hash) {
+		this.breaking = breaking;
+		this.skipFirst = skipFirst;
+		this.protectTileEntities = protectTileEntities;
+		this.params = params;
+		this.slot = slot;
+		this.seed = seed;
+		this.delay = delay;
+		this.count = count;
+		this.hash = hash;
+	}
+
+	public boolean breaking() {
+		return breaking;
+	}
+
+	public boolean skipFirst() {
+		return skipFirst;
+	}
+
+	public boolean protectTileEntities() {
+		return protectTileEntities;
+	}
+
+	public BuildParams params() {
+		return params;
+	}
+
+	public int slot() {
+		return slot;
+	}
+
+	public long seed() {
+		return seed;
+	}
+
+	public int delay() {
+		return delay;
+	}
+
+	public int count() {
+		return count;
+	}
+
+	public int hash() {
+		return hash;
+	}
+
+	@Override
+	public boolean equals(Object other) {
+		if (this == other) return true;
+		if (!(other instanceof BuildRequestPacket)) return false;
+		BuildRequestPacket o = (BuildRequestPacket) other;
+		return breaking == o.breaking && skipFirst == o.skipFirst && protectTileEntities == o.protectTileEntities && java.util.Objects.equals(params, o.params) && slot == o.slot && seed == o.seed && delay == o.delay && count == o.count && hash == o.hash;
+	}
+
+	@Override
+	public int hashCode() {
+		return java.util.Objects.hash(breaking, skipFirst, protectTileEntities, params, slot, seed, delay, count, hash);
+	}
+
+	@Override
+	public String toString() {
+		return "BuildRequestPacket[breaking=" + breaking + ", skipFirst=" + skipFirst + ", protectTileEntities=" + protectTileEntities + ", params=" + params + ", slot=" + slot + ", seed=" + seed + ", delay=" + delay + ", count=" + count + ", hash=" + hash + "]";
+	}
+
 
 	public static final ResourceLocation ID = SophisticatedBuilding.asResource("build_request");
 
@@ -122,7 +197,8 @@ public record BuildRequestPacket(boolean breaking, boolean skipFirst, boolean pr
 
 	public static class Handler {
 		public static void handle(final BuildRequestPacket packet, final Player sender) {
-			if (sender instanceof ServerPlayer player) {
+			if (sender instanceof ServerPlayer) {
+				ServerPlayer player = (ServerPlayer) sender;
 				BuildRequests.handle(player, packet);
 			}
 		}

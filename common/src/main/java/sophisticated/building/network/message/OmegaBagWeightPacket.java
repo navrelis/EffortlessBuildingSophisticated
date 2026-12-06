@@ -50,7 +50,8 @@ public final class OmegaBagWeightPacket implements ModPayload {
 		public static void handle(final OmegaBagWeightPacket packet, final Player player) {
 			if (player != null) {
 				ItemStack heldItem = player.getItemInHand(InteractionHand.MAIN_HAND);
-				if (heldItem.getItem() instanceof WeightedRandomizerBagItem bag) {
+				if (heldItem.getItem() instanceof WeightedRandomizerBagItem) {
+					WeightedRandomizerBagItem bag = (WeightedRandomizerBagItem) heldItem.getItem();
 					if (packet.slotIndex < 0 || packet.slotIndex >= bag.getInventorySize()) {
 						return;
 					}

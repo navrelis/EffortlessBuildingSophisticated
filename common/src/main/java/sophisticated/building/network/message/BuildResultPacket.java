@@ -12,7 +12,47 @@ import sophisticated.building.client.ClientBreakCountdown;
  * The server's answer to a {@link BuildRequestPacket}: accepted with the number of blocks it took, refused, or refused
  * because the server computed other positions than the client's preview (then the client resends its modifiers).
  */
-public record BuildResultPacket(Status status, boolean breaking, int count) implements ModPayload {
+public final class BuildResultPacket implements ModPayload {
+	private final Status status;
+	private final boolean breaking;
+	private final int count;
+
+	public BuildResultPacket(Status status, boolean breaking, int count) {
+		this.status = status;
+		this.breaking = breaking;
+		this.count = count;
+	}
+
+	public Status status() {
+		return status;
+	}
+
+	public boolean breaking() {
+		return breaking;
+	}
+
+	public int count() {
+		return count;
+	}
+
+	@Override
+	public boolean equals(Object other) {
+		if (this == other) return true;
+		if (!(other instanceof BuildResultPacket)) return false;
+		BuildResultPacket o = (BuildResultPacket) other;
+		return java.util.Objects.equals(status, o.status) && breaking == o.breaking && count == o.count;
+	}
+
+	@Override
+	public int hashCode() {
+		return java.util.Objects.hash(status, breaking, count);
+	}
+
+	@Override
+	public String toString() {
+		return "BuildResultPacket[status=" + status + ", breaking=" + breaking + ", count=" + count + "]";
+	}
+
 
 	public enum Status {ACCEPTED, REJECTED, MISMATCH}
 

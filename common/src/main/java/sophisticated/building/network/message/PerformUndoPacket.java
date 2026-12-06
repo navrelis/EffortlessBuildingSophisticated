@@ -27,7 +27,8 @@ public final class PerformUndoPacket implements ModPayload {
 
 	public static class Handler {
 		public static void handle(final PerformUndoPacket packet, final Player sender) {
-			if (sender instanceof ServerPlayer player && SophisticatedBuilding.SERVER_BLOCK_PLACER.acquireRequest(player)) {
+			if (sender instanceof ServerPlayer && SophisticatedBuilding.SERVER_BLOCK_PLACER.acquireRequest((ServerPlayer) sender)) {
+				ServerPlayer player = (ServerPlayer) sender;
 				SophisticatedBuilding.UNDO_REDO.undo(player);
 			}
 		}

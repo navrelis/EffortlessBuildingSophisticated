@@ -16,7 +16,35 @@ import javax.annotation.Nullable;
  * The client's build protocol, sent on every join: the server takes build requests only from players whose client
  * speaks its protocol. Forge and NeoForge also refuse a mismatching client at login with the same number.
  */
-public record HelloPacket(int protocol) implements ModPayload {
+public final class HelloPacket implements ModPayload {
+	private final int protocol;
+
+	public HelloPacket(int protocol) {
+		this.protocol = protocol;
+	}
+
+	public int protocol() {
+		return protocol;
+	}
+
+	@Override
+	public boolean equals(Object other) {
+		if (this == other) return true;
+		if (!(other instanceof HelloPacket)) return false;
+		HelloPacket o = (HelloPacket) other;
+		return protocol == o.protocol;
+	}
+
+	@Override
+	public int hashCode() {
+		return java.util.Objects.hash(protocol);
+	}
+
+	@Override
+	public String toString() {
+		return "HelloPacket[protocol=" + protocol + "]";
+	}
+
 
 	/** Raised whenever the build packets change; 2: {@link BuildRequestPacket}. */
 	public static final int PROTOCOL = 2;
@@ -44,7 +72,8 @@ public record HelloPacket(int protocol) implements ModPayload {
 
 	public static class Handler {
 		public static void handle(final HelloPacket packet, final Player sender) {
-			if (sender instanceof ServerPlayer player) {
+			if (sender instanceof ServerPlayer) {
+				ServerPlayer player = (ServerPlayer) sender;
 				BuildRequests.hello(player, packet.protocol());
 			}
 		}
