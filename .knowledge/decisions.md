@@ -115,3 +115,4 @@
 - (2026-12-06) User: needs the PC; run way fewer in parallel. Worker limit 2. Paused (stopped mid-turn, resume via SendMessage): 1.18.2/1.18.1 local_4efe9525, 1.21.5 local_0cda0267, 1.17.1 local_1bb00a02, 26.1.2 local_1d6b1770. Still running: 26.3 fix (port-i), 1.20.4/1.20.1 (local_3247ff82). 1.21.10 fix done at 27736771 (merge after file-list check).
 - (2026-12-06) 26.1.2: port-j finished port-26.1.2 f5722db3 (build-all, 99 GameTests green); smoke Fabric/NeoForge NOT run (paused for user PC load) - run before merge.
 - (2026-12-06) 26.1.2: perf features restored 0fa96b9c (RecordingBufferSource/VertexRecorder not needed, 26.2-only render path); needs build-all + tests + smoke F/N before merge.
+- (2026-12-06) 1.20.4 merged into mc/1.20.4; 1.20.1 port-1.20.1 9f20867a green but has dead old ServerPlace/BreakBlocksPacket classes (unregistered) - delete, then merge.
