@@ -33,7 +33,7 @@ class LegacyIdsTest {
 
     @Test
     void bothPreviousIdsAreKnown() {
-        assertEquals(java.util.List.of("sophisticatedbuilding", "effortlessbuildingexpanded"), LegacyIds.OLD_MODIDS);
+        assertEquals(java.util.List.of("sophisticatedbuilding", "effortlessbuildingremastered"), LegacyIds.OLD_MODIDS);
     }
 
     @Test
@@ -67,13 +67,13 @@ class LegacyIdsTest {
     void newestOldKeyWinsWhenSeveralExist() {
         CompoundTag data = new CompoundTag();
         data.putString("sophisticatedbuilding:buildModifiers", "oldest");
-        data.putString("effortlessbuildingexpanded:buildModifiers", "newer");
+        data.putString("effortlessbuildingremastered:buildModifiers", "newer");
 
         LegacyIds.renameKeys(data);
 
         assertEquals("newer", data.getStringOr(SophisticatedBuilding.MODID + ":buildModifiers", ""));
         assertFalse(data.contains("sophisticatedbuilding:buildModifiers"));
-        assertFalse(data.contains("effortlessbuildingexpanded:buildModifiers"));
+        assertFalse(data.contains("effortlessbuildingremastered:buildModifiers"));
     }
 
     @Test
@@ -102,7 +102,7 @@ class LegacyIdsTest {
     @Test
     void newestOldConfigFileWins(@TempDir Path dir) throws IOException {
         Files.writeString(dir.resolve("sophisticatedbuilding-client.toml"), "oldest");
-        Files.writeString(dir.resolve("effortlessbuildingexpanded-client.toml"), "newer");
+        Files.writeString(dir.resolve("effortlessbuildingremastered-client.toml"), "newer");
 
         LegacyIds.copyConfigs(dir, ".toml");
 
