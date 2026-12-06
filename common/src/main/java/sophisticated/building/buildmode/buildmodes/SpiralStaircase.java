@@ -7,13 +7,14 @@ import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.buildmode.ShapeMath;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Spiral staircase: one step per layer, turning counter-clockwise around the centre, with a full turn every N steps
- * (about two blocks of arc at the outer edge, at least 8 so there is always headroom). Filled adds a central pillar,
- * hollow leaves only the steps. Clicks: centre or corner, radius, height.
+ * Spiral staircase: one tread per layer, turning counter-clockwise around the centre, with a full turn every N treads
+ * (about two blocks of arc at the outer edge, at least 8 so there is always headroom). A tread is the wedge of its
+ * angle (every column whose centre lies in it) plus the columns its centre line crosses from the centre to the rim,
+ * so it reaches the centre at every size, also where the wedge is narrower than a block. Filled adds a central
+ * pillar, hollow leaves the centre open. Clicks: centre or corner, radius, height.
  */
 public class SpiralStaircase extends ThreeClicksBuildMode {
 
@@ -44,21 +45,42 @@ public class SpiralStaircase extends ThreeClicksBuildMode {
 		int height = Math.abs(y3 - y1) + 1;
 		int dir = y3 >= y1 ? 1 : -1;
 		int turn = stepsPerTurn(ox, oz);
+		double perTread = 2 * Math.PI / turn;
+		// up to 3 blocks wide the footprint is the whole square: a round one has no ring to walk on around the centre
+		boolean square = Math.max(ox, oz) < 2;
 
 		for (int x = (int) Math.floor(cx - ox); x <= (int) Math.ceil(cx + ox); x++) {
 			for (int z = (int) Math.floor(cz - oz); z <= (int) Math.ceil(cz + oz); z++) {
 				double a = (x - cx) / rx;
 				double b = (z - cz) / rz;
-				if (a * a + b * b >= 1) continue;
-				double angle = Math.atan2(b, a);
-				if (angle < 0) angle += 2 * Math.PI;
-				if (filled && Math.hypot(x - cx, z - cz) <= 0.75) {
-					// central pillar
-					for (int k = 0; k < height; k++) list.add(new BlockPos(x, y1 + k * dir, z));
+				if (!square && a * a + b * b >= 1) continue;
+				boolean centre = Math.hypot(x - cx, z - cz) <= 0.75;
+				if (centre && (filled || Math.max(ox, oz) >= 1)) {
+					// central pillar, or the open centre of a hollow staircase
+					for (int k = 0; filled && k < height; k++) list.add(new BlockPos(x, y1 + k * dir, z));
 					continue;
 				}
-				int step = Math.min(turn - 1, (int) (angle / (2 * Math.PI) * turn));
-				for (int k = step; k < height; k += turn) list.add(new BlockPos(x, y1 + k * dir, z));
+				double angle = Math.atan2(b, a);
+				if (angle < 0) angle += 2 * Math.PI;
+				// tread s is the wedge around the angle s * perTread; this column lies in the wedge of tread own
+				int own = (int) Math.floor(angle / perTread + 0.5);
+				// where a tread is under 1.5 blocks wide, also the treads whose centre line crosses this column: the
+				// angles between its four corners (a line through a corner counts for the column on one side only)
+				int first = own, last = own;
+				if (!centre && !square && Math.hypot(x - cx, z - cz) * perTread < 1.5) {
+					double lo = 0, hi = 0;
+					for (int i = 0; i < 4; i++) {
+						double d = Math.atan2((z - cz + (i < 2 ? -0.5 : 0.5)) / rz, (x - cx + (i % 2 == 0 ? -0.5 : 0.5)) / rx) - angle;
+						d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
+						lo = Math.min(lo, d);
+						hi = Math.max(hi, d);
+					}
+					first = Math.min(own, (int) Math.ceil((angle + lo) / perTread + 1e-9));
+					last = Math.max(own, (int) Math.floor((angle + hi) / perTread + 1e-9));
+				}
+				for (int s = first; s <= last; s++) {
+					for (int k = Math.floorMod(s, turn); k < height; k += turn) list.add(new BlockPos(x, y1 + k * dir, z));
+				}
 			}
 		}
 		return list;

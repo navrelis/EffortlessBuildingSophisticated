@@ -114,6 +114,11 @@ final class ClientScenarios {
         check("client.player_settings_gui", gui::playerSettingsGui);
         check("client.modifier_entry_widgets", gui::modifierEntryWidgets);
         check("client.radial_option_icons", gui::radialOptionIcons);
+        check("client.wheel_styles", gui::wheelStyles);
+        check("client.wheel_modern_variants", gui::wheelModernVariants);
+        check("client.button_icon_variants", gui::buttonIconVariants);
+        check("client.mode_icon_variants", gui::modeIconVariants);
+        check("client.art_showcase", gui::artShowcase);
 
         runBackpackScenarios();
     }
@@ -602,7 +607,7 @@ final class ClientScenarios {
         } else {
             check("sb.worn_backpack", () -> wornBackpack(backpacks, "accessory", lane(8)));
         }
-        check("sb.upgrade_settings_tab", () -> gui.upgradeSettingsTab(backpacks));
+        check("sb.backpack_upgrade_switch", () -> gui.backpackUpgradeSwitch(backpacks));
     }
 
     private static final class BackpackHolder {
