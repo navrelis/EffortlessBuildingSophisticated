@@ -108,8 +108,9 @@ server world.
 ### Server (`runSmokeServer`, all loaders)
 
 Game tests with a fake survival player (the loader's fake player, or `VanillaFakePlayers` on Forge 52 which has none).
-The block sets are encoded and decoded with the packets' stream codecs and handed to the packets' server handlers,
-exactly what arrives from a client.
+`server.place_line_survival` sends a Line as a build request through the packet's stream codec and server handler,
+exactly what arrives from a client; the other checks hand their block sets to the server's placing and breaking that a
+build request ends in.
 
 | Check | Asserts |
 |---|---|
