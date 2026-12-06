@@ -1,6 +1,6 @@
-# Effortless Building Remastered - Minecraft 1.20.4
+# Effortless Building Expanded - Minecraft 1.20.4
 
-This branch (`mc/1.20.4`) holds Effortless Building Remastered for Minecraft 1.20.4 on Fabric, NeoForge and Forge. It is a port
+This branch (`mc/1.20.4`) holds Effortless Building Expanded for Minecraft 1.20.4 on Fabric, NeoForge and Forge. It is a port
 of the `mc/1.21.1` branch with the same layout: loader-neutral code lives once in `common/`, and every loader folder
 is a standalone Gradle build that compiles `common/` together with its own sources into one mod jar.
 
@@ -73,7 +73,7 @@ wherever the game allows:
   crosshair; experience of blocks broken with build modes is popped directly for the used tool (20.4 has no block
   drops event); no `SpecialPlantable` exists, so no block places itself that way; the harvest check is
   `CommonHooks.isCorrectToolForDrops`.
-* Forge: the payloads travel on one `EventNetworkChannel` (`effortlessbuildingremastered:main`), each message being the
+* Forge: the payloads travel on one `EventNetworkChannel` (`effortlessbuildingexpanded:main`), each message being the
   payload's type id followed by the payload (Forge 49 has no payload channel); the HUD overlay is a GUI overlay above
   the crosshair and the build HUD is drawn in `RenderGuiEvent.Post`, as on NeoForge 20.4; the world render stages
   get the event's pose stack (it carries the camera rotation on 1.20.4).
@@ -104,10 +104,10 @@ jar in `build/libs` (and in `forge/release`) is the one Forge 1.20.4 can load.
 
 The Player Settings screen (`gui/buildmode/PlayerSettingsGui`) edits the client config (`ClientConfig`: Visuals and
 Performance). It opens from the radial menu (button above Modifier Settings, action `OPEN_PLAYER_SETTINGS`) and with
-the key "Open Player Settings" (unbound by default, category Effortless Building Remastered; `ClientEvents.PLAYER_SETTINGS_KEY`).
+the key "Open Player Settings" (unbound by default, category Effortless Building Expanded; `ClientEvents.PLAYER_SETTINGS_KEY`).
 Switches are ON/OFF buttons, numbers are sliders over the config ranges (`gui/SliderValues`); changes apply at once,
 "Reset to Defaults" restores them, Done/Escape/the key write the loader's file through `IConfigHelper#save`
-(`config/effortlessbuildingremastered-client.json` on Fabric, `config/effortlessbuildingremastered-client.toml` on NeoForge and Forge).
+(`config/effortlessbuildingexpanded-client.json` on Fabric, `config/effortlessbuildingexpanded-client.toml` on NeoForge and Forge).
 The radial menu's Mini Block Preview toggle writes the same `showMiniBlockPreview` setting. The mini block previews are
 the small ghosts of the new block (`previewScale`) that `BlockPreviews.renderBlockPreviews` draws inside the outline;
 `maxMiniBlockPreviews` caps how many (0 = no limit).

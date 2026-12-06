@@ -41,7 +41,7 @@ import java.util.function.Supplier;
  */
 public final class SophisticatedBuilding {
 
-    public static final String MODID = "effortlessbuildingremastered";
+    public static final String MODID = "effortlessbuildingexpanded";
     public static final Logger logger = LogManager.getLogger();
 
     public static final ServerBlockPlacer SERVER_BLOCK_PLACER = new ServerBlockPlacer();
@@ -84,7 +84,7 @@ public final class SophisticatedBuilding {
     public static final Supplier<CreativeModeTab> CREATIVE_TAB = Services.PLATFORM.registerCreativeTab("main", () ->
             Services.PLATFORM.creativeTabBuilder()
                     .icon(() -> new ItemStack(BUILDING_UPGRADE_OMEGA.get()))
-                    .title(Component.translatable("itemGroup.effortlessbuildingremastered"))
+                    .title(Component.translatable("itemGroup.effortlessbuildingexpanded"))
                     .displayItems((parameters, output) -> {
                         output.accept(RANDOMIZER_BAG_ITEM.get());
                         output.accept(GOLDEN_RANDOMIZER_BAG_ITEM.get());
@@ -119,7 +119,7 @@ public final class SophisticatedBuilding {
      * first by every loader entry point (NeoForge registers its deferred registers afterwards).
      */
     public static void init() {
-        logger.debug("Registered Effortless Building Remastered content on {}", Services.PLATFORM.getPlatformName());
+        logger.debug("Registered Effortless Building Expanded content on {}", Services.PLATFORM.getPlatformName());
     }
 
     /**

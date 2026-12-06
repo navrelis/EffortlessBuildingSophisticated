@@ -12,6 +12,7 @@ import net.minecraftforge.network.EventNetworkChannel;
 import net.minecraftforge.network.PacketDistributor;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.network.PacketHandler;
+import sophisticated.building.network.message.HelloPacket;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -25,7 +26,8 @@ import java.util.Map;
  */
 public final class ForgeNetworking {
 
-	private static final int PROTOCOL_VERSION = 1;
+	//Forge refuses a client with another number at login
+	private static final int PROTOCOL_VERSION = HelloPacket.PROTOCOL;
 
 	private static final Map<ResourceLocation, PacketHandler.Payload<?>> SERVERBOUND = byId(PacketHandler.SERVERBOUND);
 	private static final Map<ResourceLocation, PacketHandler.Payload<?>> CLIENTBOUND = byId(PacketHandler.CLIENTBOUND);
@@ -83,7 +85,7 @@ public final class ForgeNetworking {
 				// Logged like NeoForge logs a failed payload task, not rethrown
 				SophisticatedBuilding.logger.error("Failed to process a synchronized task of the payload: {}", payload.id(), e);
 				if (payload.failureKey() != null) {
-					context.getConnection().disconnect(Component.translatable("effortlessbuildingremastered.networking." + payload.failureKey() + ".failed", e.toString()));
+					context.getConnection().disconnect(Component.translatable("effortlessbuildingexpanded.networking." + payload.failureKey() + ".failed", e.toString()));
 				}
 			}
 		});

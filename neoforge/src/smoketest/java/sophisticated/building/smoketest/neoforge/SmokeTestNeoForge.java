@@ -6,7 +6,7 @@ import sophisticated.building.smoketest.SmokeTest;
 import sophisticated.building.smoketest.server.SmokeServer;
 
 /**
- * NeoForge glue of the smoke harness (mod "effortlessbuildingremastered_smoketest", only loaded by runSmokeClient /
+ * NeoForge glue of the smoke harness (mod "effortlessbuildingexpanded_smoketest", only loaded by runSmokeClient /
  * runSmokeServer). The server scenarios are registered as game tests by {@link NeoForgeSmokeServerTests}'s
  * {@code @GameTestHolder}.
  */

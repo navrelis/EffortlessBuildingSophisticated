@@ -32,7 +32,7 @@ sourceSets {
     }
     // In-game smoke test harness (runSmokeClient / runSmokeServer, see TESTING.md): loader-neutral scenarios from
     // ../common/src/smoketest and the Forge glue from src/smoketest. No Sophisticated Backpacks on Forge 1.20.4, so no
-    // backpack fixture. Its own mod ("effortlessbuildingremastered_smoketest", META-INF/mods.toml), loaded only by the smoke
+    // backpack fixture. Its own mod ("effortlessbuildingexpanded_smoketest", META-INF/mods.toml), loaded only by the smoke
     // runs (the only runs that list it in their mods); never packaged.
     smoketest {
         java.srcDir "${commonDir}/src/smoketest/java"
@@ -89,12 +89,12 @@ minecraft {
         smokeClient {
             parent runs.client
             workingDirectory project.file('build/smoketest/client-run')
-            property 'effortlessbuildingremastered.smoketest.mode', 'client'
-            property 'effortlessbuildingremastered.smoketest.out', smoketestOutDir('client').absolutePath
+            property 'effortlessbuildingexpanded.smoketest.mode', 'client'
+            property 'effortlessbuildingexpanded.smoketest.out', smoketestOutDir('client').absolutePath
             // Harness mixin (SmokeWindowMixin): the window is created without taking the focus
-            args '--mixin.config=effortlessbuildingremastered_smoketest.mixins.json'
+            args '--mixin.config=effortlessbuildingexpanded_smoketest.mixins.json'
             mods {
-                effortlessbuildingremastered_smoketest {
+                effortlessbuildingexpanded_smoketest {
                     source sourceSets.smoketest
                 }
             }
@@ -105,10 +105,10 @@ minecraft {
         smokeServer {
             parent runs.gameTestServer
             workingDirectory project.file('build/smoketest/server-run')
-            property 'effortlessbuildingremastered.smoketest.mode', 'server'
-            property 'effortlessbuildingremastered.smoketest.out', smoketestOutDir('server').absolutePath
+            property 'effortlessbuildingexpanded.smoketest.mode', 'server'
+            property 'effortlessbuildingexpanded.smoketest.out', smoketestOutDir('server').absolutePath
             mods {
-                effortlessbuildingremastered_smoketest {
+                effortlessbuildingexpanded_smoketest {
                     source sourceSets.smoketest
                 }
             }

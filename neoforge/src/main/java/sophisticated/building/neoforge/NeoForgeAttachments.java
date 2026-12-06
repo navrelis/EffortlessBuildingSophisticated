@@ -15,7 +15,7 @@ import sophisticated.building.attachment.PowerLevel;
 import java.util.function.Supplier;
 
 /**
- * The player's {@code effortlessbuildingremastered:power_level} attachment, saved with the player. The
+ * The player's {@code effortlessbuildingexpanded:power_level} attachment, saved with the player. The
  * serializer writes exactly what {@code AttachmentType.serializable} wrote while {@link PowerLevel}
  * implemented {@code INBTSerializable}, so existing player data keeps loading (also under the old id
  * {@code sophisticatedbuilding:power_level}, through a registry alias).
@@ -31,8 +31,8 @@ public final class NeoForgeAttachments {
     }
 
     public static void register(IEventBus modEventBus) {
-        // Player data saved up to 5.2.0 has the power level under the old mod id
-        ATTACHMENT_TYPES.addAlias(LegacyIds.oldId("power_level"), new ResourceLocation(SophisticatedBuilding.MODID, "power_level"));
+        // Player data saved under an old mod id has the power level under it
+        LegacyIds.oldIds("power_level").forEach(old -> ATTACHMENT_TYPES.addAlias(old, new ResourceLocation(SophisticatedBuilding.MODID, "power_level")));
         ATTACHMENT_TYPES.register(modEventBus);
     }
 
