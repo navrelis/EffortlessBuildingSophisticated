@@ -230,7 +230,7 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | 1.21.8 | DONE: 7e2b8dc7 + follow-up 362fd31e merged (41b34c35) | - |
 | 1.21.10 | DONE: 27736771 merged into mc/1.21.10 (file list = 1.21.8) | - |
 | 1.21.11 | DONE: merged into mc/1.21.11 (290 unit, GameTests, smoke F/N) | - |
-| 26.1.2 | DONE: acadc52e merged; smoke F/N not run (worker denied Gradle) | smoke in R2-Z |
+| 26.1.2 | DONE: acadc52e merged; smoke F 9/9 + N 18/18 run by lead (Fabric needs JDK 25: JAVA_HOME=~/.gradle/jdks/eclipse_adoptium-25-amd64-windows.2) | - |
 | 26.2 | DONE: merged ec1f9f15 into mc/26.2 (99 GameTests, smoke F/N) | - |
 | 26.3 | DONE: b696e44b merged (fb51abfb), I10 + perf restore | - |
 | 1.20.4 | DONE: merged 9f34a2ee | - |
