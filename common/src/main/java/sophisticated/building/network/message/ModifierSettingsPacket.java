@@ -44,6 +44,8 @@ public record ModifierSettingsPacket(CompoundTag modifiersTag) implements Custom
 				CompoundTag capped = ModifierLimits.sanitize(packet.modifiersTag(), AttachmentHandler.getMaxBlocksPerAxis(player, false),
 						AttachmentHandler.getMaxMirrorRadius(player, false));
 				Services.PLATFORM.getPersistentData(player).put(DATA_KEY, capped);
+				//The client builds its previews with these: it gets the capped settings back, or its build requests would not match
+				if (!capped.equals(packet.modifiersTag())) Services.NETWORK.sendToPlayer(player, new ModifierSettingsPacket(capped));
 			}
 		}
 	}

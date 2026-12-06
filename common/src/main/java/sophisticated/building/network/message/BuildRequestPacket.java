@@ -89,7 +89,8 @@ public record BuildRequestPacket(boolean breaking, boolean skipFirst, boolean pr
 		return new BuildParams(mode, options, anchors, Direction.from3DDataValue(faces / 6), Direction.from3DDataValue(faces % 6), hit, replaceMode);
 	}
 
-	//Bits 0-4: fill hollow, short edge, circle from corner, terrain noise, caps closed; 5-6 cube fill; 7-9 terrain type; 10-13 thickness
+	//Bits 0-4: fill hollow, short edge, circle from corner, terrain noise, caps closed; 5-6 cube fill; 7-9 terrain type;
+	//10-13 thickness (1, 3 or 5, as the radial menu offers)
 	static int packOptions(BuildParams.Options options) {
 		return (options.hollow() ? 1 : 0) | (options.shortEdge() ? 2 : 0) | (options.circleCorner() ? 4 : 0)
 				| (options.terrainNoise() ? 8 : 0) | (options.capsClosed() ? 16 : 0) | options.cubeFill().ordinal() << 5
@@ -97,9 +98,10 @@ public record BuildRequestPacket(boolean breaking, boolean skipFirst, boolean pr
 	}
 
 	static BuildParams.Options unpackOptions(int bits) {
-		if (bits >>> 14 != 0) throw new DecoderException("Options " + bits);
+		int thickness = bits >> 10 & 15;
+		if (bits >>> 14 != 0 || (thickness != 1 && thickness != 3 && thickness != 5)) throw new DecoderException("Options " + bits);
 		return new BuildParams.Options((bits & 1) != 0, byOrdinal(BuildParams.CubeFill.values(), bits >> 5 & 3, "cube fill"),
-				(bits & 2) != 0, bits >> 10 & 15, (bits & 4) != 0, (bits & 8) != 0,
+				(bits & 2) != 0, thickness, (bits & 4) != 0, (bits & 8) != 0,
 				byOrdinal(TerrainMound.Type.values(), bits >> 7 & 7, "terrain type"), (bits & 16) != 0);
 	}
 

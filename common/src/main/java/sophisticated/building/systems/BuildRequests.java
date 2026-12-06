@@ -7,7 +7,10 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.attachment.AttachmentHandler;
+import sophisticated.building.buildmode.BuildModeEnum;
 import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ThreeClicksBuildMode;
+import sophisticated.building.buildmode.TwoClicksBuildMode;
 import sophisticated.building.buildmodifier.BuildModifiers;
 import sophisticated.building.item.AbstractRandomizerBagItem;
 import sophisticated.building.network.message.BuildRequestPacket;
@@ -48,7 +51,7 @@ public final class BuildRequests {
 			GREETED.add(player.getUUID());
 		} else {
 			GREETED.remove(player.getUUID());
-			player.sendSystemMessage(HelloPacket.outdatedMessage());
+			player.sendSystemMessage(HelloPacket.outdatedMessage(null));
 		}
 	}
 
@@ -67,6 +70,8 @@ public final class BuildRequests {
 		if (!placer.acquireRequest(player)) return null;
 		BlockSet blocks = new BlockSet();
 		Status status = resolve(player, request, blocks);
+		//The server's (capped) modifiers go back first, so the client's next preview matches
+		if (status == Status.MISMATCH) Services.NETWORK.sendToPlayer(player, new ModifierSettingsPacket(player));
 		Services.NETWORK.sendToPlayer(player, new BuildResultPacket(status, request.breaking(), blocks.size()));
 		if (status != Status.ACCEPTED) return status;
 
@@ -84,6 +89,15 @@ public final class BuildRequests {
 		if (request.slot() != player.getInventory().selected || request.delay() < 0 || request.delay() > ServerBlockPlacer.MAX_APPLY_DELAY_TICKS) {
 			SophisticatedBuilding.logger.warn("Build request of {} refused: slot {} (selected {}), delay {}", player.getName().getString(),
 					request.slot(), player.getInventory().selected, request.delay());
+			return Status.REJECTED;
+		}
+		if (params.anchors().size() != anchorCount(params.mode())) {
+			SophisticatedBuilding.logger.warn("Build request of {} refused: {} anchors for {}", player.getName().getString(),
+					params.anchors().size(), params.mode());
+			return Status.REJECTED;
+		}
+		if (!withinBlock(params.hit().x) || !withinBlock(params.hit().y) || !withinBlock(params.hit().z)) {
+			SophisticatedBuilding.logger.warn("Build request of {} refused: hit position {}", player.getName().getString(), params.hit());
 			return Status.REJECTED;
 		}
 		ItemStack held = player.getInventory().getItem(request.slot());
@@ -151,6 +165,18 @@ public final class BuildRequests {
 			entry.setItemAndFindNewBlockState(stack, player.level(), player, params.facing(), params.face(), params.hit());
 			if (BuilderFilter.filterOnNewBlockState(entry, player, true, protectTileEntities) || entry.newBlockState == null) iterator.remove();
 		}
+	}
+
+	/** The clicks a request of this mode has: one for Disable and Single, two or three for the multi-click modes. */
+	public static int anchorCount(BuildModeEnum mode) {
+		if (mode.instance instanceof ThreeClicksBuildMode) return 3;
+		if (mode.instance instanceof TwoClicksBuildMode) return 2;
+		return 1;
+	}
+
+	//The hit position relative to the clicked block's corner lies in the block, with vanilla's tolerance (use item on)
+	private static boolean withinBlock(double value) {
+		return Double.isFinite(value) && value > -0.0000001 && value < 1.0000001;
 	}
 
 	/**

@@ -8,6 +8,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.network.message.BuildResultPacket;
 import sophisticated.building.network.message.HelloPacket;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -69,7 +71,10 @@ public final class FabricCommonEvents {
             ServerPlayer player = handler.getPlayer();
             ServerPlayNetworking.send(player, ServerConfigSyncPacket.fromCurrent());
             //Fabric does not refuse an old client at login: it cannot receive the build result, so it is told to update
-            if (!ServerPlayNetworking.canSend(player, BuildResultPacket.ID)) player.sendSystemMessage(HelloPacket.outdatedMessage());
+            if (!ServerPlayNetworking.canSend(player, BuildResultPacket.ID)) {
+                player.sendSystemMessage(HelloPacket.outdatedMessage(FabricLoader.getInstance().getModContainer(SophisticatedBuilding.MODID)
+                        .map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse(null)));
+            }
             CommonEvents.onPlayerLoggedIn(player);
         });
 

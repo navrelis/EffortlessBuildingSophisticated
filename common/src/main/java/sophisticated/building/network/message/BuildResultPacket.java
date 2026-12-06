@@ -41,6 +41,7 @@ public record BuildResultPacket(Status status, boolean breaking, int count) impl
 			if (packet.status() == Status.ACCEPTED) return;
 			//Nothing was queued: the outline waiting for the server's countdown goes now
 			ClientBreakCountdown.dropPending(!packet.breaking());
+			SophisticatedBuildingClient.BLOCK_PREVIEWS.cancelLast(packet.breaking());
 			if (packet.status() == Status.MISMATCH) {
 				SophisticatedBuilding.logger.info("Build request refused: the server computed other positions than the preview");
 				SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingexpanded.message.build_preview_outdated", "", true);

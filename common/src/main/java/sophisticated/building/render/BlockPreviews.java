@@ -301,6 +301,16 @@ public class BlockPreviews {
 		PreviewRenderHelper.keepOutline(blocks.firstPos, ClientConfig.visuals.appearAnimationLength.get());
 	}
 
+	/** The server refused the last build of that kind: its appear or dissolve animation stops. */
+	public void cancelLast(boolean breaking) {
+		for (int i = placedBlocksList.size() - 1; i >= 0; i--) {
+			if (placedBlocksList.get(i).breaking == breaking) {
+				placedBlocksList.remove(i);
+				return;
+			}
+		}
+	}
+
 	public void onBlocksBroken(BlockSet blocks) {
 		if (!ClientConfig.visuals.showBlockPreviews.get()) return;
 		if (blocks.size() <= 1 || blocks.size() > ClientConfig.visuals.maxBlockPreviews.get()) return;

@@ -18,3 +18,10 @@ Done: d82b06c2 step 2, 7e4144fd step 3, 7cb7f35e step 4, c8909f54 TESTING.md.
 - Fabric shows the "update" message to clients without the mod too. No other lang files exist besides en_us.
 - Not verified: Forge runSmokeServer, real client play (preview vs server under lag), multiplayer with an old client.
 - No background tasks are left running.
+## Review fixes (lead review 1-6)
+- 1. Each mode must get its number of anchors (Disable/Single 1, two-click 2, three-click 3, `BuildRequests.anchorCount`). A wrong count gets REJECTED with no exception. The client does not send a request when a click found no position.
+- 2. The hit position must be finite and within [-1e-7, 1+1e-7] relative to the block corner, otherwise REJECTED. 3. Thickness must be 1, 3 or 5, and other packed fields out of range raise DecoderException.
+- 4. On MISMATCH the server sends `ModifierSettingsPacket(player)` (the capped settings) before the result. `ModifierSettingsPacket.ServerHandler` also sends the capped settings back whenever capping changed them.
+- 5. `BlockPreviews.cancelLast(breaking)` stops the last appear or dissolve animation on REJECTED or MISMATCH. 6. Fabric join message: "This server uses Effortless Building Expanded <version>: install or update it to use its build modes." (version read via FabricLoader).
+- Evidence: build-all 4x BUILD SUCCESSFUL. Fabric test + runGametest "All 97 required tests passed" (new test `anchorCountsAndHitPositionsMustFitTheMode`: NaN, 1e30, -inf, -0.5). Smoke Fabric 14/14, NeoForge 17/17.
+- NOT verified: the GameTest for item 4. My draft failed: capping the Array count to the blocks per axis did not change the positions (the capped request was ACCEPTED). It also showed that the fake player's stored modifiers leak into later tests (a later round trip queued 15 blocks instead of 4). The draft is removed. I stopped here because I was near my context limit.

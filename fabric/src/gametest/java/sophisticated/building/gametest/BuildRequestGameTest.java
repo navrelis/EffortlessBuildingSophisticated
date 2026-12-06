@@ -163,6 +163,28 @@ public class BuildRequestGameTest implements FabricGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void anchorCountsAndHitPositionsMustFitTheMode(GameTestHelper helper) {
+        ServerPlayer player = survivalWithStone(helper);
+        try (var config = ConfigScope.baseline()) {
+            fabricValue(sophisticated.building.ServerConfig.validation.maxRequestsPerSecond).set(1000);
+            BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
+            expectRefused(helper, player, "a three-click mode with one click", Status.REJECTED, honest(player, params(BuildModeEnum.CUBE, start), 0));
+            expectRefused(helper, player, "a one-click mode with three clicks", Status.REJECTED,
+                    honest(player, params(BuildModeEnum.SINGLE, start, start.east(), start.east(2)), 0));
+            for (double bad : new double[]{Double.NaN, 1e30, Double.NEGATIVE_INFINITY, -0.5}) {
+                BuildParams params = new BuildParams(BuildModeEnum.SINGLE, BuildParams.Options.DEFAULT, List.of(start), Direction.NORTH,
+                        Direction.UP, new Vec3(0.5, bad, 0.5), BuildSettings.ReplaceMode.ONLY_AIR);
+                expectRefused(helper, player, "hit y " + bad, Status.REJECTED, honest(player, params, 0));
+            }
+            expectEquals(helper, "an honest single click after them", Status.ACCEPTED, BuildRequests.handle(player, honest(player,
+                    params(BuildModeEnum.SINGLE, start), 0)));
+        } finally {
+            removePlayer(player);
+        }
+        helper.succeed();
+    }
+
     //Logs the C2S bytes of a 30 000 block place: the build request against the old block list packet (BlockSet + place time)
     @GameTest(template = EMPTY_STRUCTURE)
     public void requestSizeOfA30kPlace(GameTestHelper helper) {

@@ -9,6 +9,8 @@ import net.minecraft.world.entity.player.Player;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.systems.BuildRequests;
 
+import javax.annotation.Nullable;
+
 /**
  * The client's build protocol, sent on every join: the server takes build requests only from players whose client
  * speaks its protocol. Forge and NeoForge also refuse a mismatching client at login with the same number.
@@ -31,9 +33,10 @@ public record HelloPacket(int protocol) implements CustomPacketPayload {
 		buf.writeVarInt(protocol);
 	}
 
-	/** Not translated: an old client has no translation for it. */
-	public static Component outdatedMessage() {
-		return Component.literal("This server runs another version of Effortless Building Expanded: update the mod to the server's version to build here.");
+	/** Not translated: an old client, or one without the mod, has no translation for it. Version null: not known here. */
+	public static Component outdatedMessage(@Nullable String serverVersion) {
+		return Component.literal("This server uses " + (serverVersion == null ? "another version of Effortless Building Expanded"
+				: "Effortless Building Expanded " + serverVersion) + ": install or update it to use its build modes.");
 	}
 
 	@Override

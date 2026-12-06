@@ -126,6 +126,7 @@ public class BuilderChain {
                 //Vanilla places the first block itself; nothing to send if that is the only one
                 blocks.skipFirst = vanillaHandlesFirst(buildMode);
                 if (!blocks.hasUnskippedEntries()) return;
+                if (!hasAllClicks(player, buildMode)) return;
 
                 //Survival replace: the server first mines the blocks in the way, so the appear animation waits for it
                 Set<BlockPos> minedPositions = new HashSet<>();
@@ -189,6 +190,7 @@ public class BuilderChain {
                 //Set for this send before anything reads it (setStartPos/clear never reset it).
                 blocks.skipFirst = vanillaHandlesFirst(buildMode);
                 if (!blocks.hasUnskippedEntries()) return;
+                if (!hasAllClicks(player, buildMode)) return;
 
                 if (!player.isCreative()) {
                     BlockPos skipPos = blocks.skipFirst ? blocks.firstPos : null;
@@ -234,6 +236,11 @@ public class BuilderChain {
     private void rememberRequestPositions() {
         requestCount = blocks.size();
         requestHash = BuildRequests.positionHash(blocks.keySet());
+    }
+
+    //A multi-click mode whose last click found no position (looking at the sky): the server would refuse the request
+    private boolean hasAllClicks(Player player, BuildModeEnum buildMode) {
+        return currentParams(player).anchors().size() == BuildRequests.anchorCount(buildMode);
     }
 
     //What the server needs to compute this build itself (BuildRequests)
