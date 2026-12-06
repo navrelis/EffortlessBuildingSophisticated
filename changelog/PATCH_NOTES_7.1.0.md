@@ -19,3 +19,4 @@ Entries for the CHANGELOG.md section 7.1.0 ("Changes"):
   Staircase icon. The randomizer bag items and compressed block textures keep their 7.0.0 art (Modern v1 bag items).
 * **Building Upgrade (Forge).** The settings tab of the Building Upgrade in the Sophisticated Backpacks screen is removed (the upgrade
   itself is unchanged).
+* Fixed a crash on NeoForge and Forge when starting with a config file from an older version (new wheel and icon options were missing).
