@@ -6,11 +6,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import sophisticated.building.SophisticatedBuilding;
-import sophisticated.building.item.OmegaRandomizerBagItem;
+import sophisticated.building.item.WeightedRandomizerBagItem;
 import sophisticated.building.network.ModPayload;
 
 /**
- * Packet to update slot weight in Omega Randomizer Bag
+ * Packet to update slot weight in weighted randomizer bag
  */
 public record OmegaBagWeightPacket(int slotIndex, int weight) implements ModPayload {
 	public static final ResourceLocation ID = SophisticatedBuilding.asResource("omega_bag_weight");
@@ -34,11 +34,11 @@ public record OmegaBagWeightPacket(int slotIndex, int weight) implements ModPayl
 		public static void handle(final OmegaBagWeightPacket packet, final Player player) {
 			if (player != null) {
 				ItemStack heldItem = player.getItemInHand(InteractionHand.MAIN_HAND);
-				if (heldItem.getItem() instanceof OmegaRandomizerBagItem omegaBag) {
-					if (packet.slotIndex < 0 || packet.slotIndex >= OmegaRandomizerBagItem.INV_SIZE) {
+				if (heldItem.getItem() instanceof WeightedRandomizerBagItem bag) {
+					if (packet.slotIndex < 0 || packet.slotIndex >= bag.getInventorySize()) {
 						return;
 					}
-					omegaBag.setSlotWeight(heldItem, packet.slotIndex, packet.weight);
+					bag.setSlotWeight(heldItem, packet.slotIndex, packet.weight);
 				}
 			}
 		}

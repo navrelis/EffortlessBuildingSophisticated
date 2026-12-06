@@ -1,6 +1,6 @@
-# Effortless Building Remastered - Minecraft 1.17.1
+# Effortless Building Expanded - Minecraft 1.17.1
 
-This branch (`mc/1.17.1`) holds Effortless Building Remastered for Minecraft 1.17.1 on Fabric and Forge. It is a port of the
+This branch (`mc/1.17.1`) holds Effortless Building Expanded for Minecraft 1.17.1 on Fabric and Forge. It is a port of the
 `mc/1.18.x` / `mc/1.19.2` / `mc/1.20.1` / `mc/1.21.1` branches with the same layout: loader-neutral code lives once in
 `common/`, and every loader folder is a standalone Gradle build that compiles `common/` together with its own sources
 into one mod jar. Sophisticated Backpacks exists for Forge 1.17.1 only (the unofficial Fabric port starts at 1.19.2),
@@ -134,10 +134,10 @@ cd forge  && ./gradlew build          # reobfuscated jar in forge/build/libs, ru
 
 The Player Settings screen (`gui/buildmode/PlayerSettingsGui`) edits the client config (`ClientConfig`: Visuals and
 Performance). It opens from the radial menu (button above Modifier Settings, action `OPEN_PLAYER_SETTINGS`) and with
-the key "Open Player Settings" (unbound by default, category Effortless Building Remastered; `ClientEvents.PLAYER_SETTINGS_KEY`).
+the key "Open Player Settings" (unbound by default, category Effortless Building Expanded; `ClientEvents.PLAYER_SETTINGS_KEY`).
 Switches are ON/OFF buttons, numbers are sliders over the config ranges (`gui/SliderValues`); changes apply at once,
 "Reset to Defaults" restores them, Done/Escape/the key write the loader's file through `IConfigHelper#save`
-(`config/effortlessbuildingremastered-client.json` on Fabric, `config/effortlessbuildingremastered-client.toml` on Forge).
+(`config/effortlessbuildingexpanded-client.json` on Fabric, `config/effortlessbuildingexpanded-client.toml` on Forge).
 The radial menu's Mini Block Preview toggle writes the same `showMiniBlockPreview` setting. The mini block previews are
 the small ghosts of the new block (`previewScale`) that `BlockPreviews.renderBlockPreviews` draws inside the outline;
 `maxMiniBlockPreviews` caps how many (0 = no limit).

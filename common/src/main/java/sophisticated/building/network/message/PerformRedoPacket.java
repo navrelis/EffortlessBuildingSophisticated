@@ -25,7 +25,7 @@ public record PerformRedoPacket() implements ModPayload {
 
 	public static class Handler {
 		public static void handle(final PerformRedoPacket packet, final Player sender) {
-			if (sender instanceof ServerPlayer player) {
+			if (sender instanceof ServerPlayer player && SophisticatedBuilding.SERVER_BLOCK_PLACER.acquireRequest(player)) {
 				SophisticatedBuilding.UNDO_REDO.redo(player);
 			}
 		}

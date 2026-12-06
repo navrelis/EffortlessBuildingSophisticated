@@ -52,7 +52,7 @@ public class BlockPreviews {
 		if (coordinates.isEmpty()) return;
 
 		PreviewRenderHelper.showCluster("pending-break", coordinates, "thin_checkered",
-				1 / 16f, 0.8f, 0.1f, 0.1f, 1f);
+				1 / 16f, 0.8f, 0.1f, 0.1f, 1f, true);
 	}
 
 	public void drawPlacedBlocks() {
@@ -95,9 +95,12 @@ public class BlockPreviews {
 		Object outlineID = "single";
 		if (blockCount > 1) outlineID = blocks.firstPos;
 
-		if (state != BuilderChain.BuildingState.BREAKING) {
+		if (blockCount > PreviewRules.CLUSTER_LIMIT) {
+			//Too many blocks for a cluster outline: the box around them (cheap), red while breaking
+			showBoundingBox(blocks, outlineID, state == BuilderChain.BuildingState.BREAKING);
+		} else if (state != BuilderChain.BuildingState.BREAKING) {
 			//Use fancy shader if config allows, otherwise outlines
-			if (ClientConfig.visuals.showBlockPreviews.get() && blockCount < maxPreviews) {
+			if (ClientConfig.visuals.showBlockPreviews.get() && blockCount < maxPreviews && PreviewRules.ghostsAllowed(blockCount, maxPreviews)) {
 				// Render block previews inside each ghost section to show rotation
 				if (isMiniBlockPreviewEnabled()) {
 					renderBlockPreviews(blocks, false, 0f);
@@ -127,12 +130,12 @@ public class BlockPreviews {
 
 			if (!validCoordinates.isEmpty()) {
 				PreviewRenderHelper.showCluster(outlineID, validCoordinates, "thin_checkered",
-						1 / 16f, 0.8f, 0.1f, 0.1f, 1f);
+						1 / 16f, 0.8f, 0.1f, 0.1f, 1f, true);
 			}
 			if (!invalidCoordinates.isEmpty()) {
 				Object invalidOutlineID = blockCount > 1 ? (blocks.firstPos + "-invalid") : "single-invalid";
 				PreviewRenderHelper.showCluster(invalidOutlineID, invalidCoordinates, "thin_checkered",
-						1 / 16f, 0.35f, 0.35f, 0.35f, 1f);
+						1 / 16f, 0.35f, 0.35f, 0.35f, 1f, true);
 			}
 		}
 
@@ -151,8 +154,21 @@ public class BlockPreviews {
 				if (pos.getZ() > maxZ) maxZ = pos.getZ();
 			}
 			BlockPos dim = new BlockPos(maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1);
-			SophisticatedBuilding.log(player, new TranslatableComponent("effortlessbuildingremastered.message.selection_size", blockCount, dim.getX(), dim.getZ(), dim.getY()), true);
+			SophisticatedBuilding.log(player, new TranslatableComponent("effortlessbuildingexpanded.message.selection_size", blockCount, dim.getX(), dim.getZ(), dim.getY()), true);
 		}
+	}
+
+	private static void showBoundingBox(BlockSet blocks, Object outlineID, boolean breaking) {
+		int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+		int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+		for (BlockEntry entry : blocks) {
+			BlockPos pos = entry.blockPos;
+			minX = Math.min(minX, pos.getX()); maxX = Math.max(maxX, pos.getX());
+			minY = Math.min(minY, pos.getY()); maxY = Math.max(maxY, pos.getY());
+			minZ = Math.min(minZ, pos.getZ()); maxZ = Math.max(maxZ, pos.getZ());
+		}
+		AABB box = new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1);
+		PreviewRenderHelper.showAABB(outlineID, box, 1 / 16f, breaking ? 0xCC1A1A : 0xFFFFFF);
 	}
 
 	public void drawOutlineAtBreakPosition(Player player) {
@@ -290,7 +306,7 @@ public class BlockPreviews {
 
 	public void onBlocksPlaced(BlockSet blocks) {
 		if (!ClientConfig.visuals.showBlockPreviews.get()) return;
-		if (blocks.size() <= 1 || blocks.size() > ClientConfig.visuals.maxBlockPreviews.get()) return;
+		if (blocks.size() <= 1 || !PreviewRules.ghostsAllowed(blocks.size(), ClientConfig.visuals.maxBlockPreviews.get())) return;
 
 		// Limit number of concurrent animations to prevent memory buildup
 		if (placedBlocksList.size() >= MAX_PLACED_BLOCKS_ENTRIES) {
@@ -302,9 +318,19 @@ public class BlockPreviews {
 		PreviewRenderHelper.keepOutline(blocks.firstPos, ClientConfig.visuals.appearAnimationLength.get());
 	}
 
+	/** The server refused the last build of that kind: its appear or dissolve animation stops. */
+	public void cancelLast(boolean breaking) {
+		for (int i = placedBlocksList.size() - 1; i >= 0; i--) {
+			if (placedBlocksList.get(i).breaking == breaking) {
+				placedBlocksList.remove(i);
+				return;
+			}
+		}
+	}
+
 	public void onBlocksBroken(BlockSet blocks) {
 		if (!ClientConfig.visuals.showBlockPreviews.get()) return;
-		if (blocks.size() <= 1 || blocks.size() > ClientConfig.visuals.maxBlockPreviews.get()) return;
+		if (blocks.size() <= 1 || !PreviewRules.ghostsAllowed(blocks.size(), ClientConfig.visuals.maxBlockPreviews.get())) return;
 
 		// Limit number of concurrent animations to prevent memory buildup
 		if (placedBlocksList.size() >= MAX_PLACED_BLOCKS_ENTRIES) {

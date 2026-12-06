@@ -15,7 +15,7 @@ public final class FabricBootstrap {
     }
 
     public static void initializeCommon() {
-        LOGGER.info("Initializing Effortless Building Remastered for Fabric");
+        LOGGER.info("Initializing Effortless Building Expanded for Fabric");
         ModConfigs.loadCommonAndServer();
         // Re-read so edits to the server config between singleplayer worlds take effect.
         ServerLifecycleEvents.SERVER_STARTING.register(server -> ModConfigs.loadServer());
@@ -32,7 +32,7 @@ public final class FabricBootstrap {
     }
 
     public static void initializeClient() {
-        LOGGER.info("Initializing Effortless Building Remastered Fabric client hooks");
+        LOGGER.info("Initializing Effortless Building Expanded Fabric client hooks");
         ModConfigs.loadClient();
         FabricClientNetworking.setupClient();
         FabricClientEvents.register();
