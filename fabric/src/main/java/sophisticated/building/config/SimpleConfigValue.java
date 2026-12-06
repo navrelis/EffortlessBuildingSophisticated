@@ -19,6 +19,7 @@ public abstract class SimpleConfigValue<T> implements ConfigValue<T> {
     private final T defaultValue;
     private volatile T value;
     private boolean synced = true;
+    private String section = "";
 
     protected SimpleConfigValue(String key, String comment, T defaultValue) {
         this.key = key;
@@ -53,6 +54,15 @@ public abstract class SimpleConfigValue<T> implements ConfigValue<T> {
 
     public String getKey() {
         return key;
+    }
+
+    @Override
+    public String getPath() {
+        return section + "." + key;
+    }
+
+    void setSection(String section) {
+        this.section = section;
     }
 
     /** NeoForge comment text plus range/default, as written into the JSON file. */
@@ -197,6 +207,41 @@ public abstract class SimpleConfigValue<T> implements ConfigValue<T> {
                 return;
             }
             set(parsed);
+        }
+    }
+
+    public static final class ChoiceValue extends SimpleConfigValue<String> implements ChoiceConfigValue {
+        private final List<String> choices;
+
+        ChoiceValue(String key, String comment, String defaultValue, List<String> choices) {
+            super(key, comment, defaultValue);
+            this.choices = List.copyOf(choices);
+        }
+
+        @Override
+        public List<String> getChoices() {
+            return choices;
+        }
+
+        @Override
+        protected String describeRange() {
+            return "Allowed: " + String.join(", ", choices) + ".";
+        }
+
+        @Override
+        JsonElement toJson(String value) {
+            return new JsonPrimitive(value);
+        }
+
+        @Override
+        void read(JsonElement json, String path, Consumer<String> warn) {
+            String text = json.isJsonPrimitive() && json.getAsJsonPrimitive().isString() ? json.getAsString().toLowerCase(java.util.Locale.ROOT) : null;
+            if (text != null && choices.contains(text)) {
+                set(text);
+            } else {
+                warn.accept(path + " must be one of " + String.join(", ", choices) + ", using default " + getDefault());
+                reset();
+            }
         }
     }
 

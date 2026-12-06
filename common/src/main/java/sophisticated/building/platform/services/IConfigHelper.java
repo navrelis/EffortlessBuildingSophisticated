@@ -16,4 +16,11 @@ public interface IConfigHelper {
      * after {@link sophisticated.building.config.ConfigValue#set} from the settings screen.
      */
     void save(Object spec);
+
+    /**
+     * After the server config changed in game: sends it to every player where the loader does not do that itself (Fabric; NeoForge
+     * and Forge sync the server config when the saved file reloads).
+     */
+    default void syncServerConfig(net.minecraft.server.MinecraftServer server) {
+    }
 }

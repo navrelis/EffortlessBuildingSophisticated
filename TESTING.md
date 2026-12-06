@@ -1,4 +1,4 @@
-# Testing Effortless Building Remastered 1.18.1 (Fabric also 1.18)
+# Testing Effortless Building Expanded 1.18.2
 
 Three layers, from fast to real:
 
@@ -38,13 +38,13 @@ Same for `forge`. Without `-PsmoketestOut` the result goes to `<loader>/build/sm
   survival players (and real backpacks on Forge), writes the same result file and exits. On Forge the task starts every
   run on a fresh superflat world (it writes `level-type=flat` into the game directory's `server.properties` and deletes
   the old world): Forge's game test server takes its world from `server.properties`, and with the default normal
-  terrain the test structures sit in caves, where falling gravel could fill them. Minecraft 1.18.x cannot read flat
+  terrain the test structures sit in caves, where falling gravel could fill them. Minecraft 1.18.2 cannot read flat
   `generator-settings` from `server.properties` (it logs `ERROR ... WorldGenSettings: ... Not a registry ops`, a vanilla
   bug, not the mod's) and uses the default superflat layers.
 
 The game exits by itself in every case: after the scenarios, on a failure screen, on a crash (a JVM shutdown hook
 writes a failing `harness.completed` check), and after the internal watchdog (5 min,
-`-Deffortlessbuildingremastered.smoketest.timeoutSeconds=<s>` to change; writes a failing `harness.watchdog` check). The
+`-Deffortlessbuildingexpanded.smoketest.timeoutSeconds=<s>` to change; writes a failing `harness.watchdog` check). The
 Gradle task additionally has a 15 minute timeout for a game that hangs before the harness even starts.
 
 The task passes only if the result file was written, every check passed and the game exited normally
@@ -67,7 +67,7 @@ deleted when the task starts.
 - A skipped check has `"passed": true`, `"skipped": true` and a detail starting with `SKIPPED:`.
 - Checks named `sb.*` are Sophisticated Backpacks checks. A loader build that ships the SB integration
   (`META-INF/services/sophisticated.building.platform.services.IBackpackIntegration`) must report passing `sb.*` checks;
-  on 1.18.1 that is Forge only. Fabric (no SB for 1.18.x) runs no `sb.*` checks and does not compile against SB.
+  on 1.18.2 that is Forge only. Fabric (no SB for 1.18.2) runs no `sb.*` checks and does not compile against SB.
 - The file is rewritten after every check (atomically), so a crash or a kill still leaves the checks done so far.
 
 ## Scenarios
@@ -94,8 +94,8 @@ server world.
 | `client.place_line_survival` | Survival (power level 3 via `/powerlevel`): a 5 block line consumes exactly 5 planks |
 | `client.undo_redo` | Undo removes the 5 blocks and gives the planks back (mined with the axe), redo restores them and charges them again |
 | `client.randomizer_bag_screens` | For each of the 4 bags (randomizer, golden, diamond, omega): sneak + use (looking at the sky) opens its screen class; mouse clicks pick up the stone, drop one into bag slot 0 and put the rest back; Escape closes it (the server closes the menu too); the server's bag holds 1 stone and the player 63; reopening shows the stone in slot 0. Omega: the mouse wheel over slot 0 raises its weight 1 -> 2 and the Reset button sets it back to 1, both checked in the server's bag data. Screenshots `randomizer_bag`, `golden_randomizer_bag`, `diamond_randomizer_bag`, `omega_randomizer_bag`, `omega_randomizer_bag_weights`. Every bag title fits its texture (`BagTitle`/`TitleFit`: scaled, at most to 0.6, then cut with "..."); a bag renamed in an anvil to a 59 character name shows that name, cut, and the full name as tooltip on hover. Screenshot `renamed_bag_title` |
-| `client.player_settings_gui` | The radial menu's player settings button (above Modifier Settings) opens `PlayerSettingsGui`; a click flips `onlyShowBlockPreviewsWhenBuilding`, a drag sets the Appear Animation slider 5 -> 20 ticks, Done closes it; the loader's client config holds both values in memory and in its file (`config/effortlessbuildingremastered-client.json` on Fabric, `.toml` on Forge). The "Open Player Settings" key (unbound by default, bound to F7 for the test) reopens it showing the saved value, Reset to Defaults and the key again restore and save the defaults. Screenshots `radial_player_settings`, `player_settings` |
-| `client.modifier_entry_widgets` | The mod's checkbox and number widgets where a player uses them: in the modifier screen "Add Array" adds an array, a click on the entry's enable checkbox switches it off, the mouse wheel on its Count input raises 5 -> 6, the close button closes the screen, and the server stores the array with these values (`ModifierSettingsPacket`, player data `effortlessbuildingremastered:buildModifiers`). Screenshot `modifier_widgets` |
+| `client.player_settings_gui` | The radial menu's player settings button (above Modifier Settings) opens `PlayerSettingsGui`; a click flips `onlyShowBlockPreviewsWhenBuilding`, a drag sets the Appear Animation slider 5 -> 20 ticks, Done closes it; the loader's client config holds both values in memory and in its file (`config/effortlessbuildingexpanded-client.json` on Fabric, `.toml` on Forge). The "Open Player Settings" key (unbound by default, bound to F7 for the test) reopens it showing the saved value, Reset to Defaults and the key again restore and save the defaults. Screenshots `radial_player_settings`, `player_settings` |
+| `client.modifier_entry_widgets` | The mod's checkbox and number widgets where a player uses them: in the modifier screen "Add Array" adds an array, a click on the entry's enable checkbox switches it off, the mouse wheel on its Count input raises 5 -> 6, the close button closes the screen, and the server stores the array with these values (`ModifierSettingsPacket`, player data `effortlessbuildingexpanded:buildModifiers`). Screenshot `modifier_widgets` |
 | `client.radial_option_icons` | Every icon the radial menu draws (15 build modes, 33 actions and options) has pixels in `textures/gui/icons.png` (read from the resource manager, cell position from `AllIcons`); Terrain Mound selected in the radial menu shows its Natural Variation and Terrain Shape option buttons (all 7 hovered, the active ones highlighted), the active shape is clicked again and the previous build mode restored. With the menu open every build mode is switched to and all side buttons (actions and that mode's options, as the menu drew them: `RadialMenu#sideButtons()`) must lie fully inside the window, clear of the ring and without overlapping each other. Screenshots `radial_terrain_options`, `radial_terrain_mountain` |
 | `sb.hud_count_synced` | Forge: the client caches (`ClientBuildingUpgradeState`, `ClientBackpackItemCache` via `BuildingUpgradeStatePacket` / `BackpackItemCountPacket`) show tier 1 / 32 blocks and the backpack's 64 stone |
 | `sb.upgrade_supplies_blocks` | Forge: holding 1 stone with a tier 1 Building Upgrade backpack: a 5 block line is placed from the backpack (64 -> 59), the held stone stays, the HUD count follows |
@@ -107,11 +107,11 @@ server world.
 | `sb.upgrade_settings_tab` | Forge: using a backpack with an enabled tier 1 Building Upgrade (looking at the sky) opens the SB backpack screen; a click on the upgrade's tab icon opens `BuildingUpgradeSettingsTab`, a click on its toggle disables the upgrade on the server (stored on the upgrade), and after Escape the client's `ClientBuildingUpgradeState` follows. Screenshot `sb_upgrade_settings_tab` |
 | `client.no_mod_errors` | No ERROR line from the mod's loggers and no WARN/ERROR carrying an exception thrown from the mod's code during the whole run |
 
-Fabric reports 16 checks (the `client.*` ones), Forge 24 (`forge/` and `forge-1.18/`).
+Fabric reports 16 checks (the `client.*` ones), Forge 24.
 
 ### Server (`runSmokeServer`, both loaders)
 
-Game tests with a fake survival player (Forge `FakePlayerFactory`; on Fabric, whose API 0.46 has no fake player,
+Game tests with a fake survival player (Forge `FakePlayerFactory`; on Fabric, whose API 0.77 has no fake player,
 `VanillaFakePlayers`: a vanilla `ServerPlayer` outside the player list whose connection drops every packet). The block
 sets are written with the packets' `write` methods and read back with their `FriendlyByteBuf` constructors, exactly
 what arrives from a client, and handed to the packets' server handlers.
@@ -128,9 +128,9 @@ what arrives from a client, and handed to the packets' server handlers.
 | `sb.upgrade_supplies_blocks`, `sb.disabled_upgrade_ignored`, `sb.tier_cap`, `sb.tool_swapper_tools`, `sb.worn_backpack_chest`, `sb.worn_backpack` | Forge only: as on the client, server side |
 | `server.no_mod_errors` | As on the client |
 
-Fabric reports 6 checks (1 of them skipped: `server.refused_place_not_charged`), Forge 12 (`forge/` and `forge-1.18/`).
+Fabric reports 6 checks (1 of them skipped: `server.refused_place_not_charged`), Forge 12.
 Game tests of other mods in the runtime are not checks: they are only logged when they pass; if one fails, the run
-fails with a `server.foreign_game_test` check (on 1.18.1 no other mod in the dev runtime registers one).
+fails with a `server.foreign_game_test` check (on 1.18.2 no other mod in the dev runtime registers one).
 
 ## Layout
 
@@ -143,15 +143,15 @@ common/src/smoketest/java              loader-neutral harness (vanilla + mod API
            SmokeClientPlatform
     server/SmokeServer, ServerScenarios, SmokeServerPlatform, VanillaFakePlayers
     backpack/SmokeBackpacks, SmokeBackpackScreens, SmokeAccessorySlots   service interfaces for the SB fixture
-common/src/smoketest/resources         data/effortlessbuildingremastered/structures/smoketest_empty.nbt (empty game test template)
+common/src/smoketest/resources         data/effortlessbuildingexpanded/structures/smoketest_empty.nbt (empty game test template)
 common/src/smoketestBackpacks          SB fixture (SophisticatedBackpacksFixture; SophisticatedBackpacksScreens, client only;
                                        net.p3pp3rf1y API), only for loaders with SB (Forge)
 <loader>/src/smoketest                 loader glue: mod metadata, entry points, fake players, accessory slots,
                                        SmokeWindowMixin (window created without the focus)
 ```
 
-The harness is enabled only by the system properties the smoke tasks set (`effortlessbuildingremastered.smoketest.out`,
-`effortlessbuildingremastered.smoketest.mode`); its classes do nothing in any other run.
+The harness is enabled only by the system properties the smoke tasks set (`effortlessbuildingexpanded.smoketest.out`,
+`effortlessbuildingexpanded.smoketest.mode`); its classes do nothing in any other run.
 
 How it drives the client: `SmokeClient.init()` starts a harness thread; `ClientDriver` submits every action to the
 client thread (`Minecraft#submit`) or the integrated server thread and waits for it, and counts client ticks through
@@ -168,13 +168,13 @@ Loader glue per build:
 
 | | Fabric | Forge |
 |---|---|---|
-| Harness mod | `fabric.mod.json` (depends on `fabric`, Fabric API's mod id on 1.18.x), entrypoints `main`/`client`/`fabric-gametest` | `META-INF/mods.toml` (`loaderVersion` `[39,)`) + `pack.mcmeta`, `@Mod` |
+| Harness mod | `fabric.mod.json`, entrypoints `main`/`client`/`fabric-gametest` | `META-INF/mods.toml` (`loaderVersion` `[40,)`) + `pack.mcmeta`, `@Mod` |
 | Source set wiring | Loom runs `smokeClient`/`smokeServer` (`source sourceSets.smoketest`); no SB fixture | MDG Legacy runs `smokeClient`/`smokeServer` (`loadedMods` main + harness); SB and Curios through remapping configurations (`modLocalRuntime`, `modSmoketestLocalRuntime`) |
 | Client tick hook | `ClientTickEvents.END_CLIENT_TICK` | `TickEvent.ClientTickEvent`, phase `END` |
 | Game tests | `FabricGameTest`, `EMPTY_STRUCTURE` | `@GameTestHolder`, template `smoketest_empty` |
-| Fake player | `VanillaFakePlayers` (Fabric API 0.46 has none) | `FakePlayerFactory` |
+| Fake player | `VanillaFakePlayers` (Fabric API 0.77 has none) | `FakePlayerFactory` |
 | Held key in screens | nothing | `ForgeSmokeClientPlatform` (key conflict context) |
-| Accessory slot | none (no SB) | Curios 1.18.1-5.0.6.2 (smoke runtime only) |
+| Accessory slot | none (no SB) | Curios 1.18.2-5.0.9.2 (smoke runtime only) |
 
 ## Adopting the harness in another Minecraft version (port)
 
@@ -183,8 +183,8 @@ Loader glue per build:
    `check` wiring from each `<loader>/build.gradle` (search for "smoke"). A loader without SB drops the
    `smoketestBackpacks` source directories, its `SmokeAccessorySlots` service and the `sb_` game tests (see the Fabric
    folder of this branch).
-2. Compile (`gradlew smoketestClasses`). What was adapted from 1.21.1 via 1.20.4, 1.20.1, 1.19.2 and 1.18.2 to
-   1.18.1, and what older versions may need:
+2. Compile (`gradlew smoketestClasses`). What was adapted from 1.21.1 via 1.20.4, 1.20.1 and 1.19.2 to 1.18.2, and
+   what older versions may need:
    - Java 17: no `List#getFirst/getLast` (`get(0)`, `get(size() - 1)`).
    - Packets: no `StreamCodec`; `ServerScenarios#roundTrip` writes with the payload's `write(FriendlyByteBuf)` and
      reads with its `FriendlyByteBuf` constructor. Before 1.20.2 there is no `CustomPacketPayload`: the payloads are the
@@ -192,29 +192,21 @@ Loader glue per build:
    - `VanillaFakePlayers` (a vanilla server player for loaders without a fake player API): 1.18.2's `ServerPlayer`
      constructor has no profile public key, and `ServerGamePacketListenerImpl#send` takes a netty
      `GenericFutureListener` instead of a `PacketSendListener`.
-   - World creation: 1.18.x has no world preset registry and no `WorldOpenFlows`; the harness builds the flat
+   - World creation: 1.18.2 has no world preset registry and no `WorldOpenFlows`; the harness builds the flat
      generator itself (`FlatLevelSource` with `FlatLevelGeneratorSettings.getDefault`, what the private flat preset of
      the world creation screen does) and calls `Minecraft#createLevel(name, settings, registryAccess, worldGen)`.
-     1.18.1 has no structure sets yet: `RegistryAccess.builtin()` (a `RegistryHolder`), `new FlatLevelSource(settings)`
-     and `FlatLevelGeneratorSettings.getDefault(biomes)`.
    - Commands: `Commands#performCommand` (no `performPrefixedCommand`); options: `Options#renderDistance` is a field.
    - `ClientWindow`: LWJGL 3.2.1 (Forge 1.18.2's runtime) has no `glfwGetMonitorWorkarea`; the window goes to the
      secondary monitor's position (`glfwGetMonitorPos`) + 40 px.
    - `ModErrorLogCapture`'s appender uses the `AbstractAppender(name, filter, layout, ignoreExceptions)` constructor
      (older log4j-core on the Forge dev classpath).
    - Game test template folder `data/<ns>/structures/` (plural before 1.21) and the NBT `DataVersion` of
-     `smoketest_empty.nbt` (2865 = 1.18.1; 2975 on 1.18.2, 3120 on 1.19.2, 3465 on 1.20.1, 3700 on 1.20.4, 3955 on
-     1.21.1).
-   - Fabric API for 1.18.1 (0.46) still has the mod id `fabric`: the harness mod depends on `fabric`, not `fabric-api`.
-   - Forge 1.18.1 / MDG Legacy: `META-INF/mods.toml` with `loaderVersion="[39,)"` (a harness mod asking for a newer
-     javafml fails the loading), `pack.mcmeta` with pack format 8 and `forge:data_pack_format` 8,
+     `smoketest_empty.nbt` (2975 = 1.18.2; 3120 on 1.19.2, 3465 on 1.20.1, 3700 on 1.20.4, 3955 on 1.21.1).
+   - Forge 1.18.2 / MDG Legacy: `META-INF/mods.toml` with `loaderVersion="[40,)"` (a harness mod asking for a newer
+     javafml fails the loading), `pack.mcmeta` with pack format 8 and `forge:data_pack_format` 9,
      `TickEvent.ClientTickEvent` with a phase, the no-argument `@Mod` constructor; mod dependencies are SRG-named and go
      through MDG Legacy's remapping configurations; Curios 5 returns a capability `LazyOptional` from
-     `getCuriosInventory`. The game test server reads `level-type=flat` (no namespace in 1.18.x). Forge 39's dev runs
-     need the launcher libraries of Forge 39.1.2's profile pinned (`forge/build.gradle`, securejarhandler 1.0.3): with
-     the newer securejarhandler Gradle resolves, every run crashed at startup (`InaccessibleObjectException`,
-     `java.lang.invoke` not opened to `cpw.mods.securejarhandler`).
-   - SB 1.18.1 (3.15): Sophisticated Core is inside the Backpacks jar (same packages), no separate dependency.
+     `getCuriosInventory`. The game test server reads `level-type=flat` (no namespace in 1.18.2).
    - SB fixture: the wrapper lookup differs per loader (`BackpackWrapperLookup.get(stack)` on the Fabric port, the
      `CapabilityBackpackWrapper` capability on Forge; both `LazyOptional`s), so the fixture resolves it by reflection;
      `new ResourceLocation(ns, path)`; the fixture puts the contents into empty slots with `setStackInSlot`.
@@ -229,27 +221,24 @@ Loader glue per build:
 `sb.upgrade_settings_tab` live in `client/GuiScenarios` (plus the input helpers `pointAt`/`clickAt`/`scrollAt`/`pressKey`
 in `ClientDriver`, `SmokeBackpacks#isBuildingUpgradeEnabled`, and the client-only service `SmokeBackpackScreens` with
 its SB implementation `SophisticatedBackpacksScreens` + `META-INF/services` entry in `common/src/smoketestBackpacks`).
-The loader-neutral part is the one of 1.18.2 (no `getX()`/`getY()` on vanilla widgets before 1.19.4: the public
-fields `x`/`y`; the Count input's hover test through the mod's `LabeledScrollInput`; `get(size() - 1)`). What 1.18.1
-needed on top:
+The 1.21.1 list of version-dependent calls (mc/1.21.1 `TESTING.md`) applies; what 1.18.2 needed:
 
-- SB 1.18.1 (3.15, Sophisticated Core inside the Backpacks jar): `SettingsTabControl#getOpenTab()` is protected (public
-  from 1.18.2 on); `SophisticatedBackpacksScreens` reads it by reflection.
-- `forge-1.18/` overrides `SophisticatedBackpacksScreens` and `SophisticatedBackpacksFixture` in its
-  `src/smoketestBackpacks`: Sophisticated Backpacks 1.18 has no Sophisticated Core packages, the storage screen is
-  `BackpackScreen`, the widgets derive from `BackpackWidget`, `SettingsTabControl`/`ButtonBase`/`ToggleButton` live
-  under `net.p3pp3rf1y.sophisticatedbackpacks.client.gui`.
+- Vanilla `AbstractWidget` has no `getX()`/`getY()` before 1.19.4: `GuiScenarios` reads the public fields `x`/`y`
+  (`center`, the array entry's layout wait). Its hover test (`isHovered()`, `isHoveredOrFocused()` in vanilla 1.18.2)
+  goes through the mod's `LabeledScrollInput`, whose `AbstractSimiWidget` has `isHovered()`.
+- Java 17: `list.get(list.size() - 1)` instead of `List#getLast`.
 - Unchanged: `MouseHandler` `xpos`/`ypos`/`onPress(long, int, int, int)`/`onScroll(long, double, double)`,
   `KeyboardHandler#keyPress`, `Screen#renderables` (private, read by reflection), `AbstractContainerScreen`
   `leftPos`/`topPos`, the mod's screen and widget field names, the Omega screen's `Reset` button.
+- SB 1.18.2 (Sophisticated Core 0.6.4): the 1.21.1 `SophisticatedBackpacksScreens` compiles unchanged
+  (`StorageScreenBase#getUpgradeSettingsControl`, public `SettingsTabControl#getOpenTab`, `WidgetBase#getX/getY/getWidth/getHeight`).
 
 ### Porting the R2 checks (player settings, bag titles, radial icons, gameplay fixes, cursor-safe client)
 
 R2 of mc/1.21.1 (`fb10ef2..766d18f`) adds `client.mini_block_preview`, `client.disable_quick_replace_preview`,
 `client.radial_option_icons`, `server.merge_undo_refund` and `server.refused_place_not_charged`, rewrites
 `client.player_settings_gui` (radial button, drag on a slider, config file probe, key) and extends
-`client.randomizer_bag_screens` (title fit, renamed bag). What 1.18.1 and 1.18 needed on top of the H5 list above (the
-same as mc/1.18.2):
+`client.randomizer_bag_screens` (title fit, renamed bag). What 1.18.2 needed on top of the H5 list above:
 
 - Renamed bag: `ItemStack#setHoverName(new TextComponent(...))` (no data components); the icon atlas is read with
   `ResourceManager#getResource(...).getInputStream()` (no `ResourceManager#open` before 1.19); slider and row positions
@@ -258,18 +247,15 @@ same as mc/1.18.2):
 - `SmokeServerPlatform#refusePlacementsAt` on Forge: `net.minecraftforge.event.world.BlockEvent.EntityPlaceEvent` on
   `MinecraftForge.EVENT_BUS` (renamed `event.level` in 1.19); Fabric has no place event, the check is skipped there.
 - Cursor/focus (`SmokeWindowMixin`): Fabric injects before `GLFW.glfwCreateWindow` in `Window.<init>` like 1.21.1;
-  Forge 39 (and Forge 38 of `forge-1.18/`) creates the window through `EarlyProgressVisualization#handOffWindow` (its
-  early progress window is hard-wired off in FML 38 and 39, so no `fml.toml` change), and the mixin config is passed
-  with `--mixin.config=effortlessbuildingremastered_smoketest.mixins.json` in the `smokeClient` run of both Forge folders.
-  `ClientWindow#keepOffTheCursor` needs `glfwSetWindowAttrib` and `GLFW_FOCUS_ON_SHOW` (GLFW 3.3), which LWJGL 3.2.1
-  already binds.
+  Forge 40 creates the window through `EarlyProgressVisualization#handOffWindow` (its early progress window is
+  hard-wired off in FML 40, so no `fml.toml` change), and the mixin config is passed with
+  `--mixin.config=effortlessbuildingexpanded_smoketest.mixins.json` in the `smokeClient` run. `ClientWindow#keepOffTheCursor`
+  needs `glfwSetWindowAttrib` and `GLFW_FOCUS_ON_SHOW` (GLFW 3.3), which LWJGL 3.2.1 (Forge dev runtime) already binds.
 - Fabric GameTests: `ChargeGameTest` uses `ServerPlayer#setLevel` and `Blocks.GRASS`/`Items.GRASS` (short grass got its
   name in 1.20.3), `MergeUndoGameTest` has no pink petals (1.20+), assertions go through `GameTestSupport#assertTrue`
-  (1.18.x `GameTestHelper` has no `assertTrue`).
-- `forge-1.18/` overrides `ForgeSmokeServerTests` (Forge 38 has no game test server, `SmokeServerRunner`): the two new
-  server scenarios are registered there too.
+  (1.18.2's `GameTestHelper` has no `assertTrue`).
 
-## Findings of the first runs (1.18.2, inherited)
+## Findings of the first runs (1.18.2)
 
 - Fabric GameTests: 1.18.2's `PlayerList#placeNewPlayer` reads the server's profile cache, which the game test server
   does not have (all 17 tests failed with a `NullPointerException`). `GameTestSupport#spawnPlayer` now adds the test
@@ -280,43 +266,33 @@ same as mc/1.18.2):
 - All 17 client checks (7 `sb.*`) and 9 server checks (6 `sb.*`) pass on Forge 40.3.12 with Sophisticated Backpacks
   1.18.2-3.20.3.1063, Core 1.18.2-0.6.4.604 and Curios 1.18.2-5.0.9.2; Fabric passes its 10 client and 3 server
   checks.
-
-## Findings of the first runs (1.18.1)
-
-- Fabric: Fabric API 0.46.6+1.18 is the mod `fabric` (renamed `fabric-api` later): the mod's and the harness mod's
-  `fabric.mod.json` depended on `fabric-api` and the loader refused to start ("requires fabric-api, which is missing").
-- Fabric: Fabric API 0.46 has no transitive access wideners, so `MenuType.MenuSupplier`, the `MenuType` constructor and
-  `MenuScreens.register` are opened by the mod's own access widener (compile errors before).
-- Forge: the dev runs crashed at startup until the Forge 39.1.2 launcher libraries were pinned (see above). The same
-  jar (reobfuscated) started cleanly on a real Forge 1.18.1 server (installer 39.1.2, mods: this jar, Sophisticated
-  Backpacks 1.18.1-3.15.15.550, Curios 1.18.1-5.0.6.2): "Registered Sophisticated Backpacks upgrade containers", "Done".
-- Results: Fabric 17/17 GameTests, 10 client and 3 server checks; Forge 17 client checks (7 `sb.*`) and 9 server
-  checks (6 `sb.*`) on Forge 39.1.2 with Sophisticated Backpacks 1.18.1-3.15.15.550 and Curios 1.18.1-5.0.6.2.
-- GUI checks (H5): the first runtime test of the 1.18.1 screens (the randomizer bag screens and the modifier entry
+- GUI checks (H5): the first runtime test of the 1.18.2 screens (the randomizer bag screens and the modifier entry
   widgets draw through the mod's `GuiGraphics` shim over `GuiComponent`/`PoseStack`): all pass without a change in
-  `src/main`. `forge/` and `forge-1.18/` 21 client checks (8 `sb.*`), Fabric 13; the server runs are unchanged (Forge
-  9 on both folders, Fabric 3). Checked once in the same runs with a temporary check (not part of the harness): the
-  mod's creative tab lists all 16 mod items, the 5 Building Upgrades included (`forge/`: through Sophisticated Core's
-  `UpgradeItemBase(CreativeModeTab)`; `forge-1.18/`: through the `fillItemCategory`/`getCreativeTabs` override of
-  its `BuildingUpgradeItem`; Fabric: the placeholder items).
+  `src/main`. Forge 21 client checks (8 `sb.*`), Fabric 13; the server runs are unchanged (Forge 9, Fabric 3).
+  Checked once in the same runs with a temporary check (not part of the harness): the mod's creative tab (Forge: page
+  2, Fabric: Fabric API page 2) lists all 16 mod items, the 5 Building Upgrades included (Forge: SB
+  `BuildingUpgradeItem`s, Fabric: the placeholder items).
 - R2 (player settings editor, bag titles, dead widgets, Terrain Mound icons, radial layout, gameplay fixes, cursor-safe
-  smoke client), ported from mc/1.21.1 via mc/1.18.2: `gradlew build` Fabric 104 unit tests, `forge/` and `forge-1.18/`
-  90; Fabric `runGametest` "All 24 required tests passed"; `runSmokeServer` `forge/` and `forge-1.18/` 11/11 (6
-  `sb.*`), Fabric 5 (4 passed, `server.refused_place_not_charged` skipped: no place event). Differences to 1.21.1: Forge
-  38/39's `ForgeConfigSpec.ConfigValue` has no `getDefault()` (the adapter keeps the defined default); no pink petals
-  (1.20+) among the merges; the Player Settings screen draws its own background and tooltips (see the README).
-- R3 (5.1.0 fixes of `mc/1.21.1` d8ab383..48261e8), ported via mc/1.18.2 (same common code): Fabric per-player data
-  saved with the player (`PlayerDataMixin`, `ServerPlayerEvents.COPY_FROM`), server checks of build requests with the
-  common config synced to the client (`CommonConfigSyncPacket` as a `ModPayload` with `writeVarIntArray`/
-  `readVarIntArray`), array limit, Fabric break events and Common Protection API 1.0.0 (built against 1.19, but its
-  classes keep the same intermediary names on 1.18.x), offhand bag filter, material cost list, previous build mode,
-  translatable texts (`LangKeysTest`). Differences as on 1.18.2: `new TranslatableComponent(...)`, the start reach
-  uses the vanilla reach 5 (creative) / 4.5, `PowerLevel#serializeNBT()` without a registry provider, tooltips with the
-  `Level` signature, the Omega bag's Reset button is `new Button(...)`, GameTests without `ClientInformation`. Found on
-  the way: the new Fabric mixin config came with `compatibilityLevel` `JAVA_21` (now `JAVA_17`); the `FakePlayer` of
-  Forge 38 and 39 answers `position()`/`blockPosition()` with the origin, so the server's reach check takes the
-  player's coordinates (`getX/getY/getZ`) and the smoke players are moved with the five-argument `moveTo`; the new
-  Forge test uses the template `smoketest_empty`, also in the `forge-1.18/` override of `ForgeSmokeServerTests`.
+  smoke client), ported from mc/1.21.1: `gradlew build` Fabric 104 unit tests, Forge 90; Fabric `runGametest` "All 24
+  required tests passed"; `runSmokeServer` Forge 11/11 (6 `sb.*`), Fabric 5 (4 passed, `server.refused_place_not_charged`
+  skipped: no place event). Differences to 1.21.1: Forge 40's `ForgeConfigSpec.ConfigValue` has no `getDefault()`
+  (the adapter keeps the defined default); no pink petals (1.20+) among the merges; the Player Settings screen draws
+  its own background and tooltips (see the README).
+- R3 (5.1.0 fixes of `mc/1.21.1` d8ab383..48261e8): Fabric per-player data saved with the player (`PlayerDataMixin`,
+  `ServerPlayerEvents.COPY_FROM`), server checks of build requests with the common config synced to the client
+  (`CommonConfigSyncPacket` as a `ModPayload` with `writeVarIntArray`/`readVarIntArray`), array limit, Fabric break
+  events and Common Protection API 1.0.0 (built against 1.19, but its classes keep the same intermediary names on
+  1.18), offhand bag filter, material cost list, previous build mode, translatable texts (`LangKeysTest`). 1.18
+  differences: `new TranslatableComponent(...)`/`new TextComponent(...)`; the start reach uses the vanilla reach 5
+  (creative) / 4.5 (no `Player#blockInteractionRange` before 1.20.5); `PowerLevel#serializeNBT()` without a registry
+  provider; item tooltips keep the `Level` signature; the Omega bag's Reset button is `new Button(...)`; the GameTests
+  build their players without `ClientInformation`, use `GameTestSupport#assertTrue` and `new ResourceLocation(...)`.
+  Found on the way: the new Fabric mixin config came with `compatibilityLevel` `JAVA_21` (every Fabric start failed on
+  Java 17; now `JAVA_17`); Forge 1.18's `FakePlayer` answers `position()`/`blockPosition()` with the origin, so the
+  server's reach check now takes the player's coordinates (`getX/getY/getZ`) and the smoke players are moved with the
+  five-argument `moveTo` (`ServerPlayer#moveTo(x, y, z)` teleports through the connection, which the fake player
+  ignores); all Forge line scenarios were refused as out of reach before; the new Forge test uses the template
+  `smoketest_empty`.
 
 - R4 (5.1.0, ported from mc/1.21.1 942d396, 32210c9, ab565a5 via the 1.19.2 port): the power level is sent again after a
   respawn, and the optional balanced survival breaking (`BalanceCooldown`, `BalanceRules`, `BalancedBreaking`,
@@ -327,47 +303,9 @@ same as mc/1.18.2):
   Differences to 1.21.1: `BalanceStatePacket` is a `ModPayload` with a `FriendlyByteBuf` constructor and `write` (no
   `CODEC`); `ItemStack#hurtAndBreak(int, T, Consumer<T>)` with `broadcastBreakEvent`; `Player#level` is a field; the HUD
   line is drawn through the branch's `GuiGraphics` wrapper (PoseStack); the game test uses `GameTestSupport.assertTrue`
-  and the 3-arg `ServerPlayer` constructor; `forge-1.18` (Forge 38, no game test integration) has the scenario in its
-  own `ForgeSmokeServerTests`. Verified: `gradlew build` Fabric 150 tests, `forge` and `forge-1.18` 136; Fabric
-  `runGametest` "All 47 required tests passed"; `runSmokeServer` Fabric 7 (1 skip), `forge` 13/13, `forge-1.18` 13/13,
-  each with `server.balanced_breaking` passed.
-
-## Minecraft 1.18 check (one Fabric jar for 1.18 and 1.18.1)
-
-The release jars of this branch (compiled against 1.18.1) were run in a Minecraft 1.18 runtime: a scratch copy with
-the 1.18 loader/game versions, the mod sources replaced by the release jar and the smoke harness compiled against that
-jar.
-
-| Loader | Runtime | Result |
-|---|---|---|
-| Fabric | Minecraft 1.18, Fabric Loader 0.19.5, Fabric API 0.44.0+1.18 (the release jar as is: `minecraft` `>=1.18 <=1.18.1`, `fabric` `>=0.44.0`) | `runSmokeServer` 3 checks passed, `runSmokeClient` 10 checks passed |
-| Forge | Real Forge 1.18 server (installer 38.0.17), Sophisticated Backpacks 1.18-3.12.1.433 (the last SB for 1.18), Curios 1.18-5.0.2.5 | The release jar does not load ("needs language provider javafml:39 or above"). With its `mods.toml` widened for the test (javafml `[38,)`, Forge `[38.0.17,)`, Minecraft `[1.18,1.18.1]`, SB `[1.18-3.12.1,)`) the server reaches "Done", but the backpack integration cannot link: SB 3.12.1 still keeps the shared classes under `net.p3pp3rf1y.sophisticatedbackpacks` (no `net.p3pp3rf1y.sophisticatedcore` package), so `BuildingUpgradeItem` fails with `ClassNotFoundException: net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeItemBase` (6 ERRORs) and no upgrade containers are registered. Forge 38 has no game test integration either (`net.minecraftforge.gametest` and the game test server are Forge 39+), so `forge/`'s `runSmokeServer` cannot run there |
-
-Hence `minecraft_version_range=[1.18,1.18.1]` (Fabric `>=1.18 <=1.18.1`) with the Fabric API floor 0.44.0 (the Fabric API
-builds up to 0.46.3+1.18 accept 1.18, from 0.46.4+1.18 on they require exactly 1.18.1), and Forge
-`forge_minecraft_version_range=[1.18.1]` with Forge floor 39.1.2 and the optional Sophisticated Backpacks/Core range
-`[1.18.1-3.15.15,)`. Minecraft 1.18 gets its own Forge jar from `forge-1.18/` (below).
-
-### Forge 1.18 (`forge-1.18/`)
-
-`forge-1.18/` builds `effortlessbuildingremastered-forge-1.18-6.0.0.jar` (Minecraft `[1.18]`, Forge `[38.0.17,)`, optional
-Sophisticated Backpacks `[1.18-3.12.1,)`) from `../forge` with the classes Sophisticated Backpacks 1.18 and Forge 38
-need replaced (README.md, "Forge 1.18"). Its smoke runs use the same scenarios and check names as `forge/`, including
-every `sb.*` check (Forge 38.0.17, Sophisticated Backpacks 1.18-3.12.1.433, Curios 1.18-5.0.2.5):
-
-- `runSmokeServer`: 12 checks passed (6 `sb.*`). Forge 38 has no game test server, so the task starts a dedicated
-  server (`server.properties`: `level-type=flat`, `spawn-protection=0`; `eula.txt` accepted) and `SmokeServerRunner`
-  (`forge-1.18/src/smoketest`) runs the scenarios as vanilla test functions at the world spawn, with its own
-  `GameTestTicker` (the vanilla ticker only runs in a server started from an IDE), then stops the server. Spawn
-  protection must be off: the fake players are no operators and the dedicated server would refuse their builds near the
-  spawn.
-- `runSmokeClient`: 21 checks passed (8 `sb.*`, incl. `sb.upgrade_settings_tab` against the Sophisticated Backpacks 1.18
-  GUI), screenshots as on 1.18.1 (the SB 1.18 backpack screen is taller than the 854x480 smoke window; its top rows
-  are cut off in `sb_upgrade_settings_tab`).
-- `runServer`: "Registered Sophisticated Backpacks upgrade containers", "Done". A real Forge 1.18 server (installer
-  38.0.17, mods: this jar, Sophisticated Backpacks 1.18-3.12.1.433, Curios 1.18-5.0.2.5) the same, and it stops cleanly.
-- The `ERROR` "No loader defined for tool_types" at server start comes from Sophisticated Backpacks 1.18's own data
-  (`data/sophisticatedbackpacks/registry/tool_types.json`), not from this mod.
+  and the 3-arg `ServerPlayer` constructor. Verified: `gradlew build` Fabric 150 tests, Forge 136; Fabric `runGametest`
+  "All 47 required tests passed"; `runSmokeServer` Fabric 7 (1 skip), Forge 13/13, each with `server.balanced_breaking`
+  passed.
 
 ## Standalone run without Sophisticated Backpacks
 
@@ -376,7 +314,7 @@ proves the mod works without Sophisticated Backpacks and Sophisticated Core: `gr
 dependency of the `localRuntime`, `modLocalRuntime`, `smoketestLocalRuntime`, `modSmoketestLocalRuntime` and
 `modSmoketestRuntimeOnly` configurations (Sophisticated Backpacks and Core, their Fabric port libraries, Curios,
 Trinkets), leaves the backpack fixture (every file under a `smoketestBackpacks` folder) out of the smoke source set
-and passes `-Deffortlessbuildingremastered.smoketest.noSb=true` to the run.
+and passes `-Deffortlessbuildingexpanded.smoketest.noSb=true` to the run.
 The `sb.*` scenarios report "skipped" (and fail instead if the backpack integration is active anyway).
 `server.place_line_survival`, `server.undo_redo`, `server.merge_undo_refund`, `server.refused_place_not_charged`
 (skipped on Fabric: no place event there), `server.request_limits` and `server.no_mod_errors` must pass. The main code still compiles against

@@ -30,7 +30,7 @@ import java.util.function.Consumer;
  * Runs the smoke game tests on a plain dedicated server: Forge 38 (Minecraft 1.18) has no game test server launch
  * target and no {@code RegisterGameTestsEvent}. Does what the vanilla game test server does: the {@code @GameTest}
  * methods of {@link ForgeSmokeServerTests} become test functions (named and batched as vanilla's
- * {@code GameTestRegistry} would, template {@code effortlessbuildingremastered:smoketest_empty}), run batch after batch on the
+ * {@code GameTestRegistry} would, template {@code effortlessbuildingexpanded:smoketest_empty}), run batch after batch on the
  * surface at the world spawn with their own ticker, and when all are done the reporter is finished (the loader-neutral
  * {@code SmokeServer} writes the result) and the server stops. {@link ForgeSmokeTest} calls {@link #start} when the
  * server has started and {@link #tick} after every server tick.

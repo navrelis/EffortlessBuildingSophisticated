@@ -106,7 +106,7 @@ foreach ($loader in $loaders) {
         }
 
         # A folder "<loader>-<minecraft>" (e.g. forge-1.21) builds that loader's jar for another Minecraft version
-        # of the branch: effortlessbuildingremastered-forge-1.21-<version>.jar, not ...-forge-1.21-<minecraft_version>-...
+        # of the branch: effortlessbuildingexpanded-forge-1.21-<version>.jar, not ...-forge-1.21-<minecraft_version>-...
         $jarLoader = $loader
         $jarMc = $mcVersion
         if ($loader -match '^([a-z]+)-(\d+(?:\.\d+)+)$') {

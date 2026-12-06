@@ -22,7 +22,7 @@ import static sophisticated.building.gametest.GameTestSupport.*;
  */
 public class PlayerDataGameTest implements FabricGameTest {
 
-    private static final String KEY = "effortlessbuildingremastered:gametest";
+    private static final String KEY = "effortlessbuildingexpanded:gametest";
 
     //A restart: the server writes the player to its player data file and reads it back into a new player object
     @GameTest(template = EMPTY_STRUCTURE)

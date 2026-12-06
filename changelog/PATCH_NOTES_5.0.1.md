@@ -1,10 +1,9 @@
-# Sophisticated Building Update – 5.0.1 - Minecraft 1.18.1 and 1.18
+# Sophisticated Building Update – 5.0.1 - Minecraft 1.18.2
 
 ## Artifacts
 
-* `sophisticatedbuilding-fabric-1.18.1-5.0.1.jar` — Fabric, Minecraft 1.18 and 1.18.1
-* `sophisticatedbuilding-forge-1.18.1-5.0.1.jar` — Forge, Minecraft 1.18.1
-* `sophisticatedbuilding-forge-1.18-5.0.1.jar` — Forge, Minecraft 1.18
+* `sophisticatedbuilding-fabric-1.18.2-5.0.1.jar` — Fabric, Minecraft 1.18.2
+* `sophisticatedbuilding-forge-1.18.2-5.0.1.jar` — Forge, Minecraft 1.18.2
 
 ## Fixes
 
