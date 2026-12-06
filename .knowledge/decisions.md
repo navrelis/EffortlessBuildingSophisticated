@@ -95,3 +95,4 @@
 - Pages project `effortlessbuilding` created with `wrangler pages project create --force` (wrangler 4.171 otherwise delegates new static projects to Workers, which gives no pages.dev address).
 - (2026-12-06) bench worker on Opus: driving two different mods' internals for a fair automated benchmark (MSPT, packet bytes) on two loaders is unclear, harness-heavy work. compare on Sonnet (clear read-only spec).
 - (2026-12-06) Comparison and benchmark results live on main in `docs/comparison/`; benchmark harness is dev-only, never in release jars or mc/* branches.
+- (2026-12-06) audit-core + audit-modes on Fable 5.2: user asked explicitly for two Fable 5.2 workers (review pass: bugs, perf, secure compact packets, in-game server config, AE2 need, build-mode quality). Read-only audits first, implementation after the user picks.
