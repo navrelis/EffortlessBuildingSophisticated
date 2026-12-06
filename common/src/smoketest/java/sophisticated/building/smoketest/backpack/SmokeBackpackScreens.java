@@ -41,14 +41,12 @@ public interface SmokeBackpackScreens {
     /** The screen is a Sophisticated Backpacks storage screen (the backpack screen). */
     boolean isStorageScreen(@Nullable Screen screen);
 
-    /** Centre of the icon of the Building Upgrade's settings tab, or null when the screen shows no such tab. */
-    @Nullable
-    Point buildingTabIcon(Screen screen);
+    /** Number of upgrade settings tabs the storage screen shows (one per upgrade that has a settings container). */
+    int upgradeSettingsTabs(Screen screen);
 
-    /** The Building Upgrade's settings tab is the open tab. */
-    boolean isBuildingTabOpen(Screen screen);
-
-    /** Centre of the enable/disable toggle inside the open Building Upgrade settings tab, or null. */
-    @Nullable
-    Point buildingTabToggle(Screen screen);
+    /**
+     * Switches the upgrade in the upgrade slot off the way the on/off switch next to the slot does; false when the
+     * backpack offers no switch for that upgrade.
+     */
+    boolean switchOffUpgrade(Screen screen, int slot);
 }

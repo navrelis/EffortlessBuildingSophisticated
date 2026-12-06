@@ -13,13 +13,11 @@ import sophisticated.building.ClientEvents;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.client.gui.GuiGraphics;
 import sophisticated.building.client.gui.MaterialCostOverlay;
-import sophisticated.building.compatibility.CompatHelper;
 import sophisticated.building.config.ModConfigs;
 import sophisticated.building.gui.DiamondRandomizerBagScreen;
 import sophisticated.building.gui.GoldenRandomizerBagScreen;
 import sophisticated.building.gui.OmegaRandomizerBagScreen;
 import sophisticated.building.gui.RandomizerBagScreen;
-import sophisticated.building.platform.Services;
 import sophisticated.building.render.RenderHandler;
 
 public final class FabricClientEvents {
@@ -27,7 +25,6 @@ public final class FabricClientEvents {
     private static ClientLevel lastWorld;
     private static ClientPacketListener lastConnection;
     private static final MaterialCostOverlay MATERIAL_COST_OVERLAY = new MaterialCostOverlay();
-    private static boolean optionalIntegrationsRegistered;
 
     private FabricClientEvents() {
     }
@@ -116,22 +113,5 @@ public final class FabricClientEvents {
     public static void onRenderLevel(PoseStack poseStack) {
         RenderHandler.onRenderWorld(poseStack);
         RenderHandler.onRenderOutlines(poseStack);
-    }
-
-    public static void registerOptionalIntegrations() {
-        if (optionalIntegrationsRegistered) {
-            return;
-        }
-
-        if (CompatHelper.isSophisticatedBackpacksLoaded()) {
-            try {
-                Services.backpacks().registerUpgradeTab();
-                optionalIntegrationsRegistered = true;
-            } catch (Exception | LinkageError e) {
-                SophisticatedBuilding.logger.warn("Failed to register building upgrade tab: {}", e.getMessage());
-            }
-        } else {
-            optionalIntegrationsRegistered = true;
-        }
     }
 }

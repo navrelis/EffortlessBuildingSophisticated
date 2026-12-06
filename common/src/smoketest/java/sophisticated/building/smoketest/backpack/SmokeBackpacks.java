@@ -49,7 +49,7 @@ public interface SmokeBackpacks {
     /** Enables or disables the backpack's Building Upgrade (like its toggle button in the backpack screen). */
     void setBuildingUpgradeEnabled(ItemStack backpack, boolean enabled);
 
-    /** Whether the backpack's Building Upgrade is enabled (what its settings tab toggles). */
+    /** Whether the backpack's Building Upgrade is enabled (what the upgrade switch in the backpack screen toggles). */
     boolean isBuildingUpgradeEnabled(ItemStack backpack);
 
     /**

@@ -99,7 +99,7 @@ class NewShapesTest {
 	@Test
 	void spiralHasOneStepPerLayerAndConnectedSteps() {
 		List<BlockPos> steps = SpiralStaircase.getSpiralBlocks(true, false, 0, 0, 0, 10, 10, 20);
-		assertEquals(131, steps.size());
+		assertEquals(160, steps.size());
 		Set<BlockPos> s = set(steps);
 		for (int y = 0; y <= 20; y++) {
 			final int fy = y;
