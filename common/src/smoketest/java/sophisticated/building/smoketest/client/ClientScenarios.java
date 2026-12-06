@@ -1,6 +1,10 @@
 package sophisticated.building.smoketest.client;
 
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -24,6 +28,8 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
 import sophisticated.building.ClientConfig;
+import sophisticated.building.ServerConfig;
+import sophisticated.building.attachment.PowerLevel;
 import sophisticated.building.ClientEvents;
 import sophisticated.building.SophisticatedBuildingClient;
 import sophisticated.building.attachment.AttachmentHandler;
@@ -55,6 +61,7 @@ import sophisticated.building.utilities.ToolWear;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -579,14 +586,14 @@ final class ClientScenarios {
         GameType modeBefore = d.server(server -> ClientDriver.serverPlayer(server).gameMode.getGameModeForPlayer());
         int levelBefore = d.server(server -> AttachmentHandler.getPowerLevel(ClientDriver.serverPlayer(server)));
         Vec3 positionBefore = d.server(server -> ClientDriver.serverPlayer(server).position());
-        boolean keepBefore = d.server(server -> server.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY));
+        boolean keepBefore = d.server(server -> server.overworld().getGameRules().get(GameRules.KEEP_INVENTORY));
         int target = levelBefore == 2 ? 1 : 2;
         try {
             d.serverRun(server -> {
                 ServerPlayer player = ClientDriver.serverPlayer(server);
                 player.setGameMode(GameType.SURVIVAL);
                 // Nothing dropped, nothing lost: the later checks keep their inventory
-                server.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY).set(true, server);
+                server.overworld().getGameRules().set(GameRules.KEEP_INVENTORY, true, server);
                 setServerPowerLevel(player, target);
             });
             d.waitUntil("the client to be in survival with power level " + target, 60,
@@ -629,7 +636,7 @@ final class ClientScenarios {
                     + target + " without a relog, the server player kept " + serverLevel;
         } finally {
             restorePlayer(modeBefore, levelBefore, positionBefore);
-            d.serverRun(server -> server.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY).set(keepBefore, server));
+            d.serverRun(server -> server.overworld().getGameRules().set(GameRules.KEEP_INVENTORY, keepBefore, server));
         }
     }
 
