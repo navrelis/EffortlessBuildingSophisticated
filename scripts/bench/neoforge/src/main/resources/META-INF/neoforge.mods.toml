@@ -1,0 +1,15 @@
+# Benchmark harness (scripts/bench/README.md). Dev-only, never shipped.
+modLoader="javafml"
+loaderVersion="[1,)"
+license="LGPL-3.0-only"
+
+[[mods]]
+modId="ebbench"
+version="1.0.0"
+displayName="EB benchmark harness"
+description='''Measures building operations of Effortless Building (Remastered) for scripts/bench.'''
+
+[[mixins]]
+config="ebbench.mixins.json"
+[[mixins]]
+config="ebbench.neoforge.mixins.json"

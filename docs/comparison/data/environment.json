@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-06T12:30:31",
+  "cpu": "Intel(R) Core(TM) i5-14600KF",
+  "cores": 14.0,
+  "threads": 20,
+  "ramGiB": 63.8,
+  "gpu": "AMD Radeon RX 9070 XT",
+  "os": "Microsoft Windows 11 Pro",
+  "java": "openjdk version \"21.0.10\" 2026-01-20 LTS | OpenJDK Runtime Environment Microsoft-13106404 (build 21.0.10+7-LTS) | OpenJDK 64-Bit Server VM Microsoft-13106404 (build 21.0.10+7-LTS, mixed mode, sharing)",
+  "serverJvmArgs": "-Xms4G -Xmx4G",
+  "clientJvmArgs": "-Xms4G -Xmx4G (dev client)",
+  "versions": {
+    "Minecraft": "1.21.1",
+    "NeoForge": "21.1.251",
+    "FabricLoader": "0.19.5",
+    "FabricInstaller": "1.1.2",
+    "FabricApi": "0.116.19+1.21.1",
+    "Upstream": "4.2+1.21.1"
+  },
+  "jars": {
+    "fabric/original": {
+      "file": "effortlessbuilding-4.2+1.21.1.jar",
+      "bytes": 958842,
+      "sha256": "1fedbc3f6866541a96da24e75649ca5f9599b37e15a0b32a9c920ac3dbcf5f90"
+    },
+    "fabric/ours": {
+      "file": "effortlessbuildingremastered-fabric-1.21.1-6.0.0.jar",
+      "bytes": 970663,
+      "sha256": "d99fa8f6ea2e3e808854944438f60da7412c25e806f1c665dadb787af8ca7d61"
+    },
+    "neoforge/original": {
+      "file": "effortlessbuilding-4.2+1.21.1.jar",
+      "bytes": 958842,
+      "sha256": "1fedbc3f6866541a96da24e75649ca5f9599b37e15a0b32a9c920ac3dbcf5f90"
+    },
+    "neoforge/ours": {
+      "file": "effortlessbuildingremastered-neoforge-1.21.1-6.0.0.jar",
+      "bytes": 951018,
+      "sha256": "4c249e356a2ab23732c53e97cd982f9abfe6bae5bf1510328756ce37b9955b0e"
+    },
+    "fabric-api": {
+      "file": "fabric-api-0.116.19+1.21.1.jar",
+      "bytes": 2453994,
+      "sha256": "45eaea339da225d036151f1781566fd57359679f565e4677e040e448617db86d"
+    }
+  }
+}

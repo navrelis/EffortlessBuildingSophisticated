@@ -1,0 +1,7 @@
+"loader","mod","runs","wallToDoneMs","doneSeconds","heapAfterStartupMiB"
+"fabric","none","5","9004","0,371","177"
+"fabric","original","5","8467","0,326","176,6"
+"fabric","ours","5","8774","0,323","177,2"
+"neoforge","none","5","8798","0,295","155,4"
+"neoforge","original","5","10352","0,342","158"
+"neoforge","ours","5","9212","0,317","167,6"
