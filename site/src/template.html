@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<meta name="theme-color" content="#101b0b">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{desc}}">
+<link rel="icon" href="{{root}}favicon.png" type="image/png">
+<link rel="stylesheet" href="{{root}}assets/style.css">
+</head>
+<body class="t-{{theme}}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in">
+  <a class="brand" href="{{home}}"><img src="{{root}}assets/logo.png" width="40" height="40" alt=""><span>Effortless Building <b>Remastered</b></span><span class="wiki">Wiki</span></a>
+  <nav class="toplinks" aria-label="External links"><a href="{{curseforge}}">CurseForge</a><a href="{{github}}">GitHub</a><a href="{{discord}}">Discord</a></nav>
+</div></header>
+<div class="shell">
+<nav class="side" aria-label="Wiki pages">
+{{nav}}
+</nav>
+<div class="col">
+<details class="mnav"><summary>Menu: {{short}}</summary>
+{{nav}}
+</details>
+<main id="main">
+{{content}}
+</main>
+{{pager}}
+<footer class="foot">
+  <p><a href="{{curseforge}}">CurseForge</a> · <a href="{{github}}">GitHub</a> · <a href="{{discord}}">Discord</a></p>
+  <p>Effortless Building Remastered is a fork of <a href="{{original}}">Effortless Building</a> by Requios, maintained by Navrelis, LGPL-3.0-only.</p>
+</footer>
+</div>
+</div>
+<script src="{{root}}assets/site.js" defer></script>
+</body>
+</html>
