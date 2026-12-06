@@ -1,6 +1,7 @@
 package sophisticated.building;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
 import sophisticated.building.buildmode.BaseBuildMode;
 import sophisticated.building.buildmode.BuildParams;
@@ -25,7 +26,10 @@ import sophisticated.building.buildmode.buildmodes.TerrainMound;
 import sophisticated.building.buildmode.buildmodes.Torus;
 import sophisticated.building.buildmode.buildmodes.Wall;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -330,6 +334,150 @@ class BuildModeShapesTest {
 		}
 		assertEquals(10, layers.size());
 		assertEquals(moved(steps, 1, -1, 1, 0, 0, 0), set(SpiralStaircase.getSpiralBlocks(false, false, 0, 0, 0, 3, 3, -9)));
+	}
+
+	@Test
+	void spiralStaircaseSmallestIsOneBlockPerStepAroundThePillar() {
+		// 3x3: the pillar and the eight blocks around it, each one higher than the one before
+		int[][] ring = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
+		Set<BlockPos> expected = new HashSet<>();
+		for (int y = 0; y <= 9; y++) {
+			expected.add(new BlockPos(0, y, 0));
+			expected.add(new BlockPos(ring[y % 8][0], y, ring[y % 8][1]));
+		}
+		List<BlockPos> blocks = SpiralStaircase.getSpiralBlocks(false, true, 0, 0, 0, 1, 1, 9);
+		assertEquals(expected.size(), blocks.size());
+		assertEquals(expected, set(blocks));
+		// the same from the corners
+		assertEquals(moved(expected, 1, 1, 1, 1, 0, 1), set(SpiralStaircase.getSpiralBlocks(true, true, 0, 0, 0, 2, 2, 9)));
+		// hollow: the same without the pillar
+		for (int y = 0; y <= 9; y++) expected.remove(new BlockPos(0, y, 0));
+		assertEquals(expected, set(SpiralStaircase.getSpiralBlocks(false, false, 0, 0, 0, 1, 1, 9)));
+	}
+
+	@Test
+	void spiralStaircaseRadiusTwo() {
+		// one turn of radius 2 around the pillar, layer by layer (x,z pairs): straight steps of two blocks and
+		// diagonal steps that also take the block beside the pillar
+		int[][] treads = {
+				{1, 0, 2, 0}, {1, 0, 1, 1, 1, 2, 2, 1}, {0, 1, 0, 2}, {0, 1, -1, 1, -1, 2, -2, 1},
+				{-1, 0, -2, 0}, {-1, 0, -1, -1, -1, -2, -2, -1}, {0, -1, 0, -2}, {0, -1, 1, -1, 1, -2, 2, -1}};
+		Set<BlockPos> expected = new HashSet<>();
+		for (int y = 0; y < 8; y++) {
+			expected.add(new BlockPos(0, y, 0));
+			for (int i = 0; i < treads[y].length; i += 2) expected.add(new BlockPos(treads[y][i], y, treads[y][i + 1]));
+		}
+		assertEquals(expected, set(SpiralStaircase.getSpiralBlocks(false, true, 0, 0, 0, 2, 2, 7)));
+	}
+
+	/**
+	 * Every size: each layer holds one tread, which is in one piece, reaches the centre, stays inside its wedge (or on
+	 * its centre line) and touches the next tread along an edge; nothing floats; the outer part has no stacked blocks;
+	 * and a player can walk from the bottom tread up to every tread, one block up at a time.
+	 */
+	@Test
+	void spiralStaircaseIsWalkableAndInOnePieceAtEverySize() {
+		int[] heights = {1, 2, 3, 5, 8, 9, 13, 21, 30, 40};
+		for (int size = 1; size <= 40; size++) {
+			for (boolean corner : new boolean[]{false, true}) {
+				if (corner ? size < 2 : size > 20) continue;
+				for (boolean filled : new boolean[]{true, false}) {
+					for (int height : heights) {
+						checkSpiral(corner, filled, size, height);
+					}
+				}
+			}
+		}
+	}
+
+	private static void checkSpiral(boolean corner, boolean filled, int size, int height) {
+		String what = "spiral corner=" + corner + " filled=" + filled + " size=" + size + " height=" + height;
+		List<BlockPos> list = SpiralStaircase.getSpiralBlocks(corner, filled, 0, 0, 0, size, size, height - 1);
+		Set<BlockPos> blocks = set(list);
+		assertEquals(blocks.size(), list.size(), what + " duplicates");
+		double c = corner ? size / 2.0 : 0, radius = corner ? size / 2.0 : size;
+		int turn = SpiralStaircase.stepsPerTurn(radius, radius);
+
+		List<Set<BlockPos>> treads = new ArrayList<>();
+		for (int y = 0; y < height; y++) treads.add(new HashSet<>());
+		int pillar = 0;
+		for (BlockPos p : blocks) {
+			assertTrue(p.getY() >= 0 && p.getY() < height, what + " " + p);
+			double dx = p.getX() - c, dz = p.getZ() - c, distance = Math.hypot(dx, dz);
+			if (filled && distance <= 0.75) {
+				pillar++;
+				continue;
+			}
+			treads.get(p.getY()).add(p);
+			if (distance <= 0.75) continue;
+			// inside the wedge of its tread, or a column its centre line crosses
+			double off = Math.atan2(dz, dx) - 2 * Math.PI * p.getY() / turn;
+			off -= 2 * Math.PI * Math.round(off / (2 * Math.PI));
+			assertTrue(Math.abs(off) <= Math.PI / turn + 1e-9 || Math.abs(off) < Math.PI / 2 && distance * Math.abs(Math.sin(off)) <= 0.7072, what + " outside its tread " + p);
+			// where a tread is at least 1.5 blocks wide a column holds one block per turn
+			if (radius < 2 || distance * 2 * Math.PI / turn >= 1.5) {
+				for (int k = 1; k < turn; k++) assertFalse(blocks.contains(p.above(k)), what + " stacked " + p);
+			}
+		}
+		if (filled) assertEquals(height * (c % 1 == 0 ? 1 : 4), pillar, what + " pillar");
+		long steps = blocks.size() - pillar;
+		assertTrue(steps >= (long) height * Math.max(1, (int) radius - 1), what + " too few blocks: " + steps);
+		assertTrue(steps <= (long) height * (Math.PI * (radius + 1) * (radius + 1) / turn + 2 * radius + 2), what + " too many blocks: " + steps);
+
+		for (int y = 0; y < height; y++) {
+			Set<BlockPos> tread = treads.get(y);
+			assertFalse(tread.isEmpty(), what + " no tread in layer " + y);
+			assertEquals(tread.size(), reach(tread, tread.iterator().next(), false).size(), what + " tread in pieces, layer " + y);
+			assertTrue(tread.stream().anyMatch(p -> Math.abs(p.getX() - c) <= 1.5 && Math.abs(p.getZ() - c) <= 1.5), what + " tread away from the centre, layer " + y);
+			if (y + 1 < height) {
+				Set<BlockPos> next = treads.get(y + 1);
+				assertTrue(tread.stream().anyMatch(p -> Direction.Plane.HORIZONTAL.stream().anyMatch(d -> next.contains(p.relative(d).above()))), what + " gap after layer " + y);
+			}
+		}
+		assertEquals(blocks.size(), reach(blocks, list.get(0), true).size(), what + " floating blocks");
+
+		// walking: stand on a block with two free blocks above; go to a neighbouring column, at most one block up or
+		// down, with room to jump
+		Set<BlockPos> seen = new HashSet<>();
+		Deque<BlockPos> queue = new ArrayDeque<>();
+		for (BlockPos p : treads.get(0)) if (standable(blocks, p) && seen.add(p)) queue.add(p);
+		while (!queue.isEmpty()) {
+			BlockPos p = queue.poll();
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				for (int dy = -1; dy <= 1; dy++) {
+					BlockPos q = p.relative(d).above(dy);
+					if (!standable(blocks, q) || blocks.contains((dy == 1 ? p : q).above(3))) continue;
+					if (seen.add(q)) queue.add(q);
+				}
+			}
+		}
+		for (int y = 0; y < height; y++) {
+			assertTrue(treads.get(y).stream().anyMatch(seen::contains), what + " cannot walk up to layer " + y);
+		}
+	}
+
+	private static boolean standable(Set<BlockPos> blocks, BlockPos p) {
+		return blocks.contains(p) && !blocks.contains(p.above()) && !blocks.contains(p.above(2));
+	}
+
+	/** The blocks reachable from start through faces, with {@code edges} also through shared edges. */
+	private static Set<BlockPos> reach(Set<BlockPos> blocks, BlockPos start, boolean edges) {
+		Set<BlockPos> seen = new HashSet<>(Set.of(start));
+		Deque<BlockPos> queue = new ArrayDeque<>(List.of(start));
+		while (!queue.isEmpty()) {
+			BlockPos p = queue.poll();
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dy = -1; dy <= 1; dy++) {
+					for (int dz = -1; dz <= 1; dz++) {
+						int n = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
+						if (n == 0 || n > (edges ? 2 : 1)) continue;
+						BlockPos q = p.offset(dx, dy, dz);
+						if (blocks.contains(q) && seen.add(q)) queue.add(q);
+					}
+				}
+			}
+		}
+		return seen;
 	}
 
 	// ---- Circular ----
