@@ -28,20 +28,36 @@ There are three config files. Every option below lists its default and allowed r
 | `SurvivalBreaking.maxDelayTicks` | 40 | 0 - 1200 | Longest mining delay of one survival break or replace (20 ticks = 1 s). |
 | `SurvivalBreaking.exhaustionPerBlock` | 0.005 | 0.0 - 1.0 | Hunger exhaustion per broken block. |
 | `SurvivalReplace.enabled` | false | | Replace modes and Quick Replace in Survival (blocks in the way are mined like survival breaking). |
-| `BalancedBreaking2.enabled` | true | | Balanced survival breaking for all players of a dedicated server ([Survival rules](Survival-Rules)). In singleplayer and on a LAN world you host, only the Player Settings toggle decides. |
-| `BalancedBreaking2.durabilityMultiplier` | 2 | 1 - 20 | Durability uses each mined block costs the tool. |
-| `BalancedBreaking2.exhaustionPerBlock` | 0.02 | 0.0 - 1.0 | Hunger exhaustion per mined stone block (weighted by hardness and tool) instead of `SurvivalBreaking.exhaustionPerBlock`. |
-| `BalancedBreaking2.minFoodLevel` | 7 | 0 - 20 | An operation is refused while the food level is below this (0 = never). |
-| `BalancedBreaking2.cooldownBaseSeconds` | 2 | 0 - 3600 | Cooldown every operation starts with, in real-time seconds. |
-| `BalancedBreaking2.cooldownMillisPerBlock` | 43 | 0 - 10000 | Milliseconds each mined block adds (a stone block counts 1, a block counts its hardness / 1.5). |
-| `BalancedBreaking2.cooldownMaxSeconds` | 90 | 0 - 86400 | Longest cooldown (never shorter than the base). |
-| `BalancedBreaking2.maxToolReductionPercent` | 20 | 0 - 90 | Most a fast tool takes off each block's cooldown and hunger, in percent. |
-| `BalancedBreaking2.upgradeReductionPercentPerTier` | 5 | 0 - 20 | Percent the Building Upgrade (Sophisticated Backpacks) takes off the cooldown per tier. |
-| `BalancedBreaking2.cooldownWindowMinutes` | 30 | 1 - 1440 | Window in which a player's operations are counted for the escalation. |
-| `BalancedBreaking2.cooldownFreeUses` | 10 | 0 - 1000 | Operations in the window that get no escalation. |
-| `BalancedBreaking2.cooldownStepSeconds` | 0 | 0 - 3600 | Escalation: seconds added for every operation in the window beyond the free ones (0 = off). |
+| `BalancedBreaking2.enabled` | true | | Progressive (balanced) survival breaking for all players of a dedicated server ([Survival rules](Survival-Rules)). In singleplayer and on a LAN world you host, only the Player Settings toggle decides. |
+| `BalancedBreaking2.durabilityMultiplier` | 1.5 | 1 - 20 | Durability uses each mined block costs the tool. |
+| `BalancedBreaking2.exhaustionPerBlock` | 0.01 | 0.0 - 1.0 | Hunger exhaustion per mined stone block (weighted by hardness and tool) instead of `SurvivalBreaking.exhaustionPerBlock`. |
+| `BalancedBreaking2.minFoodLevel` | 6 | 0 - 20 | An operation is refused while the food level is below this (0 = never). |
+| `BalancedBreaking2.upgradeReductionPercentPerTier` | 5 | 0 - 20 | Percent the Building Upgrade (Sophisticated Backpacks) takes off the break time per tier. |
+| `BreakPacing.ticksPerUnit` | 0.6 | 0.0 - 100 | Ticks (1/20 s) each mined block adds to the time an operation takes (a stone block counts 1, a block counts its hardness / 1.5). |
+| `BreakPacing.maxSeconds` | 60 | 0 - 3600 | Longest time one operation takes; larger ones break faster. |
+| `BreakPacing.maxBlocksPerTickPerJob` | 32 | 1 - 4096 | Most blocks one operation breaks per tick. |
+| `BreakPacing.maxBlocksPerTickServer` | 256 | 1 - 65536 | Most blocks all running operations of the server break per tick together. |
+| `BreakPacing.toolReductionPercentPerDoubling` | 10 | 0 - 100 | Percent a tool takes off each block's time and hunger per doubling of its mining speed above a stone pickaxe. |
+| `BreakPacing.maxToolReductionPercent` | 40 | 0 - 90 | Most a fast tool takes off, in percent. |
+| `Preset.preset` | balanced | casual, balanced, hardcore, custom | Balance preset, see below. |
+| `Admin.configPermissionLevel` | 2 | 0 - 4 | Permission level a player needs to change the server config in game (`/ebr config`, Server Settings screen). Only level 4 or the console can change this option. |
+
+### Balance preset and Server Settings
+
+`Preset.preset` sets the power level limits, durability, hunger, minimum food, survival replace and the break speed (`BreakPacing.ticksPerUnit`, `maxSeconds`) in one go:
+
+| Preset | Power level limits | Durability / hunger / min. food | Break speed |
+|---|---|---|---|
+| **Casual** | every level has the limits of level 3 | 1 / 0.005 / 0 | 0.15 ticks per unit, at most 20 s |
+| **Balanced** (default) | level 0: reach 8, 256 blocks, 16 per axis, mirror 32; level 3: reach 48, 2048 blocks, 64 per axis, mirror 128 | 1.5 / 0.01 / 6 | 0.6 ticks per unit, at most 60 s |
+| **Hardcore** | the limits of 6.0 (table below; level 0 has vanilla reach) | 3 / 0.03 / 10, no survival replace | 1.2 ticks per unit, at most 120 s |
+| **Custom** | every single option counts | | |
+
+Players with the permission level of `Admin.configPermissionLevel` (operators by default) can change the server config in game, without a restart: the **Server Settings** button in the Player Settings screen opens the options grouped by section (Balance preset, Reach, Blocks placed at once, Blocks per axis, Mirror radius, Validation, Memory, Survival breaking, Survival replace, Balanced breaking, Admin), or use `/ebr config list`, `get <key>`, `set <key> <value>` and `reset <key>`. Changing a single option switches the preset to *Custom* and keeps the values you saw.
 
 ### Common config (power level limits)
+
+These are the limits of the Hardcore preset. With the other presets the preset decides.
 
 | Option | Creative | Level 0 | Level 1 | Level 2 | Level 3 | Range |
 |---|---|---|---|---|---|---|

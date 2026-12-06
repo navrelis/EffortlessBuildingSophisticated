@@ -8,7 +8,7 @@
 
 **Mass breaking does nothing or skips blocks.** You need an effective tool (in your inventory or a Tool Swapper backpack); tools with 1 use left are not used; protected, unbreakable and tile-entity blocks are skipped; the server may have disabled survival breaking. Use Disable mode for normal mining.
 
-**Mass breaking says "Balanced breaking: cooldown X s" or "too hungry".** Balanced survival breaking is on (on by default since 5.2.0: the server config on a dedicated server, the Balanced Breaking toggle in singleplayer). Wait for the cooldown (it also runs while you are offline) or eat until your food level is above the server's `BalancedBreaking2.minFoodLevel` (7 by default). The server owner can switch it off with `BalancedBreaking2.enabled = false`; in singleplayer, switch off the toggle in the Player Settings. Breaking a single block is never limited.
+**Mass breaking takes a while, or stops with "too hungry".** Balanced survival breaking is on (the server config on a dedicated server, the Balanced Breaking toggle in singleplayer). The blocks break over time, shown as a progress bar (*"Breaking 120 / 512 · 9 s"*); left-click (the break key) cancels it. It is refused or stops when your food level is below the server's `BalancedBreaking2.minFoodLevel` (6 by default): eat and start again. The server owner can switch it off with `BalancedBreaking2.enabled = false` or pick the Casual preset; in singleplayer, switch off the toggle in the Player Settings. Breaking a single block is never limited.
 
 **My reach upgrades seemed gone after I died.** They are permanent and were never lost; before 5.1.0 the game only showed the old limits until you relogged. Update to 5.1.0 on the client and the server.
 
