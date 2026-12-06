@@ -1,0 +1,105 @@
+// In-game smoke test harness: the part every loader build shares (applied by <loader>/build.gradle).
+// The loader build declares the source set and the runSmokeClient / runSmokeServer run tasks, then calls
+// verifySmokeRun on each task. See TESTING.md.
+//
+//   gradlew runSmokeClient -PsmoketestOut=<absolute dir> --no-daemon
+//
+// The game runs the scenarios by itself, writes <dir>/smoketest-result.json and exits. This file makes the task
+// start from an empty result (old result and screenshots removed) and fail unless a result was written, every check
+// passed and the game exited normally.
+
+import groovy.json.JsonSlurper
+
+// <smoketestOut> if given, else build/smoketest/<kind>; always absolute
+ext.smoketestOutDir = { String kind ->
+    def value = project.findProperty('smoketestOut')
+    return value ? new File(value.toString()).absoluteFile : project.layout.buildDirectory.dir("smoketest/${kind}").get().asFile
+}
+
+ext.verifySmokeRun = { Task task, File outDir ->
+    File result = new File(outDir, 'smoketest-result.json')
+    File tmp = new File(outDir, 'smoketest-result.json.tmp')
+    File shots = new File(outDir, 'screenshots')
+    // Outer watchdog: the game has its own (5 min by default), this one also covers a game that hangs before the
+    // harness started (e.g. a mod loading error on a server, which then never exits)
+    task.timeout = java.time.Duration.ofMinutes(15)
+    if (task instanceof JavaExec) {
+        // The result file decides; a non-zero exit is reported below with the failing checks
+        task.ignoreExitValue = true
+    }
+    task.doFirst {
+        result.delete()
+        tmp.delete()
+        if (shots.directory) {
+            shots.listFiles().each { it.delete() }
+        }
+        outDir.mkdirs()
+    }
+    task.doLast { Task t ->
+        if (!result.file) {
+            throw new GradleException("Smoke test wrote no result (${result}): the game did not start or crashed early, see its log")
+        }
+        def json = new JsonSlurper().parse(result)
+        def checks = json.checks ?: []
+        def failed = checks.findAll { !it.passed }
+        def skipped = checks.findAll { it.skipped }
+        t.logger.lifecycle("Smoke test ${json.passed ? 'PASSED' : 'FAILED'}: ${checks.size()} checks, ${failed.size()} failed, ${skipped.size()} skipped -> ${result}")
+        checks.each { c -> t.logger.lifecycle("  ${c.passed ? (c.skipped ? 'SKIP' : 'PASS') : 'FAIL'} ${c.name}: ${c.detail}") }
+        if (!json.passed) {
+            throw new GradleException("Smoke test failed: " + failed.collect { it.name }.join(', ') + " (see ${result})")
+        }
+        if (t instanceof JavaExec) {
+            int exit = t.executionResult.get().exitValue
+            if (exit != 0) {
+                throw new GradleException("All smoke checks passed but the game exited with code ${exit}")
+            }
+        }
+    }
+}
+
+// Forge smoke client: FML's early loading window is created before any mod code and takes the focus from the user.
+// Switched off in <game dir>/config/fml.toml (key: earlyWindowControl on FML 4 / Forge 51+, splashscreen on Forge 34),
+// the game creates its window itself through the Window constructor, where the harness mixin (SmokeWindowMixin) sets
+// GLFW's no-focus hints. Written before every smoke client launch; other settings in the file are kept.
+ext.disableEarlyWindow = { Task task, File gameDir, String key = 'earlyWindowControl' ->
+    task.doFirst {
+        File fmlToml = new File(gameDir, 'config/fml.toml')
+        fmlToml.parentFile.mkdirs()
+        List<String> lines = fmlToml.file ? fmlToml.readLines('UTF-8').findAll { !(it.trim() ==~ /${key}\s*=.*/) } : []
+        lines.add("${key} = false".toString())
+        fmlToml.setText(lines.join('\n') + '\n', 'UTF-8')
+    }
+}
+
+// Standalone smoke run: gradlew runSmokeServer -PsmokeNoSb=true --no-daemon (loader folders with the Sophisticated
+// Backpacks integration). Proves the mod works without Sophisticated Backpacks/Core: the dev runtime gets none of the
+// optional mods (every dependency of the localRuntime / modLocalRuntime / smoketestLocalRuntime /
+// modSmoketestLocalRuntime / modSmoketestRuntimeOnly configurations is dropped: Sophisticated Backpacks and Core, their
+// Fabric port libraries, Curios, Trinkets), the backpack fixture (every file under a smoketestBackpacks folder) is not
+// compiled into the smoke source set, and the smoke runs get -Deffortlessbuildingremastered.smoketest.noSb=true, which makes
+// the sb.* scenarios report "skipped" (or fail when the backpack integration is active anyway). The building
+// scenarios (server.place_line_survival, server.undo_redo, server.merge_undo_refund, server.refused_place_not_charged,
+// server.no_mod_errors) run as usual. See TESTING.md.
+ext.smokeNoSb = (project.findProperty('smokeNoSb') ?: 'false').toString().toBoolean()
+if (smokeNoSb) {
+    def optionalRuntime = ['localRuntime', 'modLocalRuntime', 'smoketestLocalRuntime', 'modSmoketestLocalRuntime', 'modSmoketestRuntimeOnly']
+    configurations.configureEach { Configuration configuration ->
+        if (configuration.name in optionalRuntime) {
+            configuration.withDependencies { DependencySet dependencies -> dependencies.clear() }
+        }
+    }
+    plugins.withId('java') {
+        sourceSets.configureEach { SourceSet sourceSet ->
+            if (sourceSet.name == 'smoketest') {
+                def fixture = { FileTreeElement element -> element.file.path.replace('\\', '/').contains('/smoketestBackpacks/') }
+                sourceSet.java.exclude(fixture)
+                sourceSet.resources.exclude(fixture)
+            }
+        }
+    }
+    tasks.withType(JavaExec).configureEach { JavaExec task ->
+        if (task.name.startsWith('runSmoke')) {
+            task.systemProperty 'effortlessbuildingremastered.smoketest.noSb', 'true'
+        }
+    }
+}
