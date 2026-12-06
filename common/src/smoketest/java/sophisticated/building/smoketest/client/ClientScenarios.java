@@ -24,6 +24,7 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
 import sophisticated.building.ClientConfig;
+import sophisticated.building.ServerConfig;
 import sophisticated.building.ClientEvents;
 import sophisticated.building.SophisticatedBuildingClient;
 import sophisticated.building.attachment.AttachmentHandler;
@@ -49,6 +50,7 @@ import sophisticated.building.systems.BalancedBreaking;
 import sophisticated.building.systems.BuildSettings;
 import sophisticated.building.systems.BuilderChain;
 import sophisticated.building.utilities.BlockEntry;
+import sophisticated.building.utilities.ToolWear;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -735,6 +737,7 @@ final class ClientScenarios {
         d.selectHotbarSlot(0);
         d.waitUntil("the client to learn the pickaxe in the backpack's Tool Swapper", 100,
                 () -> ClientBackpackToolCache.snapshot().stream().anyMatch(stack -> stack.is(Items.DIAMOND_PICKAXE)));
+d.server(server -> {            ToolWear.reset(ClientDriver.serverPlayer(server).getUUID());            return null;        });
 
         firstBreakClick(start);
         Preview preview = aimSecond(groundTop(start.east(LINE_LENGTH - 1)), LINE_LENGTH);
@@ -746,7 +749,7 @@ final class ClientScenarios {
         int damage = d.server(server -> backpacks.find(ClientDriver.serverPlayer(server).getInventory().getItem(1), Items.DIAMOND_PICKAXE).getDamageValue());
         int cobblestone = serverCount(Items.COBBLESTONE);
         //Balanced breaking is on by default: each block costs the durability multiplier
-        expectEquals("damage of the pickaxe in the backpack", LINE_LENGTH * BalancedBreaking.usesPerBlock(true), damage);
+        expectEquals("damage of the pickaxe in the backpack", ToolWear.total(LINE_LENGTH, ServerConfig.balancedBreaking.durabilityMultiplier.get()), damage);
         expectEquals("cobblestone dropped into the inventory", LINE_LENGTH, cobblestone);
         return "Survival mass break of " + LINE_LENGTH + " stone with only a stick in hand used the diamond pickaxe from the Tool Swapper backpack (damage "
                 + damage + "), drops in the inventory (" + cobblestone + " cobblestone)";

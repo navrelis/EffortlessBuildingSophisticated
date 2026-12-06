@@ -96,6 +96,14 @@ public class AllIcons implements ScreenElement {
     I_TERRAIN_MOUNTAIN = next(),
     I_TERRAIN_WALL = next(),
     I_PLAYER_SETTINGS = next();
+
+    public static final AllIcons
+    I_ARCH = newRow(),
+    I_TORUS = next(),
+    I_SPIRAL_STAIRCASE = next(),
+    I_STAIRS = next(),
+    I_CAPS_OPEN = next(),
+    I_CAPS_CLOSED = next();
     
     
     public AllIcons(int x, int y) {

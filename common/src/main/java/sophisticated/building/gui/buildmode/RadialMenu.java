@@ -96,7 +96,7 @@ public class RadialMenu extends Screen {
 	private boolean mouseInitialized;
 
 	public RadialMenu() {
-		super(Component.translatable("effortlessbuildingremastered.screen.radial_menu"));
+		super(Component.translatable("effortlessbuildingexpanded.screen.radial_menu"));
 	}
 
 	/** The side buttons (actions and build mode options) as last drawn. */
@@ -391,12 +391,12 @@ public class RadialMenu extends Screen {
 			guiGraphics.drawString(font, label, labelX, (int) (middleY + optionLayout.rowFirstY()[i] - 24), optionTextColor);
 		}
 
-		String credits = "Effortless Building Remastered";
+		String credits = "Effortless Building Expanded";
 		guiGraphics.drawString(font, credits, width - font.width(credits) - 4, height - 10, watermarkTextColor);
 
 		//Draw power level info
-		String powerLevelValue = minecraft.player.isCreative() ? I18n.get("effortlessbuildingremastered.gui.power_level.creative") : String.valueOf(AttachmentHandler.getPowerLevel(minecraft.player));
-		String powerLevelText = I18n.get("key.effortlessbuildingremastered.power_level") + ": " + powerLevelValue;
+		String powerLevelValue = minecraft.player.isCreative() ? I18n.get("effortlessbuildingexpanded.gui.power_level.creative") : String.valueOf(AttachmentHandler.getPowerLevel(minecraft.player));
+		String powerLevelText = I18n.get("key.effortlessbuildingexpanded.power_level") + ": " + powerLevelValue;
 		guiGraphics.drawString(font, powerLevelText, width - font.width(powerLevelText) - 4, height - 22, minecraft.player.isCreative() ? watermarkTextColor : ARGB.opaque(ChatFormatting.DARK_PURPLE.getColor()));
 
 		//if hover over power level info (and not over a button or mode, whose tooltip wins), show tooltip
@@ -404,20 +404,20 @@ public class RadialMenu extends Screen {
 			var tooltip = new ArrayList<Component>();
 			tooltip.add(Components.literal(powerLevelText).withStyle(ChatFormatting.DARK_PURPLE));
 			int placementReach = AttachmentHandler.getPlacementReach(minecraft.player, false);
-			tooltip.add(Components.translatable("key.effortlessbuildingremastered.placement_reach").withStyle(ChatFormatting.GRAY).append(": " + (placementReach == 0 ? I18n.get("effortlessbuildingremastered.gui.power_level.vanilla_reach") : I18n.get("effortlessbuildingremastered.gui.blocks", placementReach))));
-			tooltip.add(Components.translatable("key.effortlessbuildingremastered.max_blocks_per_axis").withStyle(ChatFormatting.GRAY).append(": " + AttachmentHandler.getMaxBlocksPerAxis(minecraft.player, false)));
-			tooltip.add(Components.translatable("key.effortlessbuildingremastered.max_blocks_placed_at_once").withStyle(ChatFormatting.GRAY).append(": " + AttachmentHandler.getMaxBlocksPlacedAtOnce(minecraft.player, false)));
-			tooltip.add(Components.translatable("key.effortlessbuildingremastered.max_mirror_radius").withStyle(ChatFormatting.GRAY).append(": " + I18n.get("effortlessbuildingremastered.gui.blocks", AttachmentHandler.getMaxMirrorRadius(minecraft.player, false))));
+			tooltip.add(Components.translatable("key.effortlessbuildingexpanded.placement_reach").withStyle(ChatFormatting.GRAY).append(": " + (placementReach == 0 ? I18n.get("effortlessbuildingexpanded.gui.power_level.vanilla_reach") : I18n.get("effortlessbuildingexpanded.gui.blocks", placementReach))));
+			tooltip.add(Components.translatable("key.effortlessbuildingexpanded.max_blocks_per_axis").withStyle(ChatFormatting.GRAY).append(": " + AttachmentHandler.getMaxBlocksPerAxis(minecraft.player, false)));
+			tooltip.add(Components.translatable("key.effortlessbuildingexpanded.max_blocks_placed_at_once").withStyle(ChatFormatting.GRAY).append(": " + AttachmentHandler.getMaxBlocksPlacedAtOnce(minecraft.player, false)));
+			tooltip.add(Components.translatable("key.effortlessbuildingexpanded.max_mirror_radius").withStyle(ChatFormatting.GRAY).append(": " + I18n.get("effortlessbuildingexpanded.gui.blocks", AttachmentHandler.getMaxMirrorRadius(minecraft.player, false))));
 
 			if (AttachmentHandler.canIncreasePowerLevel(minecraft.player) && !minecraft.player.isCreative()) {
 				tooltip.add(Components.literal(""));
-				tooltip.add(Components.translatable("key.effortlessbuildingremastered.next_power_level").withStyle(ChatFormatting.DARK_AQUA).append(": " + AttachmentHandler.getNextPowerLevel(minecraft.player)));
-				tooltip.add(Components.translatable("key.effortlessbuildingremastered.placement_reach").withStyle(ChatFormatting.GRAY).append(": " + I18n.get("effortlessbuildingremastered.gui.blocks", AttachmentHandler.getPlacementReach(minecraft.player, true))));
-				tooltip.add(Components.translatable("key.effortlessbuildingremastered.max_blocks_per_axis").withStyle(ChatFormatting.GRAY).append(": " + AttachmentHandler.getMaxBlocksPerAxis(minecraft.player, true)));
-				tooltip.add(Components.translatable("key.effortlessbuildingremastered.max_blocks_placed_at_once").withStyle(ChatFormatting.GRAY).append(": " + AttachmentHandler.getMaxBlocksPlacedAtOnce(minecraft.player, true)));
-				tooltip.add(Components.translatable("key.effortlessbuildingremastered.max_mirror_radius").withStyle(ChatFormatting.GRAY).append(": " + I18n.get("effortlessbuildingremastered.gui.blocks", AttachmentHandler.getMaxMirrorRadius(minecraft.player, true))));
+				tooltip.add(Components.translatable("key.effortlessbuildingexpanded.next_power_level").withStyle(ChatFormatting.DARK_AQUA).append(": " + AttachmentHandler.getNextPowerLevel(minecraft.player)));
+				tooltip.add(Components.translatable("key.effortlessbuildingexpanded.placement_reach").withStyle(ChatFormatting.GRAY).append(": " + I18n.get("effortlessbuildingexpanded.gui.blocks", AttachmentHandler.getPlacementReach(minecraft.player, true))));
+				tooltip.add(Components.translatable("key.effortlessbuildingexpanded.max_blocks_per_axis").withStyle(ChatFormatting.GRAY).append(": " + AttachmentHandler.getMaxBlocksPerAxis(minecraft.player, true)));
+				tooltip.add(Components.translatable("key.effortlessbuildingexpanded.max_blocks_placed_at_once").withStyle(ChatFormatting.GRAY).append(": " + AttachmentHandler.getMaxBlocksPlacedAtOnce(minecraft.player, true)));
+				tooltip.add(Components.translatable("key.effortlessbuildingexpanded.max_mirror_radius").withStyle(ChatFormatting.GRAY).append(": " + I18n.get("effortlessbuildingexpanded.gui.blocks", AttachmentHandler.getMaxMirrorRadius(minecraft.player, true))));
 				tooltip.add(Components.literal(""));
-				tooltip.addAll(TooltipHelper.cutTextComponent(Components.translatable("key.effortlessbuildingremastered.next_power_level_how"), ChatFormatting.GRAY, ChatFormatting.WHITE));
+				tooltip.addAll(TooltipHelper.cutTextComponent(Components.translatable("key.effortlessbuildingexpanded.next_power_level_how"), ChatFormatting.GRAY, ChatFormatting.WHITE));
 			}
 
 			guiGraphics.setComponentTooltipForNextFrame(font, tooltip, mouseX, mouseY);

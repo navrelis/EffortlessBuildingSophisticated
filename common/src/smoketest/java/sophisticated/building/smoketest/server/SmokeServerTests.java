@@ -14,10 +14,10 @@ import java.util.function.Consumer;
 /**
  * The server smoke scenarios as game test functions (Minecraft 1.21.5+ game test framework). The loader glue registers
  * {@link #functions()} in the test function registry under {@link #functionKey}; the test instances that run them are
- * data: {@code data/effortlessbuildingremastered/test_instance/<name>.json} (template {@code smoketest_empty}, one
+ * data: {@code data/effortlessbuildingexpanded/test_instance/<name>.json} (template {@code smoketest_empty}, one
  * {@code test_environment} per test so every test is its own batch and they run one after the other, as on 1.21.1).
  * The {@code sb_} instances live in {@code common/src/smoketestBackpacks}, so only loaders with Sophisticated Backpacks
- * run them. {@link SmokeServer} reports the instance {@code effortlessbuildingremastered:sb_tier_cap} as {@code sb.tier_cap}.
+ * run them. {@link SmokeServer} reports the instance {@code effortlessbuildingexpanded:sb_tier_cap} as {@code sb.tier_cap}.
  */
 public final class SmokeServerTests {
 
@@ -32,6 +32,7 @@ public final class SmokeServerTests {
         functions.put("server_merge_undo_refund", ServerScenarios::server_merge_undo_refund);
         functions.put("server_refused_place_not_charged", ServerScenarios::server_refused_place_not_charged);
         functions.put("server_request_limits", ServerScenarios::server_request_limits);
+        functions.put("server_config_command", ServerScenarios::server_config_command);
         functions.put("server_balanced_breaking", ServerScenarios::server_balanced_breaking);
         functions.put("server_legacy_ids", ServerScenarios::server_legacy_ids);
         if (SmokeBackpacks.find().isPresent()) {
@@ -45,7 +46,7 @@ public final class SmokeServerTests {
         return functions;
     }
 
-    /** {@code effortlessbuildingremastered_smoketest:<name>}, the function the test instance JSON names. */
+    /** {@code effortlessbuildingexpanded_smoketest:<name>}, the function the test instance JSON names. */
     public static ResourceKey<Consumer<GameTestHelper>> functionKey(String name) {
         return ResourceKey.create(Registries.TEST_FUNCTION, ResourceLocation.fromNamespaceAndPath(SmokeTest.MOD_ID, name));
     }

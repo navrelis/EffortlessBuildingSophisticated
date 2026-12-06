@@ -57,7 +57,7 @@ Mappings: Mojang (Fabric, Forge), Mojang + Parchment 2025.10.12 (NeoForge). Java
 * `Item#use` returns `InteractionResult`. The randomizer bag calls the template item's own `use`, not
   `ItemStack#use`, which would replace the bag in the hand with the template stack on 1.21.2+.
 * Recipes use the 1.21.2 ingredient syntax (`"minecraft:dirt"`, `"#minecraft:planks"`); every registered item has a
-  client item definition in `assets/effortlessbuildingremastered/items/`.
+  client item definition in `assets/effortlessbuildingexpanded/items/`.
 * Removed dead vendored code that no longer compiles and is unused: `PartialItemModelRenderer`,
   `create.foundation.render.RenderTypes`, `TagDependentIngredientItem`.
 * **Minecraft 1.21.5:** world render types (mirror/array lines and planes, outlines) are built on `RenderPipeline`s.
@@ -89,7 +89,7 @@ Mappings: Mojang (Fabric, Forge), Mojang + Parchment 2025.10.12 (NeoForge). Java
   `onClick(event, doubleClick)`, `keyPressed(event)`, ...); `IClientHelper#matchesKey` / `#isActiveAndMatches` take the
   `KeyEvent`. `Screen.hasShiftDown()` etc. moved to `Minecraft#hasShiftDown()`; `Window#handle()` is the GLFW handle.
 * **Minecraft 1.21.9 key categories:** a key mapping takes a registered `KeyMapping.Category` instead of a translation
-  key. The mod's keys are in `effortlessbuildingremastered:main` (translation key `key.category.effortlessbuildingremastered.main`,
+  key. The mod's keys are in `effortlessbuildingexpanded:main` (translation key `key.category.effortlessbuildingexpanded.main`,
   was `key.sophisticatedbuilding.category`), created through `IClientHelper#createKeyCategory` (Fabric and Forge
   register it with vanilla, NeoForge in `RegisterKeyMappingsEvent#registerCategory`).
 * **Minecraft 1.21.9 selection lists:** list entries are positioned by the list (`renderContent` with the entry's own
@@ -132,10 +132,10 @@ Mappings: Mojang (Fabric, Forge), Mojang + Parchment 2025.10.12 (NeoForge). Java
 
 The Player Settings screen (`gui/buildmode/PlayerSettingsGui`) edits the client config (`ClientConfig`: Visuals and
 Performance). It opens from the radial menu (button above Modifier Settings, action `OPEN_PLAYER_SETTINGS`) and with
-the key "Open Player Settings" (unbound by default, category Effortless Building Remastered; `ClientEvents.PLAYER_SETTINGS_KEY`).
+the key "Open Player Settings" (unbound by default, category Effortless Building Expanded; `ClientEvents.PLAYER_SETTINGS_KEY`).
 Switches are ON/OFF buttons, numbers are sliders over the config ranges (`gui/SliderValues`); changes apply at once,
 "Reset to Defaults" restores them, Done/Escape/the key write the loader's file through `IConfigHelper#save`
-(`config/effortlessbuildingremastered-client.json` on Fabric, `config/effortlessbuildingremastered-client.toml` on NeoForge and Forge).
+(`config/effortlessbuildingexpanded-client.json` on Fabric, `config/effortlessbuildingexpanded-client.toml` on NeoForge and Forge).
 The radial menu's Mini Block Preview toggle writes the same `showMiniBlockPreview` setting. The mini block previews are
 the small ghosts of the new block (`previewScale`) that `BlockPreviews.renderBlockPreviews` draws inside the outline;
 `maxMiniBlockPreviews` caps how many (0 = no limit).

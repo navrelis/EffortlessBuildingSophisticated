@@ -70,7 +70,7 @@ public final class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public <T extends Item> Supplier<T> registerItem(String path, Function<Item.Properties, T> factory) {
         // Items saved up to 5.2.0 under the old mod id load as this item
-        ITEMS.addAlias(LegacyIds.oldId(path), ResourceLocation.fromNamespaceAndPath(SophisticatedBuilding.MODID, path));
+        LegacyIds.oldIds(path).forEach(old -> ITEMS.addAlias(old, ResourceLocation.fromNamespaceAndPath(SophisticatedBuilding.MODID, path)));
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, SophisticatedBuilding.asResource(path));
         return ITEMS.register(path, () -> factory.apply(new Item.Properties().setId(key)));
     }

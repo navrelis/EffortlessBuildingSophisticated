@@ -40,7 +40,7 @@ public class ProtectionEventsGameTest {
         registered = true;
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !REFUSE_BREAK.contains(pos));
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> BROKEN_AFTER.add(pos.immutable()));
-        CommonProtection.register(ResourceLocation.fromNamespaceAndPath("effortlessbuildingremastered_gametest", "refuse_place"), new ProtectionProvider() {
+        CommonProtection.register(ResourceLocation.fromNamespaceAndPath("effortlessbuildingexpanded_gametest", "refuse_place"), new ProtectionProvider() {
             @Override
             public boolean isProtected(Level level, BlockPos pos) {
                 return REFUSE_PLACE.contains(pos);
