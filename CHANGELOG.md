@@ -42,7 +42,7 @@ every Minecraft version and loader is now 7.0.0. Install it on the client and th
   hash, filters protected blocks and sets the states. Randomizer bag picks come from a seed, so both sides agree. A
   handshake (network protocol 2) refuses mismatched clients and servers; the server sends back its capped modifier
   settings, so the client shows what is really applied.
-* **In-game server config.** `/ebr config list|get|set|reset` for the server config (permission level
+* **In-game server config.** `/ebe config list|get|set|reset` for the server config (permission level
   `Admin.configPermissionLevel`, default 2) and a Server Settings screen opened from Player Settings; changes are synced to
   the clients at once.
 * **Creative builds up to 100,000 blocks.** The creative blocks-at-once and per-axis limits are 100,000 by default (config

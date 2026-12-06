@@ -20,7 +20,7 @@ Audited 2026-12-06, read-only. `O:` = `versions/1.21.1/common/src/main/java/soph
 | 6 | Design A: compact server-authoritative build packet (section 5). Removes the whole class behind #1 and #2 and shrinks the packet to about 50 to 70 bytes | High, structural | L | medium |
 | 7 | Clear the redo stack on a new build and store block entity data for creative undo (B5, B6) | Medium | S/M | low |
 | 8 | Client preview: recompute only when the inputs changed, not every tick (P1) | Medium: client tick cost with large shapes | M | medium |
-| 9 | Design B: `/ebr config` command plus S2C sync, screen later (section 6) | Medium: server admins | M | low |
+| 9 | Design B: `/ebe config` command plus S2C sync, screen later (section 6) | Medium: server admins | M | low |
 | 10 | AE2: do not build it now (section 7). Spread large builds over ticks instead (P2) | Medium | M | medium |
 
 If design A (#6) is built soon, #1 and the block-list half of #2 are solved by it. They are still worth a small patch release first, because A is large and they are exploitable today.
@@ -206,7 +206,7 @@ Effort: L (about 2 to 3 weeks for the reference branch including tests, then rou
 One `ServerConfig` object serialised to JSON. Clients receive it with `SyncServerConfigS2CPacket`; the screen `U:screen/ServerConfigScreen.java` edits a copy and sends `UpdateServerConfigC2SPacket(json)`; the server checks `player.hasPermissions(2)` (`U:network/PacketHandler.java:494-504`), replaces its config, saves `server_config.json` in the world folder (`U:config/ServerConfigStorage.java:12-41`) and syncs to everyone. The radial menu shows the button for ops and in singleplayer (`U:screen/RadialMenu.java:153,483`). Weak points to avoid: it accepts a whole JSON blob from the client (values must be clamped on the server), and per-world storage is what issue #47 complains about (no global default file).
 
 ### Proposal for ours
-1. **Command first (S to M, all loaders, all versions):** `/ebr config list|get <key>|set <key> <value>|reset <key>`, registered in the existing `CommonEvents.registerCommands` (`O:CommonEvents.java:51`). Brigadier is the same from 1.16.3 to 26.3. Keys are the config paths; values go through `ConfigValue.set` and `IConfigHelper.save` (`O:platform/services/IConfigHelper.java`), which already exist for the Player Settings screen. Range checks come from the config spec (on Fabric's own JSON backend add min/max to `SimpleConfigValue` if it has none: check).
+1. **Command first (S to M, all loaders, all versions):** `/ebe config list|get <key>|set <key> <value>|reset <key>`, registered in the existing `CommonEvents.registerCommands` (`O:CommonEvents.java:51`). Brigadier is the same from 1.16.3 to 26.3. Keys are the config paths; values go through `ConfigValue.set` and `IConfigHelper.save` (`O:platform/services/IConfigHelper.java`), which already exist for the Player Settings screen. Range checks come from the config spec (on Fabric's own JSON backend add min/max to `SimpleConfigValue` if it has none: check).
 2. **Permission:** new server config value `configPermissionLevel` (default 2, range 0 to 4), itself only changeable at level 4 or from the console. Use `source.hasPermission(level)`.
 3. **Sync:** after a change send `CommonConfigSyncPacket.fromCurrent()` to all players (already sent at login, `O:CommonEvents.java:110`). Extend it or add `ServerConfigSyncPacket` for the server values the client shows or predicts with (survival breaking and replace flags, limits, balanced breaking). Values the client never needs stay server-side.
 4. **Screen later (M):** an "Server settings" button in the radial menu for players with the permission (the server tells the client in the sync packet whether it may edit; do not rely on the client's own op check). The screen lists entries from the sync packet and sends `SetConfigValue(key, value)` per change, which the server runs through the same code as the command. Reuse the vendored Catnip widgets of the Player Settings screen.
@@ -235,5 +235,5 @@ One `ServerConfig` object serialised to JSON. Clients receive it with `SyncServe
 6. Progress bar for builds spread over ticks (comes with P2).
 7. Config option for neighbour updates on placement (B7).
 8. Port the 5.1.3 preview caching to the other 17 branches.
-9. A `/ebr undo clear` and a per-player entry cap for undo memory (B11).
+9. A `/ebe undo clear` and a per-player entry cap for undo memory (B11).
 10. Run the existing Fabric GameTests with a "hostile packet" suite: wrong state for item, huge counts, far positions, many modifiers. It keeps S1 to S5 fixed on every branch.

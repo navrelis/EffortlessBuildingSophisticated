@@ -40,7 +40,7 @@ There are three config files. Every option below lists its default and allowed r
 | `BreakPacing.toolReductionPercentPerDoubling` | 10 | 0 - 100 | Percent a tool takes off each block's time and hunger per doubling of its mining speed above a stone pickaxe. |
 | `BreakPacing.maxToolReductionPercent` | 40 | 0 - 90 | Most a fast tool takes off, in percent. |
 | `Preset.preset` | balanced | casual, balanced, hardcore, custom | Balance preset, see below. |
-| `Admin.configPermissionLevel` | 2 | 0 - 4 | Permission level a player needs to change the server config in game (`/ebr config`, Server Settings screen). Only level 4 or the console can change this option. |
+| `Admin.configPermissionLevel` | 2 | 0 - 4 | Permission level a player needs to change the server config in game (`/ebe config`, Server Settings screen). Only level 4 or the console can change this option. |
 
 ### Balance preset and Server Settings
 
@@ -53,7 +53,7 @@ There are three config files. Every option below lists its default and allowed r
 | **Hardcore** | the limits of 6.0 (table below; level 0 has vanilla reach) | 3 / 0.03 / 10, no survival replace | 1.2 ticks per unit, at most 120 s |
 | **Custom** | every single option counts | | |
 
-Players with the permission level of `Admin.configPermissionLevel` (operators by default) can change the server config in game, without a restart: the **Server Settings** button in the Player Settings screen opens the options grouped by section (Balance preset, Reach, Blocks placed at once, Blocks per axis, Mirror radius, Validation, Memory, Survival breaking, Survival replace, Balanced breaking, Admin), or use `/ebr config list`, `get <key>`, `set <key> <value>` and `reset <key>`. Changing a single option switches the preset to *Custom* and keeps the values you saw.
+Players with the permission level of `Admin.configPermissionLevel` (operators by default) can change the server config in game, without a restart: the **Server Settings** button in the Player Settings screen opens the options grouped by section (Balance preset, Reach, Blocks placed at once, Blocks per axis, Mirror radius, Validation, Memory, Survival breaking, Survival replace, Balanced breaking, Admin), or use `/ebe config list`, `get <key>`, `set <key> <value>` and `reset <key>`. Changing a single option switches the preset to *Custom* and keeps the values you saw.
 
 ### Common config (power level limits)
 

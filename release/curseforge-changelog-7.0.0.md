@@ -26,7 +26,7 @@ side and a cheaper preview. All files of every Minecraft version and loader are 
   broken. The breaking cooldown is gone. The break preview is also drawn dimly through terrain.
 - **Compact, server-checked build packet.** One small request (47 bytes for a 30,000 block build) instead of block lists;
   the server computes and checks the positions itself. A handshake refuses mismatched clients and servers.
-- **In-game server config:** `/ebr config list|get|set|reset` (permission level 2 by default) and a Server Settings screen
+- **In-game server config:** `/ebe config list|get|set|reset` (permission level 2 by default) and a Server Settings screen
   in Player Settings.
 - **Creative builds up to 100,000 blocks** (config up to 1,000,000; old default configs are updated once). Large builds are
   applied over several ticks (`Memory.maxBlocksPerTick`, default 2048) and undo memory is bounded
