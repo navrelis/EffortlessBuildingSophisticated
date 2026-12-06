@@ -16,13 +16,13 @@ Compared 2026-12-06. Every claim below was read in code; refs are `file:line`.
 | CurseForge | ~13M total downloads (project), 4.2 file ~227K downloads. Page itself not loadable here (WebFetch unavailable); numbers are from search snippets, snippets were internally inconsistent, **treat as unverified** | WebSearch |
 | Open issues | 47 numbered, ~30 open | `gh issue list` |
 
-Ours: 6.0.0, MC 1.16.3 to 26.2 on 17 `mc/*` branches, Fabric/NeoForge/Forge where the loader exists (CHANGELOG.md:11,251-290). On `mc/1.21.1`: Fabric + NeoForge (jar covers 1.21 and 1.21.1) + Forge 52 and a separate Forge 1.21 jar (`versions/1.21.1/README.md:3-6`). Java 264 files in `common/` vs 104 upstream.
+Ours: 6.0.0, MC 1.16.3 to 26.3 on 18 `mc/*` branches (`git ls-remote --heads origin 'mc/*'` = 18; 26.3 jars in `versions/26.3/{fabric,forge,neoforge}/release/*-26.3-6.0.0.jar`), Fabric/NeoForge/Forge where the loader exists (CHANGELOG.md:11,251-290). On `mc/1.21.1`: Fabric + NeoForge (jar covers 1.21 and 1.21.1) + Forge 52 and a separate Forge 1.21 jar (`versions/1.21.1/README.md:3-6`). Java 264 files in `common/` vs 104 upstream.
 
 ## 1. Summary table
 
 | Area | Original (4.2) | Ours (6.0.0) | Verdict |
 |---|---|---|---|
-| MC versions / loaders | 1.21.1 to 26.3, Fabric+NeoForge | 1.16.3 to 26.2, + Forge, 17 branches (no 26.3 in the 6.0.0 notes; 5.2.0 added 26.3) | ours better (breadth); original has 26.3 current line |
+| MC versions / loaders | 1.21.1 to 26.3, Fabric+NeoForge | 1.16.3 to 26.3, + Forge, 18 branches | ours better (breadth, 1.16.3+ and Forge; both have 26.3) |
 | Build modes | 12 (Pyramid/Cone/Dome commented out) | 15 (+Pyramid, Cone, Terrain Mound; Line thickness works) | ours better |
 | Modifiers | Mirror, Array, Radial Mirror | same three | same |
 | Survival rules | optional tool/durability flags, "only placed blocks", max hardness | tool pick from inventory/backpack, durability, hunger, mining delay, balanced-breaking cooldown, survival replace, power levels | different (ours is a much larger system, original simpler) |
@@ -87,7 +87,7 @@ Both: Mirror, Array, Radial Mirror (`U:modifier/{Mirror,Array,RadialMirror}Modif
 - Verdict: different. Original has in-game server editing; ours has far more options.
 
 ### 2.10 Loaders and MC versions
-See sections 0 and 1. Fabric/NeoForge in both; **Forge only ours**; MC 1.16.3 to 1.20.4 only ours (CHANGELOG:260-278). Original newer: 26.3 as native line (ours added 26.3 in 5.2.0, `CHANGELOG:34-38`).
+See sections 0 and 1. Fabric/NeoForge in both; **Forge only ours**; MC 1.16.3 to 1.20.4 only ours (CHANGELOG:260-278). Both have 26.3 (ours: 5.2.0 added it, 6.0.0 jars exist for fabric, forge, neoforge).
 
 ### 2.11 Integrations
 - Original: Applied Energistics 2 (NeoForge): item counts from linked terminal, extraction, restock (`U:compat/ae2/AE2Integration.java`, `U:InventoryHelper.java`, packets `QueryAE2Count/SyncAE2Count`; CF notes AE2 is NeoForge only). Issue #33 says external linked inventories don't otherwise work.
@@ -129,7 +129,6 @@ Triggers: original radial menu Alt, modifiers `+` (keypad), undo `Z` / redo (`U:
 - **Server-authoritative shape**: server regenerates blocks from 2-3 positions (`U:PacketHandler.java:122-127`, AGENTS.md "never trusts the client"); ours trusts the client block set and validates (`O:ServerBlockPlacer.java:486-530`). Ours has a larger attack surface.
 - **Smaller network payload**, constant per build (2.6).
 - **Applied Energistics 2 integration** (NeoForge) is absent in ours.
-- **Newer MC lines natively**: 26.3 and 4.3 builds on 1.21.11 / 26.x; ours added later and one release behind in numbering.
 - **In-game server config editing** (`UpdateServerConfigC2SPacket`, `ServerConfigScreen`); ours uses files/loader config screens.
 - **"Only blocks you placed" survival rule** (`survivalOnlyPlacedBlocks`, `PlacedBlockTracker`): no equivalent in ours.
 - **Simpler survival**: no cooldowns/hunger/progression items; our balanced breaking and low level-0 limits (reach 0, 128 blocks, 8 per axis, `O:CommonConfig.java:64-139`) are a design choice many players find restrictive (original survival defaults: reach 32, 2000 blocks, 64 per axis).
