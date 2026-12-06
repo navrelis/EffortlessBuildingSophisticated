@@ -103,23 +103,23 @@ class ConfigEditingTest {
 
     @Test
     void listsAreSplitAndBounded() throws Exception {
-        Stub<List<String>> config = new Stub<>(List.of("a"));
-        assertEquals(List.of("Steve", "Alex"), ConfigEditing.parse(config, " Steve, Alex ,,"));
-        assertEquals(List.of(), ConfigEditing.parse(config, "[]"));
-        reasonOf(config, "x".repeat(ConfigEditing.MAX_LIST_ENTRY_LENGTH + 1));
-        reasonOf(config, "a,".repeat(ConfigEditing.MAX_LIST_ENTRIES + 1));
+        Stub<List<String>> config = new Stub<>(java.util.Arrays.asList("a"));
+        assertEquals(java.util.Arrays.asList("Steve", "Alex"), ConfigEditing.parse(config, " Steve, Alex ,,"));
+        assertEquals(java.util.Collections.emptyList(), ConfigEditing.parse(config, "[]"));
+        reasonOf(config, String.join("", java.util.Collections.nCopies(ConfigEditing.MAX_LIST_ENTRY_LENGTH + 1, "x")));
+        reasonOf(config, String.join("", java.util.Collections.nCopies(ConfigEditing.MAX_LIST_ENTRIES + 1, "a,")));
     }
 
     @Test
     void hugeTextsAreRefusedBeforeParsing() {
         Number<Integer> config = new Number<>(1, 0, 10);
-        assertEquals("effortlessbuildingexpanded.commands.config.too_long", reasonOf(config, "1".repeat(ConfigEditing.MAX_VALUE_LENGTH + 1)));
+        assertEquals("effortlessbuildingexpanded.commands.config.too_long", reasonOf(config, String.join("", java.util.Collections.nCopies(ConfigEditing.MAX_VALUE_LENGTH + 1, "1"))));
         assertEquals("effortlessbuildingexpanded.commands.config.too_long", reasonOf(config, null));
     }
 
     @Test
     void formatReadsBack() throws Exception {
-        assertEquals("a,b", ConfigEditing.format(List.of("a", "b")));
+        assertEquals("a,b", ConfigEditing.format(java.util.Arrays.asList("a", "b")));
         assertEquals("0.005", ConfigEditing.format(0.005));
         assertEquals("1 ~ 10", ConfigEditing.range(new Number<>(1, 1, 10)));
         assertEquals("", ConfigEditing.range(new Stub<>(true)));

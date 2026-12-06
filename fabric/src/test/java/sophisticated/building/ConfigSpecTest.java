@@ -38,7 +38,7 @@ class ConfigSpecTest {
     }
 
     private static <T> SimpleConfigValue<T> simple(ConfigValue<T> value) {
-        return (SimpleConfigValue<T>) (value instanceof sophisticated.building.config.PresetValue<T> governed ? governed.option() : value);
+        return (SimpleConfigValue<T>) (value instanceof sophisticated.building.config.PresetValue ? ((sophisticated.building.config.PresetValue<T>) value).option() : value);
     }
 
     private static final class TestConfig {
@@ -171,20 +171,20 @@ class ConfigSpecTest {
         Path file = dir.resolve("effortlessbuildingexpanded-test.json");
         String original = "{\"General\": {\"enabled\": true, \"count\": 500, \"scale\": 0.25, \"names\": [\"a\", \"b\"]}, "
                 + "\"Other\": {\"other\": 5}}";
-        Files.writeString(file, original);
+        writeStringJ8(file, original);
 
         ConfigFile.load(config.spec, dir, LOGGER);
 
         assertEquals(100, config.count.get());
-        JsonObject rewritten = new JsonParser().parse(Files.readString(file)).getAsJsonObject();
+        JsonObject rewritten = new JsonParser().parse(readStringJ8(file)).getAsJsonObject();
         assertEquals(100, rewritten.getAsJsonObject("General").get("count").getAsInt());
 
         Path backup = dir.resolve("effortlessbuildingexpanded-test.json.bak");
         assertTrue(Files.exists(backup));
-        assertEquals(original, Files.readString(backup));
+        assertEquals(original, readStringJ8(backup));
 
         // The corrected file itself has nothing left to fix.
-        ConfigSpec.LoadResult secondResult = config.spec.load(Files.readString(file));
+        ConfigSpec.LoadResult secondResult = config.spec.load(readStringJ8(file));
         assertTrue(secondResult.warnings().isEmpty());
         assertFalse(secondResult.missingKeys());
         assertTrue(secondResult.unknownKeys().isEmpty());
@@ -200,19 +200,19 @@ class ConfigSpecTest {
         Path file = dir.resolve("effortlessbuildingexpanded-test.json");
         String original = "{\"General\": {\"enabled\": \"yes\", \"count\": 10, \"scale\": 0.25, \"names\": [\"a\", \"b\"]}, "
                 + "\"Other\": {\"other\": 5}}";
-        Files.writeString(file, original);
+        writeStringJ8(file, original);
 
         ConfigFile.load(config.spec, dir, LOGGER);
 
         assertEquals(true, config.enabled.get());
-        JsonObject rewritten = new JsonParser().parse(Files.readString(file)).getAsJsonObject();
+        JsonObject rewritten = new JsonParser().parse(readStringJ8(file)).getAsJsonObject();
         assertEquals(true, rewritten.getAsJsonObject("General").get("enabled").getAsBoolean());
 
         Path backup = dir.resolve("effortlessbuildingexpanded-test.json.bak");
         assertTrue(Files.exists(backup));
-        assertEquals(original, Files.readString(backup));
+        assertEquals(original, readStringJ8(backup));
 
-        ConfigSpec.LoadResult secondResult = config.spec.load(Files.readString(file));
+        ConfigSpec.LoadResult secondResult = config.spec.load(readStringJ8(file));
         assertTrue(secondResult.warnings().isEmpty());
         assertFalse(secondResult.missingKeys());
         assertTrue(secondResult.unknownKeys().isEmpty());
@@ -227,22 +227,22 @@ class ConfigSpecTest {
         Path file = dir.resolve("effortlessbuildingexpanded-test.json");
         String original = "{\"General\": {\"enabled\": true, \"count\": 10, \"scale\": 0.25, \"names\": [\"a\", \"b\"], "
                 + "\"legacyOption\": 1}, \"Other\": {\"other\": 5}}";
-        Files.writeString(file, original);
+        writeStringJ8(file, original);
 
         ConfigSpec.LoadResult directResult = config.spec.load(original);
-        assertEquals(List.of("General.legacyOption"), directResult.unknownKeys());
+        assertEquals(java.util.Arrays.asList("General.legacyOption"), directResult.unknownKeys());
         assertTrue(directResult.needsCorrection());
 
         ConfigFile.load(config.spec, dir, LOGGER);
 
-        assertFalse(Files.readString(file).contains("legacyOption"));
+        assertFalse(readStringJ8(file).contains("legacyOption"));
 
         Path backup = dir.resolve("effortlessbuildingexpanded-test.json.bak");
         assertTrue(Files.exists(backup));
-        assertTrue(Files.readString(backup).contains("legacyOption"));
+        assertTrue(readStringJ8(backup).contains("legacyOption"));
 
         // Loading the corrected file again reports no more unknown keys.
-        ConfigSpec.LoadResult secondResult = config.spec.load(Files.readString(file));
+        ConfigSpec.LoadResult secondResult = config.spec.load(readStringJ8(file));
         assertTrue(secondResult.unknownKeys().isEmpty());
         assertFalse(secondResult.needsCorrection());
     }
@@ -251,14 +251,14 @@ class ConfigSpecTest {
     void secondBackupUsesNumberedSuffixWhenFirstAlreadyExists(@TempDir Path dir) throws IOException {
         TestConfig config = new TestConfig();
         Path file = dir.resolve("effortlessbuildingexpanded-test.json");
-        Files.writeString(file, "{\"General\": {\"enabled\": true, \"count\": 500, \"scale\": 0.25, \"names\": [\"a\", \"b\"]}, "
+        writeStringJ8(file, "{\"General\": {\"enabled\": true, \"count\": 500, \"scale\": 0.25, \"names\": [\"a\", \"b\"]}, "
                 + "\"Other\": {\"other\": 5}}");
-        Files.writeString(dir.resolve("effortlessbuildingexpanded-test.json.bak"), "existing backup");
+        writeStringJ8(dir.resolve("effortlessbuildingexpanded-test.json.bak"), "existing backup");
 
         ConfigFile.load(config.spec, dir, LOGGER);
 
         assertTrue(Files.exists(dir.resolve("effortlessbuildingexpanded-test-1.json.bak")));
-        assertEquals("existing backup", Files.readString(dir.resolve("effortlessbuildingexpanded-test.json.bak")));
+        assertEquals("existing backup", readStringJ8(dir.resolve("effortlessbuildingexpanded-test.json.bak")));
     }
 
     @Test
@@ -430,5 +430,13 @@ class ConfigSpecTest {
         assertEquals(0.05, clientScale.getMin());
         assertEquals(1.0, clientScale.getMax());
         assertEquals(0.25, clientScale.getDefault());
+    }
+
+    private static String readStringJ8(java.nio.file.Path path) throws java.io.IOException {
+        return new String(java.nio.file.Files.readAllBytes(path), java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private static void writeStringJ8(java.nio.file.Path path, String text) throws java.io.IOException {
+        java.nio.file.Files.write(path, text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 }

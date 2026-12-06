@@ -123,12 +123,12 @@ public class LegacyIdsGameTest {
             GameTestSupport.assertFalse(resaved.contains(old), "the player is still saved under the old key");
         } finally {
             //nothing: the player was never added to the level
+        }
+    }
+
     /** A player object that is not in the world. */
     private static ServerPlayer newPlayer(ServerLevel level, GameProfile profile) {
         return new ServerPlayer(level.getServer(), level, profile, new ServerPlayerGameMode(level));
-    }
-
-        }
     }
 
     private static CompoundTag oldStack(String old, int slot, String path, int count) {

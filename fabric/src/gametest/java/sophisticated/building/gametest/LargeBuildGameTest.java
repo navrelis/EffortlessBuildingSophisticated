@@ -33,9 +33,9 @@ public class LargeBuildGameTest implements FabricGameTest {
     public void creativeBuildOf100kBlocks(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         player.getInventory().setItem(0, new ItemStack(Items.STONE, 64));
-        var config = ConfigScope.baseline();
+        ConfigScope config = ConfigScope.baseline();
         //A config file written by an older version still holds the old creative limit
-        var creativeLimit = fabricValue(CommonConfig.maxBlocksPlacedAtOnce.creative);
+        sophisticated.building.config.SimpleConfigValue<Integer> creativeLimit = fabricValue(CommonConfig.maxBlocksPlacedAtOnce.creative);
         int oldLimit = creativeLimit.get();
         creativeLimit.set(creativeLimit.getDefault());
         //The area is bigger than what the test structure keeps loaded: placing in unloaded chunks is refused

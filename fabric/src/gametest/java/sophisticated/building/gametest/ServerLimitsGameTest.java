@@ -37,7 +37,7 @@ public class ServerLimitsGameTest implements FabricGameTest {
     public void legitRequestIsScheduled(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
             List<BlockEntry> line = new ArrayList<>();
             for (int i = 0; i < 5; i++) line.add(place(start.east(i), STONE));
@@ -53,9 +53,9 @@ public class ServerLimitsGameTest implements FabricGameTest {
     public void startOutOfReachIsRejected(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos far = player.blockPosition().above(60);
-            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(far, far, List.of(place(far, STONE))), gameTime(helper));
+            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(far, far, java.util.Arrays.asList(place(far, STONE))), gameTime(helper));
             expectEquals(helper, "blocks scheduled for a start position 60 blocks away (reach " + CommonConfig.reach.level0.get() + ")",
                     0, scheduled(player));
         } finally {
@@ -68,11 +68,11 @@ public class ServerLimitsGameTest implements FabricGameTest {
     public void extentOverTheAxisLimitIsRejected(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
             //A line from the start 20 blocks along x (limit 8); only its near end is sent, like a trimmed crafted request
             BlockPos end = start.east(19);
-            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(start, end, List.of(place(start, STONE), place(start.east(1), STONE))),
+            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(start, end, java.util.Arrays.asList(place(start, STONE), place(start.east(1), STONE))),
                     gameTime(helper));
             expectEquals(helper, "blocks scheduled for a 20 block extent (limit " + CommonConfig.maxBlocksPerAxis.level0.get() + " per axis)",
                     0, scheduled(player));
@@ -86,11 +86,11 @@ public class ServerLimitsGameTest implements FabricGameTest {
     public void blocksFarFromTheBuildAreRejected(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
             //A legit start, plus a block no build mode or modifier of this player could reach
             BlockPos far = player.blockPosition().above(100);
-            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(start, start, List.of(place(start, STONE), place(far, STONE))),
+            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(start, start, java.util.Arrays.asList(place(start, STONE), place(far, STONE))),
                     gameTime(helper));
             expectEquals(helper, "blocks scheduled for a set with a block 100 blocks away", 0, scheduled(player));
         } finally {
@@ -103,7 +103,7 @@ public class ServerLimitsGameTest implements FabricGameTest {
     public void tooManyBlocksAreCappedToTheLimit(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
-        try (var config = ConfigScope.baseline()) {
+        try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 2, 1));
             List<BlockEntry> floor = new ArrayList<>();
             //A 300 block floor within the player's reach, sent as one set (limit 256 at once)

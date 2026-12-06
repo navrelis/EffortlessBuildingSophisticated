@@ -34,7 +34,7 @@ class LegacyIdsTest {
 
     @Test
     void bothPreviousIdsAreKnown() {
-        assertEquals(java.util.List.of("sophisticatedbuilding", "effortlessbuildingremastered"), LegacyIds.OLD_MODIDS);
+        assertEquals(java.util.Arrays.asList("sophisticatedbuilding", "effortlessbuildingremastered"), LegacyIds.OLD_MODIDS);
     }
 
     @Test
@@ -81,30 +81,38 @@ class LegacyIdsTest {
     void oldConfigFileIsCopiedOnce(@TempDir Path dir) throws IOException {
         for (String old : LegacyIds.OLD_MODIDS) {
             Path sub = Files.createDirectory(dir.resolve(old));
-            Files.writeString(sub.resolve(old + "-client.toml"), "old settings");
-            Files.writeString(sub.resolve(old + "-server.toml"), "old server settings");
+            writeStringJ8(sub.resolve(old + "-client.toml"), "old settings");
+            writeStringJ8(sub.resolve(old + "-server.toml"), "old server settings");
 
             LegacyIds.copyConfigs(sub, ".toml");
             Path client = sub.resolve(SophisticatedBuilding.MODID + "-client.toml");
-            assertEquals("old settings", Files.readString(client));
-            assertEquals("old server settings", Files.readString(sub.resolve(SophisticatedBuilding.MODID + "-server.toml")));
+            assertEquals("old settings", readStringJ8(client));
+            assertEquals("old server settings", readStringJ8(sub.resolve(SophisticatedBuilding.MODID + "-server.toml")));
             assertFalse(Files.exists(sub.resolve(SophisticatedBuilding.MODID + "-common.toml")));
-            assertEquals("old settings", Files.readString(sub.resolve(old + "-client.toml")));
+            assertEquals("old settings", readStringJ8(sub.resolve(old + "-client.toml")));
 
             //Changed since: a second start must not overwrite the new file with the old one
-            Files.writeString(client, "new settings");
+            writeStringJ8(client, "new settings");
             LegacyIds.copyConfigs(sub, ".toml");
-            assertEquals("new settings", Files.readString(client));
+            assertEquals("new settings", readStringJ8(client));
         }
     }
 
     @Test
     void newestOldConfigFileWins(@TempDir Path dir) throws IOException {
-        Files.writeString(dir.resolve("sophisticatedbuilding-client.toml"), "oldest");
-        Files.writeString(dir.resolve("effortlessbuildingremastered-client.toml"), "newer");
+        writeStringJ8(dir.resolve("sophisticatedbuilding-client.toml"), "oldest");
+        writeStringJ8(dir.resolve("effortlessbuildingremastered-client.toml"), "newer");
 
         LegacyIds.copyConfigs(dir, ".toml");
 
-        assertEquals("newer", Files.readString(dir.resolve(SophisticatedBuilding.MODID + "-client.toml")));
+        assertEquals("newer", readStringJ8(dir.resolve(SophisticatedBuilding.MODID + "-client.toml")));
+    }
+
+    private static String readStringJ8(java.nio.file.Path path) throws java.io.IOException {
+        return new String(java.nio.file.Files.readAllBytes(path), java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private static void writeStringJ8(java.nio.file.Path path, String text) throws java.io.IOException {
+        java.nio.file.Files.write(path, text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 }

@@ -24,9 +24,9 @@ public class UndoHistoryGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void newBuildClearsRedoStack(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
-        try (var config = ConfigScope.baseline()) {
-            var undo = SophisticatedBuilding.UNDO_REDO;
-            var placer = SophisticatedBuilding.SERVER_BLOCK_PLACER;
+        try (ConfigScope config = ConfigScope.baseline()) {
+            sophisticated.building.systems.UndoRedo undo = SophisticatedBuilding.UNDO_REDO;
+            sophisticated.building.systems.ServerBlockPlacer placer = SophisticatedBuilding.SERVER_BLOCK_PLACER;
             placer.applyBlockSet(player, set(place(helper.absolutePos(REL_A), Blocks.STONE.defaultBlockState())));
             GameTestSupport.assertTrue(undo.undo(player), "undo() should find the first build");
             helper.assertBlockPresent(Blocks.AIR, REL_A);
@@ -52,8 +52,8 @@ public class UndoHistoryGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void creativeChestKeepsContentsThroughUndoAndRedo(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
-        try (var config = ConfigScope.baseline()) {
-            var undo = SophisticatedBuilding.UNDO_REDO;
+        try (ConfigScope config = ConfigScope.baseline()) {
+            sophisticated.building.systems.UndoRedo undo = SophisticatedBuilding.UNDO_REDO;
             helper.setBlock(CHEST, Blocks.CHEST);
             ((ChestBlockEntity) helper.getBlockEntity(CHEST)).setItem(3, new ItemStack(Items.DIAMOND, 5));
 
@@ -78,7 +78,7 @@ public class UndoHistoryGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE, batch = "undo_survival_chest", timeoutTicks = 200)
     public void survivalUndoDoesNotDuplicateChestContents(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
-        var config = ConfigScope.baseline();
+        ConfigScope config = ConfigScope.baseline();
         player.getInventory().setItem(4, new ItemStack(Items.IRON_AXE));
         helper.setBlock(CHEST, Blocks.CHEST);
         ((ChestBlockEntity) helper.getBlockEntity(CHEST)).setItem(3, new ItemStack(Items.DIAMOND, 5));
@@ -89,7 +89,7 @@ public class UndoHistoryGameTest implements FabricGameTest {
 
         GameTestSupport.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "undo()");
         helper.assertBlockPresent(Blocks.CHEST, CHEST);
-        var chest = (ChestBlockEntity) helper.getBlockEntity(CHEST);
+        ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(CHEST);
         for (int i = 0; i < chest.getContainerSize(); i++) {
             GameTestSupport.assertTrue(chest.getItem(i).isEmpty(), "The restored survival chest must be empty (slot " + i + ")");
         }

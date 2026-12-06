@@ -128,16 +128,16 @@ public final class ServerScenarios {
         BlockState candle = Blocks.CANDLE.defaultBlockState();
         BlockState snow2 = snow.setValue(BlockStateProperties.LAYERS, 2);
         BlockState candle2 = candle.setValue(BlockStateProperties.CANDLES, 2);
-        for (BlockPos pos : List.of(snowPos, candlePos)) {
+        for (BlockPos pos : java.util.Arrays.asList(snowPos, candlePos)) {
             helper.getLevel().setBlock(pos.below(), Blocks.DIRT.defaultBlockState(), Block.UPDATE_ALL);
         }
         helper.getLevel().setBlock(snowPos, snow, Block.UPDATE_ALL);
         helper.getLevel().setBlock(candlePos, candle, Block.UPDATE_ALL);
-        List<BlockEntry> entries = List.of(new BlockEntry(snowPos, snow2, Items.SNOW), new BlockEntry(candlePos, candle2, Items.CANDLE));
+        List<BlockEntry> entries = java.util.Arrays.asList(new BlockEntry(snowPos, snow2, Items.SNOW), new BlockEntry(candlePos, candle2, Items.CANDLE));
         //Placed items must be held: one request per held item
-        sendPlace(player, new BlockSet(List.of(entries.get(0)), snowPos, snowPos, false));
+        sendPlace(player, new BlockSet(java.util.Arrays.asList(entries.get(0)), snowPos, snowPos, false));
         player.getInventory().selected = 1;
-        sendPlace(player, new BlockSet(List.of(entries.get(1)), candlePos, candlePos, false));
+        sendPlace(player, new BlockSet(java.util.Arrays.asList(entries.get(1)), candlePos, candlePos, false));
 
         helper.startSequence()
                 .thenWaitUntil(() -> expectStates(helper, snowPos, snow2, candlePos, candle2))
@@ -165,9 +165,9 @@ public final class ServerScenarios {
         String check = "server.refused_place_not_charged";
         ServerPlayer player = player(helper);
         List<BlockPos> line = row(helper, LINE);
-        List<BlockPos> refused = List.of(line.get(1), line.get(3));
-        List<BlockPos> placed = List.of(line.get(0), line.get(2), line.get(4));
-        if (!SmokeServerPlatform.get().refusePlacementsAt(Set.copyOf(refused))) {
+        List<BlockPos> refused = java.util.Arrays.asList(line.get(1), line.get(3));
+        List<BlockPos> placed = java.util.Arrays.asList(line.get(0), line.get(2), line.get(4));
+        if (!SmokeServerPlatform.get().refusePlacementsAt(new java.util.HashSet<>(refused))) {
             SKIPPED.put(check, "This loader fires no block place event for the mod's placements (Fabric); "
                     + "the Fabric GameTest ChargeGameTest covers refused placements");
             cleanup(player);
@@ -182,7 +182,7 @@ public final class ServerScenarios {
                 .thenWaitUntil(() -> expectAll(helper, placed, Blocks.OAK_PLANKS))
                 .thenIdle(5)
                 .thenExecute(() -> {
-                    SmokeServerPlatform.get().refusePlacementsAt(Set.of());
+                    SmokeServerPlatform.get().refusePlacementsAt(java.util.Collections.emptySet());
                     expectAll(helper, refused, Blocks.AIR);
                     expectEquals(helper, "oak planks left (only the 3 placed blocks charged)", 64 - placed.size(),
                             count(player.getInventory(), Items.OAK_PLANKS));
@@ -208,7 +208,7 @@ public final class ServerScenarios {
         ServerPlayer player = player(helper);
         player.getInventory().setItem(0, new ItemStack(Items.OAK_PLANKS, 64));
         BlockPos far = player.blockPosition().above(60);
-        sendPlace(player, new BlockSet(List.of(new BlockEntry(far, Blocks.OAK_PLANKS.defaultBlockState(), Items.OAK_PLANKS)), far, far, false));
+        sendPlace(player, new BlockSet(java.util.Arrays.asList(new BlockEntry(far, Blocks.OAK_PLANKS.defaultBlockState(), Items.OAK_PLANKS)), far, far, false));
         List<BlockPos> line = row(helper, LINE);
         sendPlace(player, new BlockSet(new ArrayList<>(placeSet(line, Blocks.OAK_PLANKS.defaultBlockState()).values()), line.get(0),
                 line.get(0).east(19), false));
@@ -239,10 +239,10 @@ public final class ServerScenarios {
      */
     public static void server_config_command(GameTestHelper helper) {
         String check = "server.config_command";
-        var server = helper.getLevel().getServer();
-        var dispatcher = server.getCommands().getDispatcher();
-        var console = server.createCommandSourceStack();
-        var value = sophisticated.building.ServerConfig.validation.maxRequestsPerSecond;
+        net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
+        com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher = server.getCommands().getDispatcher();
+        net.minecraft.commands.CommandSourceStack console = server.createCommandSourceStack();
+        sophisticated.building.config.ConfigValue<Integer> value = sophisticated.building.ServerConfig.validation.maxRequestsPerSecond;
         int old = value.get();
         try {
             expectEquals(helper, "set", 1, runCommand(dispatcher, console, "ebr config set Validation.maxRequestsPerSecond 77"));
@@ -287,10 +287,10 @@ public final class ServerScenarios {
         player.getInventory().setItem(0, new ItemStack(Items.IRON_PICKAXE));
         player.getFoodData().setFoodLevel(20);
         List<BlockPos> first = row(helper, 3);
-        List<BlockPos> second = row(helper, LINE).stream().map(pos -> pos.south(2)).toList();
+        List<BlockPos> second = row(helper, LINE).stream().map(pos -> pos.south(2)).collect(java.util.stream.Collectors.toList());
         setAll(helper, first, Blocks.STONE);
         setAll(helper, second, Blocks.DIRT);
-        var progressive = SophisticatedBuilding.SERVER_BLOCK_PLACER.progressiveBreak();
+        sophisticated.building.systems.ProgressiveBreak progressive = SophisticatedBuilding.SERVER_BLOCK_PLACER.progressiveBreak();
         sendBreak(player, breakSet(first));
         helper.startSequence()
                 .thenExecute(() -> {
@@ -323,7 +323,7 @@ public final class ServerScenarios {
         SmokeBackpacks backpacks = backpacks(helper);
         ServerPlayer player = player(helper);
         player.getInventory().setItem(0, new ItemStack(Items.STONE, 1));
-        ItemStack backpack = backpacks.createBackpack(1, true, false, List.of(new ItemStack(Items.STONE, 64)));
+        ItemStack backpack = backpacks.createBackpack(1, true, false, java.util.Arrays.asList(new ItemStack(Items.STONE, 64)));
         player.getInventory().setItem(1, backpack);
         List<BlockPos> line = row(helper, LINE);
         sendPlace(player, placeSet(line, Blocks.STONE.defaultBlockState()));
@@ -347,7 +347,7 @@ public final class ServerScenarios {
         ServerPlayer player = player(helper);
         int held = 3;
         player.getInventory().setItem(0, new ItemStack(Items.STONE, held));
-        ItemStack backpack = backpacks.createBackpack(1, false, false, List.of(new ItemStack(Items.STONE, 64)));
+        ItemStack backpack = backpacks.createBackpack(1, false, false, java.util.Arrays.asList(new ItemStack(Items.STONE, 64)));
         player.getInventory().setItem(1, backpack);
         List<BlockPos> line = row(helper, LINE);
         sendPlace(player, placeSet(line, Blocks.STONE.defaultBlockState()));
@@ -371,7 +371,7 @@ public final class ServerScenarios {
         SmokeBackpacks backpacks = backpacks(helper);
         ServerPlayer player = player(helper);
         player.getInventory().setItem(0, new ItemStack(Items.STONE, 1));
-        ItemStack backpack = backpacks.createBackpack(1, true, false, List.of(new ItemStack(Items.STONE, 64)));
+        ItemStack backpack = backpacks.createBackpack(1, true, false, java.util.Arrays.asList(new ItemStack(Items.STONE, 64)));
         player.getInventory().setItem(1, backpack);
         List<BlockPos> floor = new ArrayList<>();
         for (int x = 0; x < 6; x++) {
@@ -401,7 +401,7 @@ public final class ServerScenarios {
         ServerPlayer player = player(helper);
         ToolWear.reset(player.getUUID());
         player.getInventory().setItem(0, new ItemStack(Items.STICK));
-        ItemStack backpack = backpacks.createBackpack(0, false, true, List.of(new ItemStack(Items.DIAMOND_PICKAXE)));
+        ItemStack backpack = backpacks.createBackpack(0, false, true, java.util.Arrays.asList(new ItemStack(Items.DIAMOND_PICKAXE)));
         player.getInventory().setItem(1, backpack);
         List<BlockPos> line = row(helper, LINE);
         line.forEach(pos -> helper.getLevel().setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL));
@@ -435,7 +435,7 @@ public final class ServerScenarios {
         SmokeBackpacks backpacks = backpacks(helper);
         ServerPlayer player = player(helper);
         player.getInventory().setItem(0, new ItemStack(Items.STONE, 1));
-        ItemStack backpack = backpacks.createBackpack(1, true, false, List.of(new ItemStack(Items.STONE, 64)));
+        ItemStack backpack = backpacks.createBackpack(1, true, false, java.util.Arrays.asList(new ItemStack(Items.STONE, 64)));
         String slot;
         if (accessory) {
             String reason = backpacks.equipInAccessorySlot(player, backpack);
@@ -483,7 +483,7 @@ public final class ServerScenarios {
      */
     public static void server_legacy_ids(GameTestHelper helper) {
         String check = "server.legacy_ids";
-        List<Item> items = List.of(SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.OMEGA_RANDOMIZER_BAG_ITEM.get(),
+        List<Item> items = java.util.Arrays.asList(SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.OMEGA_RANDOMIZER_BAG_ITEM.get(),
                 SophisticatedBuilding.REACH_UPGRADE_3_ITEM.get(), SophisticatedBuilding.COMPRESSED_DIRT.get(), SophisticatedBuilding.BUILDING_UPGRADE_1.get());
         for (Item item : items) {
             String path = Registry.ITEM.getKey(item).getPath();
@@ -525,9 +525,10 @@ public final class ServerScenarios {
 
     /** Renames every key of the mod's new id (and its namespace) in a save tag to the old id, as 5.2.0 saved them. */
     private static void toLegacyKeys(CompoundTag tag) {
-        for (String key : List.copyOf(tag.getAllKeys())) {
+        for (String key : new java.util.ArrayList<>(tag.getAllKeys())) {
             Tag value = tag.get(key);
-            if (value instanceof CompoundTag compound) {
+            if (value instanceof CompoundTag) {
+                CompoundTag compound = (CompoundTag) value;
                 toLegacyKeys(compound);
             }
             if (key.equals(SophisticatedBuilding.MODID) || key.startsWith(SophisticatedBuilding.MODID + ":")) {
@@ -600,7 +601,7 @@ public final class ServerScenarios {
 
     /** What the client's second click of a Line sends, through the packet's codec and server handler. */
     private static void sendLineRequest(ServerPlayer player, List<BlockPos> line) {
-        BuildParams params = new BuildParams(BuildModeEnum.LINE, BuildParams.Options.DEFAULT, List.of(line.get(0), line.get(line.size() - 1)),
+        BuildParams params = new BuildParams(BuildModeEnum.LINE, BuildParams.Options.DEFAULT, java.util.Arrays.asList(line.get(0), line.get(line.size() - 1)),
                 Direction.NORTH, Direction.UP, new Vec3(0.5, 1, 0.5), BuildSettings.ReplaceMode.ONLY_AIR);
         BlockSet positions = BuildRequests.positions(player, params);
         BuildRequestPacket packet = roundTrip(new BuildRequestPacket(false, false, true, params, player.getInventory().selected, 1L, 0,
@@ -633,7 +634,7 @@ public final class ServerScenarios {
     }
 
     private static void expectStates(GameTestHelper helper, BlockPos posA, BlockState stateA, BlockPos posB, BlockState stateB) {
-        for (var expected : List.of(Map.entry(posA, stateA), Map.entry(posB, stateB))) {
+        for (Map.Entry<BlockPos, BlockState> expected : java.util.Arrays.asList(new java.util.AbstractMap.SimpleEntry<>(posA, stateA), new java.util.AbstractMap.SimpleEntry<>(posB, stateB))) {
             BlockState state = helper.getLevel().getBlockState(expected.getKey());
             if (state != expected.getValue()) {
                 helper.fail("Expected " + expected.getValue() + " at " + expected.getKey().toShortString() + " but was " + state);

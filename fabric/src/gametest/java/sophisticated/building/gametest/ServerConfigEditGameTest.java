@@ -82,7 +82,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void commandSetGetReset(GameTestHelper helper) {
-        try (var snapshot = new Snapshot()) {
+        try (Snapshot snapshot = new Snapshot()) {
             expectEquals(helper, "default", 30, ServerConfig.validation.maxRequestsPerSecond.getDefault());
             expectEquals(helper, "set", 1, run(helper, 4, "ebr config set " + REQUESTS + " 55"));
             expectEquals(helper, "value after set", 55, value(REQUESTS));
@@ -94,7 +94,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
             expectEquals(helper, "decimal", 1, run(helper, 4, "ebr config set SurvivalBreaking.exhaustionPerBlock 0.25"));
             expectEquals(helper, "decimal value", 0.25, value("SurvivalBreaking.exhaustionPerBlock"));
             expectEquals(helper, "list value", 1, run(helper, 4, "ebr config set Validation.whitelist Alex, Steve"));
-            expectEquals(helper, "list value", List.of("Alex", "Steve"), value("Validation.whitelist"));
+            expectEquals(helper, "list value", java.util.Arrays.asList("Alex", "Steve"), value("Validation.whitelist"));
             expectEquals(helper, "common value", 1, run(helper, 4, "ebr config set Reach.reachLevel1 21"));
             expectEquals(helper, "common value", 21, CommonConfig.reach.level1.get());
             expectEquals(helper, "reset", 1, run(helper, 4, "ebr config reset " + REQUESTS));
@@ -105,7 +105,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void presetIsSetByCommandAndSwitchesTheLimits(GameTestHelper helper) {
-        try (var snapshot = new Snapshot()) {
+        try (Snapshot snapshot = new Snapshot()) {
             expectEquals(helper, "default preset", "balanced", value("Preset.preset"));
             expectEquals(helper, "balanced level 0 reach", 8, CommonConfig.reach.level0.get());
             expectEquals(helper, "hardcore", 1, run(helper, 4, "ebr config set Preset.preset hardcore"));
@@ -126,7 +126,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void changingASingleOptionSwitchesToCustomAndKeepsTheOthers(GameTestHelper helper) {
-        try (var snapshot = new Snapshot()) {
+        try (Snapshot snapshot = new Snapshot()) {
             expectEquals(helper, "hardcore", 1, run(helper, 4, "ebr config set Preset.preset hardcore"));
             expectEquals(helper, "one limit", 1, run(helper, 4, "ebr config set Reach.reachLevel3 40"));
             expectEquals(helper, "preset", "custom", value("Preset.preset"));
@@ -140,7 +140,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void commandRefusesBadValues(GameTestHelper helper) {
-        try (var snapshot = new Snapshot()) {
+        try (Snapshot snapshot = new Snapshot()) {
             for (String bad : new String[]{"0", "1001", "-3", "abc", "1.5", "99999999999", ""}) {
                 run(helper, 4, "ebr config set " + REQUESTS + " " + bad);
                 expectEquals(helper, "value after '" + bad + "'", 30, value(REQUESTS));
@@ -150,7 +150,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
             expectEquals(helper, "no boolean", 0, run(helper, 4, "ebr config set Validation.allowInSurvival maybe"));
             expectEquals(helper, "unchanged", true, value("Validation.allowInSurvival"));
             expectEquals(helper, "nan", 0, run(helper, 4, "ebr config set SurvivalBreaking.exhaustionPerBlock NaN"));
-            expectEquals(helper, "huge text", 0, run(helper, 4, "ebr config set " + REQUESTS + " " + "9".repeat(5000)));
+            expectEquals(helper, "huge text", 0, run(helper, 4, "ebr config set " + REQUESTS + " " + String.join("", java.util.Collections.nCopies(5000, "9"))));
             expectEquals(helper, "after all", 30, value(REQUESTS));
         }
         helper.succeed();
@@ -158,7 +158,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void permissionLevelDecidesWhoMayEdit(GameTestHelper helper) {
-        try (var snapshot = new Snapshot()) {
+        try (Snapshot snapshot = new Snapshot()) {
             expectEquals(helper, "default level", 2, ServerConfig.admin.configPermissionLevel.get());
             expectEquals(helper, "level 1 has no command", -1, run(helper, 1, "ebr config get " + REQUESTS));
             expectEquals(helper, "level 1 cannot set", -1, run(helper, 1, "ebr config set " + REQUESTS + " 99"));
@@ -181,7 +181,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void changeIsSyncedToPlayers(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
-        try (var snapshot = new Snapshot()) {
+        try (Snapshot snapshot = new Snapshot()) {
             sentPayloads(player);
             run(helper, 4, "ebr config set Reach.reachLevel1 21");
             run(helper, 4, "ebr config set " + REQUESTS + " 77");
@@ -232,7 +232,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void hostileSetValuePacketsChangeNothing(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
-        try (var snapshot = new Snapshot()) {
+        try (Snapshot snapshot = new Snapshot()) {
             // No permission: a player without operator rights, config permission level 2
             send(player, REQUESTS, "999");
             expectEquals(helper, "without permission", 30, value(REQUESTS));
@@ -244,8 +244,8 @@ public class ServerConfigEditGameTest implements FabricGameTest {
                     {"Nope.nothing", "1"}, {"Visuals.showBlockPreviews", "false"}, {"", "1"}, {"../../x", "1"},
                     {REQUESTS, "0"}, {REQUESTS, "1001"}, {REQUESTS, "-1"}, {REQUESTS, "NaN"}, {REQUESTS, "1e3"}, {REQUESTS, ""},
                     {"Validation.allowInSurvival", "2"}, {"SurvivalBreaking.exhaustionPerBlock", "Infinity"},
-                    {"Validation.whitelist", "x".repeat(ConfigEditing.MAX_LIST_ENTRY_LENGTH + 1)},
-                    {REQUESTS, "7".repeat(ConfigEditing.MAX_VALUE_LENGTH)},
+                    {"Validation.whitelist", String.join("", java.util.Collections.nCopies(ConfigEditing.MAX_LIST_ENTRY_LENGTH + 1, "x"))},
+                    {REQUESTS, String.join("", java.util.Collections.nCopies(ConfigEditing.MAX_VALUE_LENGTH, "7"))},
                     {PERMISSION, "4"} // needs level 4: the player has none
             };
             for (String[] request : hostile) {
@@ -270,9 +270,9 @@ public class ServerConfigEditGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void hostileDecodingIsBounded(GameTestHelper helper) {
         for (String[] pair : new String[][]{
-                {"k".repeat(ConfigEditing.MAX_KEY_LENGTH + 1), "1"},
-                {REQUESTS, "1".repeat(ConfigEditing.MAX_VALUE_LENGTH + 1)},
-                {REQUESTS, "1".repeat(1 << 20)}}) {
+                {String.join("", java.util.Collections.nCopies(ConfigEditing.MAX_KEY_LENGTH + 1, "k")), "1"},
+                {REQUESTS, String.join("", java.util.Collections.nCopies(ConfigEditing.MAX_VALUE_LENGTH + 1, "1"))},
+                {REQUESTS, String.join("", java.util.Collections.nCopies(1 << 20, "1"))}}) {
             FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
             buffer.writeUtf(pair[0], Integer.MAX_VALUE >> 2);
             buffer.writeUtf(pair[1], Integer.MAX_VALUE >> 2);
@@ -306,7 +306,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void requestBudgetCountsSetValuePackets(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
-        try (var snapshot = new Snapshot()) {
+        try (Snapshot snapshot = new Snapshot()) {
             run(helper, 4, "ebr config set " + PERMISSION + " 0");
             run(helper, 4, "ebr config set " + REQUESTS + " 2");
             // 2 per second: the third change in the same second is dropped

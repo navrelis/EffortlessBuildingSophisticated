@@ -61,7 +61,7 @@ class ModifierLimitsTest {
 	@Test
 	void sanitizeStripsUnknownTypesAndKeys() {
 		CompoundTag mirror = mirror("Mirror", 5);
-		mirror.putString("junk", "x".repeat(1000));
+		mirror.putString("junk", String.join("", java.util.Collections.nCopies(1000, "x")));
 		CompoundTag unknown = mirror("Evil", 5);
 		CompoundTag top = modifiers(unknown, mirror);
 		top.putString("extra", "y");

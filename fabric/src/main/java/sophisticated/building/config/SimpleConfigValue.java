@@ -216,7 +216,7 @@ public abstract class SimpleConfigValue<T> implements ConfigValue<T> {
 
         ChoiceValue(String key, String comment, String defaultValue, List<String> choices) {
             super(key, comment, defaultValue);
-            this.choices = List.copyOf(choices);
+            this.choices = new java.util.ArrayList<>(choices);
         }
 
         @Override
