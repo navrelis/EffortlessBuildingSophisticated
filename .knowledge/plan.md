@@ -251,3 +251,4 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | HF3 | Audit every build mode: preview + placement correctness | mode table ok/fixed/open, tests per mode | - | Fable | L | `buildmode/*`, `render/BlockPreviews.java` | 1 | done (973a01c4 on mc/1.21.1, 5 fixes, in-game untested) |
 | HF4 | Port HF1-3 to the other 17 branches, hotfix release | builds green everywhere, user approves upload | HF1-3 | Sonnet | L | per branch | 2 | open |
 | HF5 | New art everywhere (GUI icons, modifier/bag screens, items) matching Modern wheel | style guide, all textures redrawn, smoke green, old-vs-new contact sheet | HF2 | Fable | L | `textures/gui/*` (not wheel_icons), `textures/item/*` | 2 | in progress (art) |
+| HF6 | Icons/widgets: 3-4 shaded design variants (side/option buttons, fill row, widgets), user picks | variants selectable, 2 passes each, contact sheet | HF5 | Fable | L | `gui/icons.png`, `gui/widgets.png` | 2 | in progress (icons2) |

@@ -128,3 +128,4 @@
 - 2026-12-06: License stays LGPL-3.0-only. ARR only if Requios (and other contributors) give written permission; then remove remaining original code first.
 - 2026-12-06: GitHub history before 6.0.0 removed on user request (each branch starts at a 6.0.0 baseline commit crediting Requios/LGPL); pre-6.0.0 tags and the 5.1.3 release deleted. Full backup: F:/Coding/EffortlessBuildingSophisticated-full-history-2026-12-06.bundle (local only).
 - 2026-12-06: HF5 art on Fable 5.2 (user request). Workers limit, modes archived (merged into mc/1.21.1) to free the 2-worker limit.
+- 2026-12-06: Art feedback: keep modifiers art + dark bag screens, old bag item textures; icons/widgets get 3-4 shaded variants (HF6, Fable, user request).
