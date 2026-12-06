@@ -15,7 +15,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPosition
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import sophisticated.building.config.ChoiceConfigValue;
 import sophisticated.building.config.ConfigEditing;
 import sophisticated.building.config.ServerConfigEditor;
@@ -324,7 +324,7 @@ public class ServerSettingsGui extends Screen {
 
 			@Override
 			public boolean keyPressed(KeyEvent event) {
-				if (isFocused() && (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER)) {
+				if (isFocused() && (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER)) {
 					commit();
 					return true;
 				}
