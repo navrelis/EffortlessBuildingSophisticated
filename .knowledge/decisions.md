@@ -124,3 +124,4 @@
 - (2026-12-06) CF description: header centred via <p style="text-align:center"> (CF strips align=), BisectHosting banner moved to the end (user). Template description.template.md must get the same two changes.
 - (2026-12-06) DONE (c2ea3717, wiki redeployed): real CurseForge slug is effortlessbuilding-expanded; site/build.py URLS['curseforge'] uses effortless-building-expanded (404). Fix, rebuild and redeploy the wiki (py site/build.py; npx wrangler pages deploy site/dist --project-name effortlessbuilding-expanded --branch main). Check other repo links with git grep effortless-building-expanded.
 - 2026-12-06: HF2/HF3 on Fable 5.2 because the user asked for Fable to review wheel design and build modes. HF1 Sonnet (clear spec).
+- 2026-12-06: Wheel default preset = Modern (user loves it); watermark stays removed; bottom label overlap fixed before merge.
