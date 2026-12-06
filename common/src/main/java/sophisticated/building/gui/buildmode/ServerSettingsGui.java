@@ -122,9 +122,6 @@ public class ServerSettingsGui extends Screen {
 
 		SettingsList(Minecraft minecraft, int width, int height, int y, int itemHeight) {
 			super(minecraft, width, height, y, y + height, itemHeight);
-			// 1.18 lists draw a dirt background and dirt bands above and below themselves
-			setRenderBackground(false);
-			setRenderTopAndBottom(false);
 		}
 
 		@Override
@@ -139,22 +136,39 @@ public class ServerSettingsGui extends Screen {
 
 		@Override
 		protected int getScrollbarPosition() {
-			return getRowRight() + 6;
+			return getRowLeft() + getRowWidth() + 6;
 		}
 
+		/**
+		 * Minecraft 1.16.3 lists always draw the dirt background and bands (no setRenderBackground before 1.16.4), so the
+		 * rows, the scroll bar and the decorations are drawn here over a translucent dark background instead.
+		 */
 		@Override
 		public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
 			GuiGraphics guiGraphics = new GuiGraphics(poseStack);
 			Color shadow = new Color(0x60_000000);
 			UIRenderHelper.angledGradient(guiGraphics, 90, x0 + width / 2, y0, width, 5, shadow, Color.TRANSPARENT_BLACK);
 			UIRenderHelper.angledGradient(guiGraphics, -90, x0 + width / 2, y1, width, 5, shadow, Color.TRANSPARENT_BLACK);
-			// Without the dirt bands, rows scrolled past the ends are cut at the list's edges
+			guiGraphics.fill(x0, y0, x1, y1, 0x80_000000);
+
 			guiGraphics.enableScissor(x0, y0, x1, y1);
-			try {
-				super.render(poseStack, mouseX, mouseY, partialTicks);
-			} finally {
-				guiGraphics.disableScissor();
-			}
+			renderList(poseStack, getRowLeft(), y0 + 4 - (int) getScrollAmount(), mouseX, mouseY, partialTicks);
+			guiGraphics.disableScissor();
+			renderScrollBar(guiGraphics);
+			renderDecorations(poseStack, mouseX, mouseY);
+		}
+
+		private void renderScrollBar(GuiGraphics guiGraphics) {
+			int maxScroll = Math.max(0, getMaxPosition() - (y1 - y0 - 4));
+			if (maxScroll <= 0) return;
+			int left = getScrollbarPosition();
+			int right = left + 6;
+			int thumbHeight = (int) ((float) ((y1 - y0) * (y1 - y0)) / getMaxPosition());
+			thumbHeight = Math.max(32, Math.min(thumbHeight, y1 - y0 - 8));
+			int thumbTop = Math.max(y0, (int) getScrollAmount() * (y1 - y0 - thumbHeight) / maxScroll + y0);
+			guiGraphics.fill(left, y0, right, y1, 0xFF_000000);
+			guiGraphics.fill(left, thumbTop, right, thumbTop + thumbHeight, 0xFF_808080);
+			guiGraphics.fill(left, thumbTop, right - 1, thumbTop + thumbHeight - 1, 0xFF_C0C0C0);
 		}
 
 		boolean isInside(int mouseY) {
