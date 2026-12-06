@@ -104,6 +104,7 @@ final class ClientScenarios {
         check("client.world_joined", this::joinFreshWorld);
         if (!worldReady) return;
         check("client.mod_data_pack_compatible", this::modDataPackCompatible);
+        if (true) { check("client.spiral_render", this::spiralRender); return; } // TEMP spiral
 
         boolean lineSelected = check("client.radial_menu_opens", this::radialMenuSelectsLine);
         if (!lineSelected) {
@@ -290,6 +291,40 @@ final class ClientScenarios {
     //endregion
 
     //region Creative scenarios
+
+    // TEMP spiral
+    private String spiralRender() {
+        d.command("time set noon");
+        d.command("gamemode spectator");
+        int[][] cases = {{5, 24, 1}, {15, 40, 1}, {5, 24, 0}, {15, 40, 0}};
+        for (int i = 0; i < cases.length; i++) {
+            int r = cases[i][0], h = cases[i][1];
+            boolean filled = cases[i][2] == 1;
+            BlockPos c = base.offset(60 * (i + 1), 6, 60);
+            List<BlockPos> blocks = sophisticated.building.buildmode.buildmodes.SpiralStaircase.getSpiralBlocks(false, filled, c.getX(), c.getY(), c.getZ(), c.getX() + r, c.getZ() + r, c.getY() + h - 1);
+            d.serverRun(server -> {
+                for (BlockPos p : blocks) ClientDriver.overworld(server).setBlock(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            });
+            String name = "spiral_r" + r + (filled ? "" : "_hollow");
+            Vec3 mid = new Vec3(c.getX() + 0.5, c.getY() + h * 0.5, c.getZ() + 0.5);
+            shot(name + "_above", new Vec3(c.getX() + r * 1.5 + 6, c.getY() + h + 4, c.getZ() + r * 1.5 + 6), mid);
+            shot(name + "_side", new Vec3(c.getX() - r * 2 - 10, c.getY() + h * 0.4, c.getZ() + r), mid);
+            shot(name + "_below", new Vec3(c.getX() + r * 0.7, c.getY() - 5, c.getZ() - r * 0.7), new Vec3(c.getX() - r * 0.2, c.getY() + h * 0.6, c.getZ() + r * 0.2));
+            shot(name + "_walk", new Vec3(c.getX() + r + 3, c.getY() + 4, c.getZ() - 3), new Vec3(c.getX() + 0.5, c.getY() + 5, c.getZ() + r * 0.5));
+        }
+        return "rendered";
+    }
+
+    private void shot(String name, Vec3 feet, Vec3 target) {
+        d.serverRun(server -> {
+            var player = ClientDriver.serverPlayer(server);
+            player.connection.teleport(feet.x, feet.y, feet.z, player.getYRot(), player.getXRot());
+        });
+        d.waitTicks(40);
+        d.lookAt(target);
+        d.waitTicks(10);
+        d.screenshot(name);
+    }
 
     private String radialMenuSelectsLine() {
         giveHotbar(new ItemStack(Items.STONE, 64));
