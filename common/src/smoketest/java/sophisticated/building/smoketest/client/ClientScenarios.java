@@ -130,6 +130,7 @@ final class ClientScenarios {
         check("client.button_icon_variants", gui::buttonIconVariants);
         check("client.mode_icon_variants", gui::modeIconVariants);
         check("client.art_showcase", gui::artShowcase);
+        check("client.card_shots", gui::cardShots);
 
         runBackpackScenarios();
     }

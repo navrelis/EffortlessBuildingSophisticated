@@ -816,6 +816,53 @@ final class GuiScenarios {
     }
 
     /**
+     * Gallery shots for the CurseForge cards (screenshots card_player_settings_wheel, card_creative_tab): the player
+     * settings scrolled to the wheel section, and the creative inventory on this mod's tab.
+     */
+    String cardShots() {
+        d.clientRun(ClientEvents::openPlayerSettings);
+        PlayerSettingsGui screen = waitForSettingsScreen("the player settings for the gallery shot");
+        PlayerSettingsGui.SettingEntry<?> row = settingRow(screen, "wheelModeIcons");
+        AbstractWidget list = widget(screen, "list", AbstractWidget.class);
+        for (int i = 0; i < 30 && !d.client(() -> rowVisible(row, list)); i++) {
+            Point middle = d.client(() -> new Point(list.getX() + list.getWidth() / 2.0, list.getY() + list.getHeight() / 2.0));
+            d.scrollAt(middle.x(), middle.y(), -3);
+            d.waitTicks(2);
+        }
+        d.waitTicks(3);
+        d.screenshot("card_player_settings_wheel");
+        d.clientRun(() -> d.mc.screen.onClose());
+        d.waitUntil("the player settings to close", 40, () -> d.mc.screen == null);
+
+        // The creative screen only stays open for a player in creative (it hands over to the inventory otherwise)
+        net.minecraft.world.level.GameType modeBefore = d.client(() -> d.mc.gameMode.getPlayerMode());
+        d.serverRun(server -> ClientDriver.serverPlayer(server).setGameMode(net.minecraft.world.level.GameType.CREATIVE));
+        d.waitUntil("the client to be in creative", 60, () -> d.mc.gameMode.getPlayerMode() == net.minecraft.world.level.GameType.CREATIVE);
+        d.clientRun(() -> d.mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(
+                d.mc.player, d.mc.player.connection.enabledFeatures(), true)));
+        d.waitTicks(5);
+        // The screen's init restores the last selected tab, so the mod's tab is selected after it is open
+        d.clientRun(() -> {
+            try {
+                var select = d.mc.screen.getClass().getDeclaredMethod("selectTab", net.minecraft.world.item.CreativeModeTab.class);
+                select.setAccessible(true);
+                select.invoke(d.mc.screen, SophisticatedBuilding.CREATIVE_TAB.get());
+            } catch (ReflectiveOperationException e) {
+                throw new RuntimeException(e);
+            }
+        });
+        d.waitTicks(10);
+        d.pointAt(60, 200);
+        d.waitTicks(6);
+        d.screenshot("card_creative_tab");
+        d.clientRun(() -> d.mc.setScreen(null));
+        d.waitUntil("the creative screen to close", 20, () -> d.mc.screen == null);
+        d.serverRun(server -> ClientDriver.serverPlayer(server).setGameMode(modeBefore));
+        d.waitUntil("the game mode to be restored", 60, () -> d.mc.gameMode.getPlayerMode() == modeBefore);
+        return "Gallery shots taken: player settings wheel section and the mod's creative tab";
+    }
+
+    /**
      * The mod's art for old-vs-new comparisons: every mod item next to vanilla items in the inventory screen and the
      * hotbar, and the modifier screen with one entry of each kind (screenshots art_inventory, art_hotbar, art_modifiers).
      */
