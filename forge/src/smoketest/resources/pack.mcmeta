@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Effortless Building Remastered smoke test resources",
+    "pack_format": 34,
+    "supported_formats": [34, 48]
+  }
+}
