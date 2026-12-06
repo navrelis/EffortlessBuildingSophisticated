@@ -85,6 +85,7 @@ public class BuilderChain {
     private BreakToolHelper.BreakPlan lastBreakPlan;
 
     public void onRightClick() {
+        forceUpdate = true;
         blocks.markChanged();
         var mc = Minecraft.getInstance();
         var player = mc.player;
@@ -141,6 +142,7 @@ public class BuilderChain {
     }
 
     public void onLeftClick() {
+        forceUpdate = true;
         blocks.markChanged();
 
         if (abilitiesState == AbilitiesState.NONE || buildingState == BuildingState.PLACING) {
@@ -234,12 +236,88 @@ public class BuilderChain {
     public void onTick() {
         // Tick the BlockSet cooldown for rate-limited logging
         BlockSet.ClientSide.tickCooldown();
-        blocks.markChanged();
 
         var mc = Minecraft.getInstance();
         var player = mc.player;
         var world = mc.level;
-        
+
+        //Same inputs as the last computation and nothing changed in the world: the preview is still right
+        long timingStart = PREVIEW_TIMING ? System.nanoTime() : 0;
+        if (ClientConfig.performance.enableUpdateThrottling.get() && !forceUpdate
+                && !previewCache.shouldRecompute(previewInputs(mc, player)) && !worldChanged(world)) {
+            if (PREVIEW_TIMING) logTiming(System.nanoTime() - timingStart, false);
+            return;
+        }
+        blocks.markChanged();
+        try {
+            computePreview(mc, player, world);
+        } finally {
+            if (PREVIEW_TIMING) logTiming(System.nanoTime() - timingStart, true);
+        }
+    }
+
+    //Dev measurement: -Deffortlessbuildingremastered.previewTiming=true logs the tick time of the preview every 100 ticks
+    private static final boolean PREVIEW_TIMING = Boolean.getBoolean("effortlessbuildingremastered.previewTiming");
+    private long timingTotal;
+    private long timingRecomputeTotal;
+    private int timingTicks;
+    private int timingRecomputes;
+
+    private void logTiming(long nanos, boolean recomputed) {
+        timingTotal += nanos;
+        timingTicks++;
+        if (recomputed) {
+            timingRecomputeTotal += nanos;
+            timingRecomputes++;
+        }
+        if (timingTicks >= 100) {
+            SophisticatedBuilding.logger.info("Preview timing: {} blocks, avg {} us/tick over {} ticks, {} recomputes (avg {} us each)",
+                    blocks.size(), timingTotal / timingTicks / 1000, timingTicks, timingRecomputes,
+                    timingRecomputes == 0 ? 0 : timingRecomputeTotal / timingRecomputes / 1000);
+            timingTotal = 0;
+            timingRecomputeTotal = 0;
+            timingTicks = 0;
+            timingRecomputes = 0;
+        }
+    }
+
+    private final PreviewCache previewCache = new PreviewCache();
+
+    //Everything the preview is computed from (compared with equals); inventory counts are rechecked by PreviewCache's age
+    private Object[] previewInputs(Minecraft mc, Player player) {
+        var held = player.getItemInHand(InteractionHand.MAIN_HAND);
+        var offHand = player.getItemInHand(InteractionHand.OFF_HAND);
+        var hit = mc.hitResult;
+        var options = new ArrayList<Object>();
+        for (var option : sophisticated.building.buildmode.ModeOptions.OptionEnum.values()) {
+            options.add(sophisticated.building.buildmode.ModeOptions.getOptionSetting(option));
+        }
+        var settings = SophisticatedBuildingClient.BUILD_SETTINGS;
+        return new Object[]{
+                player.position(), player.getLookAngle(), player.isCreative(), player.isShiftKeyDown(),
+                hit == null ? null : hit.getType(),
+                hit instanceof BlockHitResult bhr ? bhr.getBlockPos() : null,
+                hit instanceof BlockHitResult bhr ? bhr.getDirection() : null,
+                hit == null ? null : hit.getLocation(),
+                held.getItem(), held.getCount(), held.getComponentsPatch(),
+                offHand.getItem(), offHand.getCount(), offHand.getComponentsPatch(),
+                SophisticatedBuildingClient.BUILD_MODES.getBuildMode(), buildingState, options,
+                settings.getReplaceMode(), settings.shouldProtectTileEntities(),
+                SophisticatedBuildingClient.BUILD_MODIFIERS.serializeNBT()
+        };
+    }
+
+    //A block in the preview changed in the world since it was computed
+    private boolean worldChanged(Level world) {
+        for (BlockEntry blockEntry : blocks) {
+            if (blockEntry.existingBlockState != null && world.getBlockState(blockEntry.blockPos) != blockEntry.existingBlockState) return true;
+        }
+        return false;
+    }
+
+    private void computePreview(Minecraft mc, Player player, Level world) {
+
+        forceUpdate = false;
         // Check if we need a full update based on player movement/look changes
         Vec3 currentPos = player.position();
         Vec3 currentLook = player.getLookAngle();
@@ -527,6 +605,7 @@ public class BuilderChain {
     }
 
     public void cancel() {
+        forceUpdate = true;
         if (buildingState == BuildingState.IDLE) return;
         buildingState = BuildingState.IDLE;
         SophisticatedBuildingClient.BUILD_MODES.onCancel();

@@ -1,7 +1,10 @@
 package sophisticated.building.systems;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -29,8 +32,44 @@ public class UndoRedo {
 		return true;
 	}
 
+	//Block entity data above this many bytes is not kept for undo/redo (memory bound: 200 undo sets of 10000 blocks)
+	public static final int MAX_BLOCK_ENTITY_BYTES = 16384;
+
+	//True while a redo runs: its blocks go back on the undo stack without clearing the rest of the redo stack
+	private boolean redoing;
+
+	//Creative only: in survival breaking drops the contents, so restoring them on undo would duplicate items.
+	@javax.annotation.Nullable
+	public static CompoundTag captureBlockEntity(Player player, BlockPos pos) {
+		if (!player.isCreative()) return null;
+		var level = player.level();
+		BlockEntity be = level.getBlockEntity(pos);
+		if (be == null) return null;
+		CompoundTag tag = be.saveWithFullMetadata(level.registryAccess());
+		return tag.sizeInBytes() > MAX_BLOCK_ENTITY_BYTES ? null : tag;
+	}
+
+	public static void restoreBlockEntity(Player player, BlockPos pos, @javax.annotation.Nullable CompoundTag tag) {
+		if (tag == null || !player.isCreative()) return;
+		var level = player.level();
+		BlockEntity be = level.getBlockEntity(pos);
+		if (be == null) return;
+		//Only data of the same block entity type (the block may have been replaced by something else meanwhile)
+		if (!BlockEntityType.getKey(be.getType()).toString().equals(tag.getString("id"))) return;
+		be.loadWithComponents(tag, level.registryAccess());
+		be.setChanged();
+		var state = level.getBlockState(pos);
+		level.sendBlockUpdated(pos, state, state, 3);
+	}
+
 	public void addUndo(Player player, BlockSet blockSet) {
 		if (blockSet.isEmpty() || !isAllowedToUndo(player)) return;
+
+		//A new build starts a new history branch: what was undone before can no longer be redone
+		if (!redoing) {
+			var redoStack = redoStacks.get(player.getUUID());
+			if (redoStack != null) redoStack.clear();
+		}
 
 		//If no stack exists, make one
 		if (!undoStacks.containsKey(player.getUUID())) {
@@ -85,7 +124,13 @@ public class UndoRedo {
 		if (redoStack.isEmpty()) return false;
 
 		BlockSet blockSet = redoStack.pop();
-		BlockSet notRedone = SophisticatedBuilding.SERVER_BLOCK_PLACER.redoBlockSet(player, blockSet);
+		redoing = true;
+		BlockSet notRedone;
+		try {
+			notRedone = SophisticatedBuilding.SERVER_BLOCK_PLACER.redoBlockSet(player, blockSet);
+		} finally {
+			redoing = false;
+		}
 		//Symmetric to undo: entries that could not be redone stay available for the next redo.
 		if (!notRedone.isEmpty()) {
 			redoStack.push(notRedone);
