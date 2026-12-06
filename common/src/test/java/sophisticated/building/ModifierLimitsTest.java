@@ -37,7 +37,7 @@ class ModifierLimitsTest {
 	@Test
 	void capCutsArraysAndMirrors() {
 		CompoundTag tag = ModifierLimits.cap(modifiers(array(2, 20, true), mirror("Mirror", 500), mirror("RadialMirror", 10)), 8, 16);
-		ListTag list = tag.getList(ModifierLimits.LIST_KEY, 10); // 10 = compound (Tag.TAG_COMPOUND from 1.17 on)
+		ListTag list = tag.getList(ModifierLimits.LIST_KEY, 10); // 10 = compound (10 from 1.17 on)
 		assertEquals(4, list.getCompound(0).getInt("count"));
 		assertEquals(16, list.getCompound(1).getInt("radius"));
 		assertEquals(10, list.getCompound(2).getInt("radius"));
@@ -55,7 +55,7 @@ class ModifierLimitsTest {
 		CompoundTag[] many = new CompoundTag[1000];
 		for (int i = 0; i < many.length; i++) many[i] = mirror("Mirror", 5);
 		CompoundTag tag = ModifierLimits.sanitize(modifiers(many), 8, 16);
-		assertEquals(ModifierLimits.MAX_MODIFIERS, tag.getList(ModifierLimits.LIST_KEY, Tag.TAG_COMPOUND).size());
+		assertEquals(ModifierLimits.MAX_MODIFIERS, tag.getList(ModifierLimits.LIST_KEY, 10).size());
 	}
 
 	@Test
@@ -66,7 +66,7 @@ class ModifierLimitsTest {
 		CompoundTag top = modifiers(unknown, mirror);
 		top.putString("extra", "y");
 		CompoundTag tag = ModifierLimits.sanitize(top, 8, 16);
-		ListTag list = tag.getList(ModifierLimits.LIST_KEY, Tag.TAG_COMPOUND);
+		ListTag list = tag.getList(ModifierLimits.LIST_KEY, 10);
 		assertEquals(1, list.size());
 		assertEquals("Mirror", list.getCompound(0).getString("type"));
 		assertEquals(false, list.getCompound(0).contains("junk"));
@@ -78,7 +78,7 @@ class ModifierLimitsTest {
 		CompoundTag bad = array(1, 1000000, true);
 		bad.putIntArray("offset", new int[1000]);
 		CompoundTag tag = ModifierLimits.sanitize(modifiers(bad), 8, 16);
-		CompoundTag out = tag.getList(ModifierLimits.LIST_KEY, Tag.TAG_COMPOUND).getCompound(0);
+		CompoundTag out = tag.getList(ModifierLimits.LIST_KEY, 10).getCompound(0);
 		assertEquals(false, out.contains("offset"));
 		assertEquals(8, out.getInt("count"));
 	}

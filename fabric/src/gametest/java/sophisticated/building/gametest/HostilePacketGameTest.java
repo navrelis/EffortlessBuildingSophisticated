@@ -1,11 +1,10 @@
 package sophisticated.building.gametest;
 
+import sophisticated.building.smoketest.servertest.ServerTest;
+import sophisticated.building.smoketest.servertest.ServerTestHelper;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.ListTag;
@@ -46,7 +45,7 @@ import static sophisticated.building.gametest.GameTestSupport.*;
  * far and overflowing positions, huge counts, many modifiers, parallel breaks and request floods. None of it may place,
  * break or queue anything; the positive controls show that the same request with honest values is accepted.
  */
-public class HostilePacketGameTest implements FabricGameTest {
+public class HostilePacketGameTest {
 
     private static final BlockPos REL = new BlockPos(1, 1, 1);
     private static final BlockState STONE = Blocks.STONE.defaultBlockState();
@@ -76,16 +75,16 @@ public class HostilePacketGameTest implements FabricGameTest {
         return count;
     }
 
-    private static ServerPlayer survivalHolding(GameTestHelper helper, ItemStack held) {
+    private static ServerPlayer survivalHolding(ServerTestHelper helper, ItemStack held) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
-        player.getInventory().setItem(0, held);
+        player.inventory.setItem(0, held);
         return player;
     }
 
     //region S1
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void honestRequestIsAccepted(GameTestHelper helper) {
+    @ServerTest
+    public void honestRequestIsAccepted(ServerTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 4));
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos pos = helper.absolutePos(REL);
@@ -98,8 +97,8 @@ public class HostilePacketGameTest implements FabricGameTest {
     }
 
     //Survival: pay one dirt, place a diamond block
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void stateOfAnotherItemIsRefused(GameTestHelper helper) {
+    @ServerTest
+    public void stateOfAnotherItemIsRefused(ServerTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.DIRT, 4));
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos pos = helper.absolutePos(REL);
@@ -111,8 +110,8 @@ public class HostilePacketGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void statesWithoutAnItemAreRefused(GameTestHelper helper) {
+    @ServerTest
+    public void statesWithoutAnItemAreRefused(ServerTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.DIRT, 4));
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos pos = helper.absolutePos(REL);
@@ -132,8 +131,8 @@ public class HostilePacketGameTest implements FabricGameTest {
     }
 
     //Spawners, barriers, bedrock and command blocks have an item but only operators in creative place them
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void operatorBlocksAreRefusedForPlayersWithoutOperatorCreative(GameTestHelper helper) {
+    @ServerTest
+    public void operatorBlocksAreRefusedForPlayersWithoutOperatorCreative(ServerTestHelper helper) {
         BlockPos pos = helper.absolutePos(REL);
         net.minecraft.world.item.Item[] items = {Items.SPAWNER, Items.BARRIER, Items.BEDROCK, Items.COMMAND_BLOCK, Items.STRUCTURE_BLOCK, Items.JIGSAW};
         for (GameType mode : new GameType[]{GameType.SURVIVAL, GameType.CREATIVE}) {
@@ -141,7 +140,7 @@ public class HostilePacketGameTest implements FabricGameTest {
                 ServerPlayer player = spawnPlayer(helper, mode);
                 try (ConfigScope config = ConfigScope.baseline()) {
                     GameTestSupport.assertFalse(player.hasPermissions(2), "The test player must not be an operator");
-                    player.getInventory().setItem(0, new ItemStack(item, 2));
+                    player.inventory.setItem(0, new ItemStack(item, 2));
                     BlockState state = ((net.minecraft.world.item.BlockItem) item).getBlock().defaultBlockState();
                     sendPlace(player, single(pos, new BlockEntry(pos, state, item)), 0);
                     expectEquals(helper, mode + " " + item + " queued requests", 0, pending(player, false));
@@ -153,11 +152,11 @@ public class HostilePacketGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void itemThatIsNotHeldIsRefused(GameTestHelper helper) {
+    @ServerTest
+    public void itemThatIsNotHeldIsRefused(ServerTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.DIRT, 4));
         try (ConfigScope config = ConfigScope.baseline()) {
-            player.getInventory().setItem(1, new ItemStack(Items.STONE, 4));
+            player.inventory.setItem(1, new ItemStack(Items.STONE, 4));
             BlockPos pos = helper.absolutePos(REL);
             sendPlace(player, single(pos, place(pos, STONE)), 0);
             expectEquals(helper, "queued requests for stone with dirt in hand", 0, pending(player, false));
@@ -167,14 +166,14 @@ public class HostilePacketGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void bagRequestsMustUseTheBagsItems(GameTestHelper helper) {
+    @ServerTest
+    public void bagRequestsMustUseTheBagsItems(ServerTestHelper helper) {
         ItemStack bag = new ItemStack(SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get());
         SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get().getBagInventory(bag).setStackInSlot(0, new ItemStack(Items.STONE, 1));
         ServerPlayer player = survivalHolding(helper, bag);
         try (ConfigScope config = ConfigScope.baseline()) {
-            player.getInventory().setItem(1, new ItemStack(Items.DIRT, 4));
-            player.getInventory().setItem(2, new ItemStack(Items.STONE, 4));
+            player.inventory.setItem(1, new ItemStack(Items.DIRT, 4));
+            player.inventory.setItem(2, new ItemStack(Items.STONE, 4));
             BlockPos pos = helper.absolutePos(REL);
             sendPlace(player, single(pos, place(pos, Blocks.DIRT.defaultBlockState())), 0);
             expectEquals(helper, "queued requests for dirt, which is not in the bag", 0, pending(player, false));
@@ -187,8 +186,8 @@ public class HostilePacketGameTest implements FabricGameTest {
     }
 
     //A request without states cannot break through the place packet, a break request cannot place through its states
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void placePacketCannotBreakAndBreakPacketCannotPlace(GameTestHelper helper) {
+    @ServerTest
+    public void placePacketCannotBreakAndBreakPacketCannotPlace(ServerTestHelper helper) {
         ServerPlayer survival = survivalHolding(helper, new ItemStack(Items.STONE, 4));
         ServerPlayer creative = spawnPlayer(helper, GameType.CREATIVE);
         try (ConfigScope config = ConfigScope.baseline()) {
@@ -198,7 +197,7 @@ public class HostilePacketGameTest implements FabricGameTest {
             expectEquals(helper, "queued requests of a place packet without states", 0, pending(survival, false));
 
             BlockPos airPos = helper.absolutePos(new BlockPos(2, 1, 1));
-            creative.getInventory().setItem(0, new ItemStack(Items.DIAMOND_BLOCK));
+            creative.inventory.setItem(0, new ItemStack(Items.DIAMOND_BLOCK));
             sendBreak(creative, single(airPos, new BlockEntry(airPos, Blocks.DIAMOND_BLOCK.defaultBlockState(), Items.DIAMOND_BLOCK)));
             helper.assertBlockPresent(Blocks.AIR, new BlockPos(2, 1, 1));
         } finally {
@@ -213,8 +212,8 @@ public class HostilePacketGameTest implements FabricGameTest {
     //region S2
 
     //A request has no counts to inflate; its few fields are checked while decoding
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void malformedRequestsAreRefusedWhileDecoding(GameTestHelper helper) {
+    @ServerTest
+    public void malformedRequestsAreRefusedWhileDecoding(ServerTestHelper helper) {
         expectDecoderException(helper, "an unknown build mode", request(255, 0, 1));
         expectDecoderException(helper, "unknown option bits", request(0, 1 << 20, 1));
         expectDecoderException(helper, "no anchor", request(0, 0, 0));
@@ -231,7 +230,7 @@ public class HostilePacketGameTest implements FabricGameTest {
         return buf;
     }
 
-    private static void expectDecoderException(GameTestHelper helper, String what, FriendlyByteBuf buf) {
+    private static void expectDecoderException(ServerTestHelper helper, String what, FriendlyByteBuf buf) {
         try {
             new BuildRequestPacket(buf);
         } catch (DecoderException expected) {
@@ -244,8 +243,8 @@ public class HostilePacketGameTest implements FabricGameTest {
 
     //region Positions
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void farAndOverflowingPositionsAreRefused(GameTestHelper helper) {
+    @ServerTest
+    public void farAndOverflowingPositionsAreRefused(ServerTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 64));
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(REL);
@@ -268,8 +267,8 @@ public class HostilePacketGameTest implements FabricGameTest {
 
     //region S4
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void manyModifiersAreCappedAndStripped(GameTestHelper helper) {
+    @ServerTest
+    public void manyModifiersAreCappedAndStripped(ServerTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 64));
         try (ConfigScope config = ConfigScope.baseline()) {
             ListTag list = new ListTag();
@@ -292,7 +291,7 @@ public class HostilePacketGameTest implements FabricGameTest {
             ModifierSettingsPacket.ServerHandler.handleServer(new ModifierSettingsPacket(tag), player);
 
             CompoundTag stored = Services.PLATFORM.getPersistentData(player).getCompound(ModifierSettingsPacket.DATA_KEY);
-            ListTag storedList = stored.getList(ModifierLimits.LIST_KEY, Tag.TAG_COMPOUND);
+            ListTag storedList = stored.getList(ModifierLimits.LIST_KEY, 10);
             GameTestSupport.assertTrue(storedList.size() <= ModifierLimits.MAX_MODIFIERS, "stored " + storedList.size() + " modifiers");
             for (int i = 0; i < storedList.size(); i++) {
                 GameTestSupport.assertFalse(storedList.getCompound(i).contains("junk"), "unknown key kept");
@@ -314,11 +313,11 @@ public class HostilePacketGameTest implements FabricGameTest {
 
     //region S3, B3
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void parallelBreaksAreQueuedOnePerPlayer(GameTestHelper helper) {
+    @ServerTest
+    public void parallelBreaksAreQueuedOnePerPlayer(ServerTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (ConfigScope config = ConfigScope.baseline()) {
-            player.getInventory().setItem(0, new ItemStack(Items.IRON_PICKAXE));
+            player.inventory.setItem(0, new ItemStack(Items.IRON_PICKAXE));
             fabricValue(ServerConfig.validation.maxRequestsPerSecond).set(1000);
             for (int x = 1; x <= 5; x++) helper.setBlock(new BlockPos(x, 1, 1), Blocks.STONE);
             for (int x = 1; x <= 5; x++) {
@@ -332,8 +331,8 @@ public class HostilePacketGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void packetFloodIsLimitedPerSecond(GameTestHelper helper) {
+    @ServerTest
+    public void packetFloodIsLimitedPerSecond(ServerTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 64));
         try (ConfigScope config = ConfigScope.baseline()) {
             fabricValue(ServerConfig.validation.maxRequestsPerSecond).set(5);
@@ -348,8 +347,8 @@ public class HostilePacketGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void queueIsBoundedAndTheApplyTimeIsClamped(GameTestHelper helper) {
+    @ServerTest
+    public void queueIsBoundedAndTheApplyTimeIsClamped(ServerTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 64));
         try (ConfigScope config = ConfigScope.baseline()) {
             fabricValue(ServerConfig.validation.maxRequestsPerSecond).set(1000);
@@ -375,8 +374,8 @@ public class HostilePacketGameTest implements FabricGameTest {
 
     //region B2
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void queuedRequestIsDroppedAfterAChangeOfDimension(GameTestHelper helper) {
+    @ServerTest
+    public void queuedRequestIsDroppedAfterAChangeOfDimension(ServerTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 4));
         ServerLevel overworld = helper.getLevel();
         ServerLevel nether = overworld.getServer().getLevel(Level.NETHER);
@@ -402,14 +401,14 @@ public class HostilePacketGameTest implements FabricGameTest {
     //region B1, B9
 
     //Bag in hand, build mode off: one block costs one item (before: two, and the last item was lost)
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void bagInVanillaModeChargesOneItemPerBlock(GameTestHelper helper) {
+    @ServerTest
+    public void bagInVanillaModeChargesOneItemPerBlock(ServerTestHelper helper) {
         for (int stock : new int[]{1, 3}) {
             ItemStack bag = new ItemStack(SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get());
             SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get().getBagInventory(bag).setStackInSlot(0, new ItemStack(Items.STONE, 1));
             ServerPlayer player = survivalHolding(helper, bag);
             try (ConfigScope config = ConfigScope.baseline()) {
-                player.getInventory().setItem(1, new ItemStack(Items.STONE, stock));
+                player.inventory.setItem(1, new ItemStack(Items.STONE, stock));
                 helper.setBlock(REL, Blocks.COBBLESTONE);
                 BlockPos floor = helper.absolutePos(REL);
                 InteractionResult result = bag.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
@@ -426,11 +425,11 @@ public class HostilePacketGameTest implements FabricGameTest {
     }
 
     //Mining ice succeeds (water above a solid block on NeoForge and Forge, like vanilla) and counts as a build step that can be undone
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void brokenIceCountsAsBroken(GameTestHelper helper) {
+    @ServerTest
+    public void brokenIceCountsAsBroken(ServerTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (ConfigScope config = ConfigScope.baseline()) {
-            player.getInventory().setItem(0, new ItemStack(Items.IRON_PICKAXE));
+            player.inventory.setItem(0, new ItemStack(Items.IRON_PICKAXE));
             helper.setBlock(REL, Blocks.STONE);
             helper.setBlock(REL.above(), Blocks.ICE);
             BlockPos ice = helper.absolutePos(REL.above());

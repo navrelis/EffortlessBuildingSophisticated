@@ -29,14 +29,14 @@ import static sophisticated.building.gametest.GameTestSupport.*;
  * reach 0 (the vanilla interaction range applies), 8 blocks per axis, 128 blocks at once. The players hold no blocks, so
  * nothing is placed; the tests look at what the server scheduled.
  */
-public class ServerLimitsGameTest implements FabricGameTest {
+public class ServerLimitsGameTest {
 
     private static final BlockState STONE = Blocks.STONE.defaultBlockState();
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void legitRequestIsScheduled(GameTestHelper helper) {
+    @ServerTest
+    public void legitRequestIsScheduled(ServerTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
-        player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
+        player.inventory.setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
             List<BlockEntry> line = new ArrayList<>();
@@ -49,10 +49,10 @@ public class ServerLimitsGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void startOutOfReachIsRejected(GameTestHelper helper) {
+    @ServerTest
+    public void startOutOfReachIsRejected(ServerTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
-        player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
+        player.inventory.setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos far = player.blockPosition().above(60);
             SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(far, far, java.util.Arrays.asList(place(far, STONE))), gameTime(helper));
@@ -64,10 +64,10 @@ public class ServerLimitsGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void extentOverTheAxisLimitIsRejected(GameTestHelper helper) {
+    @ServerTest
+    public void extentOverTheAxisLimitIsRejected(ServerTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
-        player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
+        player.inventory.setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
             //A line from the start 20 blocks along x (limit 8); only its near end is sent, like a trimmed crafted request
@@ -82,10 +82,10 @@ public class ServerLimitsGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void blocksFarFromTheBuildAreRejected(GameTestHelper helper) {
+    @ServerTest
+    public void blocksFarFromTheBuildAreRejected(ServerTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
-        player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
+        player.inventory.setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
             //A legit start, plus a block no build mode or modifier of this player could reach
@@ -99,10 +99,10 @@ public class ServerLimitsGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void tooManyBlocksAreCappedToTheLimit(GameTestHelper helper) {
+    @ServerTest
+    public void tooManyBlocksAreCappedToTheLimit(ServerTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
-        player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
+        player.inventory.setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 2, 1));
             List<BlockEntry> floor = new ArrayList<>();

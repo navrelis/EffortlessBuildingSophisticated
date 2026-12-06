@@ -1,11 +1,10 @@
 package sophisticated.building.gametest;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayerGameMode;
 import com.mojang.authlib.GameProfile;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
@@ -46,27 +45,27 @@ public class LegacyIdsGameTest {
             SophisticatedBuilding.BUILDING_UPGRADE_OMEGA);
 
     //Registry lookups by the old name find the renamed item, every one of them
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void oldItemIdsResolveToTheNewItems(GameTestHelper helper) {
+    @ServerTest
+    public void oldItemIdsResolveToTheNewItems(ServerTestHelper helper) {
         for (String old : LegacyIds.OLD_MODIDS) for (Supplier<? extends Item> supplier : ITEMS) {
             Item item = supplier.get();
             String path = Registry.ITEM.getKey(item).getPath();
             expectEquals(helper, "item of the old id " + old + ":" + path, item, Registry.ITEM.get(new ResourceLocation(old, path)));
-            GameTestSupport.assertTrue(Registry.ITEM.containsKey(new ResourceLocation(old, path)), "the old id " + old + ":" + path + " is unknown");
+            GameTestSupport.assertTrue(Registry.ITEM.getOptional(new ResourceLocation(old, path)).isPresent(), "the old id " + old + ":" + path + " is unknown");
         }
         helper.succeed();
     }
 
     //A chest saved by 5.2.0 keeps its content
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void chestWithOldItemIdsKeepsItsItems(GameTestHelper helper) {
+    @ServerTest
+    public void chestWithOldItemIdsKeepsItsItems(ServerTestHelper helper) {
         for (String old : LegacyIds.OLD_MODIDS) {
             chestWithOldItemIds(helper, old);
         }
         helper.succeed();
     }
 
-    private static void chestWithOldItemIds(GameTestHelper helper, String old) {
+    private static void chestWithOldItemIds(ServerTestHelper helper, String old) {
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, Blocks.CHEST);
         ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(pos);
@@ -86,17 +85,17 @@ public class LegacyIdsGameTest {
     }
 
     //A player saved by 5.2.0: mod data under the old player tag key, persistent data with old keys
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void playerSavedByTheOldVersionMigratesAtLogin(GameTestHelper helper) {
+    @ServerTest
+    public void playerSavedByTheOldVersionMigratesAtLogin(ServerTestHelper helper) {
         for (String old : LegacyIds.OLD_MODIDS) {
             playerSavedByOldVersion(helper, old);
         }
         helper.succeed();
     }
 
-    private static void playerSavedByOldVersion(GameTestHelper helper, String old) {
+    private static void playerSavedByOldVersion(ServerTestHelper helper, String old) {
         GameProfile profile = new GameProfile(UUID.randomUUID(), "sb-legacy");
-        ServerPlayer template = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), profile);
+        ServerPlayer template = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), profile, new ServerPlayerGameMode(helper.getLevel()));
         CompoundTag saved = template.saveWithoutId(new CompoundTag());
         PowerLevel powerLevel = new PowerLevel();
         powerLevel.setPowerLevel(2);

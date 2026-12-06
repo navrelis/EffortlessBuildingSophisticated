@@ -1,9 +1,10 @@
 package sophisticated.building.gametest;
 
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import com.mojang.authlib.GameProfile;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -39,18 +40,18 @@ import static sophisticated.building.gametest.GameTestSupport.*;
  * creative players are exempt; with the option off the 5.0.2 cost applies. Every test spans several ticks and changes
  * the global config, so each runs in its own batch.
  */
-public class BalancedBreakingGameTest implements FabricGameTest {
+public class BalancedBreakingGameTest {
 
     private static final int PICKAXE_SLOT = 0;
     private static final float EPSILON = 1.0e-4f;
 
     //Survival (or creative) player with an iron pickaxe in the selected slot, full food, no exhaustion, power level 3
     //(2048 blocks at once)
-    private static ServerPlayer miner(GameTestHelper helper, GameType gameType) {
+    private static ServerPlayer miner(ServerTestHelper helper, GameType gameType) {
         ServerPlayer player = spawnPlayer(helper, gameType);
-        player.getInventory().setItem(PICKAXE_SLOT, new ItemStack(Items.IRON_PICKAXE));
+        player.inventory.setItem(PICKAXE_SLOT, new ItemStack(Items.IRON_PICKAXE));
         player.getFoodData().setFoodLevel(20);
-        player.getFoodData().setExhaustion(0f);
+        setExhaustion(player, 0f);
         PowerLevel powerLevel = new PowerLevel();
         powerLevel.setPowerLevel(3);
         AttachmentHandler.setPowerLevel(player, powerLevel);
@@ -58,7 +59,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     }
 
     //Stone at (x0..x0+count-1, 1, 1) of the structure, returned as absolute positions
-    private static List<BlockPos> stoneRow(GameTestHelper helper, int x0, int count) {
+    private static List<BlockPos> stoneRow(ServerTestHelper helper, int x0, int count) {
         List<BlockPos> positions = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             BlockPos relative = new BlockPos(x0 + i, 1, 1);
@@ -69,7 +70,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     }
 
     //count blocks in a 16 x 16 area from (5, 1 + y0, 1), layer by layer (beside the player, who stands at x 3.5)
-    private static List<BlockPos> area(GameTestHelper helper, int count, Block block, int y0) {
+    private static List<BlockPos> area(ServerTestHelper helper, int count, Block block, int y0) {
         List<BlockPos> positions = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             BlockPos relative = new BlockPos(5 + i % 16, 1 + y0 + i / 256, 1 + (i / 16) % 16);
@@ -85,13 +86,13 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         return set(entries);
     }
 
-    private static void expectAll(GameTestHelper helper, List<BlockPos> positions, Block block) {
+    private static void expectAll(ServerTestHelper helper, List<BlockPos> positions, Block block) {
         for (BlockPos pos : positions) {
             GameTestSupport.assertTrue(helper.getLevel().getBlockState(pos).is(block), "Expected " + block + " at " + pos + " of " + positions.size() + " positions");
         }
     }
 
-    private static int airCount(GameTestHelper helper, List<BlockPos> positions) {
+    private static int airCount(ServerTestHelper helper, List<BlockPos> positions) {
         int count = 0;
         for (BlockPos pos : positions) {
             if (helper.getLevel().getBlockState(pos).isAir()) count++;
@@ -241,8 +242,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
 
     //64 stone with an iron pickaxe: the first block at once, the rest over about 1.9 s (37 ticks), then a new job may
     //start at once (no lockout). The client is told the progress.
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_progress", timeoutTicks = 300)
-    public void jobBreaksOverItsDurationAndLocksNothing(GameTestHelper helper) {
+    @ServerTest(batch = "balanced_progress", timeoutTicks = 300)
+    public void jobBreaksOverItsDurationAndLocksNothing(ServerTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         ConfigScope config = ConfigScope.baseline();
         enable();
@@ -287,8 +288,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
 
     //While a job runs a second break is refused; the break key (cancel packet) stops the job, what is gone stays gone
     //as one undo entry, and undo puts it back
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_cancel", timeoutTicks = 300)
-    public void cancelKeepsThePartAsOneUndoEntry(GameTestHelper helper) {
+    @ServerTest(batch = "balanced_cancel", timeoutTicks = 300)
+    public void cancelKeepsThePartAsOneUndoEntry(ServerTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         ConfigScope config = ConfigScope.baseline();
         enable();
@@ -325,8 +326,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     }
 
     //The undo key while a job runs first stops it; the next undo restores the broken part
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_undo_cancel", timeoutTicks = 300)
-    public void undoStopsTheJobFirst(GameTestHelper helper) {
+    @ServerTest(batch = "balanced_undo_cancel", timeoutTicks = 300)
+    public void undoStopsTheJobFirst(ServerTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         ConfigScope config = ConfigScope.baseline();
         enable();
@@ -350,8 +351,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     }
 
     //Farther from the next block than the request's reach + 8: the job pauses; back in range it goes on
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_pause", timeoutTicks = 300)
-    public void tooFarPausesAndGoesOn(GameTestHelper helper) {
+    @ServerTest(batch = "balanced_pause", timeoutTicks = 300)
+    public void tooFarPausesAndGoesOn(ServerTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         ConfigScope config = ConfigScope.baseline();
         enable();
@@ -383,8 +384,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     }
 
     //Paused for more than 100 ticks: the job stops, the broken part stays undoable
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_pause_stop", timeoutTicks = 300)
-    public void tooFarTooLongStops(GameTestHelper helper) {
+    @ServerTest(batch = "balanced_pause_stop", timeoutTicks = 300)
+    public void tooFarTooLongStops(ServerTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         ConfigScope config = ConfigScope.baseline();
         enable();
@@ -407,8 +408,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     }
 
     //Logout, death and dimension change stop the job at once; nothing breaks afterwards
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_stop_events", timeoutTicks = 300)
-    public void logoutDeathAndDimensionChangeStopTheJob(GameTestHelper helper) {
+    @ServerTest(batch = "balanced_stop_events", timeoutTicks = 300)
+    public void logoutDeathAndDimensionChangeStopTheJob(ServerTestHelper helper) {
         ConfigScope config = ConfigScope.baseline();
         enable();
         slow();
@@ -465,8 +466,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     }
 
     //Protection is checked per block in its turn: a player put into adventure mode mid-job breaks nothing more
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_protection", timeoutTicks = 300)
-    public void protectionIsCheckedPerBlock(GameTestHelper helper) {
+    @ServerTest(batch = "balanced_protection", timeoutTicks = 300)
+    public void protectionIsCheckedPerBlock(ServerTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         ConfigScope config = ConfigScope.baseline();
         enable();
@@ -498,13 +499,13 @@ public class BalancedBreakingGameTest implements FabricGameTest {
 
     //With stopBeforeToolBreaks a tool must have more uses left than a block costs: a pickaxe with uses for 3 blocks
     //mines 3, then the job stops (no usable tool) and the pickaxe is intact
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_stop_before_break", timeoutTicks = 200)
-    public void noToolLeftStopsTheJob(GameTestHelper helper) {
+    @ServerTest(batch = "balanced_stop_before_break", timeoutTicks = 200)
+    public void noToolLeftStopsTheJob(ServerTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         ConfigScope config = ConfigScope.baseline();
         enable();
         double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
-        ItemStack pickaxe = player.getInventory().getItem(PICKAXE_SLOT);
+        ItemStack pickaxe = player.inventory.getItem(PICKAXE_SLOT);
         pickaxe.setDamageValue(pickaxe.getMaxDamage() - (wear(3, multiplier) + ToolWear.maxUses(multiplier)));
         List<BlockPos> row = stoneRow(helper, 1, 8);
 
@@ -516,8 +517,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                 .thenExecute(() -> {
                     try {
                         expectEquals(helper, "blocks mined", 3, airCount(helper, row));
-                        ItemStack left = player.getInventory().getItem(PICKAXE_SLOT);
-                        GameTestSupport.assertTrue(left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left);
+                        ItemStack left = player.inventory.getItem(PICKAXE_SLOT);
+                        GameTestSupport.assertTrue(left.getItem() == Items.IRON_PICKAXE, "the pickaxe must not break, found " + left);
                         expectEquals(helper, "pickaxe uses left", ToolWear.maxUses(multiplier), left.getMaxDamage() - left.getDamageValue());
                     } finally {
                         config.close();
@@ -528,8 +529,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     }
 
     //Food level 2 mid-job: the job stops
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_food_stop", timeoutTicks = 200)
-    public void lowFoodStopsTheJob(GameTestHelper helper) {
+    @ServerTest(batch = "balanced_food_stop", timeoutTicks = 200)
+    public void lowFoodStopsTheJob(ServerTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         ConfigScope config = ConfigScope.baseline();
         enable();
@@ -559,8 +560,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     }
 
     //The server-wide limit is shared by two jobs in turn: with 4 per tick, both jobs go on, together at most 4 per tick
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_server_cap", timeoutTicks = 200)
-    public void serverWideLimitIsShared(GameTestHelper helper) {
+    @ServerTest(batch = "balanced_server_cap", timeoutTicks = 200)
+    public void serverWideLimitIsShared(ServerTestHelper helper) {
         ConfigScope config = ConfigScope.baseline();
         enable();
         fabricValue(ServerConfig.breakPacing.ticksPerUnit).set(0.0); //one tick each: only the limits pace them
@@ -627,8 +628,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     }
 
     //Creative breaking is applied at once, without a job
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_creative")
-    public void creativeIsInstant(GameTestHelper helper) {
+    @ServerTest(batch = "balanced_creative")
+    public void creativeIsInstant(ServerTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.CREATIVE);
         try (ConfigScope config = ConfigScope.baseline()) {
             enable();
@@ -649,14 +650,14 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     //With stopBeforeToolBreaks a tool must have more uses left than a block costs: multiplier + 1 uses left mine one block (multiplier uses)
     //and the other block is skipped instead of breaking the pickaxe. Which of the two is mined first is not fixed: a
     //BlockSet is a HashMap by absolute position, and the test structure's position changes from run to run.
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_stop_before_break", timeoutTicks = 200)
-    public void multiplierNeverBreaksTheTool(GameTestHelper helper) {
+    @ServerTest(batch = "balanced_stop_before_break", timeoutTicks = 200)
+    public void multiplierNeverBreaksTheTool(ServerTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         ConfigScope config = ConfigScope.baseline();
         enable();
         double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
         int maxUses = ToolWear.maxUses(multiplier);
-        ItemStack pickaxe = player.getInventory().getItem(PICKAXE_SLOT);
+        ItemStack pickaxe = player.inventory.getItem(PICKAXE_SLOT);
         pickaxe.setDamageValue(pickaxe.getMaxDamage() - (maxUses + 1));
         List<BlockPos> row = stoneRow(helper, 1, 2);
 
@@ -668,8 +669,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                 .thenExecute(() -> {
                     try {
                         expectEquals(helper, "blocks mined (the other one needs more uses than are left)", 1, airCount(helper, row));
-                        ItemStack left = player.getInventory().getItem(PICKAXE_SLOT);
-                        GameTestSupport.assertTrue(left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left);
+                        ItemStack left = player.inventory.getItem(PICKAXE_SLOT);
+                        GameTestSupport.assertTrue(left.getItem() == Items.IRON_PICKAXE, "the pickaxe must not break, found " + left);
                         expectEquals(helper, "pickaxe uses left", maxUses + 1 - wear(1, multiplier), left.getMaxDamage() - left.getDamageValue());
                     } finally {
                         config.close();
@@ -680,11 +681,11 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     }
 
     //Survival replace mining 2 blocks is a balanced operation too: it runs as a job, the mined blocks cost the multiplier
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_replace", timeoutTicks = 200)
-    public void survivalReplaceMiningIsBalanced(GameTestHelper helper) {
+    @ServerTest(batch = "balanced_replace", timeoutTicks = 200)
+    public void survivalReplaceMiningIsBalanced(ServerTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
-        player.getInventory().setItem(1, new ItemStack(Items.DIRT, 2));
-        player.getInventory().selected = 1; //placed items must be held
+        player.inventory.setItem(1, new ItemStack(Items.DIRT, 2));
+        player.inventory.selected = 1; //placed items must be held
         ConfigScope config = ConfigScope.baseline();
         enable();
         fabricValue(ServerConfig.survivalReplace.enabled).set(true);

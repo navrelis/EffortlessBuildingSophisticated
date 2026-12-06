@@ -1,9 +1,8 @@
 package sophisticated.building.gametest;
 
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import sophisticated.building.smoketest.servertest.ServerTest;
+import sophisticated.building.smoketest.servertest.ServerTestHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,12 +26,12 @@ import static sophisticated.building.gametest.GameTestSupport.*;
  * The 7.0.0 balance: the recipes of the reach upgrades 1 and 3 and the omega bag, the weights of the diamond bag, the
  * limits of the default (balanced) preset and survival replace being on by default.
  */
-public class BalancePresetGameTest implements FabricGameTest {
+public class BalancePresetGameTest {
 
     private static final Item AIR = Items.AIR;
 
     /** The item a 3 x 3 grid (row by row) crafts, or air. */
-    private static Item craft(GameTestHelper helper, Item... grid) {
+    private static Item craft(ServerTestHelper helper, Item... grid) {
         CraftingContainer input = new CraftingContainer(new AbstractContainerMenu(null, -1) {
             @Override
             public boolean stillValid(net.minecraft.world.entity.player.Player player) {
@@ -45,29 +44,29 @@ public class BalancePresetGameTest implements FabricGameTest {
                 .orElse(AIR);
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void reachUpgrade1NeedsASpyglassAndIron(GameTestHelper helper) {
+    @ServerTest
+    public void reachUpgrade1NeedsAGlassPaneAndIron(ServerTestHelper helper) {
         Item iron = Items.IRON_INGOT;
-        expectEquals(helper, "spyglass in a plus of iron", SophisticatedBuilding.REACH_UPGRADE_1_ITEM.get(),
-                craft(helper, AIR, iron, AIR, iron, Items.SPYGLASS, iron, AIR, iron, AIR));
+        expectEquals(helper, "glass pane in a plus of iron", SophisticatedBuilding.REACH_UPGRADE_1_ITEM.get(),
+                craft(helper, AIR, iron, AIR, iron, Items.GLASS_PANE, iron, AIR, iron, AIR));
         expectEquals(helper, "the old recipe (ender pearl, slime balls)", AIR,
                 craft(helper, AIR, Items.SLIME_BALL, AIR, Items.SLIME_BALL, Items.ENDER_PEARL, Items.SLIME_BALL, AIR, Items.SLIME_BALL, AIR));
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void reachUpgrade2IsUnchanged(GameTestHelper helper) {
+    @ServerTest
+    public void reachUpgrade2IsUnchanged(ServerTestHelper helper) {
         Item powder = Items.BLAZE_POWDER;
         expectEquals(helper, "ender pearl in a plus of blaze powder", SophisticatedBuilding.REACH_UPGRADE_2_ITEM.get(),
                 craft(helper, AIR, powder, AIR, powder, Items.ENDER_PEARL, powder, AIR, powder, AIR));
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void reachUpgrade3NeedsAnEyeOfEnderDiamondsAndAmethyst(GameTestHelper helper) {
+    @ServerTest
+    public void reachUpgrade3NeedsAnEyeOfEnderDiamondsAndPrismarineCrystals(ServerTestHelper helper) {
         Item diamond = Items.DIAMOND;
-        Item amethyst = Items.AMETHYST_SHARD;
-        expectEquals(helper, "eye of ender, diamonds, amethyst", SophisticatedBuilding.REACH_UPGRADE_3_ITEM.get(),
+        Item amethyst = Items.PRISMARINE_CRYSTALS;
+        expectEquals(helper, "eye of ender, diamonds, prismarine crystals", SophisticatedBuilding.REACH_UPGRADE_3_ITEM.get(),
                 craft(helper, amethyst, diamond, amethyst, diamond, Items.ENDER_EYE, diamond, amethyst, diamond, amethyst));
         expectEquals(helper, "the old recipe (end crystal, chorus fruit, ghast tears)", AIR,
                 craft(helper, Items.GHAST_TEAR, Items.CHORUS_FRUIT, Items.GHAST_TEAR, Items.CHORUS_FRUIT, Items.END_CRYSTAL,
@@ -75,9 +74,9 @@ public class BalancePresetGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void omegaBagNeedsOneNetheriteIngotAndThreeDiamonds(GameTestHelper helper) {
-        Item amethyst = Items.AMETHYST_SHARD;
+    @ServerTest
+    public void omegaBagNeedsOneNetheriteIngotAndThreeDiamonds(ServerTestHelper helper) {
+        Item amethyst = Items.PRISMARINE_CRYSTALS;
         Item diamond = Items.DIAMOND;
         Item netherite = Items.NETHERITE_INGOT;
         expectEquals(helper, "1 netherite ingot, 3 diamonds", SophisticatedBuilding.OMEGA_RANDOMIZER_BAG_ITEM.get(),
@@ -87,8 +86,8 @@ public class BalancePresetGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void diamondBagHasSlotWeights(GameTestHelper helper) {
+    @ServerTest
+    public void diamondBagHasSlotWeights(ServerTestHelper helper) {
         WeightedRandomizerBagItem diamondBag = SophisticatedBuilding.DIAMOND_RANDOMIZER_BAG_ITEM.get();
         ItemStack bag = new ItemStack(diamondBag);
         expectEquals(helper, "default weight", 1, diamondBag.getSlotWeight(bag, 0));
@@ -108,8 +107,8 @@ public class BalancePresetGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void defaultsAreTheBalancedPreset(GameTestHelper helper) {
+    @ServerTest
+    public void defaultsAreTheBalancedPreset(ServerTestHelper helper) {
         expectEquals(helper, "preset", "balanced", ServerConfig.preset.preset.getDefault());
         expectEquals(helper, "level 0 reach", 8, CommonConfig.reach.level0.getDefault());
         expectEquals(helper, "level 3 blocks", 2048, CommonConfig.maxBlocksPlacedAtOnce.level3.getDefault());
@@ -123,13 +122,13 @@ public class BalancePresetGameTest implements FabricGameTest {
     }
 
     /** No config scope: the shipped defaults must let a survival player replace a block. */
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void survivalReplaceWorksWithoutAnyConfig(GameTestHelper helper) {
+    @ServerTest
+    public void survivalReplaceWorksWithoutAnyConfig(ServerTestHelper helper) {
         BlockPos rel = new BlockPos(3, 1, 3);
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try {
-            player.getInventory().setItem(0, new ItemStack(Items.DIRT, 4));
-            player.getInventory().setItem(4, new ItemStack(Items.IRON_PICKAXE));
+            player.inventory.setItem(0, new ItemStack(Items.DIRT, 4));
+            player.inventory.setItem(4, new ItemStack(Items.IRON_PICKAXE));
             helper.setBlock(rel, Blocks.STONE);
 
             SophisticatedBuilding.SERVER_BLOCK_PLACER.applyBlockSet(player,

@@ -1,11 +1,10 @@
 package sophisticated.building.gametest;
 
+import sophisticated.building.smoketest.servertest.ServerTest;
+import sophisticated.building.smoketest.servertest.ServerTestHelper;
 import io.netty.buffer.Unpooled;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -36,17 +35,17 @@ import static sophisticated.building.gametest.GameTestSupport.*;
  * count or hash differs from its own, whose clicks are out of reach, whose count is over the player's limit or whose
  * slot is not the selected one; a client without the matching hello is ignored.
  */
-public class BuildRequestGameTest implements FabricGameTest {
+public class BuildRequestGameTest {
 
-    private static ServerPlayer survivalWithStone(GameTestHelper helper) {
+    private static ServerPlayer survivalWithStone(ServerTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
-        player.getInventory().setItem(0, new ItemStack(Items.STONE, 64));
-        player.getInventory().selected = 0;
+        player.inventory.setItem(0, new ItemStack(Items.STONE, 64));
+        player.inventory.selected = 0;
         HelloPacket.Handler.handle(new HelloPacket(HelloPacket.PROTOCOL), player);
         return player;
     }
 
-    private static BuildParams line(GameTestHelper helper, int length) {
+    private static BuildParams line(ServerTestHelper helper, int length) {
         BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
         return params(BuildModeEnum.LINE, start, start.east(length - 1));
     }
@@ -75,7 +74,7 @@ public class BuildRequestGameTest implements FabricGameTest {
         return count;
     }
 
-    private static void expectRefused(GameTestHelper helper, ServerPlayer player, String what, Status expected, BuildRequestPacket request) {
+    private static void expectRefused(ServerTestHelper helper, ServerPlayer player, String what, Status expected, BuildRequestPacket request) {
         expectEquals(helper, what, expected, BuildRequests.handle(player, request));
         expectEquals(helper, "queued requests after " + what, 0, pending(player));
     }
@@ -86,8 +85,8 @@ public class BuildRequestGameTest implements FabricGameTest {
         return new BuildRequestPacket(buf);
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void requestRoundTripsAndBuildsTheServersPositions(GameTestHelper helper) {
+    @ServerTest
+    public void requestRoundTripsAndBuildsTheServersPositions(ServerTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (ConfigScope config = ConfigScope.baseline()) {
             BuildRequestPacket request = honest(player, line(helper, 4), 0);
@@ -104,8 +103,8 @@ public class BuildRequestGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void otherPositionsThanThePreviewAreAMismatch(GameTestHelper helper) {
+    @ServerTest
+    public void otherPositionsThanThePreviewAreAMismatch(ServerTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (ConfigScope config = ConfigScope.baseline()) {
             BuildRequestPacket request = honest(player, line(helper, 4), 0);
@@ -117,8 +116,8 @@ public class BuildRequestGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void clicksOutOfReachAreRefused(GameTestHelper helper) {
+    @ServerTest
+    public void clicksOutOfReachAreRefused(ServerTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos far = player.blockPosition().above(60);
@@ -132,8 +131,8 @@ public class BuildRequestGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void countsOverTheLimitAreRefused(GameTestHelper helper) {
+    @ServerTest
+    public void countsOverTheLimitAreRefused(ServerTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (ConfigScope config = ConfigScope.baseline()) {
             BuildRequestPacket request = honest(player, line(helper, 4), 0);
@@ -145,11 +144,11 @@ public class BuildRequestGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void forgedSlotDelayOrMissingHelloAreRefused(GameTestHelper helper) {
+    @ServerTest
+    public void forgedSlotDelayOrMissingHelloAreRefused(ServerTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (ConfigScope config = ConfigScope.baseline()) {
-            player.getInventory().setItem(3, new ItemStack(Items.DIAMOND_BLOCK, 64));
+            player.inventory.setItem(3, new ItemStack(Items.DIAMOND_BLOCK, 64));
             BuildParams params = line(helper, 4);
             expectRefused(helper, player, "a slot that is not selected", Status.REJECTED, honest(player, params, 3));
             BuildRequestPacket request = honest(player, params, 0);
@@ -163,8 +162,8 @@ public class BuildRequestGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void anchorCountsAndHitPositionsMustFitTheMode(GameTestHelper helper) {
+    @ServerTest
+    public void anchorCountsAndHitPositionsMustFitTheMode(ServerTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (ConfigScope config = ConfigScope.baseline()) {
             fabricValue(sophisticated.building.ServerConfig.validation.maxRequestsPerSecond).set(1000);
@@ -186,8 +185,8 @@ public class BuildRequestGameTest implements FabricGameTest {
     }
 
     //Logs the C2S bytes of a 30 000 block place: the build request against the old block list packet (BlockSet + place time)
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void requestSizeOfA30kPlace(GameTestHelper helper) {
+    @ServerTest
+    public void requestSizeOfA30kPlace(ServerTestHelper helper) {
         BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
         BlockPos end = start.offset(29, 39, 24);
         BuildRequestPacket request = new BuildRequestPacket(false, false, true, params(BuildModeEnum.CUBE, start, end), 0,

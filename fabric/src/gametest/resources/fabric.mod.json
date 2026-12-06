@@ -27,7 +27,14 @@
       "sophisticated.building.gametest.ArrayLimitGameTest",
       "sophisticated.building.gametest.OffhandBagFilterGameTest",
       "sophisticated.building.gametest.MaterialCostGameTest",
-      "sophisticated.building.gametest.BalancedBreakingGameTest"
+      "sophisticated.building.gametest.BalancedBreakingGameTest",
+      "sophisticated.building.gametest.UndoHistoryGameTest",
+      "sophisticated.building.gametest.ServerConfigEditGameTest",
+      "sophisticated.building.gametest.RequestChecksGameTest",
+      "sophisticated.building.gametest.LargeBuildGameTest",
+      "sophisticated.building.gametest.HostilePacketGameTest",
+      "sophisticated.building.gametest.BuildRequestGameTest",
+      "sophisticated.building.gametest.BalancePresetGameTest"
     ]
   },
   "depends": {

@@ -1,10 +1,11 @@
 package sophisticated.building.gametest;
 
+import net.minecraft.server.level.ServerPlayerGameMode;
+import sophisticated.building.smoketest.servertest.ServerTestAssertException;
+import sophisticated.building.smoketest.servertest.ServerTestHelper;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTestAssertException;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
@@ -28,6 +29,7 @@ import sophisticated.building.systems.ServerBuildState;
 import sophisticated.building.utilities.BlockEntry;
 import sophisticated.building.utilities.BlockSet;
 
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -96,9 +98,22 @@ public final class GameTestSupport {
                 net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket packet = (net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket) message;
                 java.util.List<sophisticated.building.network.PacketHandler.Payload<?>> known = new ArrayList<>(sophisticated.building.network.PacketHandler.CLIENTBOUND);
                 known.add(new sophisticated.building.network.PacketHandler.Payload<>(sophisticated.building.network.message.ServerConfigSyncPacket.ID, sophisticated.building.network.message.ServerConfigSyncPacket::new, null, null));
+                net.minecraft.resources.ResourceLocation id = null;
+                net.minecraft.network.FriendlyByteBuf data = null;
+                //By field type: the getters of the packet have other names in the dev runtime than at compile time (1.16.5)
+                for (java.lang.reflect.Field field : packet.getClass().getDeclaredFields()) {
+                    try {
+                        field.setAccessible(true);
+                        Object value = field.get(packet);
+                        if (value instanceof net.minecraft.resources.ResourceLocation) id = (net.minecraft.resources.ResourceLocation) value;
+                        if (value instanceof net.minecraft.network.FriendlyByteBuf) data = (net.minecraft.network.FriendlyByteBuf) value;
+                    } catch (IllegalAccessException e) {
+                        throw new IllegalStateException(e);
+                    }
+                }
                 for (sophisticated.building.network.PacketHandler.Payload<?> payload : known) {
-                    if (payload.id().equals(packet.getIdentifier())) {
-                        payloads.add(payload.reader().apply(packet.getData()));
+                    if (payload.id().equals(id)) {
+                        payloads.add(payload.reader().apply(new net.minecraft.network.FriendlyByteBuf(data.copy())));
                     }
                 }
             }
@@ -217,10 +232,10 @@ public final class GameTestSupport {
 
     //region Assertions
 
-    /** GameTestHelper#assertTrue of 1.20+: Minecraft 1.19.2's helper has none. */
+    /** ServerTestHelper#assertTrue of 1.20+: Minecraft 1.19.2's helper has none. */
     public static void assertTrue(boolean condition, String message) {
         if (!condition) {
-            throw new GameTestAssertException(message);
+            throw new ServerTestAssertException(message);
         }
     }
 
@@ -228,12 +243,12 @@ public final class GameTestSupport {
         assertTrue(!condition, message);
     }
 
-    public static void expectEquals(GameTestHelper helper, String what, Object expected, Object actual) {
+    public static void expectEquals(ServerTestHelper helper, String what, Object expected, Object actual) {
         assertTrue(expected == null ? actual == null : expected.equals(actual),
                 what + ": expected " + expected + " but was " + actual);
     }
 
-    public static void expectState(GameTestHelper helper, BlockPos relativePos, BlockState expected) {
+    public static void expectState(ServerTestHelper helper, BlockPos relativePos, BlockState expected) {
         BlockState actual = helper.getBlockState(relativePos);
         assertTrue(actual == expected, "Block at " + relativePos + ": expected " + expected + " but was " + actual);
     }

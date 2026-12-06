@@ -968,7 +968,7 @@ d.server(server -> {            ToolWear.reset(ClientDriver.serverPlayer(server)
     }
 
     private void placeDirectly(List<BlockPos> positions, Block block) {
-        d.serverRun(server -> positions.forEach(pos -> server.overworld().setBlock(pos, block.defaultBlockState(), 3 /* Block.UPDATE_ALL */)));
+        d.serverRun(server -> positions.forEach(pos -> server.overworld().setBlock(pos, block.defaultBlockState(), 3 /* 3 */)));
         d.waitUntil("the client to see the prepared blocks", 40, () -> positions.stream().allMatch(pos -> d.mc.level.getBlockState(pos).is(block)));
     }
 

@@ -1,9 +1,8 @@
 package sophisticated.building.gametest;
 
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import sophisticated.building.smoketest.servertest.ServerTest;
+import sophisticated.building.smoketest.servertest.ServerTestHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -25,14 +24,14 @@ import static sophisticated.building.gametest.GameTestSupport.*;
  * the server ticks stay short. Measures the longest tick (time between two ticks of the test) and the heap kept by the
  * build; the numbers are logged ("LARGEBUILD ...") for the I10 report. The undo of the whole build is spread the same way (its longest tick is logged too).
  */
-public class LargeBuildGameTest implements FabricGameTest {
+public class LargeBuildGameTest {
 
     private static final int X = 46, Y = 46, Z = 47; //99,452 blocks, within the creative limit of 100,000
 
-    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 600, batch = "large_build")
-    public void creativeBuildOf100kBlocks(GameTestHelper helper) {
+    @ServerTest(timeoutTicks = 600, batch = "large_build")
+    public void creativeBuildOf100kBlocks(ServerTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
-        player.getInventory().setItem(0, new ItemStack(Items.STONE, 64));
+        player.inventory.setItem(0, new ItemStack(Items.STONE, 64));
         ConfigScope config = ConfigScope.baseline();
         //A config file written by an older version still holds the old creative limit
         sophisticated.building.config.SimpleConfigValue<Integer> creativeLimit = fabricValue(CommonConfig.maxBlocksPlacedAtOnce.creative);
