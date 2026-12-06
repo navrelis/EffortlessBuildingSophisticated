@@ -1,5 +1,5 @@
 <p align="center"><img src="IMAGE: title.png" alt="Effortless Building Expanded" width="832"></p>
-<p align="center"><a href="https://discord.gg/VtxfC6mAq9"><img src="IMAGE: button-discord.png" alt="Discord" width="256"></a> <a href="https://github.com/navrelis/EffortlessBuildingSophisticated/wiki"><img src="IMAGE: button-wiki.png" alt="Wiki Page" width="256"></a></p>
+<p align="center"><a href="https://discord.gg/VtxfC6mAq9"><img src="IMAGE: button-discord.png" alt="Discord" width="256"></a> <a href="https://effortlessbuilding-expanded.pages.dev"><img src="IMAGE: button-wiki.png" alt="Wiki Page" width="256"></a></p>
 
 [![BisectHosting Game Server](https://media.forgecdn.net/attachments/2340/970/spec_nytheria_promobanner-png.png)](https://www.bisecthosting.com/OBCR)
 
@@ -74,7 +74,7 @@ One Building Upgrade per backpack. With several backpacks, the limit is the high
 
 ## Controls and commands
 
-All keys are in Options > Controls, category **Effortless Building Remastered**.
+All keys are in Options > Controls, category **Effortless Building Expanded**.
 
 | Key | Default | Action |
 |---|---|---|
@@ -91,9 +91,9 @@ All keys are in Options > Controls, category **Effortless Building Remastered**.
 
 | File | Fabric | NeoForge / Forge | Scope |
 |---|---|---|---|
-| Client | `config/effortlessbuildingremastered-client.json` | `config/effortlessbuildingremastered-client.toml` | Your own previews (also in the Player Settings screen) |
-| Common | `config/effortlessbuildingremastered-common.json` | `config/effortlessbuildingremastered-common.toml` | Power level limits |
-| Server | `config/effortlessbuildingremastered-server.json` | `<world>/serverconfig/effortlessbuildingremastered-server.toml` | Rules the server enforces |
+| Client | `config/effortlessbuildingexpanded-client.json` | `config/effortlessbuildingexpanded-client.toml` | Your own previews (also in the Player Settings screen) |
+| Common | `config/effortlessbuildingexpanded-common.json` | `config/effortlessbuildingexpanded-common.toml` | Power level limits |
+| Server | `config/effortlessbuildingexpanded-server.json` | `<world>/serverconfig/effortlessbuildingexpanded-server.toml` | Rules the server enforces |
 
 | Server option | Default | Meaning |
 |---|---|---|
@@ -113,7 +113,7 @@ The common config holds `Reach`, `MaxBlocksPlacedAtOnce`, `MaxBlocksPerAxis` and
 
 ![Supported versions: Minecraft 1.16.3 to 26.3 on Fabric, NeoForge and Forge](IMAGE: out/11-versions.png)
 
-One jar per Minecraft version and loader: `effortlessbuildingremastered-<loader>-<minecraft>-6.0.0.jar`. Install it on the client **and** the server. Remove the old `sophisticatedbuilding` jar when you install 6.0.0.
+One jar per Minecraft version and loader: `effortlessbuildingexpanded-<loader>-<minecraft>-7.0.0.jar`. Install it on the client **and** the server. Remove the old `effortlessbuildingremastered` or `sophisticatedbuilding` jar when you install 7.0.0.
 
 - **NeoForge 26.1 / 26.1.1:** needs NeoForge 26.1.0.19-beta or newer; with Sophisticated Backpacks use Backpacks 26.1-3.25.48 with Core 26.1-1.4.26.
 - **Forge 1.16.3 and 1.16.4 servers:** Forge 34 and 35 do not start on Java 8u321 or newer; use an older Java 8 for the dedicated server.

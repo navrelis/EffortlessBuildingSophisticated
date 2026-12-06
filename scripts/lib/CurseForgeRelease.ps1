@@ -250,8 +250,8 @@ function Get-ReleaseRelations {
 }
 
 function Get-ReleaseDisplayName {
-    <# "Effortless Building Remastered 5.0.0 - Fabric 1.21.1"; several versions: "... - Forge 1.19-1.19.1"; 1.20.1 Forge: "Forge/NeoForge 1.20.1". #>
-    param([Parameter(Mandatory)] $Info, [string]$ModName = 'Effortless Building Remastered')
+    <# "Effortless Building Expanded 7.0.0 - Fabric 1.21.1"; several versions: "... - Forge 1.19-1.19.1"; 1.20.1 Forge: "Forge/NeoForge 1.20.1". #>
+    param([Parameter(Mandatory)] $Info, [string]$ModName = 'Effortless Building Expanded')
     $versions = @($Info.McVersions)
     $mc = if ($versions.Count -eq 1) { $versions[0] } else { "$($versions[0])-$($versions[-1])" }
     return "$ModName $($Info.ModVersion) - $($Info.Loaders -join '/') $mc"
