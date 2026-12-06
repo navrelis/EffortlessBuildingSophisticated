@@ -1,14 +1,12 @@
 package sophisticated.building.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -28,9 +26,6 @@ import java.util.List;
  */
 @ParametersAreNonnullByDefault
 final class BagWeights {
-	// Reused across frames to avoid allocating a new native buffer for every badge on every render
-	// (see sophisticated.building.render.RenderHandler for the same pattern elsewhere in this codebase).
-	private static final ByteBufferBuilder WEIGHT_BADGE_BUFFER = new ByteBufferBuilder(1536);
 	// Weight steps of the scroll wheel
 	private static final int[] WEIGHT_STEPS = {1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 40, 50, 65, 80, 90};
 
@@ -107,16 +102,15 @@ final class BagWeights {
 		return false;
 	}
 
-	static void renderBadges(AbstractContainerMenu menu, int size, int leftPos, int topPos, GuiGraphics guiGraphics, int mouseX, int mouseY) {
+	static void renderBadges(AbstractContainerMenu menu, int size, int leftPos, int topPos, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
 		if (Minecraft.getInstance().player == null) {
 			return;
 		}
 		ItemStack heldBag = Minecraft.getInstance().player.getItemInHand(InteractionHand.MAIN_HAND);
 		if (!(heldBag.getItem() instanceof WeightedRandomizerBagItem bag)) return;
-		
+
 		Font font = Minecraft.getInstance().font;
-		PoseStack ms = guiGraphics.pose();
-		
+
 		// Calculate total weight for percentage tooltip
 		int totalWeight = 0;
 		int[] weights = new int[size];
@@ -130,26 +124,24 @@ final class BagWeights {
 				totalWeight += weights[i];
 			}
 		}
-		
+
 		// Render weight badges
+		List<Component> hoveredTooltip = null;
 		for (int i = 0; i < size; i++) {
 			Slot slot = menu.getSlot(i);
 			if (slot == null || slot.getItem().isEmpty()) continue;
-			
+
 			int weight = weights[i];
 			int slotX = leftPos + slot.x;
 			int slotY = topPos + slot.y;
-			
+
 			// Render weight badge in top-right corner of slot
-			ms.pushPose();
-			ms.translate(0, 0, 400); // draw above slot contents
-			
 			String weightText = String.valueOf(weight);
 			int textWidth = font.width(weightText);
 			int badgeX = slotX + 16 - textWidth - 2;
 			int badgeY = slotY + 1;
 			int badgeHeight = font.lineHeight;
-			
+
 			// Color gradient from green (low weight) to dark red (high weight)
 			int color;
 			if (weight <= 1) color = 0xFF00FF00; // Bright green
@@ -160,23 +152,11 @@ final class BagWeights {
 			else if (weight <= 50) color = 0xFFFF5500; // Dark orange
 			else if (weight <= 70) color = 0xFFFF2200; // Red-orange
 			else color = 0xFFCC0000; // Dark red for 71+
-			
+
 			// Draw a subtle background behind the weight for readability
-			RenderSystem.disableDepthTest();
 			guiGraphics.fill(badgeX - 2, badgeY - 1, badgeX + textWidth + 2, badgeY + badgeHeight, 0xAA000000);
-			RenderSystem.enableDepthTest();
-			
-			// Unlike 1.21.4, GuiGraphics on 1.21.1 does not batch fill()/blit() calls (they draw
-			// immediately), so the badge background above is already on screen before the text
-			// below is drawn — no explicit flush() is needed here to preserve draw order (matches
-			// RenderHandler#drawRandomizerHUDItem/renderMissingItemBar, which reuse buffers the
-			// same way without flushing).
-			MultiBufferSource.BufferSource buffer = MultiBufferSource.immediate(WEIGHT_BADGE_BUFFER);
-			font.drawInBatch(weightText, badgeX, badgeY, color, true, ms.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, 15728880);
-			buffer.endBatch();
-			
-			ms.popPose();
-			
+			guiGraphics.text(font, weightText, badgeX, badgeY, color, true);
+
 			// Check if mouse is hovering over this slot for tooltip
 			if (mouseX >= slotX && mouseX < slotX + 16 && mouseY >= slotY && mouseY < slotY + 16 && totalWeight > 0) {
 				float percentage = (weight * 100.0f) / totalWeight;
@@ -184,11 +164,16 @@ final class BagWeights {
 				tooltip.add(Component.translatable("effortlessbuildingexpanded.gui.omega_bag.weight", weight).withStyle(ChatFormatting.GOLD));
 				tooltip.add(Component.translatable("effortlessbuildingexpanded.gui.omega_bag.chance", String.format("%.1f", percentage)).withStyle(ChatFormatting.YELLOW));
 				tooltip.add(Component.translatable("effortlessbuildingexpanded.gui.omega_bag.scroll").withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC));
-				
-				// Offset tooltip to not overlap with item name tooltip (render below and to the right)
-				guiGraphics.renderComponentTooltip(font, tooltip, (int)mouseX + 12, (int)mouseY + 24);
+				hoveredTooltip = tooltip;
 			}
+		}
+
+		if (hoveredTooltip != null) {
+			// Offset tooltip to not overlap with item name tooltip (render below and to the right). GuiGraphicsExtractor keeps only
+			// one deferred tooltip per frame (the item tooltip), so this one is drawn now, in a stratum above the badges.
+			guiGraphics.nextStratum();
+			guiGraphics.tooltip(font, hoveredTooltip.stream().map(line -> ClientTooltipComponent.create(line.getVisualOrderText())).toList(),
+				mouseX + 12, mouseY + 24, DefaultTooltipPositioner.INSTANCE, null);
 		}
 	}
 }
-

@@ -1,8 +1,7 @@
 package sophisticated.building.gametest;
 
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -19,11 +18,11 @@ import sophisticated.building.utilities.BlockEntry;
 import static sophisticated.building.gametest.GameTestSupport.*;
 
 /** The server's block/item check accepts wall variants (placed by the item of their standing block) and refuses blocks without an item. */
-public class RequestChecksGameTest implements FabricGameTest {
+public class RequestChecksGameTest {
 
     private static final BlockPos REL = new BlockPos(3, 1, 3);
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void wallVariantsAreAccepted(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try {
@@ -32,7 +31,7 @@ public class RequestChecksGameTest implements FabricGameTest {
             expectAccepted(helper, player, Items.REDSTONE_TORCH, Blocks.REDSTONE_WALL_TORCH.defaultBlockState());
             expectAccepted(helper, player, Items.OAK_SIGN, Blocks.OAK_WALL_SIGN.defaultBlockState());
             expectAccepted(helper, player, Items.OAK_HANGING_SIGN, Blocks.OAK_WALL_HANGING_SIGN.defaultBlockState());
-            expectAccepted(helper, player, Items.WHITE_BANNER, Blocks.WHITE_WALL_BANNER.defaultBlockState());
+            expectAccepted(helper, player, Items.BANNER, Blocks.WALL_BANNER.defaultBlockState());
             expectAccepted(helper, player, Items.SKELETON_SKULL, Blocks.SKELETON_WALL_SKULL.defaultBlockState());
             expectAccepted(helper, player, Items.BRAIN_CORAL_FAN, Blocks.BRAIN_CORAL_WALL_FAN.defaultBlockState());
             //The standing variant still works
@@ -43,7 +42,7 @@ public class RequestChecksGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void blocksWithoutAnItemAreRefused(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try {

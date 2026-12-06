@@ -3,6 +3,7 @@ package sophisticated.building.utilities;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 
 import java.util.Map;
 import java.util.Set;
@@ -36,21 +37,21 @@ public final class ModifierLimits {
      * numbers), arrays and mirrors capped to the player's limits. For everything a client sends or the player data holds.
      */
     public static CompoundTag sanitize(CompoundTag modifiers, int maxPerAxis, int maxMirrorRadius) {
-        ListTag in = modifiers.getList(LIST_KEY, Tag.TAG_COMPOUND);
+        ListTag in = modifiers.getListOrEmpty(LIST_KEY);
         ListTag out = new ListTag();
         for (int i = 0; i < in.size() && out.size() < MAX_MODIFIERS; i++) {
-            CompoundTag modifier = in.getCompound(i);
-            Set<String> allowed = KEYS.get(modifier.getString("type"));
+            CompoundTag modifier = in.getCompoundOrEmpty(i);
+            Set<String> allowed = KEYS.get(modifier.getStringOr("type", ""));
             if (allowed == null) continue;
             CompoundTag clean = new CompoundTag();
-            for (String key : modifier.getAllKeys()) {
+            for (String key : modifier.keySet()) {
                 if (!BASE_KEYS.contains(key) && !allowed.contains(key)) continue;
                 Tag value = modifier.get(key);
                 if (key.equals("offset") && !(value instanceof IntArrayTag array && array.size() == 3)) continue;
                 clean.put(key, value.copy());
             }
-            if (clean.getString("type").equals("Array")) {
-                clean.putInt("count", Math.max(0, Math.min(clean.getInt("count"), maxPerAxis)));
+            if (clean.getStringOr("type", "").equals("Array")) {
+                clean.putInt("count", Math.max(0, Math.min(clean.getIntOr("count", 0), maxPerAxis)));
             }
             out.add(clean);
         }

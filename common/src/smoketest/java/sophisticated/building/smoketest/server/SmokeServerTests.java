@@ -34,6 +34,7 @@ public final class SmokeServerTests {
         functions.put("server_request_limits", ServerScenarios::server_request_limits);
         functions.put("server_balanced_breaking", ServerScenarios::server_balanced_breaking);
         functions.put("server_legacy_ids", ServerScenarios::server_legacy_ids);
+        functions.put("server_config_command", ServerScenarios::server_config_command);
         if (SmokeBackpacks.find().isPresent()) {
             functions.put("sb_upgrade_supplies_blocks", ServerScenarios::sb_upgrade_supplies_blocks);
             functions.put("sb_disabled_upgrade_ignored", ServerScenarios::sb_disabled_upgrade_ignored);

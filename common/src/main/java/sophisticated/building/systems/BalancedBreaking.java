@@ -69,7 +69,7 @@ public final class BalancedBreaking {
 
     /** Factor on a job's duration for the player's Building Upgrade tier. */
     public static double upgradeFactor(Player player) {
-        int tier = Services.backpacks().getBuildingUpgradeState(player)[0];
+        int tier = Services.backpacks().getBuildingUpgradeTier(player);
         return BalanceRules.upgradeFactor(tier, ServerConfig.balancedBreaking.upgradeReductionPercentPerTier.get() / 100.0);
     }
 
@@ -98,7 +98,7 @@ public final class BalancedBreaking {
 
     static void sendState(Player player, int refused) {
         if (!(player instanceof ServerPlayer serverPlayer)) return;
-        Services.NETWORK.sendToPlayer(serverPlayer, new BalanceStatePacket(isEnabled(serverPlayer.getServer()), refused));
+        Services.NETWORK.sendToPlayer(serverPlayer, new BalanceStatePacket(isEnabled(serverPlayer.level().getServer()), refused));
     }
 
     /** Once per server tick: tells every player when the effective setting changed (server config, host toggle). */

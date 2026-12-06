@@ -27,7 +27,7 @@ public final class ConfigCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("ebr")
                 .then(Commands.literal("config")
-                        .requires(source -> ServerConfigEditor.canEdit(source::hasPermission))
+                        .requires(source -> ServerConfigEditor.canEdit(ServerConfigEditor.levelCheck(source.permissions())))
                         .then(Commands.literal("list").executes(context -> list(context.getSource())))
                         .then(Commands.literal("get")
                                 .then(Commands.argument("key", StringArgumentType.word())
@@ -87,11 +87,11 @@ public final class ConfigCommand {
     }
 
     private static int set(CommandSourceStack source, String key, String value) {
-        return report(source, ServerConfigEditor.set(source.getServer(), source::hasPermission, key, value));
+        return report(source, ServerConfigEditor.set(source.getServer(), ServerConfigEditor.levelCheck(source.permissions()), key, value));
     }
 
     private static int reset(CommandSourceStack source, String key) {
-        return report(source, ServerConfigEditor.reset(source.getServer(), source::hasPermission, key));
+        return report(source, ServerConfigEditor.reset(source.getServer(), ServerConfigEditor.levelCheck(source.permissions()), key));
     }
 
     private static int report(CommandSourceStack source, ServerConfigEditor.Outcome outcome) {

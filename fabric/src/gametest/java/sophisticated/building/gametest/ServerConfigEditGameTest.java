@@ -3,9 +3,8 @@ package sophisticated.building.gametest;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.gametest.framework.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -34,7 +33,7 @@ import static sophisticated.building.gametest.GameTestSupport.*;
  * (configPermissionLevel, itself only at level 4), the sync to the players after a change, and what a modified client can
  * send in a SetServerConfigValue packet (no permission, unknown key, out of range, huge strings, floods).
  */
-public class ServerConfigEditGameTest implements FabricGameTest {
+public class ServerConfigEditGameTest {
 
     private static final String REQUESTS = "Validation.maxRequestsPerSecond";
     private static final String PERMISSION = "Admin.configPermissionLevel";
@@ -64,7 +63,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
     }
 
     private static CommandSourceStack source(GameTestHelper helper, int level) {
-        return helper.getLevel().getServer().createCommandSourceStack().withPermission(level);
+        return helper.getLevel().getServer().createCommandSourceStack().withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.forLevel(net.minecraft.server.permissions.PermissionLevel.byId(level)));
     }
 
     /** The command's result, or -1 if the source may not use it (not a known command for it). */
@@ -80,7 +79,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         return ServerConfigEditor.find(path).value().get();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void commandSetGetReset(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "default", 30, ServerConfig.validation.maxRequestsPerSecond.getDefault());
@@ -103,7 +102,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void presetIsSetByCommandAndSwitchesTheLimits(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "default preset", "balanced", value("Preset.preset"));
@@ -124,7 +123,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void changingASingleOptionSwitchesToCustomAndKeepsTheOthers(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "hardcore", 1, run(helper, 4, "ebr config set Preset.preset hardcore"));
@@ -138,7 +137,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void commandRefusesBadValues(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             for (String bad : new String[]{"0", "1001", "-3", "abc", "1.5", "99999999999", ""}) {
@@ -156,7 +155,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void permissionLevelDecidesWhoMayEdit(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "default level", 2, ServerConfig.admin.configPermissionLevel.get());
@@ -178,7 +177,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void changeIsSyncedToPlayers(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (var snapshot = new Snapshot()) {
@@ -229,7 +228,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         SetServerConfigValuePacket.Handler.handle(new SetServerConfigValuePacket(key, value), player);
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void hostileSetValuePacketsChangeNothing(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (var snapshot = new Snapshot()) {
@@ -267,7 +266,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void hostileDecodingIsBounded(GameTestHelper helper) {
         for (String[] pair : new String[][]{
                 {"k".repeat(ConfigEditing.MAX_KEY_LENGTH + 1), "1"},
@@ -303,7 +302,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void requestBudgetCountsSetValuePackets(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (var snapshot = new Snapshot()) {

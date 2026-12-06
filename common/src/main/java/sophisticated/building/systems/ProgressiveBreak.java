@@ -162,7 +162,7 @@ public class ProgressiveBreak {
                 continue;
             }
             //Creative or balanced breaking switched off: the rest breaks now, without pacing
-            boolean flush = player.isCreative() || !BalancedBreaking.isEnabled(player.getServer());
+            boolean flush = player.isCreative() || !BalancedBreaking.isEnabled(player.level().getServer());
             if (!flush) {
                 BlockPos next = job.entries.get(job.index).blockPos;
                 BlockPos center = player.blockPosition();

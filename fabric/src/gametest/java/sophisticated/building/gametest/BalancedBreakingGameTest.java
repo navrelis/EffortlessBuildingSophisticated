@@ -1,8 +1,9 @@
 package sophisticated.building.gametest;
 
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
@@ -10,6 +11,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import sophisticated.building.CommonEvents;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
@@ -48,7 +51,7 @@ public class BalancedBreakingGameTest {
         ServerPlayer player = spawnPlayer(helper, gameType);
         player.getInventory().setItem(PICKAXE_SLOT, new ItemStack(Items.IRON_PICKAXE));
         player.getFoodData().setFoodLevel(20);
-        player.getFoodData().setExhaustion(0f);
+        setExhaustion(player, 0f);
         PowerLevel powerLevel = new PowerLevel();
         powerLevel.setPowerLevel(3);
         AttachmentHandler.setPowerLevel(player, powerLevel);
@@ -236,7 +239,7 @@ public class BalancedBreakingGameTest {
 
     //64 stone with an iron pickaxe: the first block at once, the rest over about 1.9 s (37 ticks), then a new job may
     //start at once (no lockout). The client is told the progress.
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_progress", timeoutTicks = 300)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_progress", maxTicks = 300)
     public void jobBreaksOverItsDurationAndLocksNothing(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -282,7 +285,7 @@ public class BalancedBreakingGameTest {
 
     //While a job runs a second break is refused; the break key (cancel packet) stops the job, what is gone stays gone
     //as one undo entry, and undo puts it back
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_cancel", timeoutTicks = 300)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_cancel", maxTicks = 300)
     public void cancelKeepsThePartAsOneUndoEntry(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -320,7 +323,7 @@ public class BalancedBreakingGameTest {
     }
 
     //The undo key while a job runs first stops it; the next undo restores the broken part
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_undo_cancel", timeoutTicks = 300)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_undo_cancel", maxTicks = 300)
     public void undoStopsTheJobFirst(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -345,7 +348,7 @@ public class BalancedBreakingGameTest {
     }
 
     //Farther from the next block than the request's reach + 8: the job pauses; back in range it goes on
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_pause", timeoutTicks = 300)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_pause", maxTicks = 300)
     public void tooFarPausesAndGoesOn(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -378,7 +381,7 @@ public class BalancedBreakingGameTest {
     }
 
     //Paused for more than 100 ticks: the job stops, the broken part stays undoable
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_pause_stop", timeoutTicks = 300)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_pause_stop", maxTicks = 300)
     public void tooFarTooLongStops(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -402,7 +405,7 @@ public class BalancedBreakingGameTest {
     }
 
     //Logout, death and dimension change stop the job at once; nothing breaks afterwards
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_stop_events", timeoutTicks = 300)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_stop_events", maxTicks = 300)
     public void logoutDeathAndDimensionChangeStopTheJob(GameTestHelper helper) {
         var config = ConfigScope.baseline();
         enable();
@@ -460,7 +463,7 @@ public class BalancedBreakingGameTest {
     }
 
     //Protection is checked per block in its turn: a player put into adventure mode mid-job breaks nothing more
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_protection", timeoutTicks = 300)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_protection", maxTicks = 300)
     public void protectionIsCheckedPerBlock(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -493,7 +496,7 @@ public class BalancedBreakingGameTest {
 
     //With stopBeforeToolBreaks a tool must have more uses left than a block costs: a pickaxe with uses for 3 blocks
     //mines 3, then the job stops (no usable tool) and the pickaxe is intact
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_stop_before_break", timeoutTicks = 200)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_stop_before_break", maxTicks = 200)
     public void noToolLeftStopsTheJob(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -523,7 +526,7 @@ public class BalancedBreakingGameTest {
     }
 
     //Food level 2 mid-job: the job stops
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_food_stop", timeoutTicks = 200)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_food_stop", maxTicks = 200)
     public void lowFoodStopsTheJob(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -554,7 +557,7 @@ public class BalancedBreakingGameTest {
     }
 
     //The server-wide limit is shared by two jobs in turn: with 4 per tick, both jobs go on, together at most 4 per tick
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_server_cap", timeoutTicks = 200)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_server_cap", maxTicks = 200)
     public void serverWideLimitIsShared(GameTestHelper helper) {
         var config = ConfigScope.baseline();
         enable();
@@ -588,7 +591,7 @@ public class BalancedBreakingGameTest {
     }
 
     //Two one-block breaks right after each other: both are vanilla-like (cost 1, normal exhaustion, no job)
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_one_block", timeoutTicks = 200)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_one_block", maxTicks = 200)
     public void oneBlockOperationsAreExempt(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -622,7 +625,7 @@ public class BalancedBreakingGameTest {
     }
 
     //Creative breaking is applied at once, without a job
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_creative")
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_creative")
     public void creativeIsInstant(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.CREATIVE);
         try (var config = ConfigScope.baseline()) {
@@ -675,11 +678,11 @@ public class BalancedBreakingGameTest {
     }
 
     //Survival replace mining 2 blocks is a balanced operation too: it runs as a job, the mined blocks cost the multiplier
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_replace", timeoutTicks = 200)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_replace", maxTicks = 200)
     public void survivalReplaceMiningIsBalanced(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         player.getInventory().setItem(1, new ItemStack(Items.DIRT, 2));
-        player.getInventory().selected = 1; //placed items must be held
+        player.getInventory().getSelectedSlot() = 1; //placed items must be held
         var config = ConfigScope.baseline();
         enable();
         fabricValue(ServerConfig.survivalReplace.enabled).set(true);

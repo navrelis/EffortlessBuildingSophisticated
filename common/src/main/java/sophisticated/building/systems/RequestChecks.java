@@ -56,7 +56,7 @@ public final class RequestChecks {
     }
 
     private static boolean isCreativeOperator(Player player) {
-        return player.isCreative() && player instanceof ServerPlayer serverPlayer && serverPlayer.hasPermissions(2);
+        return player.isCreative() && player instanceof ServerPlayer serverPlayer && serverPlayer.permissions().hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.GAMEMASTERS));
     }
 
     /** Blocks that vanilla only lets operators (game master blocks) or nobody place; the list differs per Minecraft version. */

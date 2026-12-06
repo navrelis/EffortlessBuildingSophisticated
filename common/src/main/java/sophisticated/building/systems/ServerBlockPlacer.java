@@ -666,7 +666,7 @@ public class ServerBlockPlacer {
         int maxPerAxis = AttachmentHandler.getMaxBlocksPerAxis(player, false);
         double startReach = BuildLimits.startReach(AttachmentHandler.getPlacementReach(player, false), player.blockInteractionRange());
         int maxMirrorRadius = AttachmentHandler.getMaxMirrorRadius(player, false);
-        CompoundTag modifiers = ModifierLimits.sanitize(Services.PLATFORM.getPersistentData(player).getCompound(ModifierSettingsPacket.DATA_KEY),
+        CompoundTag modifiers = ModifierLimits.sanitize(Services.PLATFORM.getPersistentData(player).getCompoundOrEmpty(ModifierSettingsPacket.DATA_KEY),
                 maxPerAxis, maxMirrorRadius);
         int modifierReach = ModifierLimits.reach(modifiers, maxPerAxis, maxMirrorRadius);
         return BuildLimits.maxBlockDistance(AttachmentHandler.getBuildModeReach(player), startReach, maxPerAxis, modifierReach);

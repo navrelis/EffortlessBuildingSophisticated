@@ -36,7 +36,7 @@ public record SetServerConfigValuePacket(String key, String value) implements Cu
 			if (!(sender instanceof ServerPlayer player) || !SophisticatedBuilding.SERVER_BLOCK_PLACER.acquireRequest(player)) {
 				return;
 			}
-			var outcome = ServerConfigEditor.set(player.server, player.createCommandSourceStack()::hasPermission, packet.key(), packet.value());
+			var outcome = ServerConfigEditor.set(player.level().getServer(), ServerConfigEditor.levelCheck(player.permissions()), packet.key(), packet.value());
 			if (!outcome.ok()) {
 				player.sendSystemMessage(Component.translatable(outcome.key(), outcome.args()));
 			}

@@ -15,10 +15,10 @@ import net.minecraft.util.Util;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.create.AllSpecialTextures;
 
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-import org.lwjgl.opengl.GL11;
 
 /**
  * Render types of the outliner. Adapted from Catnip ({@code sophisticated.building.create.catnip.render.PonderRenderTypes},
@@ -67,42 +67,31 @@ public final class OutlineRenderTypes {
 			.sortOnUpload()
 			.createRenderSetup()));
 
-	//NO_DEPTH_TEST does nothing in world rendering (its setup skips GL_ALWAYS, depth test stays on), so force GL_ALWAYS here
-	private static final LayeringStateShard XRAY_DEPTH = new LayeringStateShard("sb_xray_depth",
-		() -> { RenderSystem.enableDepthTest(); RenderSystem.depthFunc(GL11.GL_ALWAYS); },
-		() -> RenderSystem.depthFunc(GL11.GL_LEQUAL));
-
 	//Translucent, no depth test and no depth write: draws through terrain (break preview, occluded part)
-	private static final RenderType OUTLINE_XRAY =
-		RenderType.create(createLayerName("outline_xray"), DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, CompositeState.builder()
-			.setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
-			.setTextureState(new TextureStateShard(AllSpecialTextures.BLANK.getLocation(), false, false))
-			.setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-			.setCullState(NO_CULL)
-			.setLayeringState(XRAY_DEPTH)
-			.setLightmapState(LIGHTMAP)
-			.setOverlayState(OVERLAY)
-			.setWriteMaskState(COLOR_WRITE)
-			.createCompositeState(false));
+	private static final Function<Boolean, RenderPipeline> XRAY_PIPELINE = Util.memoize(cull ->
+		RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+			.withLocation(Identifier.fromNamespaceAndPath(SophisticatedBuilding.MODID, "pipeline/outline_xray" + (cull ? "_cull" : "")))
+			.withShaderDefine("ALPHA_CUTOUT", 0.1F)
+			.withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+			.withCull(cull)
+			.withDepthStencilState(Optional.empty())
+			.build());
 
-	private static final BiFunction<ResourceLocation, Boolean, RenderType> OUTLINE_XRAY_FACES = Util.memoize((texture, unused) ->
-		RenderType.create(createLayerName("outline_xray_faces"), DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, CompositeState.builder()
-			.setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_CULL_SHADER)
-			.setTextureState(new TextureStateShard(texture, false, false))
-			.setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-			.setCullState(CULL)
-			.setLayeringState(XRAY_DEPTH)
-			.setLightmapState(LIGHTMAP)
-			.setOverlayState(OVERLAY)
-			.setWriteMaskState(COLOR_WRITE)
-			.createCompositeState(false)));
+	private static final BiFunction<Identifier, Boolean, RenderType> OUTLINE_XRAY_TEXTURED = Util.memoize((texture, cull) ->
+		RenderType.create(createLayerName("outline_xray" + (cull ? "_faces" : "")), RenderSetup.builder(XRAY_PIPELINE.apply(cull))
+			.withTexture("Sampler0", texture)
+			.useLightmap()
+			.useOverlay()
+			.sortOnUpload()
+			.createRenderSetup()));
 
 	public static RenderType outlineXray() {
-		return OUTLINE_XRAY;
+		return OUTLINE_XRAY_TEXTURED.apply(AllSpecialTextures.BLANK.getLocation(), false);
 	}
 
-	public static RenderType outlineXrayFaces(ResourceLocation texture) {
-		return OUTLINE_XRAY_FACES.apply(texture, true);
+	public static RenderType outlineXrayFaces(Identifier texture) {
+		return OUTLINE_XRAY_TEXTURED.apply(texture, true);
 	}
 
 	public static RenderType outlineSolid() {

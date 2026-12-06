@@ -1,8 +1,7 @@
 package sophisticated.building.gametest;
 
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -15,13 +14,13 @@ import sophisticated.building.SophisticatedBuilding;
 import static sophisticated.building.gametest.GameTestSupport.*;
 
 /** B5: a new build clears the redo stack. B6: creative undo/redo keep block entity data, survival never duplicates it. */
-public class UndoHistoryGameTest implements FabricGameTest {
+public class UndoHistoryGameTest {
 
     private static final BlockPos REL_A = new BlockPos(2, 1, 3);
     private static final BlockPos REL_B = new BlockPos(4, 1, 3);
     private static final BlockPos CHEST = new BlockPos(3, 1, 3);
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void newBuildClearsRedoStack(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         try (var config = ConfigScope.baseline()) {
@@ -49,25 +48,25 @@ public class UndoHistoryGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void creativeChestKeepsContentsThroughUndoAndRedo(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         try (var config = ConfigScope.baseline()) {
             var undo = SophisticatedBuilding.UNDO_REDO;
             helper.setBlock(CHEST, Blocks.CHEST);
-            ((ChestBlockEntity) helper.getBlockEntity(CHEST)).setItem(3, new ItemStack(Items.DIAMOND, 5));
+            helper.getBlockEntity(CHEST, ChestBlockEntity.class).setItem(3, new ItemStack(Items.DIAMOND, 5));
 
             SophisticatedBuilding.SERVER_BLOCK_PLACER.applyBlockSet(player, set(breaking(helper.absolutePos(CHEST))));
             helper.assertBlockPresent(Blocks.AIR, CHEST);
 
             helper.assertTrue(undo.undo(player), "undo()");
             helper.assertBlockPresent(Blocks.CHEST, CHEST);
-            expectEquals(helper, "diamonds in the restored chest", 5, ((ChestBlockEntity) helper.getBlockEntity(CHEST)).getItem(3).getCount());
+            expectEquals(helper, "diamonds in the restored chest", 5, helper.getBlockEntity(CHEST, ChestBlockEntity.class).getItem(3).getCount());
 
             helper.assertTrue(undo.redo(player), "redo()");
             helper.assertBlockPresent(Blocks.AIR, CHEST);
             helper.assertTrue(undo.undo(player), "second undo()");
-            expectEquals(helper, "diamonds after redo and undo again", 5, ((ChestBlockEntity) helper.getBlockEntity(CHEST)).getItem(3).getCount());
+            expectEquals(helper, "diamonds after redo and undo again", 5, helper.getBlockEntity(CHEST, ChestBlockEntity.class).getItem(3).getCount());
         } finally {
             removePlayer(player);
         }
@@ -75,13 +74,13 @@ public class UndoHistoryGameTest implements FabricGameTest {
     }
 
     //Breaking a chest in survival drops its contents to the player; undo must not put them back as well
-    @GameTest(template = EMPTY_STRUCTURE, batch = "undo_survival_chest", timeoutTicks = 200)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:undo_survival_chest", maxTicks = 200)
     public void survivalUndoDoesNotDuplicateChestContents(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
         player.getInventory().setItem(4, new ItemStack(Items.IRON_AXE));
         helper.setBlock(CHEST, Blocks.CHEST);
-        ((ChestBlockEntity) helper.getBlockEntity(CHEST)).setItem(3, new ItemStack(Items.DIAMOND, 5));
+        helper.getBlockEntity(CHEST, ChestBlockEntity.class).setItem(3, new ItemStack(Items.DIAMOND, 5));
 
         SophisticatedBuilding.SERVER_BLOCK_PLACER.applyBlockSet(player, set(breaking(helper.absolutePos(CHEST))));
         helper.assertBlockPresent(Blocks.AIR, CHEST);
@@ -89,7 +88,7 @@ public class UndoHistoryGameTest implements FabricGameTest {
 
         helper.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "undo()");
         helper.assertBlockPresent(Blocks.CHEST, CHEST);
-        var chest = (ChestBlockEntity) helper.getBlockEntity(CHEST);
+        var chest = (ChestBlockEntity) helper.getBlockEntity(CHEST, ChestBlockEntity.class);
         for (int i = 0; i < chest.getContainerSize(); i++) {
             helper.assertTrue(chest.getItem(i).isEmpty(), "The restored survival chest must be empty (slot " + i + ")");
         }

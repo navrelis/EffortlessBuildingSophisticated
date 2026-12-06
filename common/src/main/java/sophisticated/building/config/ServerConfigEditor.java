@@ -78,6 +78,11 @@ public final class ServerConfigEditor {
     }
 
     /** Whether the permissions allow changing the options in general (the Server Settings screen shows then). */
+    /** The "has permission level n" test of a permission set (Minecraft 1.21.11+ permission sets). */
+    public static IntPredicate levelCheck(net.minecraft.server.permissions.PermissionSet permissions) {
+        return level -> permissions.hasPermission(new net.minecraft.server.permissions.Permission.HasCommandLevel(net.minecraft.server.permissions.PermissionLevel.byId(level)));
+    }
+
     public static boolean canEdit(IntPredicate hasPermission) {
         return hasPermission.test(ServerConfig.admin.configPermissionLevel.get());
     }
@@ -150,7 +155,7 @@ public final class ServerConfigEditor {
     }
 
     public static void sendSettings(ServerPlayer player) {
-        IntPredicate permission = player.createCommandSourceStack()::hasPermission;
+        IntPredicate permission = levelCheck(player.permissions());
         Services.NETWORK.sendToPlayer(player, ServerSettingsPacket.forPlayer(canEdit(permission), canEditPermissionLevel(permission)));
     }
 

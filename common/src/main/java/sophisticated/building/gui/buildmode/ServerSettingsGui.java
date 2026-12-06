@@ -1,9 +1,8 @@
 package sophisticated.building.gui.buildmode;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
@@ -13,6 +12,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
@@ -36,7 +36,6 @@ import java.util.List;
  * Opened from the Player Settings screen.
  */
 @ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class ServerSettingsGui extends Screen {
 
 	private static final String LANG = "effortlessbuildingexpanded.server_settings.";
@@ -58,7 +57,7 @@ public class ServerSettingsGui extends Screen {
 
 	@Override
 	protected void init() {
-		double scroll = list != null ? list.getScrollAmount() : 0;
+		double scroll = list != null ? list.scrollAmount() : 0;
 		options.clear();
 		list = new SettingsList(minecraft, width, height - TOP - BOTTOM, TOP, ROW_HEIGHT);
 		String section = null;
@@ -93,14 +92,14 @@ public class ServerSettingsGui extends Screen {
 	}
 
 	@Override
-	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-		super.render(guiGraphics, mouseX, mouseY, partialTicks);
-		guiGraphics.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		guiGraphics.centeredText(font, title, width / 2, 12, 0xFFFFFFFF);
 	}
 
 	@Override
 	public void onClose() {
-		minecraft.setScreen(parent);
+		minecraft.gui.setScreen(parent);
 	}
 
 	@Override
@@ -131,16 +130,16 @@ public class ServerSettingsGui extends Screen {
 		}
 
 		@Override
-		protected int getScrollbarPosition() {
+		protected int scrollBarX() {
 			return getRowRight() + 6;
 		}
 
 		@Override
-		public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+		public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
 			Color shadow = new Color(0x60_000000);
 			UIRenderHelper.angledGradient(guiGraphics, 90, getX() + width / 2, getY(), width, 5, shadow, Color.TRANSPARENT_BLACK);
 			UIRenderHelper.angledGradient(guiGraphics, -90, getX() + width / 2, getY() + getHeight(), width, 5, shadow, Color.TRANSPARENT_BLACK);
-			super.renderWidget(guiGraphics, mouseX, mouseY, partialTicks);
+			super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTicks);
 		}
 	}
 
@@ -155,8 +154,8 @@ public class ServerSettingsGui extends Screen {
 		}
 
 		@Override
-		public void render(GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTicks) {
-			guiGraphics.drawCenteredString(font, text, left + width / 2, top + (height - font.lineHeight) / 2 + 1, 0xFFFFAA00);
+		public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+			guiGraphics.centeredText(font, text, getContentXMiddle(), getContentY() + (getContentHeight() - font.lineHeight) / 2 + 1, 0xFFFFAA00);
 		}
 
 		@Override
@@ -193,20 +192,24 @@ public class ServerSettingsGui extends Screen {
 		}
 
 		@Override
-		public void render(GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+		public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+			int left = getContentX();
+			int top = getContentY();
+			int width = getContentWidth();
+			int height = getContentHeight();
 			AbstractWidget widget = widget();
 			int controlWidth = Math.min(120, width / 2);
 			widget.setWidth(controlWidth);
 			widget.setX(left + width - controlWidth);
 			widget.setY(top + (height - 20) / 2);
 			widget.active = editable();
-			widget.render(guiGraphics, mouseX, mouseY, partialTicks);
+			widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
 
 			Font font = ServerSettingsGui.this.font;
 			String text = font.plainSubstrByWidth(key, width - controlWidth - 6);
-			guiGraphics.drawString(font, text, left, top + (height - font.lineHeight) / 2 + 1, 0xFFFFFF, false);
+			guiGraphics.text(font, text, left, top + (height - font.lineHeight) / 2 + 1, 0xFFFFFFFF, false);
 			if (mouseX >= left && mouseX < left + width - controlWidth && mouseY >= top && mouseY < top + height) {
-				setTooltipForNextRenderPass(tooltip, DefaultTooltipPositioner.INSTANCE, true);
+				guiGraphics.setTooltipForNextFrame(font, tooltip.toCharSequence(minecraft), DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, true);
 			}
 		}
 
@@ -280,7 +283,6 @@ public class ServerSettingsGui extends Screen {
 			super(entry);
 			field = new Field(font);
 			field.setMaxLength(24);
-			field.setFilter(text -> text.chars().allMatch(c -> (c >= '0' && c <= '9') || c == '-' || c == '.'));
 			refresh();
 		}
 
@@ -313,13 +315,20 @@ public class ServerSettingsGui extends Screen {
 				super(font, 0, 0, 120, 20, Component.empty());
 			}
 
+			/** Only digits, minus and the decimal point (EditBox has no filter since 1.21.x). */
 			@Override
-			public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-				if (isFocused() && (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)) {
+			public void insertText(String text) {
+				super.insertText(text.chars().filter(c -> (c >= '0' && c <= '9') || c == '-' || c == '.')
+						.collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString());
+			}
+
+			@Override
+			public boolean keyPressed(KeyEvent event) {
+				if (isFocused() && (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER)) {
 					commit();
 					return true;
 				}
-				return super.keyPressed(keyCode, scanCode, modifiers);
+				return super.keyPressed(event);
 			}
 
 			@Override

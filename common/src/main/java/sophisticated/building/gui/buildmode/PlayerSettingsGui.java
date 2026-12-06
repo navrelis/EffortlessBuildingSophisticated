@@ -96,7 +96,7 @@ public class PlayerSettingsGui extends Screen {
 				.build());
 		if (serverSettings) {
 			// Only shown when the server says this player may edit its config (it checks again for every change)
-			addRenderableWidget(Button.builder(Component.translatable("effortlessbuildingexpanded.screen.server_settings"), button -> minecraft.setScreen(new ServerSettingsGui(this)))
+			addRenderableWidget(Button.builder(Component.translatable("effortlessbuildingexpanded.screen.server_settings"), button -> minecraft.gui.setScreen(new ServerSettingsGui(this)))
 					.bounds(buttonX + buttonWidth + 10, buttonY, buttonWidth, 20)
 					.build());
 		}

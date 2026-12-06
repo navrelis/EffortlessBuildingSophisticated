@@ -85,6 +85,14 @@ public class BlockSet extends HashMap<BlockPos, BlockEntry> implements Iterable<
         }
     }
 
+    public int getChangeCount() {
+        return changeCount;
+    }
+
+    public void markChanged() {
+        changeCount++;
+    }
+
     public HashSet<BlockPos> getCoordinates() {
         return new HashSet<>(keySet());
     }
