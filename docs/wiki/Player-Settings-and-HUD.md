@@ -21,7 +21,8 @@ Open it with the button at the top left of the radial menu or the key *Open Play
 | Update Throttling | ON | | Skip preview calculations while you do not move. |
 | Max Mini Previews | 4096 blocks | 0 - 100000 (0 = no limit) | Maximum number of mini block previews. |
 | **Gameplay** | | | |
-| Balanced Breaking | ON | | Singleplayer and LAN worlds you host: mass breaking and survival replace cost more durability and hunger and have a cooldown that grows with the mined blocks ([Survival rules](Survival-Rules)). In these worlds this toggle alone decides; on a dedicated server only the server config decides. |
+| Balanced Breaking | ON | | Singleplayer and LAN worlds you host: mass breaking and survival replace cost more durability and hunger and take time while they run, longer for more and harder blocks ([Survival rules](Survival-Rules)). In these worlds this toggle alone decides; on a dedicated server only the server config decides. |
+| **Server Settings** (button) | | | Shown at the bottom only if you may change the server config (operators by default): opens the server's options with the balance preset (Casual, Balanced, Hardcore, Custom), see [Configuration](Configuration). |
 
 ### HUD
 
@@ -29,6 +30,7 @@ Open it with the button at the top left of the radial menu or the key *Open Play
 - **Next to the crosshair (placing):** the blocks the build uses with their counts; **red counts** for missing blocks. In Creative only when a build uses more than one block type.
 - **Next to the crosshair (Survival breaking):** the tools that will be used with how many blocks each, a barrier icon with the number of blocks that cannot be broken, and the estimated time `~X s`.
 - **Below the crosshair:** the mining countdown *"Breaking N blocks in X s"* / *"Replacing N blocks in X s"* with a red progress bar.
-- **Below the break countdown (balanced breaking):** *"Balanced breaking: cooldown X s"* while the cooldown runs. If an operation is refused, the same text (or *"too hungry"*) appears above the hotbar.
+- **While a balanced break runs (progressive breaking):** a progress bar *"Breaking 120 / 512 · 9 s"* below the crosshair (*"paused, too far"* when you are out of reach); left-click (the break key) stops it. If an operation is refused (*"too hungry"*) or stops early, a message appears above the hotbar.
+- **Break preview:** the outline of the blocks you are about to break is also drawn dimly through the terrain (x-ray), so you see the whole shape even when it lies behind other blocks.
 - **Bottom right (Survival):** how many of the held block (or of each template of a held Randomizer Bag) you have in your inventory and backpacks, shortened like `11.2k`.
 - **Radial menu, bottom right:** your power level; point at it for all current and next-level limits.
