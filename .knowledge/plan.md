@@ -194,3 +194,16 @@ build + unit tests verified. Open: finish verification, 5.0.1 release material, 
 | V4 | Render "why Remastered is better" card | new card in `release/curseforge-design` (src + out png, 880 px), only verified wins, linked at top of description template | V1-V3 | Sonnet | short | `release/curseforge-design/**` | 3 | open |
 | V5 | Audit: bugs/perf/security all versions, secure compact build packet design, in-game server config, AE2 need | `docs/comparison/audit-core.md` with ranked findings (file:line), designs, recommendation | V1 | Fable | long | `docs/comparison/audit-core.md` | 2 | in progress |
 | V6 | Audit: quality of every build mode, esp. Cone, Pyramid, Terrain Mound; renders before/after proposal | `docs/comparison/audit-modes.md` + images in `docs/comparison/modes/` | V1 | Fable | long | `docs/comparison/audit-modes.md`, `docs/comparison/modes/**` | 2 | in progress |
+
+## 6.1.0 improvements (user chose all, plus new shapes; 2026-12-06)
+Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to the 17 other branches. Specs: docs/comparison/audit-core.md, audit-modes.md.
+| # | Task | Definition of done | Depends | Model | Size | Files | Wave | Status |
+|---|------|--------------------|---------|-------|------|-------|------|--------|
+| I1 | Security + bag fixes: S1-S5, S7, B1-B4, B9, refusal feedback (8.2) + hostile-packet GameTests | each finding has a test or GameTest; all loaders build; tests green | V5 | Sonnet | long | systems/ServerBlockPlacer, utilities/BlockSet, ModifierLimits, BuildLimits, network/message/*Packet (place/break/modifier/undo/redo), bag item, lang | 1 | in progress |
+| I2 | Terrain Mound rewrite + shape fixes (hollow shell, ellipsoid, cone tip, Slope Floor thickness) | unit tests per shape (symmetry, closed hollow, counts); renders match prototype | V6 | Sonnet | long | buildmode/buildmodes/*, shape tests | 1 | in progress |
+| I3 | Undo/redo (B5 redo clear, B6 BE data) + preview recompute on input change (P1) | tests for undo/redo; preview unchanged visually; all builds green | V5 | Sonnet | medium | systems/UndoRedo, BuildModeHistory, client preview classes | 1 | in progress |
+| I4 | Design A: compact server-authoritative build packet + version handshake | ~50 B/op, mismatch -> resync, old clients rejected cleanly, GameTests | I1 | Opus | long | network, BuilderChain, ServerBlockPlacer | 2 | open |
+| I5 | Design B: /ebr config command + permission + sync, then server settings screen | command + screen on all loaders, tests | - | Sonnet | long | CommonEvents, config, new command/screen, CommonConfigSyncPacket, lang | 2 | open |
+| I6 | New shapes (e.g. Dome, Arch, Torus) with icons | modes + options + icons + tests | I2 | Sonnet | medium | buildmode/*, icons, lang | 2 | open |
+| I7 | P2 spread builds over ticks, P3, 8.1 per-dimension list, B7/B8 check | config, tests | I4 | Sonnet | medium | ServerBlockPlacer, config | 3 | open |
+| I8 | Port I1-I7 to 17 branches, test-all-versions, bump 6.1.0, changelog | all branches green | I1-I7 | Sonnet x3 | long | versions/* | 4 | open |
