@@ -300,8 +300,8 @@ public class BreakToolHelper {
 		int efficiency = tool.isEmpty() ? 0 : EnchantmentHelper.getItemEnchantmentLevel(
 				level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY), tool);
 		return BalanceRules.toolReduction(BalanceRules.toolSpeed(speed, efficiency),
-				ServerConfig.balancedBreaking.toolReductionPercentPerDoubling.get() / 100.0,
-				ServerConfig.balancedBreaking.maxToolReductionPercent.get() / 100.0);
+				ServerConfig.breakPacing.toolReductionPercentPerDoubling.get() / 100.0,
+				ServerConfig.breakPacing.maxToolReductionPercent.get() / 100.0);
 	}
 
 	/** The outcome of planning a client-side breaking preview: which tools will be used how many

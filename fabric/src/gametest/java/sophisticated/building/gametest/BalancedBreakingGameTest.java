@@ -128,15 +128,15 @@ public class BalancedBreakingGameTest implements FabricGameTest {
 
     //A slow job: ten times the default ticks per work unit (256 dirt take about 26 s)
     private static void slow() {
-        fabricValue(ServerConfig.balancedBreaking.ticksPerUnit).set(6.0);
+        fabricValue(ServerConfig.breakPacing.ticksPerUnit).set(6.0);
     }
 
     //Tool reduction of the iron pickaxe on stone (no Efficiency), from the pure rules
     private static double ironOnStoneReduction() {
         float speed = new ItemStack(Items.IRON_PICKAXE).getDestroySpeed(Blocks.STONE.defaultBlockState());
         return BalanceRules.toolReduction(BalanceRules.toolSpeed(speed, 0),
-                ServerConfig.balancedBreaking.toolReductionPercentPerDoubling.get() / 100.0,
-                ServerConfig.balancedBreaking.maxToolReductionPercent.get() / 100.0);
+                ServerConfig.breakPacing.toolReductionPercentPerDoubling.get() / 100.0,
+                ServerConfig.breakPacing.maxToolReductionPercent.get() / 100.0);
     }
 
     @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_cost", timeoutTicks = 200)
@@ -227,7 +227,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         enable();
         List<BlockPos> blocks = area(helper, 64, Blocks.STONE, 0);
         double work = 64 * BalanceRules.blockCost(1.0, ironOnStoneReduction());
-        int duration = BreakPacing.durationTicks(work, ServerConfig.balancedBreaking.ticksPerUnit.get(), 60, 1.0);
+        int duration = BreakPacing.durationTicks(work, ServerConfig.breakPacing.ticksPerUnit.get(), 60, 1.0);
         long start = helper.getLevel().getGameTime();
         sentPayloads(player);
 
@@ -542,8 +542,8 @@ public class BalancedBreakingGameTest implements FabricGameTest {
     public void serverWideLimitIsShared(GameTestHelper helper) {
         var config = ConfigScope.baseline();
         enable();
-        fabricValue(ServerConfig.balancedBreaking.ticksPerUnit).set(0.0); //one tick each: only the limits pace them
-        fabricValue(ServerConfig.balancedBreaking.maxBlocksPerTickServer).set(4);
+        fabricValue(ServerConfig.breakPacing.ticksPerUnit).set(0.0); //one tick each: only the limits pace them
+        fabricValue(ServerConfig.breakPacing.maxBlocksPerTickServer).set(4);
         ServerPlayer first = miner(helper, GameType.SURVIVAL);
         ServerPlayer second = miner(helper, GameType.SURVIVAL);
         List<BlockPos> firstBlocks = area(helper, 40, Blocks.DIRT, 0);

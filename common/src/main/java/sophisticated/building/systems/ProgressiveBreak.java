@@ -129,7 +129,7 @@ public class ProgressiveBreak {
             }
             total += work[i];
         }
-        ServerConfig.BalancedBreaking config = ServerConfig.balancedBreaking;
+        ServerConfig.BreakPacing config = ServerConfig.breakPacing;
         int ticks = BreakPacing.durationTicks(total, config.ticksPerUnit.get(), config.maxSeconds.get(), BalancedBreaking.upgradeFactor(player));
         Job job = new Job(player, placing, entries, expected, work, maxDistance, BreakPacing.rate(total, ticks));
         jobs.put(player.getUUID(), job);
@@ -151,7 +151,7 @@ public class ProgressiveBreak {
     /** Once per server tick. */
     public void tick() {
         if (jobs.isEmpty()) return;
-        ServerConfig.BalancedBreaking config = ServerConfig.balancedBreaking;
+        ServerConfig.BreakPacing config = ServerConfig.breakPacing;
         int serverLeft = config.maxBlocksPerTickServer.get();
         List<Job> order = new ArrayList<>(jobs.values());
         Collections.rotate(order, -(turn++ % order.size()));

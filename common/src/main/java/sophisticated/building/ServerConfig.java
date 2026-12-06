@@ -15,6 +15,7 @@ public class ServerConfig {
     public static final SurvivalBreaking survivalBreaking = new SurvivalBreaking(builder);
     public static final SurvivalReplace survivalReplace = new SurvivalReplace(builder);
     public static final BalancedBreaking balancedBreaking = new BalancedBreaking(builder);
+    public static final BreakPacing breakPacing = new BreakPacing(builder);
     public static final Admin admin = new Admin(builder);
     // The loader's spec object (Fabric ConfigSpec, NeoForge ModConfigSpec), registered by the loader project.
     public static final Object spec = builder.build();
@@ -134,12 +135,6 @@ public class ServerConfig {
         public final ConfigValue<Integer> durabilityMultiplier;
         public final ConfigValue<Double> exhaustionPerBlock;
         public final ConfigValue<Integer> minFoodLevel;
-        public final ConfigValue<Double> ticksPerUnit;
-        public final ConfigValue<Integer> maxSeconds;
-        public final ConfigValue<Integer> maxBlocksPerTickPerJob;
-        public final ConfigValue<Integer> maxBlocksPerTickServer;
-        public final ConfigValue<Integer> toolReductionPercentPerDoubling;
-        public final ConfigValue<Integer> maxToolReductionPercent;
         public final ConfigValue<Integer> upgradeReductionPercentPerTier;
 
         public BalancedBreaking(IConfigBuilder builder) {
@@ -163,13 +158,33 @@ public class ServerConfig {
 
             exhaustionPerBlock = builder
                     .comment("Hunger exhaustion per mined stone block, used instead of SurvivalBreaking.exhaustionPerBlock (4.0 exhaustion = 1 food point).",
-                            "Scaled per block like the time: softer blocks cost less, harder ones up to twice this; better tools less.")
+                            "Scaled per block like the cooldown: softer blocks cost less, harder ones up to twice this; better tools a little less.")
                     .defineInRange("exhaustionPerBlock", 0.02, 0.0, 1.0);
 
             minFoodLevel = builder
-                    .comment("A balanced operation is refused while the player's food level (0-20, two per shank) is below this. 0 = never refused.",
-                            "A running one stops when the food level falls to 2.")
+                    .comment("A balanced operation is refused while the player's food level (0-20, two per shank) is below this. 0 = never refused.")
                     .defineInRange("minFoodLevel", 7, 0, 20);
+
+            upgradeReductionPercentPerTier = builder
+                    .comment("Percent the Building Upgrade of Sophisticated Backpacks takes off the time per tier (tier 5 with 5: 25 % shorter).")
+                    .defineInRange("upgradeReductionPercentPerTier", 5, 0, 20);
+
+            builder.pop();
+        }
+    }
+
+    public static class BreakPacing {
+        public final ConfigValue<Double> ticksPerUnit;
+        public final ConfigValue<Integer> maxSeconds;
+        public final ConfigValue<Integer> maxBlocksPerTickPerJob;
+        public final ConfigValue<Integer> maxBlocksPerTickServer;
+        public final ConfigValue<Integer> toolReductionPercentPerDoubling;
+        public final ConfigValue<Integer> maxToolReductionPercent;
+
+        public BreakPacing(IConfigBuilder builder) {
+            builder.comment("Progressive breaking (balanced breaking, see BalancedBreaking2): how long a mass break takes while its blocks",
+                            "break, how many blocks break per tick, and how much better tools shorten it. Nothing is locked afterwards.")
+                    .push("BreakPacing");
 
             ticksPerUnit = builder
                     .comment("Ticks (1/20 s) each mined block adds to the operation. A stone block counts 1; a block counts its hardness / 1.5,",
@@ -197,10 +212,6 @@ public class ServerConfig {
             maxToolReductionPercent = builder
                     .comment("Most a fast tool takes off each block's time and hunger, in percent.")
                     .defineInRange("maxToolReductionPercent", 40, 0, 90);
-
-            upgradeReductionPercentPerTier = builder
-                    .comment("Percent the Building Upgrade of Sophisticated Backpacks takes off the time per tier (tier 5 with 5: 25 % shorter).")
-                    .defineInRange("upgradeReductionPercentPerTier", 5, 0, 20);
 
             builder.pop();
         }
