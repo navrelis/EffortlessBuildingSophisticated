@@ -103,7 +103,7 @@ public final class ForgeConfigHelper implements IConfigHelper {
 
         @Override
         public ChoiceConfigValue defineChoice(String key, String defaultValue, List<String> choices) {
-            return new ChoiceValue(builder.defineInList(key, defaultValue, choices), defaultValue, new java.util.ArrayList<>(choices));
+            return new ChoiceValue(builder.defineInList(key, defaultValue, new java.util.ArrayList<>(choices)), defaultValue, new java.util.ArrayList<>(choices));
         }
 
         @Override
