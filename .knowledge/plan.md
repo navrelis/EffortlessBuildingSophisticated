@@ -227,7 +227,7 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 |---|---|---|
 | 1.21.4 | DONE: merged 14b9cd28 into mc/1.21.4 (98 GameTests, smoke F/N/Forge) | - |
 | 1.21.5 | WIP port-1.21.5 fd87ab18 (no compile) | card port-a2 |
-| 1.21.8 | WIP claude/fervent-cray-850d0e (Fabric main compiles) | port-b2 running |
+| 1.21.8 | DONE: merged 7e2b8dc7 into mc/1.21.8 (99 GameTests, smoke F/N; Forge smoke not run) | - |
 | 1.21.10 | port-b3 running | - |
 | 1.21.11 | WIP claude/affectionate-leakey-3e49d2 (Fabric main) | card port-c2 (finish) |
 | 26.1.2 | not started | port-j (blocked: slots) |
