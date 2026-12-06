@@ -1,6 +1,5 @@
 package sophisticated.building.fabric;
 
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -31,9 +30,6 @@ public final class FabricBootstrap {
         if (!CompatHelper.isSophisticatedBackpacksLoaded()) {
             LOGGER.info("SophisticatedBackpacks is not loaded. Backpack upgrade integration is disabled.");
         }
-
-        // Defer optional backpacks integration until lifecycle startup to avoid early classloading stalls.
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> SophisticatedBuilding.registerBackpacksUpgradeContainers());
     }
 
     public static void initializeClient() {
@@ -41,10 +37,5 @@ public final class FabricBootstrap {
         ModConfigs.loadClient();
         FabricClientNetworking.setupClient();
         FabricClientEvents.register();
-
-        ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
-            SophisticatedBuilding.registerBackpacksUpgradeContainers();
-            FabricClientEvents.registerOptionalIntegrations();
-        });
     }
 }

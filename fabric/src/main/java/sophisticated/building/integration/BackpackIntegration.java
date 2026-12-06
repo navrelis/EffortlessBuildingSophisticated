@@ -22,16 +22,6 @@ public final class BackpackIntegration implements IBackpackIntegration {
     }
 
     @Override
-    public void registerUpgradeContainers(Item... upgradeItems) {
-        SophisticatedBackpacksIntegration.registerUpgradeContainers(upgradeItems);
-    }
-
-    @Override
-    public void registerUpgradeTab() {
-        SophisticatedBackpacksClientIntegration.registerUpgradeTab();
-    }
-
-    @Override
     public int[] getBuildingUpgradeState(Player player) {
         return BuildingUpgradeHelper.getBuildingUpgradeState(player);
     }
