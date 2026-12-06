@@ -2,7 +2,8 @@ package sophisticated.building.buildmode.buildmodes;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
-import sophisticated.building.buildmode.ModeOptions;
+import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
 import java.util.ArrayList;
@@ -10,10 +11,10 @@ import java.util.List;
 
 public class Cube extends ThreeClicksBuildMode {
 
-	public static List<BlockPos> getFloorBlocksUsingCubeFill(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		List<BlockPos> list = new ArrayList<>();
+	public static List<BlockPos> getFloorBlocksUsingCubeFill(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
+		List<BlockPos> list = new ShapeList();
 
-		if (ModeOptions.getCubeFill() == ModeOptions.ActionEnum.CUBE_SKELETON)
+		if (options.cubeFill() == BuildParams.CubeFill.SKELETON)
 			Floor.addHollowFloorBlocks(list, x1, x2, y1, z1, z2);
 		else
 			Floor.addFloorBlocks(list, x1, x2, y1, z1, z2);
@@ -21,17 +22,17 @@ public class Cube extends ThreeClicksBuildMode {
 		return list;
 	}
 
-	public static List<BlockPos> getCubeBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		List<BlockPos> list = new ArrayList<>();
+	public static List<BlockPos> getCubeBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
+		List<BlockPos> list = new ShapeList();
 
-		switch (ModeOptions.getCubeFill()) {
-			case CUBE_FULL:
+		switch (options.cubeFill()) {
+			case FULL:
 				addCubeBlocks(list, x1, x2, y1, y2, z1, z2);
 				break;
-			case CUBE_HOLLOW:
+			case HOLLOW:
 				addHollowCubeBlocks(list, x1, x2, y1, y2, z1, z2);
 				break;
-			case CUBE_SKELETON:
+			case SKELETON:
 				addSkeletonCubeBlocks(list, x1, x2, y1, y2, z1, z2);
 				break;
 		}
@@ -90,12 +91,12 @@ public class Cube extends ThreeClicksBuildMode {
 	}
 
 	@Override
-	protected List<BlockPos> getIntermediateBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return getFloorBlocksUsingCubeFill(player, x1, y1, z1, x2, y2, z2);
+	protected List<BlockPos> getIntermediateBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
+		return getFloorBlocksUsingCubeFill(options, axisLimit, x1, y1, z1, x2, y2, z2);
 	}
 
 	@Override
-	protected List<BlockPos> getFinalBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
-		return getCubeBlocks(player, x1, y1, z1, x3, y3, z3);
+	protected List<BlockPos> getFinalBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
+		return getCubeBlocks(options, axisLimit, x1, y1, z1, x3, y3, z3);
 	}
 }

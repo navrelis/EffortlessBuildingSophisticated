@@ -7,6 +7,7 @@ import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.network.PacketHandler;
+import sophisticated.building.network.message.HelloPacket;
 
 import java.util.Optional;
 
@@ -21,7 +22,8 @@ public final class NeoForgeNetworking {
 	}
 
 	public static void setupPackets(final RegisterPayloadHandlersEvent event) {
-		final PayloadRegistrar registrar = event.registrar(SophisticatedBuilding.MODID);
+		//NeoForge refuses a client with another version at login
+		final PayloadRegistrar registrar = event.registrar(SophisticatedBuilding.MODID).versioned(String.valueOf(HelloPacket.PROTOCOL));
 
 		for (PacketHandler.Payload<?> serverbound : PacketHandler.SERVERBOUND) {
 			Optional<PacketHandler.Payload<?>> clientbound = find(PacketHandler.CLIENTBOUND, serverbound.type());
@@ -65,7 +67,7 @@ public final class NeoForgeNetworking {
 		return (packet, context) -> context.enqueueWork(() -> payload.handler().accept(packet, context.player()))
 				.exceptionally(e -> {
 					if (payload.failureKey() != null) {
-						context.disconnect(Component.translatable("effortlessbuildingremastered.networking." + payload.failureKey() + ".failed", e.getMessage()));
+						context.disconnect(Component.translatable("effortlessbuildingexpanded.networking." + payload.failureKey() + ".failed", e.getMessage()));
 					}
 					return null;
 				});

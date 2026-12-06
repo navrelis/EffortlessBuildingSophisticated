@@ -40,4 +40,11 @@ class PreviewRulesTest {
 		assertTrue(PreviewRules.showsLookAtPreview(2, true, false, true, true));
 		assertTrue(PreviewRules.showsLookAtPreview(5, false, false, true, true));
 	}
+
+    @Test
+    void ghostsStopAtTheHardLimitWhateverTheConfigSays() {
+        assertTrue(PreviewRules.ghostsAllowed(4096, 100000));
+        assertFalse(PreviewRules.ghostsAllowed(4097, 100000));
+        assertFalse(PreviewRules.ghostsAllowed(500, 100));
+    }
 }

@@ -17,12 +17,12 @@ import sophisticated.building.LegacyIds;
 abstract class LegacyRegistryNamesMixin {
 
     @ModifyVariable(method = "get(Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;", at = @At("HEAD"), argsOnly = true, remap = false)
-    private Identifier effortlessbuildingremastered$remapLegacyName(Identifier name) {
+    private Identifier effortlessbuildingexpanded$remapLegacyName(Identifier name) {
         return LegacyIds.remap(name);
     }
 
     @ModifyVariable(method = "get(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Optional;", at = @At("HEAD"), argsOnly = true, remap = false)
-    private ResourceKey<Object> effortlessbuildingremastered$remapLegacyKey(ResourceKey<Object> key) {
+    private ResourceKey<Object> effortlessbuildingexpanded$remapLegacyKey(ResourceKey<Object> key) {
         return LegacyIds.remap(key);
     }
 }

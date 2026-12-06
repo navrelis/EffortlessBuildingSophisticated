@@ -22,7 +22,7 @@ abstract class LegacyRegistryNamesMixin {
             "getValue(Lnet/minecraft/resources/Identifier;)Ljava/lang/Object;",
             "containsKey(Lnet/minecraft/resources/Identifier;)Z"
     }, at = @At("HEAD"), argsOnly = true)
-    private Identifier effortlessbuildingremastered$remapLegacyName(Identifier name) {
+    private Identifier effortlessbuildingexpanded$remapLegacyName(Identifier name) {
         return LegacyIds.remap(name);
     }
 
@@ -31,7 +31,7 @@ abstract class LegacyRegistryNamesMixin {
             "getValue(Lnet/minecraft/resources/ResourceKey;)Ljava/lang/Object;",
             "containsKey(Lnet/minecraft/resources/ResourceKey;)Z"
     }, at = @At("HEAD"), argsOnly = true)
-    private ResourceKey<Object> effortlessbuildingremastered$remapLegacyKey(ResourceKey<Object> key) {
+    private ResourceKey<Object> effortlessbuildingexpanded$remapLegacyKey(ResourceKey<Object> key) {
         return LegacyIds.remap(key);
     }
 }
