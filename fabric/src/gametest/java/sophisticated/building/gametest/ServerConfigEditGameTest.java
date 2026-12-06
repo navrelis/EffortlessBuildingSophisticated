@@ -102,7 +102,7 @@ public class ServerConfigEditGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:server_preset")
     public void presetIsSetByCommandAndSwitchesTheLimits(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "default preset", "balanced", value("Preset.preset"));
