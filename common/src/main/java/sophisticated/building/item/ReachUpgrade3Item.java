@@ -37,7 +37,7 @@ public class ReachUpgrade3Item extends Item {
 				if (!world.isClientSide) {
 					powerLevel.increasePowerLevel();
 					AttachmentHandler.setPowerLevel(player, powerLevel);
-					SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingremastered.message.power_level_upgraded", powerLevel.getPowerLevel()));
+					SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingexpanded.message.power_level_upgraded", powerLevel.getPowerLevel()));
 
 					stack.shrink(1);
 
@@ -48,14 +48,14 @@ public class ReachUpgrade3Item extends Item {
 				return InteractionResult.SUCCESS;
 			} else if (currentLevel < 2) {
 				if (!world.isClientSide) {
-					if (currentLevel == 0) SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingremastered.message.reach_upgrade_needs_1_and_2"));
-					if (currentLevel == 1) SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingremastered.message.reach_upgrade_needs_2"));
+					if (currentLevel == 0) SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingexpanded.message.reach_upgrade_needs_1_and_2"));
+					if (currentLevel == 1) SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingexpanded.message.reach_upgrade_needs_2"));
 
 					world.playSound((Player) null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1f, 1f);
 				}
 			} else if (currentLevel > 2) {
 				if (!world.isClientSide) {
-					SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingremastered.message.reach_upgrade_already_used", powerLevel.getPowerLevel()));
+					SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingexpanded.message.reach_upgrade_already_used", powerLevel.getPowerLevel()));
 
 					world.playSound((Player) null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1f, 1f);
 				}
@@ -67,8 +67,8 @@ public class ReachUpgrade3Item extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
-		tooltip.add(Component.translatable("item.effortlessbuildingremastered.reach_upgrade.tooltip", CommonConfig.reach.level3.get()));
-		tooltip.add(Component.translatable("item.effortlessbuildingremastered.reach_upgrade.tooltip.previous"));
+		tooltip.add(Component.translatable("item.effortlessbuildingexpanded.reach_upgrade.tooltip", CommonConfig.reach.level3.get()));
+		tooltip.add(Component.translatable("item.effortlessbuildingexpanded.reach_upgrade.tooltip.previous"));
 	}
 
 }

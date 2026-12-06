@@ -38,6 +38,11 @@ public final class FabricSmokeServerTests implements FabricGameTest {
         ServerScenarios.server_request_limits(helper);
     }
 
+    @GameTest(template = EMPTY_STRUCTURE, batch = "smoke_config", timeoutTicks = ServerScenarios.TIMEOUT_TICKS)
+    public void server_config_command(GameTestHelper helper) {
+        ServerScenarios.server_config_command(helper);
+    }
+
     @GameTest(template = EMPTY_STRUCTURE, batch = "smoke_balanced", timeoutTicks = ServerScenarios.TIMEOUT_TICKS)
     public void server_balanced_breaking(GameTestHelper helper) {
         ServerScenarios.server_balanced_breaking(helper);

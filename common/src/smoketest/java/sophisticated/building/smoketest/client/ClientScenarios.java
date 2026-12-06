@@ -1,5 +1,12 @@
 package sophisticated.building.smoketest.client;
 
+import java.lang.reflect.Modifier;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import sophisticated.building.ServerConfig;
+import sophisticated.building.attachment.PowerLevel;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.core.BlockPos;
@@ -31,6 +38,8 @@ import sophisticated.building.buildmodifier.BaseModifier;
 import sophisticated.building.buildmodifier.Mirror;
 import sophisticated.building.client.ClientBackpackItemCache;
 import sophisticated.building.client.ClientBackpackToolCache;
+import sophisticated.building.client.ClientBalanceState;
+import sophisticated.building.client.ClientBreakProgress;
 import sophisticated.building.client.ClientBuildingUpgradeState;
 import sophisticated.building.create.CreateClient;
 import sophisticated.building.create.catnip.outliner.Outliner;
@@ -47,6 +56,7 @@ import sophisticated.building.systems.BalancedBreaking;
 import sophisticated.building.systems.BuildSettings;
 import sophisticated.building.systems.BuilderChain;
 import sophisticated.building.utilities.BlockEntry;
+import sophisticated.building.utilities.ToolWear;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -561,6 +571,195 @@ final class ClientScenarios {
 
     //endregion
 
+    //region 5.1.0 scenarios (respawn power level, balanced survival breaking)
+
+    /**
+     * The 5.1.0 fix: the client builds a new player object on respawn, whose copy of the power level starts at 0; the
+     * server re-sends it ({@code CommonEvents#onPlayerRespawned}). A survival player with a power level is killed through
+     * the damage path, the death screen's respawn is triggered, and the NEW client player must show the level again
+     * without a relog (and the server must have kept it).
+     */
+    private String respawnPowerLevel() {
+        GameType modeBefore = d.server(server -> ClientDriver.serverPlayer(server).gameMode.getGameModeForPlayer());
+        int levelBefore = d.server(server -> AttachmentHandler.getPowerLevel(ClientDriver.serverPlayer(server)));
+        Vec3 positionBefore = d.server(server -> ClientDriver.serverPlayer(server).position());
+        boolean keepBefore = d.server(server -> server.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY));
+        int target = levelBefore == 2 ? 1 : 2;
+        try {
+            d.serverRun(server -> {
+                ServerPlayer player = ClientDriver.serverPlayer(server);
+                player.setGameMode(GameType.SURVIVAL);
+                // Nothing dropped, nothing lost: the later checks keep their inventory
+                server.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY).set(true, server);
+                setServerPowerLevel(player, target);
+            });
+            d.waitUntil("the client to be in survival with power level " + target, 60,
+                    () -> d.mc.gameMode.getPlayerMode() == GameType.SURVIVAL && AttachmentHandler.getPowerLevel(d.mc.player) == target);
+            LocalPlayer oldPlayer = d.client(() -> d.mc.player);
+
+            // Through the normal damage path, as /kill does
+            d.serverRun(server -> {
+                ServerPlayer player = ClientDriver.serverPlayer(server);
+                player.hurt(player.damageSources().genericKill(), Float.MAX_VALUE);
+                if (player.isAlive()) throw new AssertionError("The server player survived a generic kill hit (health " + player.getHealth() + ")");
+            });
+            d.waitUntil("the death screen", 100, () -> d.mc.screen instanceof DeathScreen);
+            d.waitTicks(2);
+
+            // What the death screen's Respawn button does
+            d.clientRun(() -> d.mc.player.respawn());
+            d.waitUntil("a new, living client player after the respawn", 200,
+                    () -> d.mc.player != null && d.mc.player != oldPlayer && d.mc.player.isAlive() && d.mc.level != null);
+            d.clientRun(() -> {
+                if (d.mc.screen instanceof DeathScreen) d.mc.setScreen(null);
+            });
+            d.waitTicks(5);
+
+            int clientRightAfter = d.client(() -> AttachmentHandler.getPowerLevel(d.mc.player));
+            try {
+                d.waitUntil("the new client player to show power level " + target + " again (without a relog)", 60,
+                        () -> AttachmentHandler.getPowerLevel(d.mc.player) == target);
+            } catch (AssertionError timeout) {
+                throw new AssertionError(timeout.getMessage() + "; the new client player has power level "
+                        + d.client(() -> AttachmentHandler.getPowerLevel(d.mc.player)) + ", the server player "
+                        + d.server(server -> AttachmentHandler.getPowerLevel(ClientDriver.serverPlayer(server))));
+            }
+            int serverLevel = d.server(server -> AttachmentHandler.getPowerLevel(ClientDriver.serverPlayer(server)));
+            expectEquals("the server player's power level after the respawn", target, serverLevel);
+            boolean newObject = d.client(() -> d.mc.player != oldPlayer);
+            expectEquals("a new client player object after the respawn", true, newObject);
+            return "Survival player with power level " + target + " (was " + levelBefore + ") was killed (generic kill damage), the death screen was shown, "
+                    + "the respawn made a new client player (power level " + clientRightAfter + " 5 ticks after the respawn); it shows "
+                    + target + " without a relog, the server player kept " + serverLevel;
+        } finally {
+            restorePlayer(modeBefore, levelBefore, positionBefore);
+            d.serverRun(server -> server.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY).set(keepBefore, server));
+        }
+    }
+
+    /** Server thread: the power level of the player (the attachment), sent to its client like the mod's commands do. */
+    private static void setServerPowerLevel(ServerPlayer player, int level) {
+        PowerLevel powerLevel = AttachmentHandler.getOrCreatePowerLevel(player);
+        powerLevel.setPowerLevel(level);
+        AttachmentHandler.setPowerLevel(player, powerLevel);
+        AttachmentHandler.syncToClient(player);
+    }
+
+    /** Back to the state before a check: respawned if dead, game mode, power level and position as they were. */
+    private void restorePlayer(GameType mode, int powerLevel, Vec3 position) {
+        try {
+            d.clientRun(() -> {
+                if (d.mc.player != null && (!d.mc.player.isAlive() || d.mc.screen instanceof DeathScreen)) {
+                    d.mc.player.respawn();
+                }
+            });
+            d.waitUntil("a living client player", 200, () -> d.mc.player != null && d.mc.player.isAlive() && !(d.mc.screen instanceof DeathScreen));
+            d.serverRun(server -> {
+                ServerPlayer player = ClientDriver.serverPlayer(server);
+                player.setGameMode(mode);
+                setServerPowerLevel(player, powerLevel);
+            });
+            d.waitUntil("the client to be back in " + mode + " with power level " + powerLevel, 60,
+                    () -> d.mc.gameMode.getPlayerMode() == mode && AttachmentHandler.getPowerLevel(d.mc.player) == powerLevel);
+            d.teleport(position);
+        } catch (Throwable error) {
+            SmokeTest.LOGGER.warn("Could not restore the player after a scenario", error);
+        }
+    }
+
+    /**
+     * Balanced survival breaking (5.1.0, on by default since 5.2.0), through the host toggle of the client config: a mass break in survival costs
+     * the tool {@code durabilityMultiplier} uses per block and runs as a progressive job: the server tells the client
+     * about it (BreakProgressPacket: running, then FINISHED with every block done; HUD bar).
+     */
+    private String balancedBreaking() {
+        GameType modeBefore = d.server(server -> ClientDriver.serverPlayer(server).gameMode.getGameModeForPlayer());
+        int levelBefore = d.server(server -> AttachmentHandler.getPowerLevel(ClientDriver.serverPlayer(server)));
+        Vec3 positionBefore = d.server(server -> ClientDriver.serverPlayer(server).position());
+        boolean settingBefore = d.client(() -> ClientConfig.gameplay.balancedBreaking.get());
+        double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
+        BlockPos start = lane(0);
+        List<BlockPos> line = row(start, LINE_LENGTH);
+        try {
+            d.clientRun(ClientBreakProgress::clear);
+            enterSurvival();
+            d.serverRun(server -> {
+                ServerPlayer player = ClientDriver.serverPlayer(server);
+                player.getFoodData().setFoodLevel(20);
+                player.getFoodData().setSaturation(5.0F);
+                BalancedBreaking.sendState(player);
+            });
+            giveHotbar(new ItemStack(Items.IRON_PICKAXE));
+            d.clientRun(() -> ClientConfig.gameplay.balancedBreaking.set(true));
+            d.waitUntilServer("BalancedBreaking.isEnabled to follow the client setting", 40, BalancedBreaking::isEnabled);
+            d.waitUntil("the client to learn that balanced breaking is active", 60, ClientBalanceState::isActive);
+
+            d.server(server -> {
+                ToolWear.reset(ClientDriver.serverPlayer(server).getUUID());
+                return null;
+            });
+            // First mass break: not refused, costs durability
+            placeDirectly(line, Blocks.STONE);
+            firstBreakClick(start);
+            Preview preview = aimSecond(groundTop(start.east(LINE_LENGTH - 1)), LINE_LENGTH);
+            preview.expectExactly(line, LINE_LENGTH, 0);
+            d.leftClick();
+            waitForBlocks(line, Blocks.AIR, "the survival line to be broken", 400);
+            d.waitTicks(5);
+            int damage = d.server(server -> ClientDriver.serverPlayer(server).getInventory().getItem(0).getDamageValue());
+            expectEquals("iron pickaxe damage after breaking " + LINE_LENGTH + " blocks (durabilityMultiplier " + multiplier + ")",
+                    ToolWear.total(LINE_LENGTH, multiplier), damage);
+
+            //The job's end reaches the client as BreakProgressPacket FINISHED: not running, all blocks done
+            d.waitUntil("the client to get BreakProgressPacket FINISHED (" + LINE_LENGTH + " of " + LINE_LENGTH + " blocks)", 60,
+                    () -> !ClientBreakProgress.isRunning() && ClientBreakProgress.total() == LINE_LENGTH && ClientBreakProgress.done() == LINE_LENGTH);
+            boolean active = d.client(ClientBalanceState::isActive);
+            expectEquals("ClientBalanceState.isActive", true, active);
+            d.screenshot("balanced_hud");
+            return "Balanced breaking switched on through the client setting (server isEnabled followed): breaking " + LINE_LENGTH + " stone with an iron pickaxe cost "
+                    + damage + " durability (" + LINE_LENGTH + " x " + multiplier + ") as one job; the client got BreakProgressPacket FINISHED with "
+                    + LINE_LENGTH + " of " + LINE_LENGTH + " blocks done, HUD screenshot balanced_hud";
+        } finally {
+            d.clientRun(() -> {
+                KeyMapping.releaseAll();
+                SophisticatedBuildingClient.BUILDER_CHAIN.cancel();
+                ClientConfig.gameplay.balancedBreaking.set(settingBefore);
+                ClientBreakProgress.clear();
+            });
+            d.serverRun(server -> {
+                BalancedBreaking.sendState(ClientDriver.serverPlayer(server));
+                for (BlockPos pos : line) server.overworld().setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            });
+            // The server learns the setting from the next client ticks and tells the client
+            d.waitTicks(5);
+            restorePlayer(modeBefore, levelBefore, positionBefore);
+        }
+    }
+
+    /** The texts the in-game overlay holds (title, subtitle and the action bar message; found by type, field names are mappings). */
+    private List<String> overlayTexts() {
+        return d.client(this::overlayTextsNow);
+    }
+
+    /** overlayTexts on the client thread. */
+    private List<String> overlayTextsNow() {
+        List<String> texts = new ArrayList<>();
+        Gui gui = d.mc.gui;
+        for (Field field : Gui.class.getDeclaredFields()) {
+            if (Modifier.isStatic(field.getModifiers()) || field.getType() != Component.class) continue;
+            try {
+                field.setAccessible(true);
+                Component value = (Component) field.get(gui);
+                if (value != null) texts.add(value.getString());
+            } catch (IllegalAccessException e) {
+                throw new AssertionError("Cannot read Gui#" + field.getName(), e);
+            }
+        }
+        return texts;
+    }
+
+    //endregion
+
     //region Sophisticated Backpacks scenarios
 
     private void runBackpackScenarios() {
@@ -732,6 +931,7 @@ final class ClientScenarios {
         d.selectHotbarSlot(0);
         d.waitUntil("the client to learn the pickaxe in the backpack's Tool Swapper", 100,
                 () -> ClientBackpackToolCache.snapshot().stream().anyMatch(stack -> stack.is(Items.DIAMOND_PICKAXE)));
+d.server(server -> {            ToolWear.reset(ClientDriver.serverPlayer(server).getUUID());            return null;        });
 
         firstBreakClick(start);
         Preview preview = aimSecond(groundTop(start.east(LINE_LENGTH - 1)), LINE_LENGTH);
@@ -743,7 +943,7 @@ final class ClientScenarios {
         int damage = d.server(server -> backpacks.find(ClientDriver.serverPlayer(server).getInventory().getItem(1), Items.DIAMOND_PICKAXE).getDamageValue());
         int cobblestone = serverCount(Items.COBBLESTONE);
         //Balanced breaking is on by default: each block costs the durability multiplier
-        expectEquals("damage of the pickaxe in the backpack", LINE_LENGTH * BalancedBreaking.usesPerBlock(true), damage);
+        expectEquals("damage of the pickaxe in the backpack", ToolWear.total(LINE_LENGTH, ServerConfig.balancedBreaking.durabilityMultiplier.get()), damage);
         expectEquals("cobblestone dropped into the inventory", LINE_LENGTH, cobblestone);
         return "Survival mass break of " + LINE_LENGTH + " stone with only a stick in hand used the diamond pickaxe from the Tool Swapper backpack (damage "
                 + damage + "), drops in the inventory (" + cobblestone + " cobblestone)";

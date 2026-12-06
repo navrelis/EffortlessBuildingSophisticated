@@ -25,6 +25,9 @@ public interface IConfigBuilder {
 
     ConfigValue<List<String>> defineList(String key, List<String> defaultValue);
 
+    /** A text option that is one of {@code choices} (lower case); {@code defaultValue} is one of them. */
+    ChoiceConfigValue defineChoice(String key, String defaultValue, List<String> choices);
+
     NumberConfigValue<Integer> defineInRange(String key, int defaultValue, int min, int max);
 
     NumberConfigValue<Double> defineInRange(String key, double defaultValue, double min, double max);
