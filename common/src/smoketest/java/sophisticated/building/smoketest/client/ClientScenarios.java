@@ -38,6 +38,7 @@ import sophisticated.building.buildmodifier.Mirror;
 import sophisticated.building.client.ClientBackpackItemCache;
 import sophisticated.building.client.ClientBackpackToolCache;
 import sophisticated.building.client.ClientBalanceState;
+import sophisticated.building.client.ClientBreakProgress;
 import sophisticated.building.client.ClientBuildingUpgradeState;
 import sophisticated.building.create.CreateClient;
 import sophisticated.building.create.catnip.outliner.Outliner;
@@ -671,8 +672,8 @@ final class ClientScenarios {
 
     /**
      * Balanced survival breaking (5.1.0, on by default since 5.2.0), through the host toggle of the client config: a mass break in survival costs
-     * the tool {@code durabilityMultiplier} uses per block, the server tells the client about the cooldown (HUD), and
-     * a second break during the cooldown is refused with a message and leaves the blocks alone.
+     * the tool {@code durabilityMultiplier} uses per block and runs as a progressive job: the server tells the client
+     * about it (BreakProgressPacket: running, then FINISHED with every block done; HUD bar).
      */
     private String balancedBreaking() {
         GameType modeBefore = d.server(server -> ClientDriver.serverPlayer(server).gameMode.getGameModeForPlayer());
@@ -680,18 +681,16 @@ final class ClientScenarios {
         Vec3 positionBefore = d.server(server -> ClientDriver.serverPlayer(server).position());
         boolean settingBefore = d.client(() -> ClientConfig.gameplay.balancedBreaking.get());
         double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
-        //A long cooldown, so the second break surely falls into it (the default for a short line is a few seconds)
-        int baseBefore = ServerConfig.balancedBreaking.cooldownBaseSeconds.get();
         BlockPos start = lane(0);
         List<BlockPos> line = row(start, LINE_LENGTH);
         try {
-            ServerConfig.balancedBreaking.cooldownBaseSeconds.set(60);
+            d.clientRun(ClientBreakProgress::clear);
             enterSurvival();
             d.serverRun(server -> {
                 ServerPlayer player = ClientDriver.serverPlayer(server);
                 player.getFoodData().setFoodLevel(20);
                 player.getFoodData().setSaturation(5.0F);
-                clearCooldown(player);
+                BalancedBreaking.sendState(player);
             });
             giveHotbar(new ItemStack(Items.IRON_PICKAXE));
             d.clientRun(() -> ClientConfig.gameplay.balancedBreaking.set(true));
@@ -714,61 +713,30 @@ final class ClientScenarios {
             expectEquals("iron pickaxe damage after breaking " + LINE_LENGTH + " blocks (durabilityMultiplier " + multiplier + ")",
                     ToolWear.total(LINE_LENGTH, multiplier), damage);
 
-            d.waitUntil("the client to learn the cooldown (BalanceStatePacket)", 40, () -> ClientBalanceState.remainingMillis() > 0);
+            //The job's end reaches the client as BreakProgressPacket FINISHED: not running, all blocks done
+            d.waitUntil("the client to get BreakProgressPacket FINISHED (" + LINE_LENGTH + " of " + LINE_LENGTH + " blocks)", 60,
+                    () -> !ClientBreakProgress.isRunning() && ClientBreakProgress.total() == LINE_LENGTH && ClientBreakProgress.done() == LINE_LENGTH);
             boolean active = d.client(ClientBalanceState::isActive);
-            long remaining = d.client(ClientBalanceState::remainingMillis);
-            int uses = d.client(ClientBalanceState::getUsesInWindow);
-            expectEquals("ClientBalanceState.isActive during the cooldown", true, active);
+            expectEquals("ClientBalanceState.isActive", true, active);
             d.screenshot("balanced_hud");
-
-            // Second mass break during the cooldown: refused
-            placeDirectly(line, Blocks.STONE);
-            long left = d.client(ClientBalanceState::remainingMillis);
-            if (left <= 0) throw new AssertionError("The cooldown (" + remaining + " ms when it started) ran out before the second break was tried");
-            firstBreakClick(start);
-            aimSecond(groundTop(start.east(LINE_LENGTH - 1)), LINE_LENGTH);
-            String expectedPrefix = d.client(() -> net.minecraft.client.resources.language.I18n.get("effortlessbuildingexpanded.message.balanced_cooldown", "@@").split("@@")[0]);
-            d.leftClick();
-            String message;
-            try {
-                d.waitUntil("the action bar to show the cooldown refusal '" + expectedPrefix + "...'", 60,
-                        () -> overlayTextsNow().stream().anyMatch(text -> text.contains(expectedPrefix)));
-                message = overlayTexts().stream().filter(text -> text.contains(expectedPrefix)).findFirst().orElse("?");
-            } catch (AssertionError timeout) {
-                throw new AssertionError(timeout.getMessage() + "; overlay texts " + overlayTexts() + "; blocks " + worldState(line));
-            }
-            d.screenshot("balanced_refused");
-            d.waitTicks(60);
-            if (!allAre(line, Blocks.STONE)) {
-                throw new AssertionError("The refused break still removed blocks: " + worldState(line));
-            }
-            int damageAfter = d.server(server -> ClientDriver.serverPlayer(server).getInventory().getItem(0).getDamageValue());
-            expectEquals("iron pickaxe damage after the refused break", damage, damageAfter);
             return "Balanced breaking switched on through the client setting (server isEnabled followed): breaking " + LINE_LENGTH + " stone with an iron pickaxe cost "
-                    + damage + " durability (" + LINE_LENGTH + " x " + multiplier + "), the client got the cooldown (" + remaining + " ms left at once, " + uses
-                    + " use in the window), HUD screenshot balanced_hud; a second break during the cooldown left the " + LINE_LENGTH
-                    + " blocks and showed '" + message + "' on the action bar (screenshot balanced_refused)";
+                    + damage + " durability (" + LINE_LENGTH + " x " + multiplier + ") as one job; the client got BreakProgressPacket FINISHED with "
+                    + LINE_LENGTH + " of " + LINE_LENGTH + " blocks done, HUD screenshot balanced_hud";
         } finally {
             d.clientRun(() -> {
                 KeyMapping.releaseAll();
                 SophisticatedBuildingClient.BUILDER_CHAIN.cancel();
                 ClientConfig.gameplay.balancedBreaking.set(settingBefore);
-                ServerConfig.balancedBreaking.cooldownBaseSeconds.set(baseBefore);
+                ClientBreakProgress.clear();
             });
             d.serverRun(server -> {
-                clearCooldown(ClientDriver.serverPlayer(server));
+                BalancedBreaking.sendState(ClientDriver.serverPlayer(server));
                 for (BlockPos pos : line) server.overworld().setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             });
             // The server learns the setting from the next client ticks and tells the client
             d.waitTicks(5);
             restorePlayer(modeBefore, levelBefore, positionBefore);
         }
-    }
-
-    /** Server thread: the player's balanced breaking cooldown (per-player data) is gone, and the client is told. */
-    private static void clearCooldown(ServerPlayer player) {
-        Services.PLATFORM.getPersistentData(player).remove(BalancedBreaking.DATA_KEY);
-        BalancedBreaking.sendState(player);
     }
 
     /** The texts the in-game overlay holds (title, subtitle and the action bar message; found by type, field names are mappings). */
