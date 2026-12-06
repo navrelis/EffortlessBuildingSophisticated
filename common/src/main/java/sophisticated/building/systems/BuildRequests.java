@@ -1,0 +1,167 @@
+package sophisticated.building.systems;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import sophisticated.building.SophisticatedBuilding;
+import sophisticated.building.attachment.AttachmentHandler;
+import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmodifier.BuildModifiers;
+import sophisticated.building.item.AbstractRandomizerBagItem;
+import sophisticated.building.network.message.BuildRequestPacket;
+import sophisticated.building.network.message.BuildResultPacket;
+import sophisticated.building.network.message.BuildResultPacket.Status;
+import sophisticated.building.network.message.ModifierSettingsPacket;
+import sophisticated.building.platform.Services;
+import sophisticated.building.utilities.BlockEntry;
+import sophisticated.building.utilities.BlockSet;
+import sophisticated.building.utilities.BuildLimits;
+import sophisticated.building.utilities.ModifierLimits;
+
+import javax.annotation.Nullable;
+import java.util.Collection;
+import java.util.Map;
+
+/**
+ * The server side of a {@link BuildRequestPacket}: checks the slot, delay, anchors and count, computes the positions
+ * with the shared shape code and the server's stored modifiers, refuses a request whose positions differ from the
+ * client's preview, then filters and sets the block states like the client and hands the blocks to the existing
+ * placing and breaking ({@link ServerBlockPlacer}).
+ */
+public final class BuildRequests {
+
+	private static final BuilderFilter FILTER = new BuilderFilter();
+
+	private BuildRequests() {
+	}
+
+	/** Handles the request and answers with a {@link BuildResultPacket}; null when the request budget dropped it. */
+	@Nullable
+	public static Status handle(ServerPlayer player, BuildRequestPacket request) {
+		ServerBlockPlacer placer = SophisticatedBuilding.SERVER_BLOCK_PLACER;
+		if (!placer.acquireRequest(player)) return null;
+		BlockSet blocks = new BlockSet();
+		Status status = resolve(player, request, blocks);
+		Services.NETWORK.sendToPlayer(player, new BuildResultPacket(status, request.breaking(), blocks.size()));
+		if (status != Status.ACCEPTED) return status;
+
+		if (request.breaking()) {
+			placer.breakBlocks(player, blocks);
+		} else {
+			placer.placeBlocksDelayed(player, blocks, player.level().getGameTime() + request.delay());
+		}
+		return status;
+	}
+
+	//Fills blocks with what the request places or breaks; anything but ACCEPTED leaves nothing to do
+	private static Status resolve(ServerPlayer player, BuildRequestPacket request, BlockSet blocks) {
+		BuildParams params = request.params();
+		if (request.slot() != player.getInventory().selected || request.delay() < 0 || request.delay() > ServerBlockPlacer.MAX_APPLY_DELAY_TICKS) {
+			SophisticatedBuilding.logger.warn("Build request of {} refused: slot {} (selected {}), delay {}", player.getName().getString(),
+					request.slot(), player.getInventory().selected, request.delay());
+			return Status.REJECTED;
+		}
+		ItemStack held = player.getInventory().getItem(request.slot());
+		if (!request.breaking() && !(held.getItem() instanceof BlockItem) && !(held.getItem() instanceof AbstractRandomizerBagItem)) {
+			return Status.REJECTED;
+		}
+
+		//The first click within the start reach, every click within the reach of a request (the shape stays near them)
+		double startReach = BuildLimits.startReach(AttachmentHandler.getPlacementReach(player, false), player.blockInteractionRange());
+		BlockPos center = player.blockPosition();
+		boolean inReach = BuildLimits.startWithinReach(center.distSqr(params.anchors().get(0)), startReach);
+		int maxDistance = ServerBlockPlacer.maxRequestDistance(player);
+		for (BlockPos anchor : params.anchors()) {
+			long distance = Math.max(Math.abs((long) anchor.getX() - center.getX()),
+					Math.max(Math.abs((long) anchor.getY() - center.getY()), Math.abs((long) anchor.getZ() - center.getZ())));
+			if (distance > maxDistance) inReach = false;
+		}
+		if (!inReach) {
+			SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_out_of_reach");
+			return Status.REJECTED;
+		}
+
+		int limit = AttachmentHandler.getMaxBlocksPlacedAtOnce(player, false);
+		if (request.count() > limit) {
+			SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_capped", limit);
+			return Status.REJECTED;
+		}
+
+		BlockSet computed = positions(player, params);
+		int hash = positionHash(computed.keySet());
+		if (computed.size() != request.count() || hash != request.hash()) {
+			SophisticatedBuilding.logger.info("Build request of {} refused: {} positions (hash {}), the client's preview had {} (hash {})",
+					player.getName().getString(), computed.size(), hash, request.count(), request.hash());
+			return Status.MISMATCH;
+		}
+		blocks.putAll(computed);
+		blocks.firstPos = computed.firstPos;
+		blocks.lastPos = computed.lastPos;
+		blocks.skipFirst = request.skipFirst();
+
+		//The world filters and block states, as the client's preview applies them
+		FILTER.filterOnCoordinates(blocks, player);
+		for (BlockEntry entry : blocks) {
+			entry.existingBlockState = player.level().getBlockState(entry.blockPos);
+		}
+		BuildSettings.ReplaceMode replaceMode = AttachmentHandler.canReplaceBlocks(player) ? params.replaceMode() : BuildSettings.ReplaceMode.ONLY_AIR;
+		BuilderFilter.filterOnExistingBlockStates(blocks, player, !request.breaking(), replaceMode, request.protectTileEntities());
+		if (!request.breaking()) findNewBlockStates(player, held, params, request.seed(), blocks);
+		return Status.ACCEPTED;
+	}
+
+	//The held block or the bag's pick per position; entries without a placeable state are dropped
+	private static void findNewBlockStates(Player player, ItemStack held, BuildParams params, long seed, BlockSet blocks) {
+		Map<BlockPos, ItemStack> bagPicks = held.getItem() instanceof AbstractRandomizerBagItem bag
+				? bag.pickForPositions(held, blocks.keySet(), seed, player) : null;
+		var iterator = blocks.values().iterator();
+		while (iterator.hasNext()) {
+			BlockEntry entry = iterator.next();
+			ItemStack stack = bagPicks == null ? held : bagPicks.get(entry.blockPos);
+			if (stack == null || stack.isEmpty()) {
+				iterator.remove();
+				continue;
+			}
+			entry.setItemAndFindNewBlockState(stack, player.level(), player, params.facing(), params.face(), params.hit());
+			if (BuilderFilter.filterOnNewBlockState(entry, player, true) || entry.newBlockState == null) iterator.remove();
+		}
+	}
+
+	/**
+	 * The positions of a build for this player, before the world filters: the mode's blocks for the anchors, then the
+	 * modifiers the server stored for the player (capped to the player's limits), cut at the player's blocks-at-once
+	 * limit like the client's working set.
+	 */
+	public static BlockSet positions(Player player, BuildParams params) {
+		int axisLimit = AttachmentHandler.getMaxBlocksPerAxis(player, false);
+		BlockSet blocks = new BlockSet().limitedTo(AttachmentHandler.getMaxBlocksPlacedAtOnce(player, false));
+		for (BlockPos pos : params.mode().instance.getBlocks(params.options(), params.anchors(), axisLimit)) {
+			blocks.add(new BlockEntry(pos));
+		}
+		blocks.firstPos = params.anchors().get(0);
+		blocks.lastPos = params.anchors().get(params.anchors().size() - 1);
+
+		BuildModifiers modifiers = new BuildModifiers();
+		modifiers.deserializeNBT(ModifierLimits.sanitize(Services.PLATFORM.getPersistentData(player).getCompound(ModifierSettingsPacket.DATA_KEY),
+				axisLimit, AttachmentHandler.getMaxMirrorRadius(player, false)));
+		modifiers.findCoordinates(blocks, axisLimit);
+		return blocks;
+	}
+
+	/** A 32 bit hash of a set of positions, independent of their order. */
+	public static int positionHash(Collection<BlockPos> positions) {
+		long sum = 0;
+		for (BlockPos pos : positions) {
+			long h = pos.asLong();
+			h ^= h >>> 33;
+			h *= 0xff51afd7ed558ccdL;
+			h ^= h >>> 33;
+			h *= 0xc4ceb9fe1a85ec53L;
+			h ^= h >>> 33;
+			sum += h;
+		}
+		return (int) (sum ^ (sum >>> 32));
+	}
+}

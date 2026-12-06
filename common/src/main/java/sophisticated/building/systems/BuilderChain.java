@@ -27,8 +27,7 @@ import sophisticated.building.client.ClientBreakProgress;
 import sophisticated.building.network.message.CancelBreakPacket;
 import sophisticated.building.compatibility.CompatHelper;
 import sophisticated.building.item.AbstractRandomizerBagItem;
-import sophisticated.building.network.message.ServerBreakBlocksPacket;
-import sophisticated.building.network.message.ServerPlaceBlocksPacket;
+import sophisticated.building.network.message.BuildRequestPacket;
 import sophisticated.building.utilities.BlockEntry;
 import sophisticated.building.utilities.BlockSet;
 import sophisticated.building.utilities.BlockUtilities;
@@ -55,6 +54,9 @@ public class BuilderChain {
     private net.minecraft.world.item.Item previousHeldItem;
     //The randomizer bag picks of the preview and the build (BagPicks); a new one after each build
     private long bagSeed = ThreadLocalRandom.current().nextLong();
+    //The positions after mode and modifiers, before the world filters, which the server checks its own computation against
+    private int requestCount;
+    private int requestHash;
     private int soundTime = 0;
     private BlockEntry startPosForPlacing;
     private BlockPos startPosForBreaking;
@@ -138,9 +140,8 @@ public class BuilderChain {
                 ClientBlockUtilities.playSoundIfFurtherThanNormal(player, blocks.getLastBlockEntry(), false);
                 player.swing(InteractionHand.MAIN_HAND);
 
-                long placeTime = player.level().getGameTime();
-                if (blocks.size() > 1) placeTime += ClientConfig.visuals.appearAnimationLength.get();
-                Services.NETWORK.sendToServer(new ServerPlaceBlocksPacket(blocks, placeTime));
+                int delay = blocks.size() > 1 ? Math.min(ClientConfig.visuals.appearAnimationLength.get(), ServerBlockPlacer.MAX_APPLY_DELAY_TICKS) : 0;
+                Services.NETWORK.sendToServer(request(player, false, delay));
                 bagSeed = ThreadLocalRandom.current().nextLong();
             }
         }
@@ -171,6 +172,7 @@ public class BuilderChain {
             //Use new start position for breaking, because we assumed the player was gonna place
             blocks.setStartPos(new BlockEntry(startPosForBreaking));
             SophisticatedBuildingClient.BUILD_MODIFIERS.findCoordinates(blocks, AttachmentHandler.getMaxBlocksPerAxis(player, false));
+            rememberRequestPositions();
             SophisticatedBuildingClient.BUILDER_FILTER.filterOnCoordinates(blocks, player);
             findExistingBlockStates(player.level());
             SophisticatedBuildingClient.BUILDER_FILTER.filterOnExistingBlockStates(blocks, player);
@@ -224,9 +226,20 @@ public class BuilderChain {
                     ClientBreakCountdown.addPending(new BlockSet(blocks));
                 }
 
-                Services.NETWORK.sendToServer(new ServerBreakBlocksPacket(blocks));
+                Services.NETWORK.sendToServer(request(player, true, 0));
             }
         }
+    }
+
+    private void rememberRequestPositions() {
+        requestCount = blocks.size();
+        requestHash = BuildRequests.positionHash(blocks.keySet());
+    }
+
+    //What the server needs to compute this build itself (BuildRequests)
+    private BuildRequestPacket request(Player player, boolean breaking, int delay) {
+        return new BuildRequestPacket(breaking, blocks.skipFirst, SophisticatedBuildingClient.BUILD_SETTINGS.shouldProtectTileEntities(),
+                currentParams(player), player.getInventory().selected, bagSeed, delay, requestCount, requestHash);
     }
 
     //Vanilla places or mines the first block itself only in Disable mode without Quick Replace (the server cancels it
@@ -379,6 +392,7 @@ public class BuilderChain {
 
         SophisticatedBuildingClient.BUILD_MODES.findCoordinates(blocks, player);
         SophisticatedBuildingClient.BUILD_MODIFIERS.findCoordinates(blocks, AttachmentHandler.getMaxBlocksPerAxis(player, false));
+        rememberRequestPositions();
         SophisticatedBuildingClient.BUILDER_FILTER.filterOnCoordinates(blocks, player);
 
         //Vanilla alone handles a single block in Disable mode (with Quick Replace the mod replaces it instead)

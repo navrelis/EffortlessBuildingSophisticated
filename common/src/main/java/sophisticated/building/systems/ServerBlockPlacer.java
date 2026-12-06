@@ -661,7 +661,7 @@ public class ServerBlockPlacer {
 
     //Farthest a block of a request may be from the player (largest axis distance): the build mode's reach and the
     //player's modifiers, within the limits of the power level
-    private static int maxRequestDistance(Player player) {
+    static int maxRequestDistance(Player player) {
         int maxPerAxis = AttachmentHandler.getMaxBlocksPerAxis(player, false);
         double startReach = BuildLimits.startReach(AttachmentHandler.getPlacementReach(player, false), player.blockInteractionRange());
         int maxMirrorRadius = AttachmentHandler.getMaxMirrorRadius(player, false);
