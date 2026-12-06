@@ -71,3 +71,7 @@
 - With modeIcons != glyphs the "flat" icon style no longer takes the palette's icon colour (baked colours), so the
   Classic/High contrast presets that use flat icons show the same baked art. Not checked per preset.
 - GUI scale 3, forge loaders: not run. lang: en_us only. No background tasks running. Not pushed.
+
+# Task 3: detail pass on mode icons A
+## Status: IN PROGRESS (final glyphs generated and committed; smoke 8 = b42y1nc1i running, in-game shot not yet looked at)
+- Smoke 7 (earlier state of the pass) PASSED 32 checks. Changed list and before/after sheet follow when smoke 8 is read.
