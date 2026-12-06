@@ -1,10 +1,11 @@
 package sophisticated.building.network.message;
 
+import net.minecraft.network.chat.TranslatableComponent;
+
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import sophisticated.building.network.ModPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import sophisticated.building.SophisticatedBuilding;
@@ -16,18 +17,22 @@ import sophisticated.building.config.ServerConfigEditor;
  * are capped while decoding; the server checks the permission, the key and the value like for the command, and the request
  * budget counts the packet.
  */
-public record SetServerConfigValuePacket(String key, String value) implements CustomPacketPayload {
-	public static final StreamCodec<FriendlyByteBuf, SetServerConfigValuePacket> CODEC = StreamCodec.composite(
-			ByteBufCodecs.stringUtf8(ConfigEditing.MAX_KEY_LENGTH),
-			SetServerConfigValuePacket::key,
-			ByteBufCodecs.stringUtf8(ConfigEditing.MAX_VALUE_LENGTH),
-			SetServerConfigValuePacket::value,
-			SetServerConfigValuePacket::new);
+public record SetServerConfigValuePacket(String key, String value) implements ModPayload {
 
-	public static final Type<SetServerConfigValuePacket> ID = new Type<>(SophisticatedBuilding.asResource("set_server_config_value"));
+	public static final ResourceLocation ID = SophisticatedBuilding.asResource("set_server_config_value");
+
+	public SetServerConfigValuePacket(FriendlyByteBuf buf) {
+		this(buf.readUtf(ConfigEditing.MAX_KEY_LENGTH), buf.readUtf(ConfigEditing.MAX_VALUE_LENGTH));
+	}
 
 	@Override
-	public Type<? extends CustomPacketPayload> type() {
+	public void write(FriendlyByteBuf buf) {
+		buf.writeUtf(key, ConfigEditing.MAX_KEY_LENGTH);
+		buf.writeUtf(value, ConfigEditing.MAX_VALUE_LENGTH);
+	}
+
+	@Override
+	public ResourceLocation id() {
 		return ID;
 	}
 
@@ -38,7 +43,7 @@ public record SetServerConfigValuePacket(String key, String value) implements Cu
 			}
 			var outcome = ServerConfigEditor.set(player.server, player.createCommandSourceStack()::hasPermission, packet.key(), packet.value());
 			if (!outcome.ok()) {
-				player.sendSystemMessage(Component.translatable(outcome.key(), outcome.args()));
+				player.sendMessage(new TranslatableComponent(outcome.key(), outcome.args()), net.minecraft.Util.NIL_UUID);
 			}
 		}
 	}

@@ -15,7 +15,7 @@ public class SophisticatedBackpacksClientIntegration {
             SophisticatedBackpacksIntegration.getContainerType(),
             (BuildingUpgradeContainer c, Position p, BackpackScreen s) -> 
                 new BuildingUpgradeSettingsTab(c, p, s,
-                    new TranslatableComponent("effortlessbuildingremastered.gui.building_upgrade.tab"),
+                    new TranslatableComponent("effortlessbuildingexpanded.gui.building_upgrade.tab"),
                     new TextComponent(""))
         );
     }

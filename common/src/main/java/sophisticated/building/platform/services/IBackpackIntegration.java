@@ -39,6 +39,11 @@ public interface IBackpackIntegration {
         return 0;
     }
 
+    /** {tier (1-5), max blocks} of the best enabled Building Upgrade the player carries, {0, 0} if none. Server only. */
+    default int[] getBuildingUpgradeState(Player player) {
+        return new int[] { getBuildingUpgradeTier(player), getMaxBlocksForPlayer(player) };
+    }
+
     /** Max blocks of the best enabled Building Upgrade the player carries, 0 if none. Server only. */
     default int getMaxBlocksForPlayer(Player player) {
         return 0;

@@ -57,7 +57,7 @@ public class BlockClusterOutline extends Outline {
 	protected void renderSeeThrough(PoseStack ms, SuperRenderTypeBuffer buffer, Vec3 camera, Vector4f color, int lightmap) {
 		if (cluster.isEmpty())
 			return;
-		Vector4f dim = new Vector4f(color.x, color.y, color.z, color.w * 0.35f);
+		Vector4f dim = new Vector4f(color.x(), color.y(), color.z(), color.w() * 0.35f);
 
 		ms.pushPose();
 		ms.translate(cluster.anchor.getX() - camera.x, cluster.anchor.getY() - camera.y,
@@ -65,7 +65,7 @@ public class BlockClusterOutline extends Outline {
 		PoseStack.Pose pose = ms.last();
 
 		if (params.faceTexture != null) {
-			Vector4f faint = new Vector4f(color.x, color.y, color.z, color.w * 0.15f);
+			Vector4f faint = new Vector4f(color.x(), color.y(), color.z(), color.w() * 0.15f);
 			VertexConsumer faces = buffer.getEarlyBuffer(OutlineRenderTypes.outlineXrayFaces(params.faceTexture.getLocation()));
 			cluster.visibleFaces.forEach((face, axisDirection) -> {
 				Direction direction = Direction.get(axisDirection, face.axis);

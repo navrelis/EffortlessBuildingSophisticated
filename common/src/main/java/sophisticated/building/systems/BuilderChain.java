@@ -333,8 +333,8 @@ public class BuilderChain {
                 hit instanceof BlockHitResult bhr ? bhr.getBlockPos() : null,
                 hit instanceof BlockHitResult bhr ? bhr.getDirection() : null,
                 hit == null ? null : hit.getLocation(),
-                held.getItem(), held.getCount(), held.getComponentsPatch(),
-                offHand.getItem(), offHand.getCount(), offHand.getComponentsPatch(),
+                held.getItem(), held.getCount(), held.getTag(),
+                offHand.getItem(), offHand.getCount(), offHand.getTag(),
                 SophisticatedBuildingClient.BUILD_MODES.getBuildMode(), buildingState, options,
                 settings.getReplaceMode(), settings.shouldProtectTileEntities(),
                 SophisticatedBuildingClient.BUILD_MODIFIERS.serializeNBT()

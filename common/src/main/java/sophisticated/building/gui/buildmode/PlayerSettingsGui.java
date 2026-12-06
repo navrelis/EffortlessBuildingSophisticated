@@ -100,19 +100,15 @@ public class PlayerSettingsGui extends Screen {
 		int buttonWidth = Math.min(150, (width - 10 * (buttons + 1)) / buttons);
 		int buttonX = (width - buttons * buttonWidth - (buttons - 1) * 10) / 2;
 		int buttonY = height - BOTTOM + 8;
-		resetButton = addRenderableWidget(Button.builder(Component.translatable(LANG + "reset"), button -> resetToDefaults())
-				.bounds(buttonX, buttonY, buttonWidth, 20)
-				.tooltip(Tooltip.create(Component.translatable(LANG + "reset.tooltip")))
-				.build());
+		Component resetTooltip = new TranslatableComponent(LANG + "reset.tooltip");
+		resetButton = addRenderableWidget(new Button(buttonX, buttonY, buttonWidth, 20, new TranslatableComponent(LANG + "reset"), button -> resetToDefaults(),
+				(button, poseStack, mouseX, mouseY) -> pendingTooltip = resetTooltip));
 		if (serverSettings) {
 			// Only shown when the server says this player may edit its config (it checks again for every change)
-			addRenderableWidget(Button.builder(Component.translatable("effortlessbuildingexpanded.screen.server_settings"), button -> minecraft.setScreen(new ServerSettingsGui(this)))
-					.bounds(buttonX + buttonWidth + 10, buttonY, buttonWidth, 20)
-					.build());
+			addRenderableWidget(new Button(buttonX + buttonWidth + 10, buttonY, buttonWidth, 20, new TranslatableComponent("effortlessbuildingexpanded.screen.server_settings"),
+					button -> minecraft.setScreen(new ServerSettingsGui(this))));
 		}
-		doneButton = addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-				.bounds(buttonX + (buttons - 1) * (buttonWidth + 10), buttonY, buttonWidth, 20)
-				.build());
+		doneButton = addRenderableWidget(new Button(buttonX + (buttons - 1) * (buttonWidth + 10), buttonY, buttonWidth, 20, CommonComponents.GUI_DONE, button -> onClose()));
 	}
 
 	private void add(SettingEntry<?> entry) {

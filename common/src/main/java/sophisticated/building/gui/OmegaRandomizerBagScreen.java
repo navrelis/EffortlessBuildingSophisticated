@@ -1,6 +1,7 @@
 package sophisticated.building.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import sophisticated.building.client.gui.GuiGraphics;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -59,9 +60,9 @@ public class OmegaRandomizerBagScreen extends AbstractContainerScreen<OmegaRando
 	}
 
 	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		return BagWeights.scroll(menu, OmegaRandomizerBagItem.INV_SIZE, leftPos, topPos, mouseX, mouseY, scrollY)
-				|| super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+	public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+		return BagWeights.scroll(menu, OmegaRandomizerBagItem.INV_SIZE, leftPos, topPos, mouseX, mouseY, delta)
+				|| super.mouseScrolled(mouseX, mouseY, delta);
 	}
 
 	@Override

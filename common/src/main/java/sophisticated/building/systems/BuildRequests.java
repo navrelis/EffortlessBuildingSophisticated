@@ -51,7 +51,7 @@ public final class BuildRequests {
 			GREETED.add(player.getUUID());
 		} else {
 			GREETED.remove(player.getUUID());
-			player.sendSystemMessage(HelloPacket.outdatedMessage(null));
+			player.sendMessage(HelloPacket.outdatedMessage(null), net.minecraft.Util.NIL_UUID);
 		}
 	}
 
@@ -78,7 +78,7 @@ public final class BuildRequests {
 		if (request.breaking()) {
 			placer.breakBlocks(player, blocks);
 		} else {
-			placer.placeBlocksDelayed(player, blocks, player.level().getGameTime() + request.delay());
+			placer.placeBlocksDelayed(player, blocks, player.level.getGameTime() + request.delay());
 		}
 		return status;
 	}
@@ -106,8 +106,8 @@ public final class BuildRequests {
 		}
 
 		//The first click within the start reach, every click within the reach of a request (the shape stays near them)
-		double startReach = BuildLimits.startReach(AttachmentHandler.getPlacementReach(player, false), player.blockInteractionRange());
-		BlockPos center = player.blockPosition();
+		double startReach = BuildLimits.startReach(AttachmentHandler.getPlacementReach(player, false), (player.isCreative() ? 5.0 : 4.5));
+		BlockPos center = new BlockPos(player.getX(), player.getY(), player.getZ());
 		boolean inReach = BuildLimits.startWithinReach(center.distSqr(params.anchors().get(0)), startReach);
 		int maxDistance = ServerBlockPlacer.maxRequestDistance(player);
 		for (BlockPos anchor : params.anchors()) {
@@ -141,7 +141,7 @@ public final class BuildRequests {
 		//The world filters and block states, as the client's preview applies them
 		FILTER.filterOnCoordinates(blocks, player);
 		for (BlockEntry entry : blocks) {
-			entry.existingBlockState = player.level().getBlockState(entry.blockPos);
+			entry.existingBlockState = player.level.getBlockState(entry.blockPos);
 		}
 		BuildSettings.ReplaceMode replaceMode = AttachmentHandler.canReplaceBlocks(player) ? params.replaceMode() : BuildSettings.ReplaceMode.ONLY_AIR;
 		BuilderFilter.filterOnExistingBlockStates(blocks, player, !request.breaking(), replaceMode, request.protectTileEntities());
@@ -162,7 +162,7 @@ public final class BuildRequests {
 				iterator.remove();
 				continue;
 			}
-			entry.setItemAndFindNewBlockState(stack, player.level(), player, params.facing(), params.face(), params.hit());
+			entry.setItemAndFindNewBlockState(stack, player.level, player, params.facing(), params.face(), params.hit());
 			if (BuilderFilter.filterOnNewBlockState(entry, player, true, protectTileEntities) || entry.newBlockState == null) iterator.remove();
 		}
 	}

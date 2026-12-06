@@ -4,8 +4,8 @@ import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import sophisticated.building.network.ModPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -30,12 +30,9 @@ import java.util.List;
  * @param delay ticks until the blocks are placed (the client's appear animation), at most 40
  */
 public record BuildRequestPacket(boolean breaking, boolean skipFirst, boolean protectTileEntities, BuildParams params,
-								 int slot, long seed, int delay, int count, int hash) implements CustomPacketPayload {
+								 int slot, long seed, int delay, int count, int hash) implements ModPayload {
 
-	public static final StreamCodec<FriendlyByteBuf, BuildRequestPacket> CODEC = CustomPacketPayload.codec(
-			BuildRequestPacket::write,
-			BuildRequestPacket::new);
-	public static final Type<BuildRequestPacket> ID = new Type<>(SophisticatedBuilding.asResource("build_request"));
+	public static final ResourceLocation ID = SophisticatedBuilding.asResource("build_request");
 
 	public BuildRequestPacket(FriendlyByteBuf buf) {
 		this(buf.readByte(), buf);
@@ -119,7 +116,7 @@ public record BuildRequestPacket(boolean breaking, boolean skipFirst, boolean pr
 	}
 
 	@Override
-	public Type<? extends CustomPacketPayload> type() {
+	public ResourceLocation id() {
 		return ID;
 	}
 

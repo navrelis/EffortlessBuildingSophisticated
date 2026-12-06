@@ -27,7 +27,7 @@ public final class FabricConfigHelper implements IConfigHelper {
     @Override
     public void syncServerConfig(net.minecraft.server.MinecraftServer server) {
         for (net.minecraft.server.level.ServerPlayer player : server.getPlayerList().getPlayers()) {
-            net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, sophisticated.building.network.message.ServerConfigSyncPacket.fromCurrent());
+            sophisticated.building.platform.Services.NETWORK.sendToPlayer(player, sophisticated.building.network.message.ServerConfigSyncPacket.fromCurrent());
         }
     }
 }

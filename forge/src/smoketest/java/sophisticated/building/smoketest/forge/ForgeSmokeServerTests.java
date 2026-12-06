@@ -34,7 +34,7 @@ import java.util.function.Consumer;
  * target nor {@code @GameTestHolder} (both arrive with Forge 38 for 1.18), so runSmokeServer starts a plain dedicated
  * dev server on a fresh superflat world and this class runs the scenarios once it has started, the way the vanilla
  * game test server does: one test function per scenario, each in its own batch so they run one after the other, in the
- * empty template data/effortlessbuildingremastered/structures/smoketest_empty.nbt, ticked by the vanilla GameTestTicker. Test
+ * empty template data/effortlessbuildingexpanded/structures/smoketest_empty.nbt, ticked by the vanilla GameTestTicker. Test
  * names end in the scenario method name, so {@link sophisticated.building.smoketest.server.SmokeServer}'s reporter
  * turns e.g. {@code sb_tier_cap} into the check {@code sb.tier_cap}. When every test is done the reporter writes the
  * result and the server stops.

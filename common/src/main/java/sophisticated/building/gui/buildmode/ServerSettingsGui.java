@@ -1,18 +1,20 @@
 package sophisticated.building.gui.buildmode;
 
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.TextComponent;
+
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import com.mojang.blaze3d.vertex.PoseStack;
+import sophisticated.building.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
@@ -49,10 +51,11 @@ public class ServerSettingsGui extends Screen {
 
 	private final Screen parent;
 	private SettingsList list;
+	private Component pendingTooltip;
 	private final List<OptionRow> options = new ArrayList<>();
 
 	public ServerSettingsGui(Screen parent) {
-		super(Component.translatable("effortlessbuildingexpanded.screen.server_settings"));
+		super(new TranslatableComponent("effortlessbuildingexpanded.screen.server_settings"));
 		this.parent = parent;
 	}
 
@@ -68,7 +71,7 @@ public class ServerSettingsGui extends Screen {
 			String entrySection = path.substring(0, path.indexOf('.'));
 			if (!entrySection.equals(section)) {
 				section = entrySection;
-				list.addEntry(new HeaderRow(Component.translatable(LANG + "section." + section)));
+				list.addEntry(new HeaderRow(new TranslatableComponent(LANG + "section." + section)));
 			}
 			OptionRow row = entry.value().getDefault() instanceof Boolean ? new BooleanRow(entry)
 					: entry.value() instanceof ChoiceConfigValue ? new ChoiceRow(entry) : new NumberRow(entry);
@@ -78,9 +81,7 @@ public class ServerSettingsGui extends Screen {
 		addRenderableWidget(list);
 		list.setScrollAmount(scroll);
 
-		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-				.bounds(width / 2 - 75, height - BOTTOM + 8, 150, 20)
-				.build());
+		addRenderableWidget(new Button(width / 2 - 75, height - BOTTOM + 8, 150, 20, CommonComponents.GUI_DONE, button -> onClose()));
 	}
 
 	@Override
@@ -93,9 +94,14 @@ public class ServerSettingsGui extends Screen {
 	}
 
 	@Override
-	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-		super.render(guiGraphics, mouseX, mouseY, partialTicks);
-		guiGraphics.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
+	public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+		pendingTooltip = null;
+		renderBackground(poseStack);
+		super.render(poseStack, mouseX, mouseY, partialTicks);
+		new GuiGraphics(poseStack).drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
+		if (pendingTooltip != null) {
+			renderTooltip(poseStack, font.split(pendingTooltip, Math.max(width / 2 - 43, 170)), mouseX, mouseY);
+		}
 	}
 
 	@Override
@@ -117,7 +123,10 @@ public class ServerSettingsGui extends Screen {
 	private class SettingsList extends ContainerObjectSelectionList<Row> {
 
 		SettingsList(Minecraft minecraft, int width, int height, int y, int itemHeight) {
-			super(minecraft, width, height, y, itemHeight);
+			super(minecraft, width, height, y, y + height, itemHeight);
+			// 1.18 lists draw a dirt background and dirt bands above and below themselves
+			setRenderBackground(false);
+			setRenderTopAndBottom(false);
 		}
 
 		@Override
@@ -136,11 +145,22 @@ public class ServerSettingsGui extends Screen {
 		}
 
 		@Override
-		public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+		public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+			GuiGraphics guiGraphics = new GuiGraphics(poseStack);
 			Color shadow = new Color(0x60_000000);
-			UIRenderHelper.angledGradient(guiGraphics, 90, getX() + width / 2, getY(), width, 5, shadow, Color.TRANSPARENT_BLACK);
-			UIRenderHelper.angledGradient(guiGraphics, -90, getX() + width / 2, getY() + getHeight(), width, 5, shadow, Color.TRANSPARENT_BLACK);
-			super.renderWidget(guiGraphics, mouseX, mouseY, partialTicks);
+			UIRenderHelper.angledGradient(guiGraphics, 90, x0 + width / 2, y0, width, 5, shadow, Color.TRANSPARENT_BLACK);
+			UIRenderHelper.angledGradient(guiGraphics, -90, x0 + width / 2, y1, width, 5, shadow, Color.TRANSPARENT_BLACK);
+			// Without the dirt bands, rows scrolled past the ends are cut at the list's edges
+			guiGraphics.enableScissor(x0, y0, x1, y1);
+			try {
+				super.render(poseStack, mouseX, mouseY, partialTicks);
+			} finally {
+				guiGraphics.disableScissor();
+			}
+		}
+
+		boolean isInside(int mouseY) {
+			return mouseY >= y0 && mouseY < y1;
 		}
 	}
 
@@ -155,8 +175,8 @@ public class ServerSettingsGui extends Screen {
 		}
 
 		@Override
-		public void render(GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTicks) {
-			guiGraphics.drawCenteredString(font, text, left + width / 2, top + (height - font.lineHeight) / 2 + 1, 0xFFFFAA00);
+		public void render(PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+			new GuiGraphics(poseStack).drawCenteredString(font, text, left + width / 2, top + (height - font.lineHeight) / 2 + 1, 0xFFFFAA00);
 		}
 
 		@Override
@@ -174,14 +194,14 @@ public class ServerSettingsGui extends Screen {
 	private abstract class OptionRow extends Row {
 		final ServerConfigEditor.Entry entry;
 		final String key;
-		private final Tooltip tooltip;
+		private final Component tooltip;
 
 		OptionRow(ServerConfigEditor.Entry entry) {
 			this.entry = entry;
 			this.key = entry.path().substring(entry.path().indexOf('.') + 1);
 			String range = ConfigEditing.range(entry.value());
-			this.tooltip = Tooltip.create(Component.translatable(LANG + "tooltip", entry.path(),
-					ConfigEditing.format(entry.value().getDefault()), range.isEmpty() ? "-" : range));
+			this.tooltip = new TranslatableComponent(LANG + "tooltip", entry.path(),
+					ConfigEditing.format(entry.value().getDefault()), range.isEmpty() ? "-" : range);
 		}
 
 		abstract AbstractWidget widget();
@@ -193,20 +213,21 @@ public class ServerSettingsGui extends Screen {
 		}
 
 		@Override
-		public void render(GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+		public void render(PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+			GuiGraphics guiGraphics = new GuiGraphics(poseStack);
 			AbstractWidget widget = widget();
 			int controlWidth = Math.min(120, width / 2);
 			widget.setWidth(controlWidth);
-			widget.setX(left + width - controlWidth);
-			widget.setY(top + (height - 20) / 2);
+			widget.x = left + width - controlWidth;
+			widget.y = top + (height - 20) / 2;
 			widget.active = editable();
-			widget.render(guiGraphics, mouseX, mouseY, partialTicks);
+			widget.render(poseStack, mouseX, mouseY, partialTicks);
 
 			Font font = ServerSettingsGui.this.font;
 			String text = font.plainSubstrByWidth(key, width - controlWidth - 6);
 			guiGraphics.drawString(font, text, left, top + (height - font.lineHeight) / 2 + 1, 0xFFFFFF, false);
 			if (mouseX >= left && mouseX < left + width - controlWidth && mouseY >= top && mouseY < top + height) {
-				setTooltipForNextRenderPass(tooltip, DefaultTooltipPositioner.INSTANCE, true);
+				if (ServerSettingsGui.this.list.isInside(mouseY)) pendingTooltip = tooltip;
 			}
 		}
 
@@ -226,7 +247,7 @@ public class ServerSettingsGui extends Screen {
 
 		BooleanRow(ServerConfigEditor.Entry entry) {
 			super(entry);
-			button = Button.builder(Component.empty(), b -> send(entry.path(), String.valueOf(!current()))).bounds(0, 0, 120, 20).build();
+			button = new Button(0, 0, 120, 20, TextComponent.EMPTY, b -> send(entry.path(), String.valueOf(!current())));
 			refresh();
 		}
 
@@ -253,7 +274,7 @@ public class ServerSettingsGui extends Screen {
 		ChoiceRow(ServerConfigEditor.Entry entry) {
 			super(entry);
 			choices = ((ChoiceConfigValue) entry.value()).getChoices();
-			button = Button.builder(Component.empty(), b -> send(entry.path(), choices.get((choices.indexOf(current()) + 1) % choices.size()))).bounds(0, 0, 120, 20).build();
+			button = new Button(0, 0, 120, 20, TextComponent.EMPTY, b -> send(entry.path(), choices.get((choices.indexOf(current()) + 1) % choices.size())));
 			refresh();
 		}
 
@@ -268,7 +289,7 @@ public class ServerSettingsGui extends Screen {
 
 		@Override
 		void refresh() {
-			button.setMessage(Component.translatable(LANG + "preset." + current()));
+			button.setMessage(new TranslatableComponent(LANG + "preset." + current()));
 		}
 	}
 
@@ -295,7 +316,7 @@ public class ServerSettingsGui extends Screen {
 			String current = ServerSettingsState.value(entry.path());
 			if (pending == 0 && !field.isFocused() && current != null && !current.equals(field.getValue())) {
 				field.setValue(current);
-				field.moveCursorToStart(false);
+				field.moveCursorToStart();
 			}
 		}
 
@@ -310,7 +331,7 @@ public class ServerSettingsGui extends Screen {
 		/** A text field that sends its value on Enter and when it loses the focus. */
 		private class Field extends EditBox {
 			Field(Font font) {
-				super(font, 0, 0, 120, 20, Component.empty());
+				super(font, 0, 0, 120, 20, TextComponent.EMPTY);
 			}
 
 			@Override

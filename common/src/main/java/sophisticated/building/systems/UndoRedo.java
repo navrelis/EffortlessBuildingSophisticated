@@ -46,22 +46,32 @@ public class UndoRedo {
 	@javax.annotation.Nullable
 	public static CompoundTag captureBlockEntity(Player player, BlockPos pos) {
 		if (!player.isCreative()) return null;
-		var level = player.level();
+		var level = player.level;
 		BlockEntity be = level.getBlockEntity(pos);
 		if (be == null) return null;
-		CompoundTag tag = be.saveWithFullMetadata(level.registryAccess());
+		CompoundTag tag = be.save(new CompoundTag());
 		//Over the per-block limit or the operation budget: no data is kept, undo restores the empty block
-		return budget.tryTake(tag.sizeInBytes()) ? tag : null;
+		return budget.tryTake(sizeOf(tag)) ? tag : null;
+	}
+
+	private static int sizeOf(CompoundTag tag) {
+		try {
+			var out = new java.io.DataOutputStream(java.io.OutputStream.nullOutputStream());
+			net.minecraft.nbt.NbtIo.write(tag, out);
+			return out.size();
+		} catch (java.io.IOException e) {
+			return Integer.MAX_VALUE;
+		}
 	}
 
 	public static void restoreBlockEntity(Player player, BlockPos pos, @javax.annotation.Nullable CompoundTag tag) {
 		if (tag == null || !player.isCreative()) return;
-		var level = player.level();
+		var level = player.level;
 		BlockEntity be = level.getBlockEntity(pos);
 		if (be == null) return;
 		//Only data of the same block entity type (the block may have been replaced by something else meanwhile)
 		if (!BlockEntityType.getKey(be.getType()).toString().equals(tag.getString("id"))) return;
-		be.loadWithComponents(tag, level.registryAccess());
+		be.load(tag);
 		be.setChanged();
 		var state = level.getBlockState(pos);
 		level.sendBlockUpdated(pos, state, state, 3);

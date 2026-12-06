@@ -35,6 +35,14 @@ public class BlockSet extends HashMap<BlockPos, BlockEntry> implements Iterable<
     //Any set can be cut to a fixed count (the server's copy of a request, like the client's working set)
     private int limit = Integer.MAX_VALUE;
 
+    public int getChangeCount() {
+        return changeCount;
+    }
+
+    public void markChanged() {
+        changeCount++;
+    }
+
     public BlockSet() {
         super();
     }

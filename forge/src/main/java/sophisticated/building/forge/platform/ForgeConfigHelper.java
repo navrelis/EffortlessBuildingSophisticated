@@ -94,7 +94,7 @@ public final class ForgeConfigHelper implements IConfigHelper {
 
         @Override
         public ChoiceConfigValue defineChoice(String key, String defaultValue, List<String> choices) {
-            return new ChoiceValue(builder.defineInList(key, defaultValue, choices), List.copyOf(choices));
+            return new ChoiceValue(builder.defineInList(key, defaultValue, choices), defaultValue, List.copyOf(choices));
         }
 
         @Override
@@ -150,8 +150,8 @@ public final class ForgeConfigHelper implements IConfigHelper {
     private static final class ChoiceValue extends Value<String> implements ChoiceConfigValue {
         private final List<String> choices;
 
-        ChoiceValue(ForgeConfigSpec.ConfigValue<String> value, List<String> choices) {
-            super(value);
+        ChoiceValue(ForgeConfigSpec.ConfigValue<String> value, String defaultValue, List<String> choices) {
+            super(value, defaultValue);
             this.choices = choices;
         }
 

@@ -1,8 +1,8 @@
 package sophisticated.building.network.message;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import sophisticated.building.network.ModPayload;
 import net.minecraft.world.entity.player.Player;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.SophisticatedBuildingClient;
@@ -12,14 +12,11 @@ import sophisticated.building.client.ClientBreakCountdown;
  * The server's answer to a {@link BuildRequestPacket}: accepted with the number of blocks it took, refused, or refused
  * because the server computed other positions than the client's preview (then the client resends its modifiers).
  */
-public record BuildResultPacket(Status status, boolean breaking, int count) implements CustomPacketPayload {
+public record BuildResultPacket(Status status, boolean breaking, int count) implements ModPayload {
 
 	public enum Status {ACCEPTED, REJECTED, MISMATCH}
 
-	public static final StreamCodec<FriendlyByteBuf, BuildResultPacket> CODEC = CustomPacketPayload.codec(
-			BuildResultPacket::write,
-			BuildResultPacket::new);
-	public static final Type<BuildResultPacket> ID = new Type<>(SophisticatedBuilding.asResource("build_result"));
+	public static final ResourceLocation ID = SophisticatedBuilding.asResource("build_result");
 
 	public BuildResultPacket(FriendlyByteBuf buf) {
 		this(buf.readEnum(Status.class), buf.readBoolean(), buf.readVarInt());
@@ -32,7 +29,7 @@ public record BuildResultPacket(Status status, boolean breaking, int count) impl
 	}
 
 	@Override
-	public Type<? extends CustomPacketPayload> type() {
+	public ResourceLocation id() {
 		return ID;
 	}
 

@@ -1,5 +1,7 @@
 package sophisticated.building.utilities;
 
+import net.minecraft.network.chat.TranslatableComponent;
+
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
@@ -66,9 +68,9 @@ public final class ConfigCommand {
     }
 
     private static int list(CommandSourceStack source) {
-        source.sendSuccess(() -> Component.translatable(LANG + "list.header"), false);
+        source.sendSuccess(new TranslatableComponent(LANG + "list.header"), false);
         for (ServerConfigEditor.Entry entry : ServerConfigEditor.entries()) {
-            source.sendSuccess(() -> Component.translatable(LANG + "list.entry", entry.path(), ConfigEditing.format(entry.value().get())), false);
+            source.sendSuccess(new TranslatableComponent(LANG + "list.entry", entry.path(), ConfigEditing.format(entry.value().get())), false);
         }
         return ServerConfigEditor.entries().size();
     }
@@ -76,12 +78,12 @@ public final class ConfigCommand {
     private static int get(CommandSourceStack source, String key) {
         ServerConfigEditor.Entry entry = ServerConfigEditor.find(key);
         if (entry == null) {
-            source.sendFailure(Component.translatable(LANG + "unknown_key", key.length() > 64 ? key.substring(0, 64) : key));
+            source.sendFailure(new TranslatableComponent(LANG + "unknown_key", key.length() > 64 ? key.substring(0, 64) : key));
             return 0;
         }
         ConfigValue<?> value = entry.value();
         String range = ConfigEditing.range(value);
-        source.sendSuccess(() -> Component.translatable(LANG + "get", entry.path(), ConfigEditing.format(value.get()),
+        source.sendSuccess(new TranslatableComponent(LANG + "get", entry.path(), ConfigEditing.format(value.get()),
                 ConfigEditing.format(value.getDefault()), range.isEmpty() ? "-" : range), false);
         return 1;
     }
@@ -95,9 +97,9 @@ public final class ConfigCommand {
     }
 
     private static int report(CommandSourceStack source, ServerConfigEditor.Outcome outcome) {
-        Component message = Component.translatable(outcome.key(), outcome.args());
+        Component message = new TranslatableComponent(outcome.key(), outcome.args());
         if (outcome.ok()) {
-            source.sendSuccess(() -> message, true);
+            source.sendSuccess(message, true);
             return 1;
         }
         source.sendFailure(message);

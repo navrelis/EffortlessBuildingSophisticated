@@ -1,12 +1,14 @@
 package sophisticated.building.gui;
 
+import net.minecraft.network.chat.TranslatableComponent;
+
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import sophisticated.building.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
@@ -30,7 +32,7 @@ import java.util.List;
 final class BagWeights {
 	// Reused across frames to avoid allocating a new native buffer for every badge on every render
 	// (see sophisticated.building.render.RenderHandler for the same pattern elsewhere in this codebase).
-	private static final ByteBufferBuilder WEIGHT_BADGE_BUFFER = new ByteBufferBuilder(1536);
+	private static final BufferBuilder WEIGHT_BADGE_BUFFER = new BufferBuilder(1536);
 	// Weight steps of the scroll wheel
 	private static final int[] WEIGHT_STEPS = {1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 40, 50, 65, 80, 90};
 
@@ -38,9 +40,7 @@ final class BagWeights {
 	}
 
 	static Button resetButton(int leftPos, int topPos, int imageWidth, AbstractContainerMenu menu, int size) {
-		return Button.builder(Component.translatable("effortlessbuildingexpanded.gui.omega_bag.reset"), button -> reset(menu, size))
-				.bounds(leftPos + imageWidth + 4, topPos + 4, 40, 16)
-				.build();
+		return new Button(leftPos + imageWidth + 4, topPos + 4, 40, 16, new TranslatableComponent("effortlessbuildingexpanded.gui.omega_bag.reset"), button -> reset(menu, size));
 	}
 
 	private static void reset(AbstractContainerMenu menu, int size) {
@@ -172,7 +172,7 @@ final class BagWeights {
 			// RenderHandler#drawRandomizerHUDItem/renderMissingItemBar, which reuse buffers the
 			// same way without flushing).
 			MultiBufferSource.BufferSource buffer = MultiBufferSource.immediate(WEIGHT_BADGE_BUFFER);
-			font.drawInBatch(weightText, badgeX, badgeY, color, true, ms.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, 15728880);
+			font.drawInBatch(weightText, badgeX, badgeY, color, true, ms.last().pose(), buffer, false, 0, 15728880);
 			buffer.endBatch();
 			
 			ms.popPose();
@@ -181,9 +181,9 @@ final class BagWeights {
 			if (mouseX >= slotX && mouseX < slotX + 16 && mouseY >= slotY && mouseY < slotY + 16 && totalWeight > 0) {
 				float percentage = (weight * 100.0f) / totalWeight;
 				List<Component> tooltip = new ArrayList<>();
-				tooltip.add(Component.translatable("effortlessbuildingexpanded.gui.omega_bag.weight", weight).withStyle(ChatFormatting.GOLD));
-				tooltip.add(Component.translatable("effortlessbuildingexpanded.gui.omega_bag.chance", String.format("%.1f", percentage)).withStyle(ChatFormatting.YELLOW));
-				tooltip.add(Component.translatable("effortlessbuildingexpanded.gui.omega_bag.scroll").withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC));
+				tooltip.add(new TranslatableComponent("effortlessbuildingexpanded.gui.omega_bag.weight", weight).withStyle(ChatFormatting.GOLD));
+				tooltip.add(new TranslatableComponent("effortlessbuildingexpanded.gui.omega_bag.chance", String.format("%.1f", percentage)).withStyle(ChatFormatting.YELLOW));
+				tooltip.add(new TranslatableComponent("effortlessbuildingexpanded.gui.omega_bag.scroll").withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC));
 				
 				// Offset tooltip to not overlap with item name tooltip (render below and to the right)
 				guiGraphics.renderComponentTooltip(font, tooltip, (int)mouseX + 12, (int)mouseY + 24);

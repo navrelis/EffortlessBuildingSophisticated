@@ -63,7 +63,7 @@ public class ProgressiveBreak {
 
         Job(Player player, boolean placing, List<BlockEntry> entries, List<BlockState> expected, double[] work, int maxDistance, double rate) {
             this.player = player;
-            this.dimension = player.level().dimension();
+            this.dimension = player.level.dimension();
             this.placing = placing;
             this.entries = entries;
             this.expected = expected;
@@ -88,7 +88,7 @@ public class ProgressiveBreak {
      * block at once.
      */
     void start(Player player, BlockSet blocks, boolean placing, int maxDistance) {
-        Level level = player.level();
+        Level level = player.level;
         List<BreakToolHelper.ToolSlot> candidates = BreakToolHelper.collectCandidates(player);
         int uses = BalancedBreaking.usesPerBlock(true);
         BlockPos first = blocks.firstPos;
@@ -157,7 +157,7 @@ public class ProgressiveBreak {
         Collections.rotate(order, -(turn++ % order.size()));
         for (Job job : order) {
             Player player = job.player;
-            if (player.isRemoved() || !player.isAlive() || player.level().dimension() != job.dimension) {
+            if (player.isRemoved() || !player.isAlive() || player.level.dimension() != job.dimension) {
                 end(job, BreakProgressPacket.STOPPED, null);
                 continue;
             }
@@ -201,7 +201,7 @@ public class ProgressiveBreak {
     /** Breaks the blocks the job's credit covers, at most {@code limit}; all remaining ones when {@code flush}. Returns the blocks broken. */
     private int step(Job job, int limit, boolean flush) {
         Player player = job.player;
-        Level level = player.level();
+        Level level = player.level;
         boolean balanced = !flush;
         String stop = null;
         int broken = 0;
@@ -245,7 +245,7 @@ public class ProgressiveBreak {
 
     //The first entry from {@code from} that is no longer what the request saw or still has a usable tool; -1: none
     private static int nextWithTool(Job job, ServerBlockPlacer.Batch batch, int from, boolean balanced) {
-        Level level = job.player.level();
+        Level level = job.player.level;
         for (int i = from; i < job.entries.size(); i++) {
             BlockEntry entry = job.entries.get(i);
             if (!level.isLoaded(entry.blockPos)) continue;

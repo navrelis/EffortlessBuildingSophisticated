@@ -63,8 +63,7 @@ public final class RequestChecks {
     public static boolean isOperatorBlock(Block block) {
         return block instanceof CommandBlock || block instanceof StructureBlock || block instanceof JigsawBlock
                 || block == Blocks.SPAWNER || block == Blocks.BARRIER || block == Blocks.LIGHT || block == Blocks.STRUCTURE_VOID
-                || block == Blocks.BEDROCK || block == Blocks.REINFORCED_DEEPSLATE || block == Blocks.END_PORTAL_FRAME
-                || block == Blocks.TRIAL_SPAWNER || block == Blocks.VAULT;
+                || block == Blocks.BEDROCK || block == Blocks.END_PORTAL_FRAME;
     }
 
     //The block items of both hands, and the templates of a randomizer bag in either hand

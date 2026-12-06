@@ -31,7 +31,7 @@ public class SophisticatedBuildingForgeClient {
     /** Forge 1.17.1 registers HUD overlays and key mappings in client setup (no registration events yet). */
     private static void registerGuiOverlays() {
         MaterialCostOverlay overlay = new MaterialCostOverlay();
-        OverlayRegistry.registerOverlayAbove(ForgeIngameGui.CROSSHAIR_ELEMENT, "Effortless Building Remastered material cost",
+        OverlayRegistry.registerOverlayAbove(ForgeIngameGui.CROSSHAIR_ELEMENT, "Effortless Building Expanded material cost",
                 (gui, poseStack, partialTick, screenWidth, screenHeight) -> overlay.render(new GuiGraphics(poseStack), partialTick));
     }
 

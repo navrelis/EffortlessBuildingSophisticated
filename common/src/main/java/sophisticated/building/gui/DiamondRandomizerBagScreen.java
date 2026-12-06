@@ -1,6 +1,7 @@
 package sophisticated.building.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import sophisticated.building.client.gui.GuiGraphics;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -42,15 +43,17 @@ public class DiamondRandomizerBagScreen extends AbstractContainerScreen<DiamondR
 	}
 
 	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		return BagWeights.scroll(menu, DiamondRandomizerBagItem.INV_SIZE, leftPos, topPos, mouseX, mouseY, scrollY)
-				|| super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+	public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+		return BagWeights.scroll(menu, DiamondRandomizerBagItem.INV_SIZE, leftPos, topPos, mouseX, mouseY, delta)
+				|| super.mouseScrolled(mouseX, mouseY, delta);
 	}
 
 	@Override
-	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-		super.render(guiGraphics, mouseX, mouseY, partialTicks);
-		this.renderTooltip(guiGraphics, mouseX, mouseY);
+	public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
+		this.renderBackground(poseStack);
+		super.render(poseStack, mouseX, mouseY, partialTicks);
+		this.renderTooltip(poseStack, mouseX, mouseY);
+		GuiGraphics guiGraphics = new GuiGraphics(poseStack);
 		BagTitle.renderTooltip(guiGraphics, this.font, this.title, leftPos, topPos, imageWidth, mouseX, mouseY);
 		BagWeights.renderBadges(menu, DiamondRandomizerBagItem.INV_SIZE, leftPos, topPos, guiGraphics, mouseX, mouseY);
 	}

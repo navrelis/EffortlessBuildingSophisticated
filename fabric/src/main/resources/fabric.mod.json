@@ -18,7 +18,7 @@
       "sophisticated.building.fabric.SophisticatedBuildingFabricClient"
     ]
   },
-  "accessWidener": "effortlessbuildingremastered.accesswidener",
+  "accessWidener": "effortlessbuildingexpanded.accesswidener",
   "mixins": [
     "effortlessbuildingexpanded.mixins.json",
     "effortlessbuildingexpanded.fabric.mixins.json"
