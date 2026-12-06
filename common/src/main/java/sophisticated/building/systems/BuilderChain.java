@@ -246,7 +246,7 @@ public class BuilderChain {
     //What the server needs to compute this build itself (BuildRequests)
     private BuildRequestPacket request(Player player, boolean breaking, int delay) {
         return new BuildRequestPacket(breaking, blocks.skipFirst, SophisticatedBuildingClient.BUILD_SETTINGS.shouldProtectTileEntities(),
-                currentParams(player), player.getInventory().selected, bagSeed, delay, requestCount, requestHash);
+                currentParams(player), player.getInventory().getSelectedSlot(), bagSeed, delay, requestCount, requestHash);
     }
 
     //Vanilla places or mines the first block itself only in Disable mode without Quick Replace (the server cancels it
@@ -370,7 +370,7 @@ public class BuilderChain {
             return;
         }
 
-        var previousCoordinates = new HashSet<>(blocks.getCoordinates());
+        var previousCoordinates = blocks.getCoordinates(); //already a copy
         blocks.clear();
         startPosForPlacing = null;
         startPosForBreaking = null;
@@ -423,7 +423,7 @@ public class BuilderChain {
         findNewBlockStates(player, heldItem); //includes filtering on new blockstates
 
         //Check if any changes are made
-        if (previousHeldItem != heldItem.getItem() || !previousCoordinates.equals(blocks.getCoordinates())) {
+        if (previousHeldItem != heldItem.getItem() || !previousCoordinates.equals(blocks.keySet())) {
             onBlocksChanged(player);
         }
 

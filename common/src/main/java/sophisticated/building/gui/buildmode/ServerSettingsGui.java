@@ -58,7 +58,7 @@ public class ServerSettingsGui extends Screen {
 
 	@Override
 	protected void init() {
-		double scroll = list != null ? list.getScrollAmount() : 0;
+		double scroll = list != null ? list.scrollAmount() : 0;
 		options.clear();
 		list = new SettingsList(minecraft, width, height - TOP - BOTTOM, TOP, ROW_HEIGHT);
 		String section = null;
@@ -131,7 +131,7 @@ public class ServerSettingsGui extends Screen {
 		}
 
 		@Override
-		protected int getScrollbarPosition() {
+		protected int scrollBarX() {
 			return getRowRight() + 6;
 		}
 
@@ -206,7 +206,7 @@ public class ServerSettingsGui extends Screen {
 			String text = font.plainSubstrByWidth(key, width - controlWidth - 6);
 			guiGraphics.drawString(font, text, left, top + (height - font.lineHeight) / 2 + 1, 0xFFFFFF, false);
 			if (mouseX >= left && mouseX < left + width - controlWidth && mouseY >= top && mouseY < top + height) {
-				setTooltipForNextRenderPass(tooltip, DefaultTooltipPositioner.INSTANCE, true);
+				guiGraphics.setTooltipForNextFrame(font, tooltip.toCharSequence(Minecraft.getInstance()), DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, true);
 			}
 		}
 

@@ -86,9 +86,9 @@ public final class BuildRequests {
 	//Fills blocks with what the request places or breaks; anything but ACCEPTED leaves nothing to do
 	private static Status resolve(ServerPlayer player, BuildRequestPacket request, BlockSet blocks) {
 		BuildParams params = request.params();
-		if (request.slot() != player.getInventory().selected || request.delay() < 0 || request.delay() > ServerBlockPlacer.MAX_APPLY_DELAY_TICKS) {
+		if (request.slot() != player.getInventory().getSelectedSlot() || request.delay() < 0 || request.delay() > ServerBlockPlacer.MAX_APPLY_DELAY_TICKS) {
 			SophisticatedBuilding.logger.warn("Build request of {} refused: slot {} (selected {}), delay {}", player.getName().getString(),
-					request.slot(), player.getInventory().selected, request.delay());
+					request.slot(), player.getInventory().getSelectedSlot(), request.delay());
 			return Status.REJECTED;
 		}
 		if (params.anchors().size() != anchorCount(params.mode())) {
@@ -194,7 +194,7 @@ public final class BuildRequests {
 		blocks.lastPos = params.anchors().get(params.anchors().size() - 1);
 
 		BuildModifiers modifiers = new BuildModifiers();
-		modifiers.deserializeNBT(ModifierLimits.sanitize(Services.PLATFORM.getPersistentData(player).getCompound(ModifierSettingsPacket.DATA_KEY),
+		modifiers.deserializeNBT(ModifierLimits.sanitize(Services.PLATFORM.getPersistentData(player).getCompoundOrEmpty(ModifierSettingsPacket.DATA_KEY),
 				axisLimit, AttachmentHandler.getMaxMirrorRadius(player, false)));
 		modifiers.findCoordinates(blocks, axisLimit);
 		return blocks;
