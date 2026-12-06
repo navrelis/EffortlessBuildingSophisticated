@@ -79,6 +79,17 @@ public class ServerBlockPlacer {
         delayedEntries.removeIf(entry -> entry.player.getUUID().equals(player.getUUID()));
     }
 
+    //A player has one large build at a time (running, or waiting to start): more would hold millions of entries
+    private boolean refuseWhileLargeBuild(Player player) {
+        boolean large = largeBuilds.isRunning(player);
+        int budget = ServerConfig.memory.maxBlocksPerTick.get();
+        for (DelayedEntry entry : delayedEntries) {
+            if (entry.player == player && entry.blocks.size() > budget) large = true;
+        }
+        if (large) SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_large_build_pending");
+        return large;
+    }
+
     //Pending survival breaks: a running break job counts as one
     private int pendingCount(Player player, boolean breaking) {
         int count = breaking && progressiveBreak.isRunning(player) ? 1 : 0;
@@ -90,6 +101,7 @@ public class ServerBlockPlacer {
 
     public void placeBlocksDelayed(Player player, BlockSet blocks, long placeTime) {
 
+        if (refuseWhileLargeBuild(player)) return;
         resolveSkipFirst(player, blocks);
         if (!checkAndNotifyAllowedToUseMod(player)) return;
         if (!validateBlockSet(player, blocks)) return;
@@ -215,6 +227,7 @@ public class ServerBlockPlacer {
 //endregion
 
     public void breakBlocks(Player player, BlockSet blocks) {
+        if (refuseWhileLargeBuild(player)) return;
         resolveSkipFirst(player, blocks);
         //A break request has no blocks to place: whatever states the client sent with it are dropped, so it cannot place
         for (BlockEntry block : blocks) {

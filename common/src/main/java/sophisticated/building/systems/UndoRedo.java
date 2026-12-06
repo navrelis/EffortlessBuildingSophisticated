@@ -178,6 +178,11 @@ public class UndoRedo {
 			return false;
 		}
 
+		if (SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().isRunning(player)) {
+			SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_large_build_pending");
+			return true;
+		}
+
 		if (!redoStacks.containsKey(player.getUUID())) return false;
 
 		FixedStack<BlockSet> redoStack = redoStacks.get(player.getUUID());

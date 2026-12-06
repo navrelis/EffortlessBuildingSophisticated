@@ -64,6 +64,7 @@ public final class CommonEvents {
     }
 
     public static void onServerStopped() {
+        sophisticated.building.config.ConfigMigration.onServerStopped();
         LAST_BACKPACK_COUNTS.clear();
         LAST_UPGRADE_STATE.clear();
         LAST_BACKPACK_TOOLS.clear();
@@ -109,6 +110,7 @@ public final class CommonEvents {
     }
 
     public static void onPlayerLoggedIn(ServerPlayer player) {
+        sophisticated.building.config.ConfigMigration.run();
         // Persistent data saved up to 5.2.0 has keys in the old namespace (modifier settings, balance cooldown, ...)
         LegacyIds.renameKeys(Services.PLATFORM.getPersistentData(player));
         BalancedBreaking.dropLegacyData(player);

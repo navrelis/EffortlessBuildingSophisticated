@@ -52,6 +52,12 @@ public class LargeBuilds {
         }
     }
 
+    /** Whether the player has a running job. */
+    public boolean isRunning(Player player) {
+        for (Job job : jobs) if (job.player == player) return true;
+        return false;
+    }
+
     public int runningCount() {
         return jobs.size();
     }

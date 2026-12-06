@@ -63,9 +63,20 @@ public class LargeBuildGameTest implements FabricGameTest {
             last[0] = now;
         });
         SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, blocks, helper.getLevel().getGameTime());
+        //A second large build while the first is waiting or running is refused
+        BlockSet second = new BlockSet(new ArrayList<>(entries), start, start, false);
+        SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, second, helper.getLevel().getGameTime());
+        long queued = SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries().stream().filter(e -> e.player() == player).count();
+        helper.assertTrue(queued == 1, "the second large build was queued (" + queued + " entries)");
 
         helper.startSequence()
                 .thenWaitUntil(() -> {
+                    if (SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runningCount() > 0) {
+                        //While the job runs, another large build is refused too
+                        SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, new BlockSet(new ArrayList<>(entries), start, start, false), helper.getLevel().getGameTime());
+                        helper.assertTrue(SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runningCount() == 1
+                                && SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries().isEmpty(), "a second job or entry was accepted");
+                    }
                     helper.assertTrue(helper.getLevel().getGameTime() > blocks.size() / 2048 + 3
                             && SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runningCount() == 0
                             && SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries().isEmpty(), "build still running");
@@ -73,6 +84,7 @@ public class LargeBuildGameTest implements FabricGameTest {
                 .thenExecute(() -> {
                     try {
                     FixedStack<BlockSet> undoStack = SophisticatedBuilding.UNDO_REDO.undoStacks.get(player.getUUID());
+                    helper.assertTrue(SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runningCount() == 0, "one job only, and it ended");
                     helper.assertTrue(undoStack != null && undoStack.elements().size() == 1, "one undo entry for the whole build");
                     expectEquals(helper, "blocks in the undo entry", total, undoStack.elements().get(0).size());
                     expectEquals(helper, "first block", Blocks.STONE.defaultBlockState(), helper.getLevel().getBlockState(start));
