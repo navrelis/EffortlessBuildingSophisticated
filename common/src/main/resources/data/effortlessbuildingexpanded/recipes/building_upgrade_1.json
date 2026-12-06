@@ -1,0 +1,31 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "sophisticatedbackpacks"
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "sophisticatedbackpacks"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DDD",
+    "DBD",
+    "DDD"
+  ],
+  "key": {
+    "D": { "item": "effortlessbuildingexpanded:compressed_dirt" },
+    "B": { "item": "sophisticatedbackpacks:upgrade_base" }
+  },
+  "result": {
+    "item": "effortlessbuildingexpanded:building_upgrade_1",
+    "count": 1
+  }
+}

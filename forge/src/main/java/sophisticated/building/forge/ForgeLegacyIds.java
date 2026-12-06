@@ -33,7 +33,7 @@ public final class ForgeLegacyIds {
             ForgeRegistry<Item> items = (ForgeRegistry<Item>) (Object) event.getForgeRegistry();
             for (ResourceLocation id : List.copyOf(items.getKeys())) {
                 if (id.getNamespace().equals(SophisticatedBuilding.MODID)) {
-                    ((ForgeRegistryAccessor) items).effortlessbuildingremastered$addAlias(LegacyIds.oldId(id.getPath()), id);
+                    for (ResourceLocation old : LegacyIds.oldIds(id.getPath())) ((ForgeRegistryAccessor) items).effortlessbuildingexpanded$addAlias(old, id);
                 }
             }
         }
@@ -46,10 +46,12 @@ public final class ForgeLegacyIds {
     }
 
     private static <T> void remap(MissingMappingsEvent event, ResourceKey<? extends Registry<T>> registryKey) {
-        for (MissingMappingsEvent.Mapping<T> mapping : event.getMappings(registryKey, LegacyIds.OLD_MODID)) {
-            ResourceLocation newId = LegacyIds.remap(mapping.getKey());
-            if (mapping.getRegistry().containsKey(newId)) {
-                mapping.remap(mapping.getRegistry().getValue(newId));
+        for (String oldModId : LegacyIds.OLD_MODIDS) {
+            for (MissingMappingsEvent.Mapping<T> mapping : event.getMappings(registryKey, oldModId)) {
+                ResourceLocation newId = LegacyIds.remap(mapping.getKey());
+                if (mapping.getRegistry().containsKey(newId)) {
+                    mapping.remap(mapping.getRegistry().getValue(newId));
+                }
             }
         }
     }

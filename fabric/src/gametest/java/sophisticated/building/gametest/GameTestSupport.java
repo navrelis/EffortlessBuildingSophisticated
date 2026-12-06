@@ -3,7 +3,6 @@ package sophisticated.building.gametest;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
@@ -22,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.config.ConfigValue;
+import sophisticated.building.config.PresetValue;
 import sophisticated.building.config.SimpleConfigValue;
 import sophisticated.building.systems.ServerBuildState;
 import sophisticated.building.utilities.BlockEntry;
@@ -31,8 +31,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Shared helpers for the Effortless Building Remastered game tests. */
+/** Shared helpers for the Effortless Building Expanded game tests. */
 public final class GameTestSupport {
+
+    private static final java.util.Map<UUID, EmbeddedChannel> CHANNELS = new java.util.HashMap<>();
+
+    /** GameTestHelper#assertTrue of 1.20+: Minecraft 1.19.2's helper has none. */
+    public static void assertTrue(boolean condition, String message) {
+        if (!condition) {
+            throw new net.minecraft.gametest.framework.GameTestAssertException(message);
+        }
+    }
+
+    /** GameTestHelper has no assertFalse on 1.19.2. */
+    public static void assertFalse(GameTestHelper helper, boolean condition, String message) {
+        GameTestSupport.assertTrue(!condition, message);
+    }
 
     private GameTestSupport() {
     }
@@ -54,14 +68,16 @@ public final class GameTestSupport {
         MinecraftServer server = level.getServer();
         ServerPlayer player = new ServerPlayer(server, level, profile, null);
         // The embedded channel activates the connection and swallows what the server sends. Not placed through the
-        // player list as on 1.20+: the 1.19.2 game test server has no profile cache, which placeNewPlayer needs.
+        // player list as on 1.20+ (kept from 1.19.2, whose game test server has no profile cache for placeNewPlayer).
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
+        CHANNELS.put(player.getUUID(), new EmbeddedChannel(connection));
         new ServerGamePacketListenerImpl(server, connection, player);
+        level.addNewPlayer(player);
+        // The player list is what the server's broadcasts (config sync) go through
+        server.getPlayerList().getPlayers().add(player);
         // At the test structure, like a player building there (the server checks the reach of build requests)
         Vec3 standAt = helper.absoluteVec(new Vec3(3.5, 1, 3.5));
         player.moveTo(standAt.x, standAt.y, standAt.z);
-        level.addNewPlayer(player);
         player.setGameMode(gameType);
         player.getInventory().clearContent();
         player.getInventory().selected = 0;
@@ -75,7 +91,30 @@ public final class GameTestSupport {
         ServerBuildState.setIsUsingBuildMode(player, false);
         ServerBuildState.setIsQuickReplacing(player, false);
         SophisticatedBuilding.UNDO_REDO.clear(player);
+        CHANNELS.remove(player.getUUID());
+        player.server.getPlayerList().getPlayers().remove(player);
         player.getLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
+    }
+
+    /** The payloads the server sent to this player since the last call (the fake connection keeps the packet objects). */
+    public static List<sophisticated.building.network.ModPayload> sentPayloads(ServerPlayer player) {
+        List<sophisticated.building.network.ModPayload> payloads = new ArrayList<>();
+        EmbeddedChannel channel = CHANNELS.get(player.getUUID());
+        Object message;
+        while (channel != null && (message = channel.readOutbound()) != null) {
+            if (message instanceof net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket packet) {
+                // Fabric-only, so not in CLIENTBOUND
+                if (sophisticated.building.network.message.ServerConfigSyncPacket.ID.equals(packet.getIdentifier())) {
+                    payloads.add(new sophisticated.building.network.message.ServerConfigSyncPacket(new net.minecraft.network.FriendlyByteBuf(packet.getData().copy())));
+                }
+                for (var payload : sophisticated.building.network.PacketHandler.CLIENTBOUND) {
+                    if (payload.id().equals(packet.getIdentifier())) {
+                        payloads.add(payload.reader().apply(new net.minecraft.network.FriendlyByteBuf(packet.getData().copy())));
+                    }
+                }
+            }
+        }
+        return payloads;
     }
 
     //endregion
@@ -87,9 +126,15 @@ public final class GameTestSupport {
      * and resets them to their defaults, so every test starts from the same rules; {@link #close()} restores the
      * saved values.
      */
+    /** The durability {@code blocks} balanced blocks cost a fresh player: the whole uses of the multiplier (the rest is carried on). */
+    public static int wear(int blocks, double multiplier) {
+        return (int) Math.floor(blocks * multiplier + 1e-9);
+    }
+
     /** The Fabric config value behind a loader-neutral one, to set it in a test. */
     public static <T> SimpleConfigValue<T> fabricValue(ConfigValue<T> value) {
-        return (SimpleConfigValue<T>) value;
+        //The options a preset governs: the option itself, not the effective value
+        return (SimpleConfigValue<T>) (value instanceof PresetValue<T> governed ? governed.option() : value);
     }
 
     public static final class ConfigScope implements AutoCloseable {
@@ -98,9 +143,13 @@ public final class GameTestSupport {
 
         public static ConfigScope baseline() {
             ConfigScope scope = new ConfigScope();
+            //The single options only count with the custom preset (their defaults are the balanced preset's values)
+            scope.reset(ServerConfig.preset.preset);
+            fabricValue(ServerConfig.preset.preset).set("custom");
             scope.reset(ServerConfig.validation.allowInSurvival);
             scope.reset(ServerConfig.validation.useWhitelist);
             scope.reset(ServerConfig.validation.maxBlocksPlacedAtOnce);
+            scope.reset(ServerConfig.validation.maxRequestsPerSecond);
             scope.reset(ServerConfig.survivalBreaking.enabled);
             scope.reset(ServerConfig.survivalBreaking.stopBeforeToolBreaks);
             scope.reset(ServerConfig.survivalBreaking.maxDelayTicks);
@@ -110,13 +159,12 @@ public final class GameTestSupport {
             scope.reset(ServerConfig.balancedBreaking.durabilityMultiplier);
             scope.reset(ServerConfig.balancedBreaking.exhaustionPerBlock);
             scope.reset(ServerConfig.balancedBreaking.minFoodLevel);
-            scope.reset(ServerConfig.balancedBreaking.cooldownBaseSeconds);
-            scope.reset(ServerConfig.balancedBreaking.cooldownWindowMinutes);
-            scope.reset(ServerConfig.balancedBreaking.cooldownFreeUses);
-            scope.reset(ServerConfig.balancedBreaking.cooldownStepSeconds);
-            scope.reset(ServerConfig.balancedBreaking.cooldownMaxSeconds);
-            scope.reset(ServerConfig.balancedBreaking.cooldownMillisPerBlock);
-            scope.reset(ServerConfig.balancedBreaking.maxToolReductionPercent);
+            scope.reset(ServerConfig.breakPacing.ticksPerUnit);
+            scope.reset(ServerConfig.breakPacing.maxSeconds);
+            scope.reset(ServerConfig.breakPacing.maxBlocksPerTickPerJob);
+            scope.reset(ServerConfig.breakPacing.maxBlocksPerTickServer);
+            scope.reset(ServerConfig.breakPacing.toolReductionPercentPerDoubling);
+            scope.reset(ServerConfig.breakPacing.maxToolReductionPercent);
             scope.reset(ServerConfig.balancedBreaking.upgradeReductionPercentPerTier);
             return scope;
         }
@@ -180,21 +228,14 @@ public final class GameTestSupport {
 
     //region Assertions
 
-    /** GameTestHelper#assertTrue of 1.20+: Minecraft 1.19.2's helper has none. */
-    public static void assertTrue(boolean condition, String message) {
-        if (!condition) {
-            throw new GameTestAssertException(message);
-        }
-    }
-
     public static void expectEquals(GameTestHelper helper, String what, Object expected, Object actual) {
-        assertTrue(expected == null ? actual == null : expected.equals(actual),
+        GameTestSupport.assertTrue(expected == null ? actual == null : expected.equals(actual),
                 what + ": expected " + expected + " but was " + actual);
     }
 
     public static void expectState(GameTestHelper helper, BlockPos relativePos, BlockState expected) {
         BlockState actual = helper.getBlockState(relativePos);
-        assertTrue(actual == expected, "Block at " + relativePos + ": expected " + expected + " but was " + actual);
+        GameTestSupport.assertTrue(actual == expected, "Block at " + relativePos + ": expected " + expected + " but was " + actual);
     }
 
     //endregion
