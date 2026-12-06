@@ -119,6 +119,7 @@ public final class CommonEvents {
     }
 
     public static void onPlayerLoggedOut(ServerPlayer player) {
+        SophisticatedBuilding.SERVER_BLOCK_PLACER.forgetPlayer(player);
         SophisticatedBuilding.UNDO_REDO.clear(player);
         LAST_BACKPACK_COUNTS.remove(player.getUUID());
         LAST_UPGRADE_STATE.remove(player.getUUID());

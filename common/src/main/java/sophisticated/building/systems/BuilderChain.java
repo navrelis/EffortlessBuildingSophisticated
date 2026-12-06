@@ -45,7 +45,7 @@ import java.util.Set;
 // Uses chain of responsibility pattern
 public class BuilderChain {
 
-    private final BlockSet blocks = new BlockSet();
+    private final BlockSet blocks = new BlockSet().limitedToClientMax();
     private net.minecraft.world.item.Item previousHeldItem;
     private int soundTime = 0;
     private BlockEntry startPosForPlacing;

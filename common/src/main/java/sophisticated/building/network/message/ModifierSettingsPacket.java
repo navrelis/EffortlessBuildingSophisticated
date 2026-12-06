@@ -26,7 +26,9 @@ public record ModifierSettingsPacket(CompoundTag modifiersTag) implements Custom
 	public static final String DATA_KEY = SophisticatedBuilding.MODID + ":buildModifiers";
 
 	public ModifierSettingsPacket(Player player) {
-		this(player != null ? Services.PLATFORM.getPersistentData(player).getCompound(DATA_KEY) : new CompoundTag());
+		//Sanitized: older player data may hold more than the server allows now
+		this(player != null ? ModifierLimits.sanitize(Services.PLATFORM.getPersistentData(player).getCompound(DATA_KEY),
+				AttachmentHandler.getMaxBlocksPerAxis(player, false), AttachmentHandler.getMaxMirrorRadius(player, false)) : new CompoundTag());
 	}
 
 	@Override
@@ -39,7 +41,7 @@ public record ModifierSettingsPacket(CompoundTag modifiersTag) implements Custom
 			if (sender instanceof ServerPlayer player) {
 				//Stored capped to the player's limits (arrays within the blocks per axis, mirrors within the radius), as the
 				//client builds with them; the server's request checks rely on these settings
-				CompoundTag capped = ModifierLimits.cap(packet.modifiersTag().copy(), AttachmentHandler.getMaxBlocksPerAxis(player, false),
+				CompoundTag capped = ModifierLimits.sanitize(packet.modifiersTag(), AttachmentHandler.getMaxBlocksPerAxis(player, false),
 						AttachmentHandler.getMaxMirrorRadius(player, false));
 				Services.PLATFORM.getPersistentData(player).put(DATA_KEY, capped);
 			}
