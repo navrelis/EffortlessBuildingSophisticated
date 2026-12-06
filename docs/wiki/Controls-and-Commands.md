@@ -1,6 +1,6 @@
 # Controls and commands
 
-All keys are in Options > Controls, category **Effortless Building Remastered**.
+All keys are in Options > Controls, category **Effortless Building Expanded**.
 
 | Key | Default | Action |
 |---|---|---|

@@ -8,6 +8,40 @@ version. This file summarises them; `README.md`'s support matrix lists every jar
 range, minimum loader version and Sophisticated Backpacks support. (4.3.0 was the working name of this
 release while it was built; it was never published, so everything since 4.2.1 is 5.0.0.)
 
+## 7.0.0 — Renamed to Effortless Building Expanded, five new build modes, security hardening
+
+**Clients and servers must both run 7.0.0 (new network protocol).**
+
+Effortless Building Remastered is now **Effortless Building Expanded**. The mod id `effortlessbuildingremastered`, the
+Java package and the config file names do not change, so worlds, player data and configs work as before. Every jar of
+every Minecraft version and loader is now 7.0.0. Install it on the client and the server.
+
+### New
+
+* **Build modes** Dome, Torus, Arch, Stairs and Spiral Staircase, and a Cylinder *Top and Bottom* (Open/Closed) option
+  for hollow cylinders.
+
+### Changes
+
+* **Terrain Mound rewritten.** Smooth, natural hills; Hollow is a closed skin; never above the clicked height; the
+  direction of Slope and Wall comes from the clicks, not from the camera.
+* **Shapes.** Hollow Cone, Pyramid, Sphere and Circle no longer leak; Sphere and Dome are real ellipsoids; the cone tip
+  is centred; Slope Floor ignores Line Thickness.
+* **Security.** The server checks that the placed block matches the item and that it is held; operator-only blocks
+  need operator rights; packets are size-bounded; a request rate limit (server config
+  `Validation.maxRequestsPerSecond`, default 30); one pending survival break; the modifier list is sanitized; the reach
+  check overflow is fixed.
+* **Preview.** Recomputed only on change, about twice as cheap.
+
+### Fixes
+
+* Randomizer bag charged twice. Delayed builds could land in another dimension. Ice breaking. A new build now clears
+  redo. Creative undo keeps chest and sign data.
+
+### More to come in 7.0.0
+
+* Compact, secure build packet and in-game server config (`/ebr config`): still in progress.
+
 ## 6.0.0 — Renamed to Effortless Building Remastered, new textures and logo
 
 Every jar of every Minecraft version and loader is now 6.0.0. Sophisticated Building is renamed to **Effortless

@@ -1,7 +1,8 @@
-# Effortless Building Remastered
+# Effortless Building Expanded
 
-Formerly **Sophisticated Building** (renamed in 6.0.0, mod id `sophisticatedbuilding` up to 5.2.0; old worlds,
-player data and configs are migrated automatically). Advanced building tools for Minecraft — mirror, array, and shape-based block placement modes
+Formerly **Effortless Building Remastered** (6.0.0 to 6.0.x; renamed in 7.0.0) and, before that, **Sophisticated Building**
+(mod id `sophisticatedbuilding` up to 5.2.0). The mod id `effortlessbuildingremastered`, the Java package and the config
+file names stay; old worlds, player data and configs are migrated automatically. Advanced building tools for Minecraft — mirror, array, and shape-based block placement modes
 (line, wall, floor, fill, filter, diagonal line/wall, randomizer bag, ...), with mass survival
 breaking and an optional [Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks)
 integration (a Building Upgrade item that feeds a build straight from a backpack). A hard fork of
