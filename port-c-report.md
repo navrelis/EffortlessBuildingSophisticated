@@ -1,18 +1,23 @@
-# port-c report (INCOMPLETE - context limit reached)
+# port-c report: 7.0.0 port to mc/1.21.11 (branch port-1.21.11b, finished by port-c2)
 
-Branch claude/affectionate-leakey-3e49d2 (cut from mc/1.21.11): merge of mc/1.21.1 @ 29deba8b (NOT the later 718928f7) in progress state, committed WIP.
-Method: plain `git merge` gives 270 conflicts (rename-modid on both sides). Instead `git merge-tree --write-tree --merge-base=3ae47c20 HEAD mc/1.21.1`
-(3ae47c20 = 6.0.0 state on mc/1.21.1) -> 65 conflicts, resolved mostly "theirs" + 1.21.11 API fixes.
+Base: claude/affectionate-leakey-3e49d2 (75b5725e, merge of mc/1.21.1 @ 29deba8b via merge-tree with base 3ae47c20, because a plain merge gives 270 rename-modid conflicts).
+Then `git merge mc/1.21.1` (718928f7: creative cap, LargeBuilds, ConfigMigration): clean, no conflicts, compiled without changes.
 
-## Done
-- modid dir renames (assets/items/shaders/lang, recipes with 1.21.2 string syntax), fabric/forge/neoforge build files, README/TESTING, forge-1.21 dir + Fabric SB files removed.
-- 1.21.11 API fixes: Identifier, permissions (ServerConfigEditor.levelCheck(PermissionSet)), NBT Optional getters, TagValueInput, BagWeights/ServerSettingsGui GUI rewrite, OutlineRenderTypes x-ray pipeline (DepthTestFunction.NO_DEPTH_TEST), tooltips Consumer, BlockSet.markChanged re-added, LegacyIds OLD_MODIDS in Fabric/Forge/NeoForge.
-- `fabric ./gradlew compileJava` GREEN. Gametest classes converted to 1.21.5+ @GameTest(environment=..) style (env JSONs created under data/effortlessbuildingexpanded-gametest).
+## Done after the WIP
+- Fabric test/gametest/smoketest compile: Optional NBT getters (ModifierLimitsTest, LegacyIdsTest), GameProfile.id(), LargeBuildGameTest to @GameTest(maxTicks) style, smoketest: imports lost in merge, GameRules typed (server.overworld().getGameRules().get/set(KEEP_INVENTORY)), Inventory get/setSelectedSlot, PermissionSet, TagValueInput/Output, ItemStack.OPTIONAL_CODEC, keySet().
+- Smoketest data dirs (common smoketest, smoketestBackpacks, neoforge smoketest) moved to modid effortlessbuildingexpanded (still had effortlessbuildingremastered); server_config_command registered in SmokeServerTests + test_instance/test_environment.
+- Forge and NeoForge compile (main, test, smoketest) with no further changes.
+- Gametests are run in parallel on 1.21.11 (batches per environment). BuildRequestGameTest + ServerConfigEditGameTest: one environment per test (isolated_req_N / isolated_cfg_N). GameTestSupport.ConfigScope: only the outermost scope saves/restores (parallel baseline() leaked preset "custom" into the saved config).
 
-## Left (not verified)
-1. Fabric test sources: compileTestJava/compileGametestJava/compileSmoketestJava still red: ModifierLimitsTest/LegacyIdsTest (Optional NBT getters, Tag import), BalancedBreakingGameTest (check), UndoHistory/Hostile fixes just applied (unchecked), common/src/smoketest ClientScenarios+ServerScenarios (lost 1.21.11 API: GameRules typed, getCompoundOrEmpty, permissions, ValueOutput; merged "theirs" - redo with 3-way vs HEAD), ServerScenarios needs server_config_command test registered in SmokeServerTests + test_instance json (loader SmokeServerTests were deleted on 1.21.11).
-2. forge/ and neoforge/ never compiled. Their conflicts were taken "theirs": check NeoForgeNetworking (BuildRequest payload registration, ClientPacketDistributor/playBidirectional), NeoForgeConfigHelper, NeoForgePlatformHelper, BuildingUpgradeHelper/Item, ForgeCommonEvents, Forge networking; SmokeTest* in neoforge/forge.
-3. Merge the newer mc/1.21.1 (718928f7: creative cap 100k, LargeBuilds, LargeBuildGameTest, ConfigMigration): `git merge mc/1.21.1` now has a proper base.
-4. mod.json gametest entrypoints: add LargeBuildGameTest after (3). UndoHistoryGameTest/RequestChecksGameTest are not registered on 1.21.1 either.
-5. Run build-all.ps1, `fabric gradlew test runGametest`, runSmokeServer fabric+neoforge. Then second branch mc/26.1.2 (not started).
-Helper scripts (resolvers/err parser) were in the scratchpad $TMP/s (not kept).
+## Verification (all green)
+- `./build-all.ps1`: All loader builds succeeded (fabric, forge, neoforge).
+- Unit tests: fabric 283, neoforge 261, forge 261, 0 failures (`gradlew test`).
+- Fabric `gradlew runGametest`: 99 game tests, all required passed (run twice, exit 0).
+- Fabric `runSmokeServer`: PASSED 9 checks, 0 failed, 1 skipped (refused_place_not_charged: Fabric has no place event; ChargeGameTest covers it).
+- NeoForge `runSmokeServer`: PASSED 18 checks, 0 failed, 1 skipped (sb.worn_backpack: no Curios slot).
+- Not run: Forge runSmokeServer, client smoke tests, gametest on neoforge/forge (none exist).
+
+## Open points
+- If build/gametest/config in fabric holds "preset": "custom" from an older run, delete it (stale config makes the preset gametest fail).
+- LegacyIds/ModConfigs/mixin accessor name still mention effortlessbuildingremastered on purpose (legacy migration; accessor method prefix).
+- mc/26.1.2 port not started.
