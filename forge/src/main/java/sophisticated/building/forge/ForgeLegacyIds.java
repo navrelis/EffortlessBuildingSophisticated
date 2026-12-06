@@ -32,10 +32,12 @@ public final class ForgeLegacyIds {
     }
 
     private static <T extends IForgeRegistryEntry<T>> void remap(RegistryEvent.MissingMappings<T> event) {
-        for (RegistryEvent.MissingMappings.Mapping<T> mapping : event.getMappings(LegacyIds.OLD_MODID)) {
-            ResourceLocation newId = LegacyIds.remap(mapping.key);
-            if (mapping.registry.containsKey(newId)) {
-                mapping.remap(mapping.registry.getValue(newId));
+        for (String oldModId : LegacyIds.OLD_MODIDS) {
+            for (RegistryEvent.MissingMappings.Mapping<T> mapping : event.getMappings(oldModId)) {
+                ResourceLocation newId = LegacyIds.remap(mapping.key);
+                if (mapping.registry.containsKey(newId)) {
+                    mapping.remap(mapping.registry.getValue(newId));
+                }
             }
         }
     }

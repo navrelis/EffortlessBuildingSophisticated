@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
@@ -27,6 +28,10 @@ import net.minecraft.world.phys.Vec3;
 public class BlockClusterOutline extends Outline {
 
 	private final Cluster cluster;
+	//The positions the cluster was built from (own copy), so an equal selection can reuse the finished cluster;
+	//null when built from something other than a Set
+	@Nullable
+	private final Set<BlockPos> positions;
 
 	protected final Vector3f pos0Temp = new Vector3f();
 	protected final Vector3f pos1Temp = new Vector3f();
@@ -38,6 +43,23 @@ public class BlockClusterOutline extends Outline {
 	public BlockClusterOutline(Iterable<BlockPos> positions) {
 		cluster = new Cluster();
 		positions.forEach(cluster::include);
+		this.positions = positions instanceof Set ? new HashSet<>((Set<BlockPos>) positions) : null;
+	}
+
+	private BlockClusterOutline(Cluster cluster, Set<BlockPos> positions) {
+		this.cluster = cluster;
+		this.positions = positions;
+	}
+
+	/**
+	 * A new outline (fresh params) that shares this outline's finished cluster, if {@code selection} holds exactly the
+	 * positions it was built from; otherwise null. The cluster is never changed after it is built.
+	 */
+	@Nullable
+	BlockClusterOutline withSamePositions(Iterable<BlockPos> selection) {
+		if (positions == null || !(selection instanceof Set) || !positions.equals(selection))
+			return null;
+		return new BlockClusterOutline(cluster, positions);
 	}
 
 	@Override
@@ -47,8 +69,48 @@ public class BlockClusterOutline extends Outline {
 		int lightmap = params.lightmap;
 		boolean disableLineNormals = params.disableLineNormals;
 
+		if (params.seeThrough)
+			renderSeeThrough(ms, buffer, camera, color, lightmap);
 		renderFaces(ms, buffer, camera, pt, color, lightmap);
 		renderEdges(ms, buffer, camera, pt, color, lightmap, disableLineNormals);
+	}
+
+	/** Dim copy of faces and edges without depth test, drawn in the early phase so the normal outline stays on top. */
+	protected void renderSeeThrough(PoseStack ms, SuperRenderTypeBuffer buffer, Vec3 camera, Vector4f color, int lightmap) {
+		if (cluster.isEmpty())
+			return;
+		Vector4f dim = new Vector4f(color.x(), color.y(), color.z(), color.w() * 0.35f);
+
+		ms.pushPose();
+		ms.translate(cluster.anchor.getX() - camera.x, cluster.anchor.getY() - camera.y,
+			cluster.anchor.getZ() - camera.z);
+		PoseStack.Pose pose = ms.last();
+
+		if (params.faceTexture != null) {
+			Vector4f faint = new Vector4f(color.x(), color.y(), color.z(), color.w() * 0.15f);
+			VertexConsumer faces = buffer.getEarlyBuffer(OutlineRenderTypes.outlineXrayFaces(params.faceTexture.getLocation()));
+			cluster.visibleFaces.forEach((face, axisDirection) -> {
+				Direction direction = Direction.get(axisDirection, face.axis);
+				BlockPos pos = face.pos;
+				if (axisDirection == AxisDirection.POSITIVE)
+					pos = pos.relative(direction.getOpposite());
+				bufferBlockFace(pose, faces, pos, direction, faint, lightmap);
+			});
+		}
+
+		float lineWidth = params.getLineWidth();
+		if (lineWidth != 0) {
+			VertexConsumer edges = buffer.getEarlyBuffer(OutlineRenderTypes.outlineXray());
+			cluster.visibleEdges.forEach(edge -> {
+				BlockPos pos = edge.pos;
+				Vector3f origin = originTemp;
+				origin.set(pos.getX(), pos.getY(), pos.getZ());
+				Direction direction = Direction.get(AxisDirection.POSITIVE, edge.axis);
+				bufferCuboidLine(pose, edges, origin, direction, 1, lineWidth, dim, lightmap, params.disableLineNormals);
+			});
+		}
+
+		ms.popPose();
 	}
 
 	protected void renderFaces(PoseStack ms, SuperRenderTypeBuffer buffer, Vec3 camera, float pt, Vector4f color, int lightmap) {

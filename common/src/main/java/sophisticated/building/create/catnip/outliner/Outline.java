@@ -523,6 +523,7 @@ public abstract class Outline {
 		Direction highlightedFace;
 		protected boolean fadeLineWidth;
 		protected boolean disableCull;
+		protected boolean seeThrough;
 		protected boolean disableLineNormals;
 		protected float alpha;
 		protected int lightmap;
@@ -582,6 +583,12 @@ public abstract class Outline {
 
 		public OutlineParams disableLineNormals() {
 			disableLineNormals = true;
+			return this;
+		}
+
+		/** Also draws a dim copy without depth test, so the part hidden behind terrain stays visible. */
+		public OutlineParams seeThrough() {
+			seeThrough = true;
 			return this;
 		}
 

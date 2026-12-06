@@ -29,25 +29,33 @@ public class BuilderFilter {
     }
 
     public void filterOnExistingBlockStates(BlockSet blocks, Player player) {
-        BuildSettings buildSettings = SophisticatedBuildingClient.BUILD_SETTINGS;
-        BuilderChain.BuildingState buildingState = SophisticatedBuildingClient.BUILDER_CHAIN.getPretendBuildingState();
-        boolean placing = buildingState == BuilderChain.BuildingState.PLACING;
+        sophisticated.building.systems.BuildSettings buildSettings = SophisticatedBuildingClient.BUILD_SETTINGS;
+        boolean placing = SophisticatedBuildingClient.BUILDER_CHAIN.getPretendBuildingState() == BuilderChain.BuildingState.PLACING;
+        filterOnExistingBlockStates(blocks, player, placing, buildSettings.getReplaceMode(), buildSettings.shouldProtectTileEntities());
+    }
 
-        Iterator<Map.Entry<BlockPos, BlockEntry>> iter = blocks.entrySet().iterator();
+    //Without client state: the server filters a request with the replace mode and settings it carries
+    public static void filterOnExistingBlockStates(BlockSet blocks, Player player, boolean placing, BuildSettings.ReplaceMode replaceMode,
+                                                   boolean protectTileEntities) {
+        boolean replaceAir = replaceMode == BuildSettings.ReplaceMode.ONLY_AIR || replaceMode == BuildSettings.ReplaceMode.BLOCKS_AND_AIR;
+        boolean replaceBlocks = replaceMode == BuildSettings.ReplaceMode.ONLY_BLOCKS || replaceMode == BuildSettings.ReplaceMode.BLOCKS_AND_AIR;
+        boolean replaceFiltered = replaceMode == BuildSettings.ReplaceMode.FILTERED_BY_OFFHAND;
+
+        Iterator<java.util.Map.Entry<BlockPos, BlockEntry>> iter = blocks.entrySet().iterator();
         while (iter.hasNext()) {
             BlockEntry blockEntry = iter.next().getValue();
             BlockState blockState = blockEntry.existingBlockState;
             boolean remove = false;
 
-            if (buildSettings.shouldProtectTileEntities() && blockState.getBlock().isEntityBlock()) remove = true;
+            if (protectTileEntities && blockState.getBlock().isEntityBlock()) remove = true;
 
-            if (placing && !buildSettings.shouldReplaceFiltered()) {
-                if (!buildSettings.shouldReplaceAir() && blockState.isAir()) remove = true;
+            if (placing && !replaceFiltered) {
+                if (!replaceAir && blockState.isAir()) remove = true;
                 boolean isReplaceable = blockState.getMaterial().isReplaceable();
-                if (!buildSettings.shouldReplaceBlocks() && !isReplaceable) remove = true;
+                if (!replaceBlocks && !isReplaceable) remove = true;
             }
 
-            if (buildSettings.shouldReplaceFiltered()) {
+            if (replaceFiltered) {
                 ItemStack offhandItem = player.getOffhandItem();
                 if (!CompatHelper.containsBlock(offhandItem, blockState.getBlock())) remove = true;
             }
@@ -58,12 +66,16 @@ public class BuilderFilter {
 
     //Returns true if we should remove the entry
     public boolean filterOnNewBlockState(BlockEntry blockEntry, Player player) {
-        BuilderChain.BuildingState buildingState = SophisticatedBuildingClient.BUILDER_CHAIN.getPretendBuildingState();
-        boolean placing = buildingState == BuilderChain.BuildingState.PLACING;
+        return filterOnNewBlockState(blockEntry, player,
+                SophisticatedBuildingClient.BUILDER_CHAIN.getPretendBuildingState() == BuilderChain.BuildingState.PLACING,
+                SophisticatedBuildingClient.BUILD_SETTINGS.shouldProtectTileEntities());
+    }
 
+    //Returns true if we should remove the entry; without client state
+    public static boolean filterOnNewBlockState(BlockEntry blockEntry, Player player, boolean placing, boolean protectTileEntities) {
         boolean remove = false;
 
-        if (placing && !PlaceChecker.shouldPlaceBlock(player.level, blockEntry)) remove = true;
+        if (placing && !PlaceChecker.shouldPlaceBlock(player.level, blockEntry, protectTileEntities)) remove = true;
 
         return remove;
     }

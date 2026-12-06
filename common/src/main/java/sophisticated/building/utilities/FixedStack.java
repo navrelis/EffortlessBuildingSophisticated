@@ -37,6 +37,23 @@ public class FixedStack<T> {
 		return object;
 	}
 
+	//The oldest element, removed (null when empty); the others stay in order
+	public T removeOldest() {
+		if (filled <= 0) return null;
+		int oldest = ((top - filled) % size + size) % size;
+		T object = stack[oldest];
+		stack[oldest] = null;
+		filled--;
+		return object;
+	}
+
+	//The elements, oldest first
+	public java.util.List<T> elements() {
+		java.util.List<T> list = new java.util.ArrayList<>(filled);
+		for (int i = 0; i < filled; i++) list.add(stack[((top - filled + i) % size + size) % size]);
+		return list;
+	}
+
 	public void clear() {
 		top = 0;
 		filled = 0;

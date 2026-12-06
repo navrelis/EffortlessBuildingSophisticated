@@ -29,10 +29,7 @@ public class SophisticatedBuildingForgeClient {
         modEventBus.addListener(SophisticatedBuildingForgeClient::onClientSetup);
     }
 
-    /**
-     * Forge 1.16.5 has no HUD overlay registry: the material cost overlay is drawn right after the crosshair, where the
-     * newer Forge versions register it (above the crosshair element).
-     */
+    /** Forge 1.16.5 has no HUD overlay registry: the material cost overlay is drawn right after the crosshair. */
     private static void registerGuiOverlays() {
         MaterialCostOverlay overlay = new MaterialCostOverlay();
         MinecraftForge.EVENT_BUS.addListener((RenderGameOverlayEvent.Post event) -> {

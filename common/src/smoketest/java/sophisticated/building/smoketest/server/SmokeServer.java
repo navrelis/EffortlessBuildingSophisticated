@@ -31,7 +31,7 @@ public final class SmokeServer {
     public static synchronized void init() {
         if (started || !SmokeTest.isServerMode()) return;
         started = true;
-        SmokeTest.LOGGER.info("Effortless Building Remastered server smoke test enabled, results in {}", SmokeTest.outDir());
+        SmokeTest.LOGGER.info("Effortless Building Expanded server smoke test enabled, results in {}", SmokeTest.outDir());
         ModErrorLogCapture.install();
         SmokeReport.get().installShutdownHook();
         SmokeWatchdog.start();
@@ -70,6 +70,7 @@ public final class SmokeServer {
         add(tests, "server_merge_undo_refund", ServerScenarios::server_merge_undo_refund);
         add(tests, "server_refused_place_not_charged", ServerScenarios::server_refused_place_not_charged);
         add(tests, "server_request_limits", ServerScenarios::server_request_limits);
+        add(tests, "server_config_command", ServerScenarios::server_config_command);
         add(tests, "server_balanced_breaking", ServerScenarios::server_balanced_breaking);
         add(tests, "server_legacy_ids", ServerScenarios::server_legacy_ids);
         if (SmokeBackpacks.find().isPresent()) {

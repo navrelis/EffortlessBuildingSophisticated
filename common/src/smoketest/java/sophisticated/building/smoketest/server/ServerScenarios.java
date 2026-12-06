@@ -3,6 +3,10 @@ package sophisticated.building.smoketest.server;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import sophisticated.building.smoketest.servertest.ServerTestAssertException;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
+import sophisticated.building.smoketest.servertest.ServerTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -27,39 +31,41 @@ import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.network.ModPayload;
 import sophisticated.building.network.message.PerformRedoPacket;
 import sophisticated.building.network.message.PerformUndoPacket;
-import sophisticated.building.network.message.ServerBreakBlocksPacket;
-import sophisticated.building.network.message.ServerPlaceBlocksPacket;
+import sophisticated.building.network.message.BuildRequestPacket;
+import sophisticated.building.network.message.HelloPacket;
 import sophisticated.building.smoketest.backpack.SmokeAccessorySlots;
 import sophisticated.building.smoketest.backpack.SmokeBackpacks;
-import sophisticated.building.smoketest.servertest.ServerTestAssertException;
-import sophisticated.building.smoketest.servertest.ServerTestHelper;
+import sophisticated.building.buildmode.BuildModeEnum;
+import sophisticated.building.buildmode.BuildParams;
 import sophisticated.building.systems.BalancedBreaking;
+import sophisticated.building.systems.BuildRequests;
+import sophisticated.building.systems.BuildSettings;
 import sophisticated.building.systems.ServerBuildState;
 import sophisticated.building.utilities.BlockEntry;
 import sophisticated.building.utilities.BlockSet;
+import sophisticated.building.utilities.ToolWear;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 /**
- * Server smoke scenarios as server test bodies ({@link ServerTestHelper}, the Minecraft 1.16.5 stand-in for vanilla's
- * game test helper, loader-neutral). A survival server player without a client sends exactly what the client sends: the
- * block sets are written with the packets' write methods, read back with their FriendlyByteBuf constructors (encoded and
- * decoded like on the wire) and handed to the packets' server handlers. {@link SmokeServer} runs one test per method,
- * named like the method, and reports e.g. {@code sb_tier_cap} as {@code sb.tier_cap}.
+ * Server smoke scenarios as game test bodies (vanilla {@link ServerTestHelper}, loader-neutral). A survival server
+ * player without a client sends exactly what the client sends: the block sets are written with the packets' write
+ * methods, read back with their FriendlyByteBuf constructors (encoded and decoded like on the wire) and handed to the
+ * packets' server handlers. The loader glue registers one game test per method, named like the method, so
+ * {@link SmokeServer} reports e.g. {@code sb_tier_cap} as {@code sb.tier_cap}.
  */
 public final class ServerScenarios {
 
     /** Success details and skip reasons by check name, read by the reporter. */
     static final Map<String, String> DETAILS = new ConcurrentHashMap<>();
     /** System property of the standalone smoke run (set by gradle/smoketest.gradle for -PsmokeNoSb=true). */
-    static final String NO_SB_PROPERTY = "effortlessbuildingremastered.smoketest.noSb";
+    static final String NO_SB_PROPERTY = "effortlessbuildingexpanded.smoketest.noSb";
     static final Map<String, String> SKIPPED = new ConcurrentHashMap<>();
 
     public static final int TIMEOUT_TICKS = 400;
@@ -75,14 +81,14 @@ public final class ServerScenarios {
         ServerPlayer player = player(helper);
         player.inventory.setItem(0, new ItemStack(Items.OAK_PLANKS, 64));
         List<BlockPos> line = row(helper, LINE);
-        sendPlace(player, placeSet(line, Blocks.OAK_PLANKS.defaultBlockState()));
+        sendLineRequest(player, line);
 
         helper.startSequence()
                 .thenWaitUntil(() -> expectAll(helper, line, Blocks.OAK_PLANKS))
                 .thenIdle(5)
                 .thenExecute(() -> {
                     expectEquals(helper, "oak planks left", 64 - LINE, count(player.inventory, Items.OAK_PLANKS));
-                    DETAILS.put("server.place_line_survival", "Survival player placed a " + LINE + " block line through ServerPlaceBlocksPacket, "
+                    DETAILS.put("server.place_line_survival", "Survival player placed a " + LINE + " block line through a BuildRequestPacket, "
                             + LINE + " planks consumed");
                 })
                 .thenExecute(() -> cleanup(player))
@@ -111,10 +117,7 @@ public final class ServerScenarios {
                 .thenSucceed();
     }
 
-    /**
-     * Undo of merges (+1 snow layer, +1 sea pickle) gives back the merged items without mining; redo charges them again.
-     * Minecraft 1.16 has no candles (the other branches merge a candle); the sea pickle is a count merge as well.
-     */
+    /** Undo of merges (+1 snow layer, +1 pickle) gives back the merged items without mining; redo charges them again. */
     public static void server_merge_undo_refund(ServerTestHelper helper) {
         ServerPlayer player = player(helper);
         player.inventory.setItem(0, new ItemStack(Items.SNOW, 1));
@@ -125,26 +128,29 @@ public final class ServerScenarios {
         BlockState pickle = Blocks.SEA_PICKLE.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false);
         BlockState snow2 = snow.setValue(BlockStateProperties.LAYERS, 2);
         BlockState pickle2 = pickle.setValue(BlockStateProperties.PICKLES, 2);
-        for (BlockPos pos : Arrays.asList(snowPos, picklePos)) {
+        for (BlockPos pos : java.util.Arrays.asList(snowPos, picklePos)) {
             helper.getLevel().setBlock(pos.below(), Blocks.DIRT.defaultBlockState(), 3);
         }
         helper.getLevel().setBlock(snowPos, snow, 3);
         helper.getLevel().setBlock(picklePos, pickle, 3);
-        List<BlockEntry> entries = Arrays.asList(new BlockEntry(snowPos, snow2, Items.SNOW), new BlockEntry(picklePos, pickle2, Items.SEA_PICKLE));
-        sendPlace(player, new BlockSet(entries, snowPos, picklePos, false));
+        List<BlockEntry> entries = java.util.Arrays.asList(new BlockEntry(snowPos, snow2, Items.SNOW), new BlockEntry(picklePos, pickle2, Items.SEA_PICKLE));
+        //Placed items must be held: one request per held item
+        sendPlace(player, new BlockSet(java.util.Arrays.asList(entries.get(0)), snowPos, snowPos, false));
+        player.inventory.selected = 1;
+        sendPlace(player, new BlockSet(java.util.Arrays.asList(entries.get(1)), picklePos, picklePos, false));
 
         helper.startSequence()
                 .thenWaitUntil(() -> expectStates(helper, snowPos, snow2, picklePos, pickle2))
                 .thenIdle(5)
                 .thenExecute(() -> expectItems(helper, player, "after the merges", 0))
-                .thenExecute(() -> PerformUndoPacket.Handler.handle(roundTrip(new PerformUndoPacket(), PerformUndoPacket::new), player))
+                .thenExecute(() -> { for (int i = 0; i < 2; i++) PerformUndoPacket.Handler.handle(roundTrip(new PerformUndoPacket(), PerformUndoPacket::new), player); })
                 .thenWaitUntil(() -> expectStates(helper, snowPos, snow, picklePos, pickle))
                 .thenExecute(() -> expectItems(helper, player, "after undo", 1))
-                .thenExecute(() -> PerformRedoPacket.Handler.handle(roundTrip(new PerformRedoPacket(), PerformRedoPacket::new), player))
+                .thenExecute(() -> { for (int i = 0; i < 2; i++) PerformRedoPacket.Handler.handle(roundTrip(new PerformRedoPacket(), PerformRedoPacket::new), player); })
                 .thenWaitUntil(() -> expectStates(helper, snowPos, snow2, picklePos, pickle2))
                 .thenExecute(() -> {
                     expectItems(helper, player, "after redo", 0);
-                    DETAILS.put("server.merge_undo_refund", "Survival merges (+1 snow layer, +1 sea pickle) cost one item each, undo gave "
+                    DETAILS.put("server.merge_undo_refund", "Survival merges (+1 snow layer, +1 pickle) cost one item each, undo gave "
                             + "both back without mining, redo charged them again");
                 })
                 .thenExecute(() -> cleanup(player))
@@ -159,11 +165,11 @@ public final class ServerScenarios {
         String check = "server.refused_place_not_charged";
         ServerPlayer player = player(helper);
         List<BlockPos> line = row(helper, LINE);
-        List<BlockPos> refused = Arrays.asList(line.get(1), line.get(3));
-        List<BlockPos> placed = Arrays.asList(line.get(0), line.get(2), line.get(4));
-        if (!SmokeServerPlatform.get().refusePlacementsAt(new HashSet<>(refused))) {
+        List<BlockPos> refused = java.util.Arrays.asList(line.get(1), line.get(3));
+        List<BlockPos> placed = java.util.Arrays.asList(line.get(0), line.get(2), line.get(4));
+        if (!SmokeServerPlatform.get().refusePlacementsAt(new java.util.HashSet<>(refused))) {
             SKIPPED.put(check, "This loader fires no block place event for the mod's placements (Fabric); "
-                    + "the Fabric server test ChargeGameTest covers refused placements");
+                    + "the Fabric GameTest ChargeGameTest covers refused placements");
             cleanup(player);
             helper.succeed();
             return;
@@ -176,7 +182,7 @@ public final class ServerScenarios {
                 .thenWaitUntil(() -> expectAll(helper, placed, Blocks.OAK_PLANKS))
                 .thenIdle(5)
                 .thenExecute(() -> {
-                    SmokeServerPlatform.get().refusePlacementsAt(Collections.emptySet());
+                    SmokeServerPlatform.get().refusePlacementsAt(java.util.Collections.emptySet());
                     expectAll(helper, refused, Blocks.AIR);
                     expectEquals(helper, "oak planks left (only the 3 placed blocks charged)", 64 - placed.size(),
                             count(player.inventory, Items.OAK_PLANKS));
@@ -202,11 +208,10 @@ public final class ServerScenarios {
         ServerPlayer player = player(helper);
         player.inventory.setItem(0, new ItemStack(Items.OAK_PLANKS, 64));
         BlockPos far = player.blockPosition().above(60);
-        sendPlace(player, new BlockSet(Collections.singletonList(new BlockEntry(far, Blocks.OAK_PLANKS.defaultBlockState(), Items.OAK_PLANKS)), far, far, false));
+        sendPlace(player, new BlockSet(java.util.Arrays.asList(new BlockEntry(far, Blocks.OAK_PLANKS.defaultBlockState(), Items.OAK_PLANKS)), far, far, false));
         List<BlockPos> line = row(helper, LINE);
-        List<BlockEntry> lineEntries = new ArrayList<>();
-        for (BlockPos pos : line) lineEntries.add(new BlockEntry(pos, Blocks.OAK_PLANKS.defaultBlockState(), Items.OAK_PLANKS));
-        sendPlace(player, new BlockSet(lineEntries, line.get(0), line.get(0).east(19), false));
+        sendPlace(player, new BlockSet(new ArrayList<>(placeSet(line, Blocks.OAK_PLANKS.defaultBlockState()).values()), line.get(0),
+                line.get(0).east(19), false));
 
         helper.startSequence()
                 .thenIdle(10)
@@ -229,65 +234,80 @@ public final class ServerScenarios {
     }
 
     /**
-     * Balanced survival breaking switched on in the server config: a 3 block break costs the pickaxe the durability
-     * multiplier per block and starts a cooldown in the player's persistent data; a second break during the cooldown is
-     * refused. The cooldown comes back after a restart (the player saved and loaded into a new player object) and is
-     * taken over on respawn ({@code restoreFrom}, the loader's clone event: Forge/NeoForge copy only part of the
-     * persistent data by themselves).
+     * The in-game config command on the real server of this loader: set, get and reset a server config value (saved through the
+     * loader's config), a refused value and a source without the permission change nothing.
+     */
+    public static void server_config_command(ServerTestHelper helper) {
+        String check = "server.config_command";
+        net.minecraft.server.MinecraftServer server = helper.getLevel().getServer();
+        com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher = server.getCommands().getDispatcher();
+        net.minecraft.commands.CommandSourceStack console = server.createCommandSourceStack();
+        sophisticated.building.config.ConfigValue<Integer> value = sophisticated.building.ServerConfig.validation.maxRequestsPerSecond;
+        int old = value.get();
+        try {
+            expectEquals(helper, "set", 1, runCommand(dispatcher, console, "ebr config set Validation.maxRequestsPerSecond 77"));
+            expectEquals(helper, "value after set", 77, value.get());
+            expectEquals(helper, "get", 1, runCommand(dispatcher, console, "ebr config get Validation.maxRequestsPerSecond"));
+            expectEquals(helper, "refused value", 0, runCommand(dispatcher, console, "ebr config set Validation.maxRequestsPerSecond 5000"));
+            expectEquals(helper, "value after a refused one", 77, value.get());
+            expectEquals(helper, "no permission", -1, runCommand(dispatcher, console.withPermission(1), "ebr config set Validation.maxRequestsPerSecond 5"));
+            expectEquals(helper, "value without permission", 77, value.get());
+            expectEquals(helper, "reset", 1, runCommand(dispatcher, console, "ebr config reset Validation.maxRequestsPerSecond"));
+            expectEquals(helper, "value after reset", value.getDefault(), value.get());
+        } finally {
+            value.set(old);
+            sophisticated.building.platform.Services.CONFIG.save(sophisticated.building.ServerConfig.spec);
+        }
+        DETAILS.put(check, "/ebr config set, get and reset of Validation.maxRequestsPerSecond worked, a value out of range and a source with permission level 1 changed nothing");
+        helper.succeed();
+    }
+
+    private static int runCommand(com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher,
+                                  net.minecraft.commands.CommandSourceStack source, String command) {
+        try {
+            return dispatcher.execute(command, source);
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            return -1;
+        }
+    }
+
+    /**
+     * Balanced survival breaking switched on in the server config: a 3 block break runs as a progressive job
+     * ({@code ProgressiveBreak}): the first block breaks at once, the job ends after a few ticks, every block cost the
+     * pickaxe the durability multiplier and the server told the player about the end (BreakProgressPacket FINISHED is
+     * sent in the same step the job leaves its map). A second break while the job runs is refused and leaves its blocks.
      */
     public static void server_balanced_breaking(ServerTestHelper helper) {
         String check = "server.balanced_breaking";
         boolean wasEnabled = ServerConfig.balancedBreaking.enabled.get();
         ServerConfig.balancedBreaking.enabled.set(true);
-        //A long cooldown, so the second break surely falls into it (the default for 3 stone is about 2 s)
-        int baseBefore = ServerConfig.balancedBreaking.cooldownBaseSeconds.get();
-        ServerConfig.balancedBreaking.cooldownBaseSeconds.set(60);
-        int multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
+        double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
         ServerPlayer player = player(helper);
+        ToolWear.reset(player.getUUID());
         player.inventory.setItem(0, new ItemStack(Items.IRON_PICKAXE));
         player.getFoodData().setFoodLevel(20);
         List<BlockPos> first = row(helper, 3);
-        List<BlockPos> second = row(helper, LINE);
+        List<BlockPos> second = row(helper, LINE).stream().map(pos -> pos.south(2)).collect(java.util.stream.Collectors.toList());
         setAll(helper, first, Blocks.STONE);
+        setAll(helper, second, Blocks.DIRT);
+        sophisticated.building.systems.ProgressiveBreak progressive = SophisticatedBuilding.SERVER_BLOCK_PLACER.progressiveBreak();
         sendBreak(player, breakSet(first));
-
         helper.startSequence()
-                .thenWaitUntil(() -> expectAll(helper, first, Blocks.AIR))
                 .thenExecute(() -> {
-                    expectEquals(helper, "pickaxe damage (3 blocks x " + multiplier + ")", 3 * multiplier,
-                            player.inventory.getItem(0).getDamageValue());
-                    if (BalancedBreaking.remainingMillis(player) <= 0) helper.fail("The balanced break started no cooldown");
-                    setAll(helper, second, Blocks.STONE);
+                    assertTrue(progressive.isRunning(player), "The 3 block break started no job");
+                    //Refused right when the request arrives, while the job runs
                     sendBreak(player, breakSet(second));
-                    //Refused (or not) right when the request arrives
                     ServerConfig.balancedBreaking.enabled.set(wasEnabled);
-                    ServerConfig.balancedBreaking.cooldownBaseSeconds.set(baseBefore);
                 })
-                .thenIdle(50)
+                .thenWaitUntil(() -> assertFalse(progressive.isRunning(player), "waiting for the break job to end"))
                 .thenExecute(() -> {
-                    expectAll(helper, second, Blocks.STONE);
-                    long[] stored = BalancedBreaking.load(player).toArray();
-
-                    ServerPlayer restored = SmokeServerPlatform.get().createPlayer(helper.getLevel(), GameType.SURVIVAL);
-                    CompoundTag saved = player.saveWithoutId(new CompoundTag());
-                    saved.remove("UUID");
-                    restored.load(saved);
-                    expectEquals(helper, "cooldown after a restart", Arrays.toString(stored), Arrays.toString(BalancedBreaking.load(restored).toArray()));
-
-                    ServerPlayer respawned = SmokeServerPlatform.get().createPlayer(helper.getLevel(), GameType.SURVIVAL);
-                    respawned.restoreFrom(player, false);
-                    expectEquals(helper, "cooldown after respawn", Arrays.toString(stored), Arrays.toString(BalancedBreaking.load(respawned).toArray()));
-                    if (BalancedBreaking.remainingMillis(respawned) <= 0) helper.fail("No cooldown left after respawn");
-
-                    for (ServerPlayer copy : Arrays.asList(restored, respawned)) {
-                        Services.PLATFORM.getPersistentData(copy).remove(BalancedBreaking.DATA_KEY);
-                    }
-                    DETAILS.put(check, "Balanced breaking on: 3 stone cost the pickaxe " + (3 * multiplier) + " durability, a second break "
-                            + "during the cooldown was refused, the cooldown " + Arrays.toString(stored) + " came back after a save/load "
-                            + "and after restoreFrom (respawn)");
-                })
-                .thenExecute(() -> {
-                    Services.PLATFORM.getPersistentData(player).remove(BalancedBreaking.DATA_KEY);
+                    expectAll(helper, first, Blocks.AIR);
+                    expectAll(helper, second, Blocks.DIRT);
+                    expectEquals(helper, "pickaxe damage (3 blocks x " + multiplier + ")", ToolWear.total(3, multiplier),
+                            player.inventory.getItem(0).getDamageValue());
+                    DETAILS.put(check, "Balanced breaking on: 3 stone broke as a job (first block at once), cost the pickaxe "
+                            + ToolWear.total(3, multiplier) + " durability, and a second break while the job ran was refused (its "
+                            + LINE + " blocks stayed)");
                     setAll(helper, second, Blocks.AIR);
                     cleanup(player);
                 })
@@ -303,7 +323,7 @@ public final class ServerScenarios {
         SmokeBackpacks backpacks = backpacks(helper);
         ServerPlayer player = player(helper);
         player.inventory.setItem(0, new ItemStack(Items.STONE, 1));
-        ItemStack backpack = backpacks.createBackpack(1, true, false, Collections.singletonList(new ItemStack(Items.STONE, 64)));
+        ItemStack backpack = backpacks.createBackpack(1, true, false, java.util.Arrays.asList(new ItemStack(Items.STONE, 64)));
         player.inventory.setItem(1, backpack);
         List<BlockPos> line = row(helper, LINE);
         sendPlace(player, placeSet(line, Blocks.STONE.defaultBlockState()));
@@ -327,7 +347,7 @@ public final class ServerScenarios {
         ServerPlayer player = player(helper);
         int held = 3;
         player.inventory.setItem(0, new ItemStack(Items.STONE, held));
-        ItemStack backpack = backpacks.createBackpack(1, false, false, Collections.singletonList(new ItemStack(Items.STONE, 64)));
+        ItemStack backpack = backpacks.createBackpack(1, false, false, java.util.Arrays.asList(new ItemStack(Items.STONE, 64)));
         player.inventory.setItem(1, backpack);
         List<BlockPos> line = row(helper, LINE);
         sendPlace(player, placeSet(line, Blocks.STONE.defaultBlockState()));
@@ -351,7 +371,7 @@ public final class ServerScenarios {
         SmokeBackpacks backpacks = backpacks(helper);
         ServerPlayer player = player(helper);
         player.inventory.setItem(0, new ItemStack(Items.STONE, 1));
-        ItemStack backpack = backpacks.createBackpack(1, true, false, Collections.singletonList(new ItemStack(Items.STONE, 64)));
+        ItemStack backpack = backpacks.createBackpack(1, true, false, java.util.Arrays.asList(new ItemStack(Items.STONE, 64)));
         player.inventory.setItem(1, backpack);
         List<BlockPos> floor = new ArrayList<>();
         for (int x = 0; x < 6; x++) {
@@ -379,11 +399,12 @@ public final class ServerScenarios {
         if (standalone(helper, "sb.tool_swapper_tools")) return;
         SmokeBackpacks backpacks = backpacks(helper);
         ServerPlayer player = player(helper);
+        ToolWear.reset(player.getUUID());
         player.inventory.setItem(0, new ItemStack(Items.STICK));
-        ItemStack backpack = backpacks.createBackpack(0, false, true, Collections.singletonList(new ItemStack(Items.DIAMOND_PICKAXE)));
+        ItemStack backpack = backpacks.createBackpack(0, false, true, java.util.Arrays.asList(new ItemStack(Items.DIAMOND_PICKAXE)));
         player.inventory.setItem(1, backpack);
         List<BlockPos> line = row(helper, LINE);
-        line.forEach(pos -> helper.getLevel().setBlock(pos, Blocks.STONE.defaultBlockState(), 3 /* Block.UPDATE_ALL */));
+        line.forEach(pos -> helper.getLevel().setBlock(pos, Blocks.STONE.defaultBlockState(), 3));
         sendBreak(player, breakSet(line));
 
         helper.startSequence()
@@ -391,7 +412,7 @@ public final class ServerScenarios {
                 .thenIdle(5)
                 .thenExecute(() -> {
                     //Balanced breaking is on by default: each block costs the durability multiplier
-                    int uses = LINE * BalancedBreaking.usesPerBlock(true);
+                    int uses = ToolWear.total(LINE, ServerConfig.balancedBreaking.durabilityMultiplier.get());
                     expectEquals(helper, "damage of the pickaxe in the backpack", uses, backpacks.find(backpack, Items.DIAMOND_PICKAXE).getDamageValue());
                     expectEquals(helper, "cobblestone in the inventory", LINE, count(player.inventory, Items.COBBLESTONE));
                     DETAILS.put("sb.tool_swapper_tools", "Survival break of " + LINE + " stone (stick in hand) used the Tool Swapper backpack's diamond pickaxe (damage "
@@ -414,7 +435,7 @@ public final class ServerScenarios {
         SmokeBackpacks backpacks = backpacks(helper);
         ServerPlayer player = player(helper);
         player.inventory.setItem(0, new ItemStack(Items.STONE, 1));
-        ItemStack backpack = backpacks.createBackpack(1, true, false, Collections.singletonList(new ItemStack(Items.STONE, 64)));
+        ItemStack backpack = backpacks.createBackpack(1, true, false, java.util.Arrays.asList(new ItemStack(Items.STONE, 64)));
         String slot;
         if (accessory) {
             String reason = backpacks.equipInAccessorySlot(player, backpack);
@@ -462,15 +483,15 @@ public final class ServerScenarios {
      */
     public static void server_legacy_ids(ServerTestHelper helper) {
         String check = "server.legacy_ids";
-        List<Item> items = Arrays.asList(SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.OMEGA_RANDOMIZER_BAG_ITEM.get(),
+        List<Item> items = java.util.Arrays.asList(SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get(), SophisticatedBuilding.OMEGA_RANDOMIZER_BAG_ITEM.get(),
                 SophisticatedBuilding.REACH_UPGRADE_3_ITEM.get(), SophisticatedBuilding.COMPRESSED_DIRT.get(), SophisticatedBuilding.BUILDING_UPGRADE_1.get());
         for (Item item : items) {
             String path = Registry.ITEM.getKey(item).getPath();
             CompoundTag saved = new CompoundTag();
-            saved.putString("id", LegacyIds.OLD_MODID + ":" + path);
+            saved.putString("id", LegacyIds.OLD_MODIDS.get(0) + ":" + path);
             saved.putByte("Count", (byte) 3);
             ItemStack stack = ItemStack.of(saved);
-            expectEquals(helper, "item of a stack saved as " + LegacyIds.OLD_MODID + ":" + path, item, stack.getItem());
+            expectEquals(helper, "item of a stack saved as " + LegacyIds.OLD_MODIDS.get(0) + ":" + path, item, stack.getItem());
             expectEquals(helper, "count of the old " + path + " stack", 3, stack.getCount());
         }
 
@@ -478,7 +499,7 @@ public final class ServerScenarios {
         PowerLevel powerLevel = new PowerLevel();
         powerLevel.setPowerLevel(2);
         AttachmentHandler.setPowerLevel(player, powerLevel);
-        Services.PLATFORM.getPersistentData(player).putLongArray(BalancedBreaking.DATA_KEY, new long[]{1, 2});
+        Services.PLATFORM.getPersistentData(player).putLongArray(BalancedBreaking.LEGACY_DATA_KEY, new long[]{1, 2});
         CompoundTag saved = player.saveWithoutId(new CompoundTag());
         saved.remove("UUID");
         toLegacyKeys(saved);
@@ -487,30 +508,32 @@ public final class ServerScenarios {
         expectEquals(helper, "power level saved under the old id", 2, AttachmentHandler.getPowerLevel(restored));
         //What the login does (CommonEvents.onPlayerLoggedIn; the fake players here have no connection to send its packets to)
         LegacyIds.renameKeys(Services.PLATFORM.getPersistentData(restored));
+        BalancedBreaking.dropLegacyData(restored);
         CompoundTag data = Services.PLATFORM.getPersistentData(restored);
-        expectEquals(helper, "balance cooldown saved under the old key", "[1, 2]", Arrays.toString(data.getLongArray(BalancedBreaking.DATA_KEY)));
-        if (data.contains(LegacyIds.OLD_MODID + ":balanceCooldown")) {
-            helper.fail("the old balance cooldown key is still there");
+        assertFalse(data.contains(BalancedBreaking.LEGACY_DATA_KEY), "the legacy balance cooldown survived the login");
+        if (data.contains(LegacyIds.OLD_MODIDS.get(0) + ":balanceCooldown")) {
+            throw new ServerTestAssertException("the old balance cooldown key is still there");
         }
 
-        Services.PLATFORM.getPersistentData(player).remove(BalancedBreaking.DATA_KEY);
-        data.remove(BalancedBreaking.DATA_KEY);
+        Services.PLATFORM.getPersistentData(player).remove(BalancedBreaking.LEGACY_DATA_KEY);
+        data.remove(BalancedBreaking.LEGACY_DATA_KEY);
         cleanup(player);
-        DETAILS.put(check, "Stacks saved as " + LegacyIds.OLD_MODID + ":<item> decoded to the renamed items (" + items.size()
-                + " items); a player saved with old keys got power level 2 back and its balance cooldown under the new key at login");
+        DETAILS.put(check, "Stacks saved as " + LegacyIds.OLD_MODIDS.get(0) + ":<item> decoded to the renamed items (" + items.size()
+                + " items); a player saved with old keys got power level 2 back and lost its legacy balance cooldown at login");
         helper.succeed();
     }
 
     /** Renames every key of the mod's new id (and its namespace) in a save tag to the old id, as 5.2.0 saved them. */
     private static void toLegacyKeys(CompoundTag tag) {
-        for (String key : new ArrayList<>(tag.getAllKeys())) {
+        for (String key : new java.util.ArrayList<>(tag.getAllKeys())) {
             Tag value = tag.get(key);
             if (value instanceof CompoundTag) {
-                toLegacyKeys((CompoundTag) value);
+                CompoundTag compound = (CompoundTag) value;
+                toLegacyKeys(compound);
             }
             if (key.equals(SophisticatedBuilding.MODID) || key.startsWith(SophisticatedBuilding.MODID + ":")) {
                 tag.remove(key);
-                tag.put(LegacyIds.OLD_MODID + key.substring(SophisticatedBuilding.MODID.length()), value);
+                tag.put(LegacyIds.OLD_MODIDS.get(0) + key.substring(SophisticatedBuilding.MODID.length()), value);
             }
         }
     }
@@ -543,8 +566,9 @@ public final class ServerScenarios {
     private static ServerPlayer player(ServerTestHelper helper) {
         ServerPlayer player = SmokeServerPlatform.get().createPlayer(helper.getLevel(), GameType.SURVIVAL);
         // At the test structure, like a player building there (the server checks the reach of build requests)
+        // The 5-argument moveTo: with moveTo(Vec3) Forge 1.17's FakePlayer stayed at the origin in the smoke server
         BlockPos standAt = helper.absolutePos(new BlockPos(3, 1, 3));
-        player.moveTo(standAt.getX() + 0.5, standAt.getY(), standAt.getZ() + 0.5, 0, 0);
+        player.moveTo(standAt.getX() + 0.5, standAt.getY(), standAt.getZ() + 0.5, player.yRot, player.xRot);
         ServerBuildState.setIsUsingBuildMode(player, true);
         ServerBuildState.setIsQuickReplacing(player, false);
         return player;
@@ -575,15 +599,28 @@ public final class ServerScenarios {
         return new BlockSet(entries, positions.get(0), positions.get(positions.size() - 1), false);
     }
 
-    /** What the client's second click sends, through the packet's encoding and server handler. */
+    /** What the client's second click of a Line sends, through the packet's codec and server handler. */
+    private static void sendLineRequest(ServerPlayer player, List<BlockPos> line) {
+        BuildParams params = new BuildParams(BuildModeEnum.LINE, BuildParams.Options.DEFAULT, java.util.Arrays.asList(line.get(0), line.get(line.size() - 1)),
+                Direction.NORTH, Direction.UP, new Vec3(0.5, 1, 0.5), BuildSettings.ReplaceMode.ONLY_AIR);
+        BlockSet positions = BuildRequests.positions(player, params);
+        BuildRequestPacket packet = roundTrip(new BuildRequestPacket(false, false, true, params, player.inventory.selected, 1L, 0,
+                positions.size(), BuildRequests.positionHash(positions.keySet())), BuildRequestPacket::new);
+        HelloPacket.Handler.handle(roundTrip(new HelloPacket(HelloPacket.PROTOCOL), HelloPacket::new), player);
+        BuildRequestPacket.Handler.handle(packet, player);
+    }
+
+    /** The blocks a build request hands to the server's placing (after its own checks), as any block set. */
     private static void sendPlace(ServerPlayer player, BlockSet blocks) {
-        ServerPlaceBlocksPacket packet = roundTrip(new ServerPlaceBlocksPacket(blocks, player.level.getGameTime()), ServerPlaceBlocksPacket::new);
-        ServerPlaceBlocksPacket.Handler.handle(packet, player);
+        if (SophisticatedBuilding.SERVER_BLOCK_PLACER.acquireRequest(player)) {
+            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, blocks, player.level.getGameTime());
+        }
     }
 
     private static void sendBreak(ServerPlayer player, BlockSet blocks) {
-        ServerBreakBlocksPacket packet = roundTrip(new ServerBreakBlocksPacket(blocks), ServerBreakBlocksPacket::new);
-        ServerBreakBlocksPacket.Handler.handle(packet, player);
+        if (SophisticatedBuilding.SERVER_BLOCK_PLACER.acquireRequest(player)) {
+            SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, blocks);
+        }
     }
 
     private static <T extends ModPayload> T roundTrip(T packet, Function<FriendlyByteBuf, T> reader) {
@@ -597,18 +634,15 @@ public final class ServerScenarios {
     }
 
     private static void expectStates(ServerTestHelper helper, BlockPos posA, BlockState stateA, BlockPos posB, BlockState stateB) {
-        expectState(helper, posA, stateA);
-        expectState(helper, posB, stateB);
-    }
-
-    private static void expectState(ServerTestHelper helper, BlockPos pos, BlockState expected) {
-        BlockState state = helper.getLevel().getBlockState(pos);
-        if (state != expected) {
-            helper.fail("Expected " + expected + " at " + ServerTestHelper.shortString(pos) + " but was " + state);
+        for (Map.Entry<BlockPos, BlockState> expected : java.util.Arrays.asList(new java.util.AbstractMap.SimpleEntry<>(posA, stateA), new java.util.AbstractMap.SimpleEntry<>(posB, stateB))) {
+            BlockState state = helper.getLevel().getBlockState(expected.getKey());
+            if (state != expected.getValue()) {
+                helper.fail("Expected " + expected.getValue() + " at " + ServerTestHelper.shortString(expected.getKey()) + " but was " + state);
+            }
         }
     }
 
-    /** Snow layers and sea pickles held: both the same count. */
+    /** Snow layers and candles held: both the same count. */
     private static void expectItems(ServerTestHelper helper, ServerPlayer player, String when, int each) {
         expectEquals(helper, "snow layers " + when, each, count(player.inventory, Items.SNOW));
         expectEquals(helper, "sea pickles " + when, each, count(player.inventory, Items.SEA_PICKLE));
@@ -641,7 +675,7 @@ public final class ServerScenarios {
         int total = 0;
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
-            if ((stack.getItem() == item)) total += stack.getCount();
+            if (stack.getItem() == item) total += stack.getCount();
         }
         return total;
     }
@@ -650,7 +684,11 @@ public final class ServerScenarios {
         assertTrue(expected.equals(actual), what + ": expected " + expected + " but was " + actual);
     }
 
-    /** GameTestHelper#assertTrue of 1.20+. */
+    private static void assertFalse(boolean condition, String message) {
+        assertTrue(!condition, message);
+    }
+
+    /** ServerTestHelper#assertTrue of 1.20+: Minecraft 1.19.2's helper has none. */
     private static void assertTrue(boolean condition, String message) {
         if (!condition) {
             throw new ServerTestAssertException(message);

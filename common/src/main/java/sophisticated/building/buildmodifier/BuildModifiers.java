@@ -3,7 +3,6 @@ package sophisticated.building.buildmodifier;
 import sophisticated.building.utilities.NBTUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.world.entity.player.Player;
 import sophisticated.building.network.message.ModifierSettingsPacket;
 import sophisticated.building.utilities.BlockSet;
 import sophisticated.building.platform.Services;
@@ -65,9 +64,9 @@ public class BuildModifiers {
 		modifierSettingsList.clear();
 	}
 
-	public void findCoordinates(BlockSet blocks, Player player) {
+	public void findCoordinates(BlockSet blocks, int axisLimit) {
 		for (BaseModifier modifierSettings : modifierSettingsList) {
-			modifierSettings.findCoordinates(blocks, player);
+			modifierSettings.findCoordinates(blocks, axisLimit);
 		}
 	}
 

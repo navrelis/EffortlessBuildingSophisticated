@@ -19,16 +19,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Runs the {@code @ServerTest}s of the classes listed under the "effortlessbuildingremastered-servertest" entrypoint of this
+ * Runs the {@code @ServerTest}s of the classes listed under the "effortlessbuildingexpanded-servertest" entrypoint of this
  * source set's fabric.mod.json on the dedicated server of {@code gradlew runGametest}. Fabric API 0.42 for Minecraft
  * 1.16.5 has no game test API (and the game ships its game test framework stripped), so the tests run through
  * {@link ServerTestRunner}; the result is a JUnit report like the one Fabric API writes on the newer branches
- * ({@code -Deffortlessbuildingremastered.gametest.report=<file>}), which the Gradle task checks, and the server stops.
+ * ({@code -Deffortlessbuildingexpanded.gametest.report=<file>}), which the Gradle task checks, and the server stops.
  */
 public final class FabricServerTests implements ModInitializer {
 
-    private static final Logger LOGGER = LogManager.getLogger("effortlessbuildingremastered.gametest");
-    private static final String REPORT_PROPERTY = "effortlessbuildingremastered.gametest.report";
+    private static final Logger LOGGER = LogManager.getLogger("effortlessbuildingexpanded.gametest");
+    private static final String REPORT_PROPERTY = "effortlessbuildingexpanded.gametest.report";
 
     private ServerTestRunner runner;
 
@@ -45,7 +45,7 @@ public final class FabricServerTests implements ModInitializer {
 
     private void start(MinecraftServer server, Path reportFile) {
         List<Class<?>> classes = new ArrayList<>();
-        for (EntrypointContainer<Object> container : FabricLoader.getInstance().getEntrypointContainers("effortlessbuildingremastered-servertest", Object.class)) {
+        for (EntrypointContainer<Object> container : FabricLoader.getInstance().getEntrypointContainers("effortlessbuildingexpanded-servertest", Object.class)) {
             classes.add(container.getEntrypoint().getClass());
         }
         runner = new ServerTestRunner(ServerTestRunner.collect(classes.toArray(new Class<?>[0])), new ServerTestRunner.Listener() {
@@ -71,7 +71,7 @@ public final class FabricServerTests implements ModInitializer {
     private static void writeReport(Path file, List<ServerTestRunner.Result> results) {
         long failures = results.stream().filter(r -> !r.passed()).count();
         StringBuilder xml = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-        xml.append("<testsuite name=\"effortlessbuildingremastered-servertests\" tests=\"").append(results.size())
+        xml.append("<testsuite name=\"effortlessbuildingexpanded-servertests\" tests=\"").append(results.size())
                 .append("\" failures=\"").append(failures).append("\">\n");
         for (ServerTestRunner.Result result : results) {
             xml.append("  <testcase name=\"").append(escape(result.name())).append("\" time=\"").append(result.ticks() / 20.0).append("\"");

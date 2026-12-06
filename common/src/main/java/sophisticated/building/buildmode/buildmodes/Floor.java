@@ -3,15 +3,21 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.buildmode.BuildModes;
-import sophisticated.building.buildmode.ModeOptions;
 import sophisticated.building.buildmode.TwoClicksBuildMode;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Floor extends TwoClicksBuildMode {
+
+	@Override
+	protected boolean scansVolume() {
+		return false;
+	}
 
 	public static BlockPos findFloor(Player player, BlockPos firstPos, boolean skipRaytrace) {
 		if (firstPos == null) return null;
@@ -38,10 +44,10 @@ public class Floor extends TwoClicksBuildMode {
 		return new BlockPos(selected.planeBound);
 	}
 
-	public static List<BlockPos> getFloorBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		List<BlockPos> list = new ArrayList<>();
+	public static List<BlockPos> getFloorBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
+		List<BlockPos> list = new ShapeList();
 
-		if (ModeOptions.getFill() == ModeOptions.ActionEnum.FULL)
+		if (!options.hollow())
 			addFloorBlocks(list, x1, x2, y1, z1, z2);
 		else
 			addHollowFloorBlocks(list, x1, x2, y1, z1, z2);
@@ -73,8 +79,8 @@ public class Floor extends TwoClicksBuildMode {
 	}
 
 	@Override
-	protected List<BlockPos> getAllBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return getFloorBlocks(player, x1, y1, z1, x2, y2, z2);
+	protected List<BlockPos> getAllBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
+		return getFloorBlocks(options, axisLimit, x1, y1, z1, x2, y2, z2);
 	}
 
 	static class Criteria {

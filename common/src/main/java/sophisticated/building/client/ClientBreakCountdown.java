@@ -16,7 +16,7 @@ import java.util.Set;
 
 /**
  * Tracks pending survival break sets between the click (when the client sends
- * {@code ServerBreakBlocksPacket}) and the server's {@code BreakCountdownPacket} response, then
+ * {@code BuildRequestPacket}) and the server's {@code BreakCountdownPacket} response, then
  * counts down until the blocks actually break, so the HUD can show an on-screen countdown (T-S10).
  * Survival placements that replace blocks are delayed by their mining the same way.
  * No loader imports - callable from common client code on either loader.
@@ -91,8 +91,20 @@ public class ClientBreakCountdown {
 		ACTIVE.add(new Countdown(delayTicks, delayTicks, blockCount, placing, pending, animationLead));
 	}
 
+	/** A break job started for the oldest pending request of that kind: its outline goes to {@link ClientBreakProgress}. */
+	public static Set<BlockPos> takePending(boolean placing) {
+		for (java.util.Iterator<PendingSet> iterator = PENDING.iterator(); iterator.hasNext(); ) {
+			PendingSet pending = iterator.next();
+			if (pending.placing == placing) {
+				iterator.remove();
+				return new HashSet<>(pending.outline);
+			}
+		}
+		return new HashSet<>();
+	}
+
 	/**
-	 * The server refused the oldest pending request of that kind (balanced breaking cooldown or hunger, see
+	 * The server refused the oldest pending request of that kind (balanced breaking hunger, see
 	 * {@code BalanceStatePacket}): drop its outline now instead of after {@link #PENDING_TIMEOUT_TICKS}.
 	 */
 	public static void dropPending(boolean placing) {
@@ -200,6 +212,7 @@ public class ClientBreakCountdown {
 			if (countdown.pending == null || countdown.animated) continue;
 			coordinates.addAll(countdown.pending.outline);
 		}
+		coordinates.addAll(ClientBreakProgress.remainingOutline());
 		return coordinates;
 	}
 }
