@@ -58,7 +58,7 @@ public class LegacyIdsGameTest {
             String path = BuiltInRegistries.ITEM.getKey(item).getPath();
             expectEquals(helper, "item of the old id " + old + ":" + path, item, BuiltInRegistries.ITEM.getValue(ResourceLocation.fromNamespaceAndPath(old, path)));
             expectEquals(helper, "holder of the old id " + old + ":" + path, item, BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(old, path)).orElseThrow().value());
-            helper.assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(old, path)), "the old id " + old + ":" + path + " is unknown");
+            expectTrue(helper, BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(old, path)), "the old id " + old + ":" + path + " is unknown");
         }
         helper.succeed();
     }
@@ -119,12 +119,12 @@ public class LegacyIdsGameTest {
             expectEquals(helper, "power level", 2, AttachmentHandler.getPowerLevel(player));
             CompoundTag persistent = Services.PLATFORM.getPersistentData(player);
             //The cooldown of 5.x/6.x is gone after the login (progressive breaking has none), under every key
-            helper.assertFalse(persistent.contains(BalancedBreaking.LEGACY_DATA_KEY), "the old balance cooldown is still there");
-            helper.assertFalse(persistent.contains(old + ":balanceCooldown"), "the old balance cooldown key is still there");
+            expectFalse(helper, persistent.contains(BalancedBreaking.LEGACY_DATA_KEY), "the old balance cooldown is still there");
+            expectFalse(helper, persistent.contains(old + ":balanceCooldown"), "the old balance cooldown key is still there");
 
             CompoundTag resaved = player.saveWithoutId(new CompoundTag());
-            helper.assertTrue(resaved.contains(FabricPlayerData.TAG), "the player is not saved under the new key");
-            helper.assertFalse(resaved.contains(old), "the player is still saved under the old key");
+            expectTrue(helper, resaved.contains(FabricPlayerData.TAG), "the player is not saved under the new key");
+            expectFalse(helper, resaved.contains(old), "the player is still saved under the old key");
         } finally {
             removePlayer(player);
         }

@@ -211,6 +211,10 @@ public final class GameTestSupport {
         helper.assertTrue(condition, Component.literal(message));
     }
 
+    public static void expectFalse(GameTestHelper helper, boolean condition, String message) {
+        helper.assertFalse(condition, Component.literal(message));
+    }
+
     public static void expectEquals(GameTestHelper helper, String what, Object expected, Object actual) {
         expectTrue(helper, expected == null ? actual == null : expected.equals(actual),
                 what + ": expected " + expected + " but was " + actual);

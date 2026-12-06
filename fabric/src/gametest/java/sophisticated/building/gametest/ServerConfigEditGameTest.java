@@ -3,9 +3,8 @@ package sophisticated.building.gametest;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.gametest.framework.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -34,7 +33,7 @@ import static sophisticated.building.gametest.GameTestSupport.*;
  * (configPermissionLevel, itself only at level 4), the sync to the players after a change, and what a modified client can
  * send in a SetServerConfigValue packet (no permission, unknown key, out of range, huge strings, floods).
  */
-public class ServerConfigEditGameTest implements FabricGameTest {
+public class ServerConfigEditGameTest {
 
     private static final String REQUESTS = "Validation.maxRequestsPerSecond";
     private static final String PERMISSION = "Admin.configPermissionLevel";
@@ -80,7 +79,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         return ServerConfigEditor.find(path).value().get();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void commandSetGetReset(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "default", 30, ServerConfig.validation.maxRequestsPerSecond.getDefault());
@@ -103,7 +102,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void presetIsSetByCommandAndSwitchesTheLimits(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "default preset", "balanced", value("Preset.preset"));
@@ -124,7 +123,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void changingASingleOptionSwitchesToCustomAndKeepsTheOthers(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "hardcore", 1, run(helper, 4, "ebr config set Preset.preset hardcore"));
@@ -138,7 +137,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void commandRefusesBadValues(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             for (String bad : new String[]{"0", "1001", "-3", "abc", "1.5", "99999999999", ""}) {
@@ -156,7 +155,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void permissionLevelDecidesWhoMayEdit(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "default level", 2, ServerConfig.admin.configPermissionLevel.get());
@@ -178,7 +177,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void changeIsSyncedToPlayers(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (var snapshot = new Snapshot()) {
@@ -188,11 +187,11 @@ public class ServerConfigEditGameTest implements FabricGameTest {
             List<CustomPacketPayload> sent = sentPayloads(player);
 
             CommonConfigSyncPacket common = last(sent, CommonConfigSyncPacket.class);
-            helper.assertTrue(common != null && common.values().get(2) == 21, "the power level limits were sent with the new reach: " + common);
+            expectTrue(helper, common != null && common.values().get(2) == 21, "the power level limits were sent with the new reach: " + common);
             ServerConfigSyncPacket server = last(sent, ServerConfigSyncPacket.class);
-            helper.assertTrue(server != null && server.json().contains("\"maxRequestsPerSecond\":77"), "the server config was sent: " + server);
+            expectTrue(helper, server != null && server.json().contains("\"maxRequestsPerSecond\":77"), "the server config was sent: " + server);
             ServerSettingsPacket settings = last(sent, ServerSettingsPacket.class);
-            helper.assertTrue(settings != null, "the settings were sent");
+            expectTrue(helper, settings != null, "the settings were sent");
             // A fake player has no operator rights: nothing to edit, nothing to read
             expectEquals(helper, "may edit", false, settings.canEdit());
             expectEquals(helper, "values for a player who may not edit", 0, settings.values().size());
@@ -200,10 +199,10 @@ public class ServerConfigEditGameTest implements FabricGameTest {
             // With the permission lowered to 0 the player may edit and gets the values, never the lists
             run(helper, 4, "ebr config set " + PERMISSION + " 0");
             settings = last(sentPayloads(player), ServerSettingsPacket.class);
-            helper.assertTrue(settings != null && settings.canEdit(), "the player may edit with level 0: " + settings);
+            expectTrue(helper, settings != null && settings.canEdit(), "the player may edit with level 0: " + settings);
             expectEquals(helper, "may change the permission", false, settings.canEditPermissionLevel());
-            helper.assertTrue(settings.values().contains(new ServerSettingsPacket.Value(REQUESTS, "77")), "the new value is in the settings");
-            helper.assertTrue(settings.values().stream().noneMatch(v -> v.path().equals("Validation.whitelist")), "lists stay on the server");
+            expectTrue(helper, settings.values().contains(new ServerSettingsPacket.Value(REQUESTS, "77")), "the new value is in the settings");
+            expectTrue(helper, settings.values().stream().noneMatch(v -> v.path().equals("Validation.whitelist")), "lists stay on the server");
 
             // The client side state takes it over and forgets it when leaving
             ServerSettingsState.apply(settings.canEdit(), settings.canEditPermissionLevel(), settings.values());
@@ -229,7 +228,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         SetServerConfigValuePacket.Handler.handle(new SetServerConfigValuePacket(key, value), player);
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void hostileSetValuePacketsChangeNothing(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (var snapshot = new Snapshot()) {
@@ -260,14 +259,14 @@ public class ServerConfigEditGameTest implements FabricGameTest {
             sentPayloads(player);
             send(player, "SurvivalBreaking.maxDelayTicks", "12");
             expectEquals(helper, "honest value", 12, value("SurvivalBreaking.maxDelayTicks"));
-            helper.assertTrue(last(sentPayloads(player), ServerSettingsPacket.class) != null, "the change was synced");
+            expectTrue(helper, last(sentPayloads(player), ServerSettingsPacket.class) != null, "the change was synced");
         } finally {
             removePlayer(player);
         }
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void hostileDecodingIsBounded(GameTestHelper helper) {
         for (String[] pair : new String[][]{
                 {"k".repeat(ConfigEditing.MAX_KEY_LENGTH + 1), "1"},
@@ -282,11 +281,11 @@ public class ServerConfigEditGameTest implements FabricGameTest {
             } catch (DecoderException e) {
                 refused = true;
             }
-            helper.assertTrue(refused, "a key of " + pair[0].length() + " and a value of " + pair[1].length() + " characters is refused while decoding");
+            expectTrue(helper, refused, "a key of " + pair[0].length() + " and a value of " + pair[1].length() + " characters is refused while decoding");
         }
         FriendlyByteBuf honest = new FriendlyByteBuf(Unpooled.buffer());
         SetServerConfigValuePacket.CODEC.encode(honest, new SetServerConfigValuePacket(REQUESTS, "40"));
-        helper.assertTrue(SetServerConfigValuePacket.CODEC.decode(honest).equals(new SetServerConfigValuePacket(REQUESTS, "40")), "an honest packet decodes");
+        expectTrue(helper, SetServerConfigValuePacket.CODEC.decode(honest).equals(new SetServerConfigValuePacket(REQUESTS, "40")), "an honest packet decodes");
 
         // The settings packet: a list longer than the config is refused
         FriendlyByteBuf flood = new FriendlyByteBuf(Unpooled.buffer());
@@ -299,11 +298,11 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         } catch (DecoderException e) {
             refused = true;
         }
-        helper.assertTrue(refused, "a settings packet with too many values is refused while decoding");
+        expectTrue(helper, refused, "a settings packet with too many values is refused while decoding");
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void requestBudgetCountsSetValuePackets(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (var snapshot = new Snapshot()) {

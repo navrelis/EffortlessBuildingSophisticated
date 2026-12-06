@@ -58,7 +58,7 @@ public final class LegacyIds {
     public static void renameKeys(CompoundTag tag) {
         for (int i = OLD_MODIDS.size() - 1; i >= 0; i--) {
             String prefix = OLD_MODIDS.get(i) + ":";
-            for (String key : List.copyOf(tag.getAllKeys())) {
+            for (String key : List.copyOf(tag.keySet())) {
                 if (key.startsWith(prefix)) {
                     Tag value = tag.get(key);
                     tag.remove(key);

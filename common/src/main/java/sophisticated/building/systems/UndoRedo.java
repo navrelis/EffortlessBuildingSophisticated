@@ -60,7 +60,7 @@ public class UndoRedo {
 		BlockEntity be = level.getBlockEntity(pos);
 		if (be == null) return;
 		//Only data of the same block entity type (the block may have been replaced by something else meanwhile)
-		if (!BlockEntityType.getKey(be.getType()).toString().equals(tag.getString("id"))) return;
+		if (!BlockEntityType.getKey(be.getType()).toString().equals(tag.getStringOr("id", ""))) return;
 		be.loadWithComponents(tag, level.registryAccess());
 		be.setChanged();
 		var state = level.getBlockState(pos);

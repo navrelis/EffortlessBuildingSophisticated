@@ -1,6 +1,5 @@
 package sophisticated.building.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
@@ -162,9 +161,9 @@ final class BagWeights {
 			else color = 0xFFCC0000; // Dark red for 71+
 			
 			// Draw a subtle background behind the weight for readability
-			RenderSystem.disableDepthTest();
+			
 			guiGraphics.fill(badgeX - 2, badgeY - 1, badgeX + textWidth + 2, badgeY + badgeHeight, 0xAA000000);
-			RenderSystem.enableDepthTest();
+			
 			
 			// Unlike 1.21.4, GuiGraphics on 1.21.1 does not batch fill()/blit() calls (they draw
 			// immediately), so the badge background above is already on screen before the text

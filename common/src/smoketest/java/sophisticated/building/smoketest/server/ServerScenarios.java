@@ -132,7 +132,7 @@ public final class ServerScenarios {
         List<BlockEntry> entries = List.of(new BlockEntry(snowPos, snow2, Items.SNOW), new BlockEntry(candlePos, candle2, Items.CANDLE));
         //Placed items must be held: one request per held item
         sendPlace(player, new BlockSet(List.of(entries.get(0)), snowPos, snowPos, false));
-        player.getInventory().selected = 1;
+        player.getInventory().setSelectedSlot(1);
         sendPlace(player, new BlockSet(List.of(entries.get(1)), candlePos, candlePos, false));
 
         helper.startSequence()
@@ -290,12 +290,12 @@ public final class ServerScenarios {
         sendBreak(player, breakSet(first));
         helper.startSequence()
                 .thenExecute(() -> {
-                    helper.assertTrue(progressive.isRunning(player), "The 3 block break started no job");
+                    expectTrue(helper, progressive.isRunning(player), "The 3 block break started no job");
                     //Refused right when the request arrives, while the job runs
                     sendBreak(player, breakSet(second));
                     ServerConfig.balancedBreaking.enabled.set(wasEnabled);
                 })
-                .thenWaitUntil(() -> helper.assertFalse(progressive.isRunning(player), "waiting for the break job to end"))
+                .thenWaitUntil(() -> expectFalse(helper, progressive.isRunning(player), "waiting for the break job to end"))
                 .thenExecute(() -> {
                     expectAll(helper, first, Blocks.AIR);
                     expectAll(helper, second, Blocks.DIRT);
@@ -330,7 +330,7 @@ public final class ServerScenarios {
                 CompoundTag saved = new CompoundTag();
                 saved.putString("id", old + ":" + path);
                 saved.putInt("count", 3);
-                ItemStack stack = ItemStack.parseOptional(helper.getLevel().registryAccess(), saved);
+                ItemStack stack = ItemStack.parse(helper.getLevel().registryAccess(), saved).orElse(ItemStack.EMPTY);
                 expectEquals(helper, "item of a stack saved as " + old + ":" + path, item, stack.getItem());
                 expectEquals(helper, "count of the old " + path + " stack", 3, stack.getCount());
             }
@@ -352,8 +352,8 @@ public final class ServerScenarios {
             //What the login does (CommonEvents.onPlayerLoggedIn; the fake players here have no connection to send its packets to)
             LegacyIds.renameKeys(Services.PLATFORM.getPersistentData(restored));
             CompoundTag data = Services.PLATFORM.getPersistentData(restored);
-            expectEquals(helper, "balance cooldown saved under the old key of " + old, "[1, 2]", Arrays.toString(data.getLongArray(BalancedBreaking.LEGACY_DATA_KEY)));
-            helper.assertFalse(data.contains(old + ":balanceCooldown"), "the old balance cooldown key is still there");
+            expectEquals(helper, "balance cooldown saved under the old key of " + old, "[1, 2]", Arrays.toString(data.getLongArray(BalancedBreaking.LEGACY_DATA_KEY).orElseThrow()));
+            expectFalse(helper, data.contains(old + ":balanceCooldown"), "the old balance cooldown key is still there");
         data.remove(BalancedBreaking.LEGACY_DATA_KEY);
         }
 
@@ -366,7 +366,7 @@ public final class ServerScenarios {
 
     /** Renames every key of the mod's new id (and its namespace) in a save tag to the old id, as 5.2.0 saved them. */
     private static void toLegacyKeys(CompoundTag tag, String old) {
-        for (String key : List.copyOf(tag.getAllKeys())) {
+        for (String key : List.copyOf(tag.keySet())) {
             Tag value = tag.get(key);
             if (value instanceof CompoundTag compound) {
                 toLegacyKeys(compound, old);
@@ -599,7 +599,7 @@ public final class ServerScenarios {
         BuildParams params = new BuildParams(BuildModeEnum.LINE, BuildParams.Options.DEFAULT, List.of(line.getFirst(), line.getLast()),
                 Direction.NORTH, Direction.UP, new Vec3(0.5, 1, 0.5), BuildSettings.ReplaceMode.ONLY_AIR);
         BlockSet positions = BuildRequests.positions(player, params);
-        BuildRequestPacket packet = roundTrip(new BuildRequestPacket(false, false, true, params, player.getInventory().selected, 1L, 0,
+        BuildRequestPacket packet = roundTrip(new BuildRequestPacket(false, false, true, params, player.getInventory().getSelectedSlot(), 1L, 0,
                 positions.size(), BuildRequests.positionHash(positions.keySet())), BuildRequestPacket.CODEC);
         HelloPacket.Handler.handle(roundTrip(new HelloPacket(HelloPacket.PROTOCOL), HelloPacket.CODEC), player);
         BuildRequestPacket.Handler.handle(packet, player);
@@ -673,6 +673,14 @@ public final class ServerScenarios {
             if (stack.is(item)) total += stack.getCount();
         }
         return total;
+    }
+
+    private static void expectTrue(GameTestHelper helper, boolean condition, String message) {
+        helper.assertTrue(condition, Component.literal(message));
+    }
+
+    private static void expectFalse(GameTestHelper helper, boolean condition, String message) {
+        helper.assertFalse(condition, Component.literal(message));
     }
 
     private static void expectEquals(GameTestHelper helper, String what, Object expected, Object actual) {

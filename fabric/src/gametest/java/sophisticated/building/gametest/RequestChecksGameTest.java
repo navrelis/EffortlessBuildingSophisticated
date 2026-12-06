@@ -1,8 +1,7 @@
 package sophisticated.building.gametest;
 
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -19,11 +18,11 @@ import sophisticated.building.utilities.BlockEntry;
 import static sophisticated.building.gametest.GameTestSupport.*;
 
 /** The server's block/item check accepts wall variants (placed by the item of their standing block) and refuses blocks without an item. */
-public class RequestChecksGameTest implements FabricGameTest {
+public class RequestChecksGameTest {
 
     private static final BlockPos REL = new BlockPos(3, 1, 3);
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void wallVariantsAreAccepted(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try {
@@ -43,7 +42,7 @@ public class RequestChecksGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void blocksWithoutAnItemAreRefused(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try {
@@ -69,10 +68,10 @@ public class RequestChecksGameTest implements FabricGameTest {
 
     private static void expectAccepted(GameTestHelper helper, ServerPlayer player, Item item, BlockState state) {
         String rejected = check(helper, player, item, state);
-        helper.assertTrue(rejected == null, state.getBlock() + " with " + item + " should be accepted, got " + rejected);
+        expectTrue(helper, rejected == null, state.getBlock() + " with " + item + " should be accepted, got " + rejected);
     }
 
     private static void expectRefused(GameTestHelper helper, ServerPlayer player, Item item, BlockState state) {
-        helper.assertTrue(check(helper, player, item, state) != null, state.getBlock() + " with " + item + " should be refused");
+        expectTrue(helper, check(helper, player, item, state) != null, state.getBlock() + " with " + item + " should be refused");
     }
 }

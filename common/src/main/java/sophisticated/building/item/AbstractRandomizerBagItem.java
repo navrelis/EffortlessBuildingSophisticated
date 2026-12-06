@@ -323,17 +323,17 @@ public abstract class AbstractRandomizerBagItem extends Item {
 //	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
-		tooltip.add(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.templates"));
-		tooltip.add(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.consumed"));
-		tooltip.add(Component.empty());
-		tooltip.add(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.place"));
-		tooltip.add(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.open"));
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag tooltipFlag) {
+		tooltip.accept(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.templates"));
+		tooltip.accept(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.consumed"));
+		tooltip.accept(Component.empty());
+		tooltip.accept(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.place"));
+		tooltip.accept(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.open"));
 		
 		// Add the tooltip for weighted bags
 		if (this instanceof WeightedRandomizerBagItem) {
-			tooltip.add(Component.empty());
-			tooltip.add(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.weights"));
+			tooltip.accept(Component.empty());
+			tooltip.accept(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.weights"));
 		}
 	}
 	

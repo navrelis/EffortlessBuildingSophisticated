@@ -27,7 +27,7 @@ public record ModifierSettingsPacket(CompoundTag modifiersTag) implements Custom
 
 	public ModifierSettingsPacket(Player player) {
 		//Sanitized: older player data may hold more than the server allows now
-		this(player != null ? ModifierLimits.sanitize(Services.PLATFORM.getPersistentData(player).getCompound(DATA_KEY),
+		this(player != null ? ModifierLimits.sanitize(Services.PLATFORM.getPersistentData(player).getCompoundOrEmpty(DATA_KEY),
 				AttachmentHandler.getMaxBlocksPerAxis(player, false), AttachmentHandler.getMaxMirrorRadius(player, false)) : new CompoundTag());
 	}
 
