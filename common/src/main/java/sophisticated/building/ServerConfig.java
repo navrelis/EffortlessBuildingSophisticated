@@ -19,6 +19,7 @@ public class ServerConfig {
     public static final SurvivalBreaking survivalBreaking = new SurvivalBreaking(builder);
     public static final SurvivalReplace survivalReplace = new SurvivalReplace(builder);
     public static final BalancedBreaking balancedBreaking = new BalancedBreaking(builder);
+    public static final BreakPacing breakPacing = new BreakPacing(builder);
     public static final Admin admin = new Admin(builder);
     // The loader's spec object (Fabric ConfigSpec, NeoForge ModConfigSpec), registered by the loader project.
     public static final Object spec = builder.build();
@@ -137,7 +138,7 @@ public class ServerConfig {
                     .define("stopBeforeToolBreaks", true);
 
             maxDelayTicks = builder
-                    .comment("Maximum mining delay (in ticks) for one survival break operation.")
+                    .comment("Maximum mining delay (in ticks) for one survival break operation that is not balanced (see BalancedBreaking2).")
                     .defineInRange("maxDelayTicks", 40, 0, 1200);
 
             exhaustionPerBlock = builder
@@ -167,20 +168,14 @@ public class ServerConfig {
         public final ConfigValue<Double> durabilityMultiplier;
         public final ConfigValue<Double> exhaustionPerBlock;
         public final ConfigValue<Integer> minFoodLevel;
-        public final ConfigValue<Integer> cooldownBaseSeconds;
-        public final ConfigValue<Integer> cooldownWindowMinutes;
-        public final ConfigValue<Integer> cooldownFreeUses;
-        public final ConfigValue<Integer> cooldownStepSeconds;
-        public final ConfigValue<Integer> cooldownMaxSeconds;
-        public final ConfigValue<Integer> cooldownMillisPerBlock;
-        public final ConfigValue<Integer> maxToolReductionPercent;
         public final ConfigValue<Integer> upgradeReductionPercentPerTier;
 
         public BalancedBreaking(IConfigBuilder builder) {
-            builder.comment("Balanced survival breaking: build-mode mass breaking and the mining of survival replace cost survival players more",
-                            "tool durability and hunger, and each such operation starts a cooldown that grows with the number and hardness",
-                            "of the mined blocks. Better tools and the Building Upgrade shorten it a little. Operations that mine a single",
-                            "block and creative players are never affected; placing is never affected.",
+            builder.comment("Balanced survival breaking: build-mode mass breaking and the mining of survival replace take time while they run",
+                            "(progressive breaking: the first block breaks at once, the rest follow from the top down) and cost survival players",
+                            "more tool durability and hunger. The time grows with the number and hardness of the mined blocks; better tools and",
+                            "the Building Upgrade shorten it. Nothing is locked afterwards. Operations that mine a single block and creative",
+                            "players are never affected; placing is never affected.",
                             "(This section replaces the old BalancedBreaking section of 5.1, whose values are no longer read.)")
                     .push("BalancedBreaking2");
 
@@ -203,41 +198,53 @@ public class ServerConfig {
                     .comment("A balanced operation is refused while the player's food level (0-20, two per shank) is below this. 0 = never refused.")
                     .defineInRange("minFoodLevel", 6, 0, 20), ServerConfig::currentPreset, preset -> preset.minFoodLevel);
 
-            cooldownBaseSeconds = builder
-                    .comment("Cooldown every balanced operation starts with, in real-time seconds. Real time: it also runs while the player",
-                            "is offline or the server is stopped, and survives relog, restart, death and respawn.")
-                    .defineInRange("cooldownBaseSeconds", 2, 0, 3600);
-
-            cooldownMillisPerBlock = builder
-                    .comment("Milliseconds each mined block adds to the cooldown. A stone block counts 1; a block counts its hardness / 1.5,",
-                            "at least 0.1 and at most 3 (dirt about 0.33, deepslate 2, obsidian 3). Example with the defaults and an iron",
-                            "pickaxe: 10 stone about 2.4 s, 64 stone about 4.7 s, 2048 stone about 88 s.")
-                    .defineInRange("cooldownMillisPerBlock", 43, 0, 10000);
-
-            cooldownMaxSeconds = builder
-                    .comment("Longest cooldown, in seconds (never shorter than the base cooldown).")
-                    .defineInRange("cooldownMaxSeconds", 90, 0, 86400);
-
-            maxToolReductionPercent = builder
-                    .comment("Most a fast tool takes off each block's cooldown and hunger, in percent. A tool takes 5 % per doubling of",
-                            "its mining speed (Efficiency included) above a stone pickaxe: iron about 3 %, diamond 5 %, netherite with Efficiency V about 15 %.")
-                    .defineInRange("maxToolReductionPercent", 20, 0, 90);
-
             upgradeReductionPercentPerTier = builder
-                    .comment("Percent the Building Upgrade of Sophisticated Backpacks takes off the cooldown per tier (tier 5 with 5: 25 % shorter).")
+                    .comment("Percent the Building Upgrade of Sophisticated Backpacks takes off the time per tier (tier 5 with 5: 25 % shorter).")
                     .defineInRange("upgradeReductionPercentPerTier", 5, 0, 20);
 
-            cooldownWindowMinutes = builder
-                    .comment("Rolling window, in minutes, in which the balanced operations of a player are counted for the escalation.")
-                    .defineInRange("cooldownWindowMinutes", 30, 1, 1440);
+            builder.pop();
+        }
+    }
 
-            cooldownFreeUses = builder
-                    .comment("Operations within the window that get no escalation.")
-                    .defineInRange("cooldownFreeUses", 10, 0, 1000);
+    public static class BreakPacing {
+        public final ConfigValue<Double> ticksPerUnit;
+        public final ConfigValue<Integer> maxSeconds;
+        public final ConfigValue<Integer> maxBlocksPerTickPerJob;
+        public final ConfigValue<Integer> maxBlocksPerTickServer;
+        public final ConfigValue<Integer> toolReductionPercentPerDoubling;
+        public final ConfigValue<Integer> maxToolReductionPercent;
 
-            cooldownStepSeconds = builder
-                    .comment("Escalation: seconds added to the cooldown for every operation within the window beyond the free ones. 0 = off.")
-                    .defineInRange("cooldownStepSeconds", 0, 0, 3600);
+        public BreakPacing(IConfigBuilder builder) {
+            builder.comment("Progressive breaking (balanced breaking, see BalancedBreaking2): how long a mass break takes while its blocks",
+                            "break, how many blocks break per tick, and how much better tools shorten it. Nothing is locked afterwards.")
+                    .push("BreakPacing");
+
+            ticksPerUnit = new PresetValue.Number<>(builder
+                    .comment("Ticks (1/20 s) each mined block adds to the operation. A stone block counts 1; a block counts its hardness / 1.5,",
+                            "at least 0.1 and at most 3 (dirt about 0.33, deepslate 2, obsidian 3), less the tool reduction. Example with the",
+                            "defaults and an iron pickaxe: 64 stone about 1.9 s, 512 stone about 14.5 s, 2048 stone about 58 s.")
+                    .defineInRange("ticksPerUnit", 0.6, 0.0, 100.0), ServerConfig::currentPreset, preset -> preset.ticksPerUnit);
+
+            maxSeconds = new PresetValue.Number<>(builder
+                    .comment("Longest time one operation takes, in seconds; larger ones break faster.")
+                    .defineInRange("maxSeconds", 60, 0, 3600), ServerConfig::currentPreset, preset -> preset.maxSeconds);
+
+            maxBlocksPerTickPerJob = new PresetValue.Number<>(builder
+                    .comment("Most blocks one operation breaks per tick.")
+                    .defineInRange("maxBlocksPerTickPerJob", 32, 1, 4096), ServerConfig::currentPreset, preset -> preset.maxBlocksPerTickPerJob);
+
+            maxBlocksPerTickServer = new PresetValue.Number<>(builder
+                    .comment("Most blocks all running operations of the server break per tick together, shared in turn.")
+                    .defineInRange("maxBlocksPerTickServer", 256, 1, 65536), ServerConfig::currentPreset, preset -> preset.maxBlocksPerTickServer);
+
+            toolReductionPercentPerDoubling = new PresetValue.Number<>(builder
+                    .comment("Percent a tool takes off each block's time and hunger per doubling of its mining speed (Efficiency included)",
+                            "above a stone pickaxe: with 10, iron about 6 %, diamond 10 %, netherite 12 %, netherite with Efficiency V about 31 %.")
+                    .defineInRange("toolReductionPercentPerDoubling", 10, 0, 100), ServerConfig::currentPreset, preset -> preset.toolReductionPercentPerDoubling);
+
+            maxToolReductionPercent = new PresetValue.Number<>(builder
+                    .comment("Most a fast tool takes off each block's time and hunger, in percent.")
+                    .defineInRange("maxToolReductionPercent", 40, 0, 90), ServerConfig::currentPreset, preset -> preset.maxToolReductionPercent);
 
             builder.pop();
         }

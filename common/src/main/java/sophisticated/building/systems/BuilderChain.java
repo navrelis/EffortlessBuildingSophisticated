@@ -21,6 +21,8 @@ import sophisticated.building.SophisticatedBuildingClient;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.buildmode.BuildModeEnum;
 import sophisticated.building.client.ClientBreakCountdown;
+import sophisticated.building.client.ClientBreakProgress;
+import sophisticated.building.network.message.CancelBreakPacket;
 import sophisticated.building.compatibility.CompatHelper;
 import sophisticated.building.item.AbstractRandomizerBagItem;
 import sophisticated.building.network.message.ServerBreakBlocksPacket;
@@ -147,6 +149,12 @@ public class BuilderChain {
 
         if (abilitiesState == AbilitiesState.NONE || buildingState == BuildingState.PLACING) {
             cancel();
+            return;
+        }
+
+        //A break job runs (ClientBreakProgress): the break key stops it instead of starting another
+        if (ClientBreakProgress.isRunning() && buildingState == BuildingState.IDLE) {
+            Services.NETWORK.sendToServer(new CancelBreakPacket());
             return;
         }
 

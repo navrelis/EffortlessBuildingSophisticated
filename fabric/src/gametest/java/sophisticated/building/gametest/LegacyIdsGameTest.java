@@ -119,14 +119,14 @@ public class LegacyIdsGameTest implements FabricGameTest {
         try {
             expectEquals(helper, "power level", 2, AttachmentHandler.getPowerLevel(player));
             CompoundTag persistent = Services.PLATFORM.getPersistentData(player);
-            expectEquals(helper, "balance cooldown under the new key", "[1, 2]", Arrays.toString(persistent.getLongArray(BalancedBreaking.DATA_KEY)));
+            //The cooldown of 5.x/6.x is gone after the login (progressive breaking has none), under every key
+            helper.assertFalse(persistent.contains(BalancedBreaking.LEGACY_DATA_KEY), "the old balance cooldown is still there");
             helper.assertFalse(persistent.contains(old + ":balanceCooldown"), "the old balance cooldown key is still there");
 
             CompoundTag resaved = player.saveWithoutId(new CompoundTag());
             helper.assertTrue(resaved.contains(FabricPlayerData.TAG), "the player is not saved under the new key");
             helper.assertFalse(resaved.contains(old), "the player is still saved under the old key");
         } finally {
-            Services.PLATFORM.getPersistentData(player).remove(BalancedBreaking.DATA_KEY);
             removePlayer(player);
         }
     }
