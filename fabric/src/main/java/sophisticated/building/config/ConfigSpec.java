@@ -36,7 +36,7 @@ public final class ConfigSpec {
     }
 
     public String getFileName() {
-        return "effortlessbuildingremastered-" + name + ".json";
+        return "effortlessbuildingexpanded-" + name + ".json";
     }
 
     public void resetToDefaults() {

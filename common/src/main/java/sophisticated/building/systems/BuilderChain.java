@@ -190,12 +190,12 @@ public class BuilderChain {
                         validCount++;
                     }
                     if (validCount <= 0) {
-                        SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingremastered.message.survival_break_nothing", "", true);
+                        SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingexpanded.message.survival_break_nothing", "", true);
                         cancel();
                         return;
                     }
                     if (invalidCount > 0) {
-                        SophisticatedBuilding.logTranslate(player, invalidCount + " ", "effortlessbuildingremastered.message.survival_break_partial", "", true);
+                        SophisticatedBuilding.logTranslate(player, invalidCount + " ", "effortlessbuildingexpanded.message.survival_break_partial", "", true);
                     }
                 }
 
@@ -256,8 +256,8 @@ public class BuilderChain {
         }
     }
 
-    //Dev measurement: -Deffortlessbuildingremastered.previewTiming=true logs the tick time of the preview every 100 ticks
-    private static final boolean PREVIEW_TIMING = Boolean.getBoolean("effortlessbuildingremastered.previewTiming");
+    //Dev measurement: -Deffortlessbuildingexpanded.previewTiming=true logs the tick time of the preview every 100 ticks
+    private static final boolean PREVIEW_TIMING = Boolean.getBoolean("effortlessbuildingexpanded.previewTiming");
     private long timingTotal;
     private long timingRecomputeTotal;
     private int timingTicks;

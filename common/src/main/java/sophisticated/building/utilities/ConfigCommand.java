@@ -19,7 +19,7 @@ import java.util.stream.Stream;
  */
 public final class ConfigCommand {
 
-    private static final String LANG = "effortlessbuildingremastered.commands.config.";
+    private static final String LANG = "effortlessbuildingexpanded.commands.config.";
 
     private ConfigCommand() {
     }

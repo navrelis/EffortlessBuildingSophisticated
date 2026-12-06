@@ -722,7 +722,7 @@ final class ClientScenarios {
             if (left <= 0) throw new AssertionError("The cooldown (" + remaining + " ms when it started) ran out before the second break was tried");
             firstBreakClick(start);
             aimSecond(groundTop(start.east(LINE_LENGTH - 1)), LINE_LENGTH);
-            String expectedPrefix = d.client(() -> net.minecraft.client.resources.language.I18n.get("effortlessbuildingremastered.message.balanced_cooldown", "@@").split("@@")[0]);
+            String expectedPrefix = d.client(() -> net.minecraft.client.resources.language.I18n.get("effortlessbuildingexpanded.message.balanced_cooldown", "@@").split("@@")[0]);
             d.leftClick();
             String message;
             try {

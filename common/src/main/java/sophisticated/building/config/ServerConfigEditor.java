@@ -88,9 +88,9 @@ public final class ServerConfigEditor {
     /** Changes one option to the text's value. {@code hasPermission} answers "has the actor this permission level". */
     public static Outcome set(MinecraftServer server, IntPredicate hasPermission, String path, String text) {
         Entry entry = find(path);
-        if (entry == null) return new Outcome(false, "effortlessbuildingremastered.commands.config.unknown_key", shorten(path));
+        if (entry == null) return new Outcome(false, "effortlessbuildingexpanded.commands.config.unknown_key", shorten(path));
         if (!hasPermission.test(requiredLevel(entry))) {
-            return new Outcome(false, "effortlessbuildingremastered.commands.config.no_permission", requiredLevel(entry));
+            return new Outcome(false, "effortlessbuildingexpanded.commands.config.no_permission", requiredLevel(entry));
         }
         Object parsed;
         try {
@@ -103,9 +103,9 @@ public final class ServerConfigEditor {
 
     public static Outcome reset(MinecraftServer server, IntPredicate hasPermission, String path) {
         Entry entry = find(path);
-        if (entry == null) return new Outcome(false, "effortlessbuildingremastered.commands.config.unknown_key", shorten(path));
+        if (entry == null) return new Outcome(false, "effortlessbuildingexpanded.commands.config.unknown_key", shorten(path));
         if (!hasPermission.test(requiredLevel(entry))) {
-            return new Outcome(false, "effortlessbuildingremastered.commands.config.no_permission", requiredLevel(entry));
+            return new Outcome(false, "effortlessbuildingexpanded.commands.config.no_permission", requiredLevel(entry));
         }
         return apply(server, entry, entry.value().getDefault());
     }
@@ -116,11 +116,11 @@ public final class ServerConfigEditor {
             Services.CONFIG.save(entry.spec());
         } catch (IllegalStateException e) {
             // NeoForge/Forge: the config is not loaded (yet)
-            return new Outcome(false, "effortlessbuildingremastered.commands.config.not_loaded", entry.path());
+            return new Outcome(false, "effortlessbuildingexpanded.commands.config.not_loaded", entry.path());
         }
         SophisticatedBuilding.logger.info("Server config {} is now {}", entry.path(), ConfigEditing.format(parsed));
         onChanged(server);
-        return new Outcome(true, "effortlessbuildingremastered.commands.config.changed", entry.path(), ConfigEditing.format(parsed));
+        return new Outcome(true, "effortlessbuildingexpanded.commands.config.changed", entry.path(), ConfigEditing.format(parsed));
     }
 
     /** Tells every player the new values: the power level limits, the server config (Fabric; the other loaders sync it themselves) and the Server Settings data. */

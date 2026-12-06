@@ -93,7 +93,7 @@ public class CommonConfig {
             level0 = builder
                 .comment("In survival without upgrades",
                         "Consume Power Level upgrades to permanently increase this.",
-                        "Set to 0 to disable Effortless Building Remastered until the player has increased their Building Power Level.")
+                        "Set to 0 to disable Effortless Building Expanded until the player has increased their Building Power Level.")
                 .defineInRange("maxBlocksPlacedAtOnceLevel0", 128, 0, 100000);
 
             level1 = builder

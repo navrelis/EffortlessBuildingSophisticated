@@ -16,7 +16,7 @@ import sophisticated.building.forge.SophisticatedBuildingForgeClient;
 public abstract class GuiMixin {
 
     @Inject(method = "render", at = @At("TAIL"))
-    private void effortlessbuildingremastered$renderHud(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void effortlessbuildingexpanded$renderHud(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         SophisticatedBuildingForgeClient.renderHud(guiGraphics, deltaTracker);
     }
 }

@@ -28,9 +28,9 @@ import java.util.Set;
  */
 public final class RequestChecks {
 
-    public static final String BLOCK_MISMATCH = "effortlessbuildingremastered.message.request_block_mismatch";
-    public static final String BLOCK_NOT_HELD = "effortlessbuildingremastered.message.request_block_not_held";
-    public static final String BLOCK_OPERATOR_ONLY = "effortlessbuildingremastered.message.request_operator_block";
+    public static final String BLOCK_MISMATCH = "effortlessbuildingexpanded.message.request_block_mismatch";
+    public static final String BLOCK_NOT_HELD = "effortlessbuildingexpanded.message.request_block_not_held";
+    public static final String BLOCK_OPERATOR_ONLY = "effortlessbuildingexpanded.message.request_operator_block";
 
     private RequestChecks() {
     }

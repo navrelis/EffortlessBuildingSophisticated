@@ -10,7 +10,7 @@ import sophisticated.building.smoketest.SmokeTest;
 import sophisticated.building.smoketest.server.SmokeServer;
 
 /**
- * Forge glue of the smoke harness (mod "effortlessbuildingremastered_smoketest", only loaded by runSmokeClient /
+ * Forge glue of the smoke harness (mod "effortlessbuildingexpanded_smoketest", only loaded by runSmokeClient /
  * runSmokeServer). The server scenarios are registered as game tests by {@link ForgeSmokeServerTests}'s
  * {@code @GameTestHolder}. Forge 51 constructs mods only through a no-argument constructor.
  * <p>

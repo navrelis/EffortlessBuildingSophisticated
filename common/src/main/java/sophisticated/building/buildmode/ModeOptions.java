@@ -101,7 +101,7 @@ public class ModeOptions {
 			case TOGGLE_PROTECT_TILE_ENTITIES -> SophisticatedBuildingClient.BUILD_SETTINGS.toggleProtectTileEntities();
 			case TOGGLE_MINI_PREVIEW -> {
 				boolean enabled = SophisticatedBuildingClient.BLOCK_PREVIEWS.toggleMiniBlockPreview();
-				SophisticatedBuilding.logTranslate(player, "", enabled ? "effortlessbuildingremastered.action.toggle_mini_preview.enabled" : "effortlessbuildingremastered.action.toggle_mini_preview.disabled", "", true);
+				SophisticatedBuilding.logTranslate(player, "", enabled ? "effortlessbuildingexpanded.action.toggle_mini_preview.enabled" : "effortlessbuildingexpanded.action.toggle_mini_preview.disabled", "", true);
 			}
 
 			case NORMAL_SPEED -> buildSpeed = ActionEnum.NORMAL_SPEED;
@@ -207,24 +207,24 @@ public class ModeOptions {
 		}
 		
 		public String getNameKey() {
-			return "effortlessbuildingremastered.action." + name;
+			return "effortlessbuildingexpanded.action." + name;
 		}
 		
 		public String getDescriptionKey() {
-			return "effortlessbuildingremastered.action." + name + ".description";
+			return "effortlessbuildingexpanded.action." + name + ".description";
 		}
 	}
 
 	public enum OptionEnum {
-		BUILD_SPEED("effortlessbuildingremastered.action.build_speed", ActionEnum.NORMAL_SPEED, ActionEnum.FAST_SPEED),
-		FILL("effortlessbuildingremastered.action.filling", ActionEnum.FULL, ActionEnum.HOLLOW),
-		CUBE_FILL("effortlessbuildingremastered.action.filling", ActionEnum.CUBE_FULL, ActionEnum.CUBE_HOLLOW, ActionEnum.CUBE_SKELETON),
-		RAISED_EDGE("effortlessbuildingremastered.action.raised_edge", ActionEnum.SHORT_EDGE, ActionEnum.LONG_EDGE),
-		LINE_THICKNESS("effortlessbuildingremastered.action.thickness", ActionEnum.THICKNESS_1, ActionEnum.THICKNESS_3, ActionEnum.THICKNESS_5),
-		CIRCLE_START("effortlessbuildingremastered.action.circle_start", ActionEnum.CIRCLE_START_CORNER, ActionEnum.CIRCLE_START_CENTER),
-		TERRAIN_NOISE("effortlessbuildingremastered.action.terrain_noise", ActionEnum.TERRAIN_NOISE_OFF, ActionEnum.TERRAIN_NOISE_ON),
-		TERRAIN_TYPE("effortlessbuildingremastered.action.terrain_type", ActionEnum.TERRAIN_MOUND, ActionEnum.TERRAIN_SLOPE, ActionEnum.TERRAIN_FLAT, ActionEnum.TERRAIN_MOUNTAIN, ActionEnum.TERRAIN_WALL),
-		CYLINDER_CAPS("effortlessbuildingremastered.action.cylinder_caps", ActionEnum.CYLINDER_CAPS_OPEN, ActionEnum.CYLINDER_CAPS_CLOSED);
+		BUILD_SPEED("effortlessbuildingexpanded.action.build_speed", ActionEnum.NORMAL_SPEED, ActionEnum.FAST_SPEED),
+		FILL("effortlessbuildingexpanded.action.filling", ActionEnum.FULL, ActionEnum.HOLLOW),
+		CUBE_FILL("effortlessbuildingexpanded.action.filling", ActionEnum.CUBE_FULL, ActionEnum.CUBE_HOLLOW, ActionEnum.CUBE_SKELETON),
+		RAISED_EDGE("effortlessbuildingexpanded.action.raised_edge", ActionEnum.SHORT_EDGE, ActionEnum.LONG_EDGE),
+		LINE_THICKNESS("effortlessbuildingexpanded.action.thickness", ActionEnum.THICKNESS_1, ActionEnum.THICKNESS_3, ActionEnum.THICKNESS_5),
+		CIRCLE_START("effortlessbuildingexpanded.action.circle_start", ActionEnum.CIRCLE_START_CORNER, ActionEnum.CIRCLE_START_CENTER),
+		TERRAIN_NOISE("effortlessbuildingexpanded.action.terrain_noise", ActionEnum.TERRAIN_NOISE_OFF, ActionEnum.TERRAIN_NOISE_ON),
+		TERRAIN_TYPE("effortlessbuildingexpanded.action.terrain_type", ActionEnum.TERRAIN_MOUND, ActionEnum.TERRAIN_SLOPE, ActionEnum.TERRAIN_FLAT, ActionEnum.TERRAIN_MOUNTAIN, ActionEnum.TERRAIN_WALL),
+		CYLINDER_CAPS("effortlessbuildingexpanded.action.cylinder_caps", ActionEnum.CYLINDER_CAPS_OPEN, ActionEnum.CYLINDER_CAPS_CLOSED);
 
 		public String name;
 		public ActionEnum[] actions;

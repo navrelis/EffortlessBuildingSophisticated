@@ -128,7 +128,7 @@ public class ClientEvents {
                     Minecraft.getInstance().setScreen(RadialMenu.instance);
                 }
             } else {
-                SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingremastered.message.build_modes_disabled"));
+                SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingexpanded.message.build_modes_disabled"));
             }
         }
 
@@ -170,7 +170,7 @@ public class ClientEvents {
 
         //Disabled if max reach is 0, might be set in the config that way.
         if (AttachmentHandler.isDisabled(player)) {
-            SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingremastered.message.build_modifiers_disabled"));
+            SophisticatedBuilding.log(player, Component.translatable("effortlessbuildingexpanded.message.build_modifiers_disabled"));
         } else {
             mc.setScreen(new ModifiersScreen());
         }

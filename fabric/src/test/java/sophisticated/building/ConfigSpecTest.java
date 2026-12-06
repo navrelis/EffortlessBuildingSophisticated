@@ -139,7 +139,7 @@ class ConfigSpecTest {
     @Test
     void fileIsCreatedFilledAndNeverOverwrittenWhenInvalid(@TempDir Path dir) throws IOException {
         TestConfig config = new TestConfig();
-        Path file = dir.resolve("effortlessbuildingremastered-test.json");
+        Path file = dir.resolve("effortlessbuildingexpanded-test.json");
 
         ConfigFile.load(config.spec, dir, LOGGER);
         assertTrue(Files.exists(file));
@@ -162,7 +162,7 @@ class ConfigSpecTest {
     @Test
     void outOfRangeValueIsCorrectedWithBackupAndSecondLoadIsClean(@TempDir Path dir) throws IOException {
         TestConfig config = new TestConfig();
-        Path file = dir.resolve("effortlessbuildingremastered-test.json");
+        Path file = dir.resolve("effortlessbuildingexpanded-test.json");
         String original = "{\"General\": {\"enabled\": true, \"count\": 500, \"scale\": 0.25, \"names\": [\"a\", \"b\"]}, "
                 + "\"Other\": {\"other\": 5}}";
         Files.writeString(file, original);
@@ -173,7 +173,7 @@ class ConfigSpecTest {
         JsonObject rewritten = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
         assertEquals(100, rewritten.getAsJsonObject("General").get("count").getAsInt());
 
-        Path backup = dir.resolve("effortlessbuildingremastered-test.json.bak");
+        Path backup = dir.resolve("effortlessbuildingexpanded-test.json.bak");
         assertTrue(Files.exists(backup));
         assertEquals(original, Files.readString(backup));
 
@@ -185,13 +185,13 @@ class ConfigSpecTest {
 
         // A second ConfigFile.load() on the already-corrected file must not create another backup.
         ConfigFile.load(config.spec, dir, LOGGER);
-        assertFalse(Files.exists(dir.resolve("effortlessbuildingremastered-test-1.json.bak")));
+        assertFalse(Files.exists(dir.resolve("effortlessbuildingexpanded-test-1.json.bak")));
     }
 
     @Test
     void wrongTypeIsCorrectedWithBackupAndSecondLoadIsClean(@TempDir Path dir) throws IOException {
         TestConfig config = new TestConfig();
-        Path file = dir.resolve("effortlessbuildingremastered-test.json");
+        Path file = dir.resolve("effortlessbuildingexpanded-test.json");
         String original = "{\"General\": {\"enabled\": \"yes\", \"count\": 10, \"scale\": 0.25, \"names\": [\"a\", \"b\"]}, "
                 + "\"Other\": {\"other\": 5}}";
         Files.writeString(file, original);
@@ -202,7 +202,7 @@ class ConfigSpecTest {
         JsonObject rewritten = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
         assertEquals(true, rewritten.getAsJsonObject("General").get("enabled").getAsBoolean());
 
-        Path backup = dir.resolve("effortlessbuildingremastered-test.json.bak");
+        Path backup = dir.resolve("effortlessbuildingexpanded-test.json.bak");
         assertTrue(Files.exists(backup));
         assertEquals(original, Files.readString(backup));
 
@@ -212,13 +212,13 @@ class ConfigSpecTest {
         assertTrue(secondResult.unknownKeys().isEmpty());
 
         ConfigFile.load(config.spec, dir, LOGGER);
-        assertFalse(Files.exists(dir.resolve("effortlessbuildingremastered-test-1.json.bak")));
+        assertFalse(Files.exists(dir.resolve("effortlessbuildingexpanded-test-1.json.bak")));
     }
 
     @Test
     void unknownKeyIsDroppedFromFileButKeptInBackupAndReported(@TempDir Path dir) throws IOException {
         TestConfig config = new TestConfig();
-        Path file = dir.resolve("effortlessbuildingremastered-test.json");
+        Path file = dir.resolve("effortlessbuildingexpanded-test.json");
         String original = "{\"General\": {\"enabled\": true, \"count\": 10, \"scale\": 0.25, \"names\": [\"a\", \"b\"], "
                 + "\"legacyOption\": 1}, \"Other\": {\"other\": 5}}";
         Files.writeString(file, original);
@@ -231,7 +231,7 @@ class ConfigSpecTest {
 
         assertFalse(Files.readString(file).contains("legacyOption"));
 
-        Path backup = dir.resolve("effortlessbuildingremastered-test.json.bak");
+        Path backup = dir.resolve("effortlessbuildingexpanded-test.json.bak");
         assertTrue(Files.exists(backup));
         assertTrue(Files.readString(backup).contains("legacyOption"));
 
@@ -244,15 +244,15 @@ class ConfigSpecTest {
     @Test
     void secondBackupUsesNumberedSuffixWhenFirstAlreadyExists(@TempDir Path dir) throws IOException {
         TestConfig config = new TestConfig();
-        Path file = dir.resolve("effortlessbuildingremastered-test.json");
+        Path file = dir.resolve("effortlessbuildingexpanded-test.json");
         Files.writeString(file, "{\"General\": {\"enabled\": true, \"count\": 500, \"scale\": 0.25, \"names\": [\"a\", \"b\"]}, "
                 + "\"Other\": {\"other\": 5}}");
-        Files.writeString(dir.resolve("effortlessbuildingremastered-test.json.bak"), "existing backup");
+        Files.writeString(dir.resolve("effortlessbuildingexpanded-test.json.bak"), "existing backup");
 
         ConfigFile.load(config.spec, dir, LOGGER);
 
-        assertTrue(Files.exists(dir.resolve("effortlessbuildingremastered-test-1.json.bak")));
-        assertEquals("existing backup", Files.readString(dir.resolve("effortlessbuildingremastered-test.json.bak")));
+        assertTrue(Files.exists(dir.resolve("effortlessbuildingexpanded-test-1.json.bak")));
+        assertEquals("existing backup", Files.readString(dir.resolve("effortlessbuildingexpanded-test.json.bak")));
     }
 
     @Test

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "effortlessbuildingremastered-gametest",
+  "id": "effortlessbuildingexpanded-gametest",
   "version": "1.0.0",
-  "name": "Effortless Building Remastered Game Tests",
+  "name": "Effortless Building Expanded Game Tests",
   "description": "In-world tests of the server-side building rules. Only loaded by the runGametest task.",
   "license": "LGPL-3.0-only",
   "environment": "*",
@@ -30,7 +30,7 @@
     ]
   },
   "depends": {
-    "effortlessbuildingremastered": "*",
+    "effortlessbuildingexpanded": "*",
     "fabric-gametest-api-v1": "*"
   }
 }

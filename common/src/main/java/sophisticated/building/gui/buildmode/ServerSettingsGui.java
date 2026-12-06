@@ -38,7 +38,7 @@ import java.util.List;
 @MethodsReturnNonnullByDefault
 public class ServerSettingsGui extends Screen {
 
-	private static final String LANG = "effortlessbuildingremastered.server_settings.";
+	private static final String LANG = "effortlessbuildingexpanded.server_settings.";
 	private static final int ROW_HEIGHT = 24;
 	private static final int TOP = 32;
 	private static final int BOTTOM = 36;
@@ -51,7 +51,7 @@ public class ServerSettingsGui extends Screen {
 	private final List<OptionRow> options = new ArrayList<>();
 
 	public ServerSettingsGui(Screen parent) {
-		super(Component.translatable("effortlessbuildingremastered.screen.server_settings"));
+		super(Component.translatable("effortlessbuildingexpanded.screen.server_settings"));
 		this.parent = parent;
 	}
 
