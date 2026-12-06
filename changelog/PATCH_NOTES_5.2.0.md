@@ -1,4 +1,4 @@
-# Sophisticated Building Update – 5.2.0 - Minecraft 1.20.1
+# Sophisticated Building Update – 5.2.0 - Minecraft 1.21.1
 
 ## Balanced survival breaking reworked, now on by default
 

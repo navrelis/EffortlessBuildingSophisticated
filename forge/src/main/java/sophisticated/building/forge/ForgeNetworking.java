@@ -10,6 +10,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.network.ModPayload;
 import sophisticated.building.network.PacketHandler;
+import sophisticated.building.network.message.HelloPacket;
 
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -24,7 +25,8 @@ import java.util.function.Supplier;
  */
 public final class ForgeNetworking {
 
-	private static final String PROTOCOL_VERSION = "1";
+	//Forge refuses a client with another number at login
+	private static final String PROTOCOL_VERSION = String.valueOf(HelloPacket.PROTOCOL);
 
 	private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(SophisticatedBuilding.asResource("main"),
 			() -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
@@ -66,7 +68,7 @@ public final class ForgeNetworking {
 				// Logged like NeoForge logs a failed payload task, not rethrown
 				SophisticatedBuilding.logger.error("Failed to process a synchronized task of the payload: {}", payload.id(), e);
 				if (payload.failureKey() != null) {
-					context.getNetworkManager().disconnect(Component.translatable("effortlessbuildingremastered.networking." + payload.failureKey() + ".failed", e.toString()));
+					context.getNetworkManager().disconnect(Component.translatable("effortlessbuildingexpanded.networking." + payload.failureKey() + ".failed", e.toString()));
 				}
 			}
 		});

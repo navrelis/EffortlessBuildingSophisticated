@@ -19,12 +19,15 @@ import sophisticated.building.ClientEvents;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.SophisticatedBuildingClient;
 import sophisticated.building.attachment.AttachmentHandler;
+import sophisticated.building.buildmode.BuildParams;
 import sophisticated.building.buildmode.BuildModeEnum;
+import sophisticated.building.buildmode.ModeOptions;
 import sophisticated.building.client.ClientBreakCountdown;
+import sophisticated.building.client.ClientBreakProgress;
+import sophisticated.building.network.message.CancelBreakPacket;
 import sophisticated.building.compatibility.CompatHelper;
 import sophisticated.building.item.AbstractRandomizerBagItem;
-import sophisticated.building.network.message.ServerBreakBlocksPacket;
-import sophisticated.building.network.message.ServerPlaceBlocksPacket;
+import sophisticated.building.network.message.BuildRequestPacket;
 import sophisticated.building.utilities.BlockEntry;
 import sophisticated.building.utilities.BlockSet;
 import sophisticated.building.utilities.BlockUtilities;
@@ -38,15 +41,22 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 // Receives block placed events, then finds additional blocks we want to place through various systems,
 // and then sends them to the server to be placed
 // Uses chain of responsibility pattern
 public class BuilderChain {
 
-    private final BlockSet blocks = new BlockSet();
+    private final BlockSet blocks = new BlockSet().limitedToClientMax();
     private net.minecraft.world.item.Item previousHeldItem;
+    //The randomizer bag picks of the preview and the build (BagPicks); a new one after each build
+    private long bagSeed = ThreadLocalRandom.current().nextLong();
+    //The positions after mode and modifiers, before the world filters, which the server checks its own computation against
+    private int requestCount;
+    private int requestHash;
     private int soundTime = 0;
     private BlockEntry startPosForPlacing;
     private BlockPos startPosForBreaking;
@@ -85,6 +95,8 @@ public class BuilderChain {
     private BreakToolHelper.BreakPlan lastBreakPlan;
 
     public void onRightClick() {
+        forceUpdate = true;
+        blocks.markChanged();
         var mc = Minecraft.getInstance();
         var player = mc.player;
         var world = mc.level;
@@ -114,10 +126,7 @@ public class BuilderChain {
                 //Vanilla places the first block itself; nothing to send if that is the only one
                 blocks.skipFirst = vanillaHandlesFirst(buildMode);
                 if (!blocks.hasUnskippedEntries()) return;
-
-                // Randomize block states fresh before sending to server
-                // Use fresh random selection per block position.
-                randomizeBlockStatesFresh(player, player.getItemInHand(InteractionHand.MAIN_HAND));
+                if (!hasAllClicks(player, buildMode)) return;
 
                 //Survival replace: the server first mines the blocks in the way, so the appear animation waits for it
                 Set<BlockPos> minedPositions = new HashSet<>();
@@ -132,17 +141,25 @@ public class BuilderChain {
                 ClientBlockUtilities.playSoundIfFurtherThanNormal(player, blocks.getLastBlockEntry(), false);
                 player.swing(InteractionHand.MAIN_HAND);
 
-                long placeTime = player.level().getGameTime();
-                if (blocks.size() > 1) placeTime += ClientConfig.visuals.appearAnimationLength.get();
-                Services.NETWORK.sendToServer(new ServerPlaceBlocksPacket(blocks, placeTime));
+                int delay = blocks.size() > 1 ? Math.min(ClientConfig.visuals.appearAnimationLength.get(), ServerBlockPlacer.MAX_APPLY_DELAY_TICKS) : 0;
+                Services.NETWORK.sendToServer(request(player, false, delay));
+                bagSeed = ThreadLocalRandom.current().nextLong();
             }
         }
     }
 
     public void onLeftClick() {
+        forceUpdate = true;
+        blocks.markChanged();
 
         if (abilitiesState == AbilitiesState.NONE || buildingState == BuildingState.PLACING) {
             cancel();
+            return;
+        }
+
+        //A break job runs (ClientBreakProgress): the break key stops it instead of starting another
+        if (ClientBreakProgress.isRunning() && buildingState == BuildingState.IDLE) {
+            Services.NETWORK.sendToServer(new CancelBreakPacket());
             return;
         }
 
@@ -155,7 +172,8 @@ public class BuilderChain {
 
             //Use new start position for breaking, because we assumed the player was gonna place
             blocks.setStartPos(new BlockEntry(startPosForBreaking));
-            SophisticatedBuildingClient.BUILD_MODIFIERS.findCoordinates(blocks, player);
+            SophisticatedBuildingClient.BUILD_MODIFIERS.findCoordinates(blocks, AttachmentHandler.getMaxBlocksPerAxis(player, false));
+            rememberRequestPositions();
             SophisticatedBuildingClient.BUILDER_FILTER.filterOnCoordinates(blocks, player);
             findExistingBlockStates(player.level());
             SophisticatedBuildingClient.BUILDER_FILTER.filterOnExistingBlockStates(blocks, player);
@@ -172,6 +190,7 @@ public class BuilderChain {
                 //Set for this send before anything reads it (setStartPos/clear never reset it).
                 blocks.skipFirst = vanillaHandlesFirst(buildMode);
                 if (!blocks.hasUnskippedEntries()) return;
+                if (!hasAllClicks(player, buildMode)) return;
 
                 if (!player.isCreative()) {
                     BlockPos skipPos = blocks.skipFirst ? blocks.firstPos : null;
@@ -186,12 +205,12 @@ public class BuilderChain {
                         validCount++;
                     }
                     if (validCount <= 0) {
-                        SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingremastered.message.survival_break_nothing", "", true);
+                        SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingexpanded.message.survival_break_nothing", "", true);
                         cancel();
                         return;
                     }
                     if (invalidCount > 0) {
-                        SophisticatedBuilding.logTranslate(player, invalidCount + " ", "effortlessbuildingremastered.message.survival_break_partial", "", true);
+                        SophisticatedBuilding.logTranslate(player, invalidCount + " ", "effortlessbuildingexpanded.message.survival_break_partial", "", true);
                     }
                 }
 
@@ -209,9 +228,25 @@ public class BuilderChain {
                     ClientBreakCountdown.addPending(new BlockSet(blocks));
                 }
 
-                Services.NETWORK.sendToServer(new ServerBreakBlocksPacket(blocks));
+                Services.NETWORK.sendToServer(request(player, true, 0));
             }
         }
+    }
+
+    private void rememberRequestPositions() {
+        requestCount = blocks.size();
+        requestHash = BuildRequests.positionHash(blocks.keySet());
+    }
+
+    //A multi-click mode whose last click found no position (looking at the sky): the server would refuse the request
+    private boolean hasAllClicks(Player player, BuildModeEnum buildMode) {
+        return currentParams(player).anchors().size() == BuildRequests.anchorCount(buildMode);
+    }
+
+    //What the server needs to compute this build itself (BuildRequests)
+    private BuildRequestPacket request(Player player, boolean breaking, int delay) {
+        return new BuildRequestPacket(breaking, blocks.skipFirst, SophisticatedBuildingClient.BUILD_SETTINGS.shouldProtectTileEntities(),
+                currentParams(player), player.getInventory().selected, bagSeed, delay, requestCount, requestHash);
     }
 
     //Vanilla places or mines the first block itself only in Disable mode without Quick Replace (the server cancels it
@@ -232,11 +267,91 @@ public class BuilderChain {
     public void onTick() {
         // Tick the BlockSet cooldown for rate-limited logging
         BlockSet.ClientSide.tickCooldown();
-        
+
         var mc = Minecraft.getInstance();
         var player = mc.player;
         var world = mc.level;
-        
+
+        //Same inputs as the last computation and nothing changed in the world: the preview is still right
+        long timingStart = PREVIEW_TIMING ? System.nanoTime() : 0;
+        if (ClientConfig.performance.enableUpdateThrottling.get() && !forceUpdate
+                && !previewCache.shouldRecompute(previewInputs(mc, player)) && (++worldCheckTicks % WORLD_CHECK_INTERVAL != 0 || !worldChanged(world))) {
+            if (PREVIEW_TIMING) logTiming(System.nanoTime() - timingStart, false);
+            return;
+        }
+        blocks.markChanged();
+        try {
+            computePreview(mc, player, world);
+        } finally {
+            if (PREVIEW_TIMING) logTiming(System.nanoTime() - timingStart, true);
+        }
+    }
+
+    //Dev measurement: -Deffortlessbuildingexpanded.previewTiming=true logs the tick time of the preview every 100 ticks
+    private static final boolean PREVIEW_TIMING = Boolean.getBoolean("effortlessbuildingexpanded.previewTiming");
+    private long timingTotal;
+    private long timingRecomputeTotal;
+    private int timingTicks;
+    private int timingRecomputes;
+
+    private void logTiming(long nanos, boolean recomputed) {
+        timingTotal += nanos;
+        timingTicks++;
+        if (recomputed) {
+            timingRecomputeTotal += nanos;
+            timingRecomputes++;
+        }
+        if (timingTicks >= 100) {
+            SophisticatedBuilding.logger.info("Preview timing: {} blocks, avg {} us/tick over {} ticks, {} recomputes (avg {} us each)",
+                    blocks.size(), timingTotal / timingTicks / 1000, timingTicks, timingRecomputes,
+                    timingRecomputes == 0 ? 0 : timingRecomputeTotal / timingRecomputes / 1000);
+            timingTotal = 0;
+            timingRecomputeTotal = 0;
+            timingTicks = 0;
+            timingRecomputes = 0;
+        }
+    }
+
+    private final PreviewCache previewCache = new PreviewCache();
+    //Scanning every previewed block for changes costs about as much as the inputs, so it runs every few ticks
+    private static final int WORLD_CHECK_INTERVAL = 5;
+    private int worldCheckTicks;
+
+    //Everything the preview is computed from (compared with equals); inventory counts are rechecked by PreviewCache's age
+    private Object[] previewInputs(Minecraft mc, Player player) {
+        var held = player.getItemInHand(InteractionHand.MAIN_HAND);
+        var offHand = player.getItemInHand(InteractionHand.OFF_HAND);
+        var hit = mc.hitResult;
+        var options = new ArrayList<Object>();
+        for (var option : sophisticated.building.buildmode.ModeOptions.OptionEnum.values()) {
+            options.add(sophisticated.building.buildmode.ModeOptions.getOptionSetting(option));
+        }
+        var settings = SophisticatedBuildingClient.BUILD_SETTINGS;
+        return new Object[]{
+                player.position(), player.getLookAngle(), player.isCreative(), player.isShiftKeyDown(),
+                hit == null ? null : hit.getType(),
+                hit instanceof BlockHitResult bhr ? bhr.getBlockPos() : null,
+                hit instanceof BlockHitResult bhr ? bhr.getDirection() : null,
+                hit == null ? null : hit.getLocation(),
+                held.getItem(), held.getCount(), held.getTag(),
+                offHand.getItem(), offHand.getCount(), offHand.getTag(),
+                SophisticatedBuildingClient.BUILD_MODES.getBuildMode(), buildingState, options,
+                settings.getReplaceMode(), settings.shouldProtectTileEntities(),
+                SophisticatedBuildingClient.BUILD_MODIFIERS.serializeNBT()
+        };
+    }
+
+    //A block in the preview changed in the world since it was computed
+    private boolean worldChanged(Level world) {
+        for (BlockEntry blockEntry : blocks) {
+            if (blockEntry.existingBlockState != null && world.getBlockState(blockEntry.blockPos) != blockEntry.existingBlockState) return true;
+        }
+        return false;
+    }
+
+    private void computePreview(Minecraft mc, Player player, Level world) {
+
+        forceUpdate = false;
         // Check if we need a full update based on player movement/look changes
         Vec3 currentPos = player.position();
         Vec3 currentLook = player.getLookAngle();
@@ -255,7 +370,7 @@ public class BuilderChain {
             return;
         }
 
-        var previousCoordinates = new HashSet<>(blocks.getCoordinates());
+        var previousCoordinates = blocks.getCoordinates(); //already a copy
         blocks.clear();
         startPosForPlacing = null;
         startPosForBreaking = null;
@@ -283,7 +398,8 @@ public class BuilderChain {
         }
 
         SophisticatedBuildingClient.BUILD_MODES.findCoordinates(blocks, player);
-        SophisticatedBuildingClient.BUILD_MODIFIERS.findCoordinates(blocks, player);
+        SophisticatedBuildingClient.BUILD_MODIFIERS.findCoordinates(blocks, AttachmentHandler.getMaxBlocksPerAxis(player, false));
+        rememberRequestPositions();
         SophisticatedBuildingClient.BUILDER_FILTER.filterOnCoordinates(blocks, player);
 
         //Vanilla alone handles a single block in Disable mode (with Quick Replace the mod replaces it instead)
@@ -307,7 +423,7 @@ public class BuilderChain {
         findNewBlockStates(player, heldItem); //includes filtering on new blockstates
 
         //Check if any changes are made
-        if (previousHeldItem != heldItem.getItem() || !previousCoordinates.equals(blocks.getCoordinates())) {
+        if (previousHeldItem != heldItem.getItem() || !previousCoordinates.equals(blocks.keySet())) {
             onBlocksChanged(player);
         }
 
@@ -399,19 +515,20 @@ public class BuilderChain {
     private void findNewBlockStates(Player player, ItemStack heldItem) {
         if (buildingState == BuildingState.BREAKING) return;
 
-        var originalDirection = player.getDirection();
-        var clickedFace = lookingAt.getDirection();
-        Vec3 relativeHitVec = lookingAt.getLocation().subtract(Vec3.atLowerCornerOf(lookingAt.getBlockPos()));
+        BuildParams params = currentParams(player);
 
         //Keep track of itemstack usage
         SophisticatedBuildingClient.ITEM_USAGE_TRACKER.initialize();
+
+        Map<BlockPos, ItemStack> bagPicks = heldItem.getItem() instanceof AbstractRandomizerBagItem bag
+                ? bag.pickForPositions(heldItem, blocks.keySet(), bagSeed, player) : null;
 
         var iter = blocks.entrySet().iterator();
         while (iter.hasNext()) {
             var blockEntry = iter.next().getValue();
 
-            //Determine itemstack - pass position for per-position randomization
-            ItemStack itemStack = determineItemStack(player, heldItem, blockEntry.blockPos);
+            //Determine itemstack: the held block, or the bag's pick for this position
+            ItemStack itemStack = determineItemStack(heldItem, bagPicks, blockEntry.blockPos);
             if (itemStack == null || itemStack.isEmpty()) {
                 iter.remove();
                 continue;
@@ -419,7 +536,7 @@ public class BuilderChain {
 
             //Find new blockstate
             blockEntry.invalid = false;
-            blockEntry.setItemAndFindNewBlockState(itemStack, player.level(), player, originalDirection, clickedFace, relativeHitVec);
+            blockEntry.setItemAndFindNewBlockState(itemStack, player.level(), player, params.facing(), params.face(), params.hit());
 
             //Filter on new blockstate
             if (SophisticatedBuildingClient.BUILDER_FILTER.filterOnNewBlockState(blockEntry, player)) {
@@ -471,41 +588,21 @@ public class BuilderChain {
         return mined;
     }
 
-    /**
-     * Randomize block states fresh right before placing.
-     * Uses fresh random selection per block position in randomizer bag builds.
-     * Only affects randomizer bag items - regular blocks are unchanged.
-     */
-    private void randomizeBlockStatesFresh(Player player, ItemStack heldItem) {
-        if (!CompatHelper.isItemBlockProxy(heldItem, false)) return;
-        if (heldItem.getItem() instanceof BlockItem) return;
-        if (lookingAt == null || lookingAt.getType() != HitResult.Type.BLOCK) return;
-        
-        var originalDirection = player.getDirection();
-        var clickedFace = lookingAt.getDirection();
-        Vec3 relativeHitVec = lookingAt.getLocation().subtract(Vec3.atLowerCornerOf(lookingAt.getBlockPos()));
-
-        for (BlockEntry blockEntry : blocks) {
-            // Get a fresh random block for each position
-            ItemStack itemStack = CompatHelper.getItemBlockFromStackFresh(heldItem, player);
-            if (itemStack == null || itemStack.isEmpty()) continue;
-            
-            blockEntry.setItemAndFindNewBlockState(itemStack, player.level(), player, originalDirection, clickedFace, relativeHitVec);
-        }
+    //What the player did for the current build: the mode with its options, the anchors of the last preview (the start
+    //block when the mode has none), the facing, the face and hit position of the first click, and the replace mode
+    private BuildParams currentParams(Player player) {
+        var mode = SophisticatedBuildingClient.BUILD_MODES.getBuildMode();
+        List<BlockPos> anchors = mode.instance.getAnchors();
+        if (anchors.isEmpty()) anchors = blocks.firstPos == null ? List.of() : List.of(blocks.firstPos);
+        Vec3 hit = lookingAt.getLocation().subtract(Vec3.atLowerCornerOf(lookingAt.getBlockPos()));
+        return new BuildParams(mode, ModeOptions.current(), anchors, player.getDirection(), lookingAt.getDirection(), hit,
+                SophisticatedBuildingClient.BUILD_SETTINGS.getReplaceMode());
     }
 
-    private ItemStack determineItemStack(Player player, ItemStack heldItem, BlockPos blockPos) {
-        if (heldItem.getItem() instanceof BlockItem) {
-            return heldItem;
-        }
-
-        if (CompatHelper.isItemBlockProxy(heldItem, false)) {
-            // Use per-position cached random selection for preview stability
-            // Each position gets its own stable random, only from available inventory
-            return CompatHelper.getItemBlockForPosition(heldItem, blockPos, player);
-        }
-
-        return null;
+    @Nullable
+    private static ItemStack determineItemStack(ItemStack heldItem, @Nullable Map<BlockPos, ItemStack> bagPicks, BlockPos blockPos) {
+        if (heldItem.getItem() instanceof BlockItem) return heldItem;
+        return bagPicks == null ? null : bagPicks.get(blockPos);
     }
 
     private void onBlocksChanged(Player player) {
@@ -524,6 +621,7 @@ public class BuilderChain {
     }
 
     public void cancel() {
+        forceUpdate = true;
         if (buildingState == BuildingState.IDLE) return;
         buildingState = BuildingState.IDLE;
         SophisticatedBuildingClient.BUILD_MODES.onCancel();

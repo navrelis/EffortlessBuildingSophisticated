@@ -42,7 +42,7 @@ sourceSets {
     }
     // In-game smoke test harness (runSmokeClient / runSmokeServer, see TESTING.md): loader-neutral scenarios from
     // ../common/src/smoketest, the Sophisticated Backpacks fixture from ../common/src/smoketestBackpacks and the Fabric
-    // glue from src/smoketest. Own fabric.mod.json (mod "effortlessbuildingremastered_smoketest"); only loaded by the smoke
+    // glue from src/smoketest. Own fabric.mod.json (mod "effortlessbuildingexpanded_smoketest"); only loaded by the smoke
     // runs, never packaged into the mod jar.
     smoketest {
         java.srcDirs "${commonDir}/src/smoketest/java", "${commonDir}/src/smoketestBackpacks/java"
@@ -233,8 +233,8 @@ loom {
             configName = 'Smoke Test Client'
             runDir 'build/smoketest/client-run'
             source sourceSets.smoketest
-            vmArg '-Deffortlessbuildingremastered.smoketest.mode=client'
-            vmArg "-Deffortlessbuildingremastered.smoketest.out=${smoketestOutDir('client')}"
+            vmArg '-Deffortlessbuildingexpanded.smoketest.mode=client'
+            vmArg "-Deffortlessbuildingexpanded.smoketest.out=${smoketestOutDir('client')}"
         }
         // Headless: a game test server runs the server scenarios (fake survival players, real backpacks) and writes
         // the same JSON. gradlew runSmokeServer -PsmoketestOut=<dir>
@@ -244,8 +244,8 @@ loom {
             runDir 'build/smoketest/server-run'
             source sourceSets.smoketest
             vmArg '-Dfabric-api.gametest'
-            vmArg '-Deffortlessbuildingremastered.smoketest.mode=server'
-            vmArg "-Deffortlessbuildingremastered.smoketest.out=${smoketestOutDir('server')}"
+            vmArg '-Deffortlessbuildingexpanded.smoketest.mode=server'
+            vmArg "-Deffortlessbuildingexpanded.smoketest.out=${smoketestOutDir('server')}"
         }
     }
 }

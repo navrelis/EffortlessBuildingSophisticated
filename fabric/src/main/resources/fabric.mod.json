@@ -7,7 +7,7 @@
   "authors": [
     "${mod_authors}"
   ],
-  "icon": "effortlessbuildingremastered_logo.png",
+  "icon": "effortlessbuildingexpanded_logo.png",
   "license": "${mod_license}",
   "environment": "*",
   "entrypoints": {
@@ -18,10 +18,10 @@
       "sophisticated.building.fabric.SophisticatedBuildingFabricClient"
     ]
   },
-  "accessWidener": "effortlessbuildingremastered.accesswidener",
+  "accessWidener": "effortlessbuildingexpanded.accesswidener",
   "mixins": [
-    "effortlessbuildingremastered.mixins.json",
-    "effortlessbuildingremastered.fabric.mixins.json"
+    "effortlessbuildingexpanded.mixins.json",
+    "effortlessbuildingexpanded.fabric.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${fabric_loader_version_min}",

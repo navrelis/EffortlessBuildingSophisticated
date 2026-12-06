@@ -9,7 +9,7 @@ import sophisticated.building.smoketest.server.ServerScenarios;
 
 /**
  * The server smoke scenarios as Forge game tests (runSmokeServer), in the empty template
- * data/effortlessbuildingremastered/structures/smoketest_empty.nbt.
+ * data/effortlessbuildingexpanded/structures/smoketest_empty.nbt.
  * Method names are the check names with the first '_' for '.'; each test has its own batch so they run one after
  * the other.
  */
@@ -70,6 +70,11 @@ public final class ForgeSmokeServerTests {
     @GameTest(template = "smoketest_empty", batch = "smoke_limits", timeoutTicks = ServerScenarios.TIMEOUT_TICKS)
     public static void server_request_limits(GameTestHelper helper) {
         ServerScenarios.server_request_limits(helper);
+    }
+
+    @GameTest(template = "smoketest_empty", batch = "smoke_config", timeoutTicks = ServerScenarios.TIMEOUT_TICKS)
+    public static void server_config_command(GameTestHelper helper) {
+        ServerScenarios.server_config_command(helper);
     }
 
     @GameTest(template = "smoketest_empty", batch = "smoke_balanced", timeoutTicks = ServerScenarios.TIMEOUT_TICKS)
