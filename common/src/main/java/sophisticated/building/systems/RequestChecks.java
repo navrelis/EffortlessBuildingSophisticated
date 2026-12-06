@@ -44,8 +44,8 @@ public final class RequestChecks {
         for (BlockEntry entry : blocks) {
             if (blocks.isSkipped(entry)) continue;
             BlockState state = entry.newBlockState;
-            if (BlockUtilities.isNullOrAir(state) || !(entry.item instanceof BlockItem blockItem)
-                    || state.getBlock().asItem() != blockItem) {
+            if (BlockUtilities.isNullOrAir(state) || !(entry.item instanceof BlockItem)
+                    || state.getBlock().asItem() != (BlockItem) entry.item) {
                 return BLOCK_MISMATCH;
             }
             if (!operator && isOperatorBlock(state.getBlock())) return BLOCK_OPERATOR_ONLY;
@@ -56,7 +56,7 @@ public final class RequestChecks {
     }
 
     private static boolean isCreativeOperator(Player player) {
-        return player.isCreative() && player instanceof ServerPlayer serverPlayer && serverPlayer.hasPermissions(2);
+        return player.isCreative() && player instanceof ServerPlayer && ((ServerPlayer) player).hasPermissions(2);
     }
 
     /** Blocks that vanilla only lets operators (game master blocks) or nobody place; the list differs per Minecraft version. */
@@ -72,7 +72,8 @@ public final class RequestChecks {
         for (ItemStack stack : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
             if (stack.getItem() instanceof BlockItem) {
                 items.add(stack.getItem());
-            } else if (stack.getItem() instanceof AbstractRandomizerBagItem bag) {
+            } else if (stack.getItem() instanceof AbstractRandomizerBagItem) {
+                AbstractRandomizerBagItem bag = (AbstractRandomizerBagItem) stack.getItem();
                 IItemHandler inventory = bag.getBagInventory(stack);
                 for (int i = 0; inventory != null && i < inventory.getSlots(); i++) {
                     ItemStack template = inventory.getStackInSlot(i);

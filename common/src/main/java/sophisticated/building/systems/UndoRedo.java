@@ -46,7 +46,7 @@ public class UndoRedo {
 	@javax.annotation.Nullable
 	public static CompoundTag captureBlockEntity(Player player, BlockPos pos) {
 		if (!player.isCreative()) return null;
-		var level = player.level;
+		net.minecraft.world.level.Level level = player.level;
 		BlockEntity be = level.getBlockEntity(pos);
 		if (be == null) return null;
 		CompoundTag tag = be.save(new CompoundTag());
@@ -56,7 +56,11 @@ public class UndoRedo {
 
 	private static int sizeOf(CompoundTag tag) {
 		try {
-			var out = new java.io.DataOutputStream(java.io.OutputStream.nullOutputStream());
+			java.io.DataOutputStream out = new java.io.DataOutputStream(new java.io.OutputStream() {
+				@Override
+				public void write(int b) {
+				}
+			});
 			net.minecraft.nbt.NbtIo.write(tag, out);
 			return out.size();
 		} catch (java.io.IOException e) {
@@ -66,14 +70,14 @@ public class UndoRedo {
 
 	public static void restoreBlockEntity(Player player, BlockPos pos, @javax.annotation.Nullable CompoundTag tag) {
 		if (tag == null || !player.isCreative()) return;
-		var level = player.level;
+		net.minecraft.world.level.Level level = player.level;
 		BlockEntity be = level.getBlockEntity(pos);
 		if (be == null) return;
 		//Only data of the same block entity type (the block may have been replaced by something else meanwhile)
 		if (!BlockEntityType.getKey(be.getType()).toString().equals(tag.getString("id"))) return;
 		be.load(tag);
 		be.setChanged();
-		var state = level.getBlockState(pos);
+		BlockState state = level.getBlockState(pos);
 		level.sendBlockUpdated(pos, state, state, 3);
 	}
 
@@ -82,7 +86,7 @@ public class UndoRedo {
 
 		//A new build starts a new history branch: what was undone before can no longer be redone
 		if (!redoing) {
-			var redoStack = redoStacks.get(player.getUUID());
+			FixedStack<BlockSet> redoStack = redoStacks.get(player.getUUID());
 			if (redoStack != null) redoStack.clear();
 		}
 
@@ -108,7 +112,7 @@ public class UndoRedo {
 	//Entries a large undo or redo did not do stay on the stack they came from
 	public void returnToUndo(Player player, BlockSet blockSet) {
 		if (blockSet.isEmpty()) return;
-		var stack = undoStacks.get(player.getUUID());
+		FixedStack<BlockSet> stack = undoStacks.get(player.getUUID());
 		if (stack == null) addUndoKeepingRedo(player, blockSet);
 		else {
 			stack.push(blockSet);

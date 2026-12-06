@@ -123,7 +123,7 @@ public class ProgressiveBreak {
             BlockState state = level.getBlockState(entry.blockPos);
             expected.add(state);
             if (!placing || mines(entry, state)) {
-                var selected = BreakToolHelper.selectTool(player, level, entry.blockPos, state, candidates, uses);
+                BreakToolHelper.ToolSlot selected = BreakToolHelper.selectTool(player, level, entry.blockPos, state, candidates, uses);
                 ItemStack tool = selected == null ? ItemStack.EMPTY : selected.get();
                 work[i] = BreakToolHelper.balanceCost(level, entry.blockPos, state, tool);
             }
@@ -289,7 +289,8 @@ public class ProgressiveBreak {
     }
 
     private static void sendProgress(Job job, int state) {
-        if (!(job.player instanceof ServerPlayer serverPlayer)) return;
+        if (!(job.player instanceof ServerPlayer)) return;
+        ServerPlayer serverPlayer = (ServerPlayer) job.player;
         int ticksLeft = 0;
         if (state == BreakProgressPacket.RUNNING || state == BreakProgressPacket.PAUSED) {
             double remaining = 0;

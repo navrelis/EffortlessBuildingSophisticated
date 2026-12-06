@@ -93,11 +93,17 @@ public class LargeBuilds {
                 BlockEntry block = job.iterator.next();
                 if (job.blocks.isSkipped(block)) continue;
                 done++;
-                boolean ok = switch (job.kind) {
-                    case PLACE -> batch.apply(block, false);
-                    case UNDO -> batch.undo(block);
-                    case REDO -> batch.redo(block);
-                };
+                boolean ok;
+                switch (job.kind) {
+                	case PLACE:
+                		ok = batch.apply(block, false); break;
+                	case UNDO:
+                		ok = batch.undo(block); break;
+                	case REDO:
+                		ok = batch.redo(block); break;
+                		default:
+                			throw new IllegalStateException(String.valueOf(job.kind));
+                }
                 (ok ? job.undoSet : job.failed).add(block);
             }
         } finally {
@@ -130,7 +136,7 @@ public class LargeBuilds {
 
     private void end(Job job) {
         jobs.remove(job);
-        var history = SophisticatedBuilding.UNDO_REDO;
+        UndoRedo history = SophisticatedBuilding.UNDO_REDO;
         if (job.kind == Kind.PLACE) {
             history.addUndo(job.player, job.undoSet);
             return;

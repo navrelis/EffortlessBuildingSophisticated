@@ -150,14 +150,49 @@ public class ServerBlockPlacer {
 
         long now = player.level.getGameTime();
         long placeTime = ReplaceRules.placeTime(clientPlaceTime, now, estimate.ticks(), ServerConfig.survivalBreaking.maxDelayTicks.get());
-        if (player instanceof ServerPlayer serverPlayer) {
+        if (player instanceof ServerPlayer) {
+        	ServerPlayer serverPlayer = (ServerPlayer) player;
             Services.NETWORK.sendToPlayer(serverPlayer, new BreakCountdownPacket((int) Math.max(0, placeTime - now), estimate.blocks(), true));
         }
         return placeTime;
     }
 
     //blocks: the blocks a tool can mine; ticks: their estimated mining time
-    private record MiningEstimate(int blocks, int ticks) {}
+    private static final class MiningEstimate {
+    	private final int blocks;
+    	private final int ticks;
+
+    	public MiningEstimate(int blocks, int ticks) {
+    		this.blocks = blocks;
+    		this.ticks = ticks;
+    	}
+
+    	public int blocks() {
+    		return blocks;
+    	}
+
+    	public int ticks() {
+    		return ticks;
+    	}
+
+    	@Override
+    	public boolean equals(Object other) {
+    		if (this == other) return true;
+    		if (!(other instanceof MiningEstimate)) return false;
+    		MiningEstimate o = (MiningEstimate) other;
+    		return blocks == o.blocks && ticks == o.ticks;
+    	}
+
+    	@Override
+    	public int hashCode() {
+    		return java.util.Objects.hash(blocks, ticks);
+    	}
+
+    	@Override
+    	public String toString() {
+    		return "MiningEstimate[blocks=" + blocks + ", ticks=" + ticks + "]";
+    	}
+}
 
     //The blocks a survival placement has to mine first, with the tool rule of one durability use per block
     private static MiningEstimate estimateReplaceMining(Player player, BlockSet blocks) {
@@ -172,11 +207,11 @@ public class ServerBlockPlacer {
             BlockState state = level.getBlockState(block.blockPos);
             if (!BlockUtilities.needsMining(state) || state.is(block.newBlockState.getBlock())) continue;
 
-            var selected = BreakToolHelper.selectTool(player, level, block.blockPos, state, candidates, 1);
+            BreakToolHelper.ToolSlot selected = BreakToolHelper.selectTool(player, level, block.blockPos, state, candidates, 1);
             if (BreakToolHelper.isImpossible(selected)) continue;
 
             replaceCount++;
-            var tool = selected == null ? ItemStack.EMPTY : selected.get();
+            ItemStack tool = selected == null ? ItemStack.EMPTY : selected.get();
             totalTicks += BreakToolHelper.estimateBreakTicks(level, block.blockPos, state, tool);
         }
         return new MiningEstimate(replaceCount, totalTicks);
@@ -185,7 +220,7 @@ public class ServerBlockPlacer {
     public void tick() {
 
         //Iterator to prevent concurrent modification exception
-        for (var iterator = delayedEntries.iterator(); iterator.hasNext(); ) {
+        for (Iterator<DelayedEntry> iterator = delayedEntries.iterator(); iterator.hasNext(); ) {
             DelayedEntry entry = iterator.next();
             // Check if player is still valid/online to avoid crashes
             if (entry.player.isRemoved() || !entry.player.isAlive()) {
@@ -215,7 +250,59 @@ public class ServerBlockPlacer {
     //dimension: where the request was made; breaking: a survival break (a player has at most one pending). Compared by
     //identity: two equal requests are two entries, and the block set is not hashed. Balanced operations run as break
     //jobs instead (ProgressiveBreak).
-    public record DelayedEntry(Player player, BlockSet blocks, long placeTime, ResourceKey<Level> dimension, boolean breaking) {
+    public static final class DelayedEntry {
+    	private final Player player;
+    	private final BlockSet blocks;
+    	private final long placeTime;
+    	private final ResourceKey<Level> dimension;
+    	private final boolean breaking;
+
+    	public DelayedEntry(Player player, BlockSet blocks, long placeTime, ResourceKey<Level> dimension, boolean breaking) {
+    		this.player = player;
+    		this.blocks = blocks;
+    		this.placeTime = placeTime;
+    		this.dimension = dimension;
+    		this.breaking = breaking;
+    	}
+
+    	public Player player() {
+    		return player;
+    	}
+
+    	public BlockSet blocks() {
+    		return blocks;
+    	}
+
+    	public long placeTime() {
+    		return placeTime;
+    	}
+
+    	public ResourceKey<Level> dimension() {
+    		return dimension;
+    	}
+
+    	public boolean breaking() {
+    		return breaking;
+    	}
+
+    	@Override
+    	public boolean equals(Object other) {
+    		if (this == other) return true;
+    		if (!(other instanceof DelayedEntry)) return false;
+    		DelayedEntry o = (DelayedEntry) other;
+    		return java.util.Objects.equals(player, o.player) && java.util.Objects.equals(blocks, o.blocks) && placeTime == o.placeTime && java.util.Objects.equals(dimension, o.dimension) && breaking == o.breaking;
+    	}
+
+    	@Override
+    	public int hashCode() {
+    		return java.util.Objects.hash(player, blocks, placeTime, dimension, breaking);
+    	}
+
+    	@Override
+    	public String toString() {
+    		return "DelayedEntry[player=" + player + ", blocks=" + blocks + ", placeTime=" + placeTime + ", dimension=" + dimension + ", breaking=" + breaking + "]";
+    	}
+
         @Override
         public boolean equals(Object other) {
             return this == other;
@@ -275,13 +362,54 @@ public class ServerBlockPlacer {
         // at apply time in applyBlockSet, against the live stacks.
         delayedEntries.add(new DelayedEntry(player, blocks, player.level.getGameTime() + delay, player.level.dimension(), true));
 
-        if (player instanceof ServerPlayer serverPlayer) {
+        if (player instanceof ServerPlayer) {
+        	ServerPlayer serverPlayer = (ServerPlayer) player;
             Services.NETWORK.sendToPlayer(serverPlayer, new BreakCountdownPacket(delay, estimate.blockCount(), false));
         }
     }
 
     //blockCount: the blocks of the request; breakable: those a tool (or the hand) can break; ticks: their mining time
-    private record BreakEstimate(int blockCount, int breakable, int ticks) {}
+    private static final class BreakEstimate {
+    	private final int blockCount;
+    	private final int breakable;
+    	private final int ticks;
+
+    	public BreakEstimate(int blockCount, int breakable, int ticks) {
+    		this.blockCount = blockCount;
+    		this.breakable = breakable;
+    		this.ticks = ticks;
+    	}
+
+    	public int blockCount() {
+    		return blockCount;
+    	}
+
+    	public int breakable() {
+    		return breakable;
+    	}
+
+    	public int ticks() {
+    		return ticks;
+    	}
+
+    	@Override
+    	public boolean equals(Object other) {
+    		if (this == other) return true;
+    		if (!(other instanceof BreakEstimate)) return false;
+    		BreakEstimate o = (BreakEstimate) other;
+    		return blockCount == o.blockCount && breakable == o.breakable && ticks == o.ticks;
+    	}
+
+    	@Override
+    	public int hashCode() {
+    		return java.util.Objects.hash(blockCount, breakable, ticks);
+    	}
+
+    	@Override
+    	public String toString() {
+    		return "BreakEstimate[blockCount=" + blockCount + ", breakable=" + breakable + ", ticks=" + ticks + "]";
+    	}
+}
 
     //A survival break request, with the tool rule of one durability use per block
     private static BreakEstimate estimateBreak(Player player, BlockSet blocks) {
@@ -293,12 +421,12 @@ public class ServerBlockPlacer {
             if (blocks.isSkipped(block)) continue;
             blockCount++;
 
-            var state = player.level.getBlockState(block.blockPos);
-            var selected = BreakToolHelper.selectTool(player, player.level, block.blockPos, state, candidates, 1);
+            BlockState state = player.level.getBlockState(block.blockPos);
+            BreakToolHelper.ToolSlot selected = BreakToolHelper.selectTool(player, player.level, block.blockPos, state, candidates, 1);
             if (BreakToolHelper.isImpossible(selected)) continue;
             if (!state.isAir()) breakable++;
 
-            var tool = selected == null ? net.minecraft.world.item.ItemStack.EMPTY : selected.get();
+            ItemStack tool = selected == null ? net.minecraft.world.item.ItemStack.EMPTY : selected.get();
             totalTicks += BreakToolHelper.estimateBreakTicks(player.level, block.blockPos, state, tool);
         }
         return new BreakEstimate(blockCount, breakable, totalTicks);
@@ -480,11 +608,15 @@ public class ServerBlockPlacer {
 
         isPlacingOrBreakingBlocks = true;
         try {
-            boolean done = switch (action) {
-                case BREAK -> BlockPlacerHelper.breakBlock(player, block, candidates, balanced);
-                case REPLACE -> mineAndPlace(player, block, candidates, templates, count, balanced);
-                default -> placeIfAvailable(player, block, templates, count);
-            };
+            boolean done;
+            switch (action) {
+            	case BREAK:
+            		done = BlockPlacerHelper.breakBlock(player, block, candidates, balanced); break;
+            	case REPLACE:
+            		done = mineAndPlace(player, block, candidates, templates, count, balanced); break;
+            	default:
+            		done = placeIfAvailable(player, block, templates, count); break;
+            }
             //Redo: the data the block had when it was undone
             if (done && restoring) UndoRedo.restoreBlockEntity(player, block.blockPos, block.newBlockEntityTag);
             return done;
@@ -599,12 +731,17 @@ public class ServerBlockPlacer {
 
         isPlacingOrBreakingBlocks = true;
         try {
-            boolean done = switch (action) {
-                case BREAK -> BlockPlacerHelper.breakBlock(player, tempBlockEntry, candidates);
-                case UNMERGE -> unmerge(player, tempBlockEntry, current, candidates != null);
-                case REPLACE -> mineAndPlace(player, tempBlockEntry, candidates, templates, count, false);
-                default -> placeIfAvailable(player, tempBlockEntry, templates, count);
-            };
+            boolean done;
+            switch (action) {
+            	case BREAK:
+            		done = BlockPlacerHelper.breakBlock(player, tempBlockEntry, candidates); break;
+            	case UNMERGE:
+            		done = unmerge(player, tempBlockEntry, current, candidates != null); break;
+            	case REPLACE:
+            		done = mineAndPlace(player, tempBlockEntry, candidates, templates, count, false); break;
+            	default:
+            		done = placeIfAvailable(player, tempBlockEntry, templates, count); break;
+            }
             if (done) UndoRedo.restoreBlockEntity(player, block.blockPos, block.oldBlockEntityTag);
             return done;
         } finally {

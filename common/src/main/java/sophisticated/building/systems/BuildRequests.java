@@ -25,6 +25,7 @@ import sophisticated.building.utilities.BuildLimits;
 import sophisticated.building.utilities.ModifierLimits;
 
 import javax.annotation.Nullable;
+import java.util.Iterator;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
@@ -154,7 +155,7 @@ public final class BuildRequests {
 										   BlockSet blocks) {
 		Map<BlockPos, ItemStack> bagPicks = held.getItem() instanceof AbstractRandomizerBagItem bag
 				? bag.pickForPositions(held, blocks.keySet(), seed, player) : null;
-		var iterator = blocks.values().iterator();
+		Iterator<BlockEntry> iterator = blocks.values().iterator();
 		while (iterator.hasNext()) {
 			BlockEntry entry = iterator.next();
 			ItemStack stack = bagPicks == null ? held : bagPicks.get(entry.blockPos);

@@ -29,7 +29,7 @@ public class BuilderFilter {
     }
 
     public void filterOnExistingBlockStates(BlockSet blocks, Player player) {
-        var buildSettings = SophisticatedBuildingClient.BUILD_SETTINGS;
+        sophisticated.building.systems.BuildSettings buildSettings = SophisticatedBuildingClient.BUILD_SETTINGS;
         boolean placing = SophisticatedBuildingClient.BUILDER_CHAIN.getPretendBuildingState() == BuilderChain.BuildingState.PLACING;
         filterOnExistingBlockStates(blocks, player, placing, buildSettings.getReplaceMode(), buildSettings.shouldProtectTileEntities());
     }
@@ -41,10 +41,10 @@ public class BuilderFilter {
         boolean replaceBlocks = replaceMode == BuildSettings.ReplaceMode.ONLY_BLOCKS || replaceMode == BuildSettings.ReplaceMode.BLOCKS_AND_AIR;
         boolean replaceFiltered = replaceMode == BuildSettings.ReplaceMode.FILTERED_BY_OFFHAND;
 
-        var iter = blocks.entrySet().iterator();
+        Iterator<java.util.Map.Entry<BlockPos, BlockEntry>> iter = blocks.entrySet().iterator();
         while (iter.hasNext()) {
-            var blockEntry = iter.next().getValue();
-            var blockState = blockEntry.existingBlockState;
+            BlockEntry blockEntry = iter.next().getValue();
+            BlockState blockState = blockEntry.existingBlockState;
             boolean remove = false;
 
             if (protectTileEntities && blockState.hasBlockEntity()) remove = true;

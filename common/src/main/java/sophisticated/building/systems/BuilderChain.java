@@ -43,6 +43,7 @@ import sophisticated.building.platform.Services;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -325,19 +326,19 @@ public class BuilderChain {
 
     //Everything the preview is computed from (compared with equals); inventory counts are rechecked by PreviewCache's age
     private Object[] previewInputs(Minecraft mc, Player player) {
-        var held = player.getItemInHand(InteractionHand.MAIN_HAND);
-        var offHand = player.getItemInHand(InteractionHand.OFF_HAND);
-        var hit = mc.hitResult;
-        var options = new ArrayList<Object>();
-        for (var option : sophisticated.building.buildmode.ModeOptions.OptionEnum.values()) {
+        ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
+        ItemStack offHand = player.getItemInHand(InteractionHand.OFF_HAND);
+        HitResult hit = mc.hitResult;
+        ArrayList<Object> options = new ArrayList<Object>();
+        for (sophisticated.building.buildmode.ModeOptions.OptionEnum option : sophisticated.building.buildmode.ModeOptions.OptionEnum.values()) {
             options.add(sophisticated.building.buildmode.ModeOptions.getOptionSetting(option));
         }
-        var settings = SophisticatedBuildingClient.BUILD_SETTINGS;
+        sophisticated.building.systems.BuildSettings settings = SophisticatedBuildingClient.BUILD_SETTINGS;
         return new Object[]{
                 player.position(), player.getLookAngle(), player.isCreative(), player.isShiftKeyDown(),
                 hit == null ? null : hit.getType(),
-                hit instanceof BlockHitResult bhr ? bhr.getBlockPos() : null,
-                hit instanceof BlockHitResult bhr ? bhr.getDirection() : null,
+                hit instanceof BlockHitResult ? ((BlockHitResult) hit).getBlockPos() : null,
+                hit instanceof BlockHitResult ? ((BlockHitResult) hit).getDirection() : null,
                 hit == null ? null : hit.getLocation(),
                 held.getItem(), held.getCount(), held.getTag(),
                 offHand.getItem(), offHand.getCount(), offHand.getTag(),
@@ -376,7 +377,7 @@ public class BuilderChain {
             return;
         }
 
-        var previousCoordinates = blocks.getCoordinates(); //already a copy
+        HashSet<BlockPos> previousCoordinates = blocks.getCoordinates(); //already a copy
         blocks.clear();
         startPosForPlacing = null;
         startPosForBreaking = null;
@@ -529,9 +530,9 @@ public class BuilderChain {
         Map<BlockPos, ItemStack> bagPicks = heldItem.getItem() instanceof AbstractRandomizerBagItem bag
                 ? bag.pickForPositions(heldItem, blocks.keySet(), bagSeed, player) : null;
 
-        var iter = blocks.entrySet().iterator();
+        Iterator<java.util.Map.Entry<BlockPos, BlockEntry>> iter = blocks.entrySet().iterator();
         while (iter.hasNext()) {
-            var blockEntry = iter.next().getValue();
+            BlockEntry blockEntry = iter.next().getValue();
 
             //Determine itemstack: the held block, or the bag's pick for this position
             ItemStack itemStack = determineItemStack(heldItem, bagPicks, blockEntry.blockPos);
@@ -597,9 +598,9 @@ public class BuilderChain {
     //What the player did for the current build: the mode with its options, the anchors of the last preview (the start
     //block when the mode has none), the facing, the face and hit position of the first click, and the replace mode
     private BuildParams currentParams(Player player) {
-        var mode = SophisticatedBuildingClient.BUILD_MODES.getBuildMode();
+        BuildModeEnum mode = SophisticatedBuildingClient.BUILD_MODES.getBuildMode();
         List<BlockPos> anchors = mode.instance.getAnchors();
-        if (anchors.isEmpty()) anchors = blocks.firstPos == null ? List.of() : List.of(blocks.firstPos);
+        if (anchors.isEmpty()) anchors = blocks.firstPos == null ? Collections.<BlockPos>emptyList() : Collections.singletonList(blocks.firstPos);
         Vec3 hit = lookingAt.getLocation().subtract(Vec3.atLowerCornerOf(lookingAt.getBlockPos()));
         return new BuildParams(mode, ModeOptions.current(), anchors, player.getDirection(), lookingAt.getDirection(), hit,
                 SophisticatedBuildingClient.BUILD_SETTINGS.getReplaceMode());
