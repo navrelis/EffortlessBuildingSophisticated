@@ -731,8 +731,8 @@ public class ServerBlockPlacer {
                 String command = "/ebe config set " + option.getPath() + " " + target;
                 message.append(Component.literal(" ")).append(Component.translatable("effortlessbuildingexpanded.message.too_many_blocks.raise")
                         .withStyle(Style.EMPTY.withColor(ChatFormatting.GREEN).withUnderlined(true)
-                                .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command))
-                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                                .withClickEvent(new ClickEvent.SuggestCommand(command))
+                                .withHoverEvent(new HoverEvent.ShowText(
                                         Component.translatable("effortlessbuildingexpanded.message.too_many_blocks.raise_hover", target, command)))));
             }
         }
