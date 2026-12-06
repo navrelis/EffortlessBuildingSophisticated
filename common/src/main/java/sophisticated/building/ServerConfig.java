@@ -78,7 +78,7 @@ public class ServerConfig {
 
             maxBlocksPlacedAtOnce = builder
                     .comment("Maximum number of blocks that can be placed at once. This is a last check. If you want the player to receive visual feedback instead of an error message, change values in the common config.")
-                    .defineInRange("maxBlocksPlacedAtOnce", 10000, 1, 100000);
+                    .defineInRange("maxBlocksPlacedAtOnce", 1000000, 1, 1000000);
 
             maxRequestsPerSecond = builder
                     .comment("Maximum number of build, break, undo and redo requests one player may send per second. More are dropped.",

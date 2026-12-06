@@ -99,7 +99,7 @@ public class CommonConfig {
 
             creative = builder
                 .comment("How many blocks can be placed in one click.")
-                .defineInRange("maxBlocksPlacedAtOnceCreative", 10000, 0, 100000);
+                .defineInRange("maxBlocksPlacedAtOnceCreative", 100000, 0, 1000000);
 
             level0 = limit(builder
                 .comment("In survival without upgrades",
@@ -133,7 +133,7 @@ public class CommonConfig {
             creative = builder
                 .comment("How many blocks can be placed at once per axis when using build modes (e.g. walls).",
                         "Also affects the array modifier.")
-                .defineInRange("maxBlocksPerAxisCreative", 1000, 0, 1000);
+                .defineInRange("maxBlocksPerAxisCreative", 100000, 0, 1000000);
 
             level0 = limit(builder
                 .comment("In survival without upgrades",
