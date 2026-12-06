@@ -17,5 +17,5 @@ Entries for the CHANGELOG.md section 7.1.0 ("Changes"):
 * **New art.** Redrawn GUI icons, widgets, modifier panels, dark randomizer bag screens and upgrade plates in the Modern style,
   four button icon variants (`Wheel.buttonIcons` a-d) and four shaded mode icon variants (`Wheel.modeIcons`), a redrawn Spiral
   Staircase icon. The randomizer bag items and compressed block textures keep their 7.0.0 art (Modern v1 bag items).
-* **Building Upgrade.** The settings tab of the Building Upgrade in the Sophisticated Backpacks screen is removed (the upgrade
+* **Building Upgrade (Forge).** The settings tab of the Building Upgrade in the Sophisticated Backpacks screen is removed (the upgrade
   itself is unchanged).
