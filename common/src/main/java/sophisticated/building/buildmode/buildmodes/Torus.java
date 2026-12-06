@@ -1,0 +1,79 @@
+package sophisticated.building.buildmode.buildmodes;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import sophisticated.building.buildmode.ModeOptions;
+import sophisticated.building.buildmode.ShapeMath;
+import sophisticated.building.buildmode.ThreeClicksBuildMode;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Torus: a ring lying flat. Clicks 1 and 2 give the outer ellipse, the third click the thickness of the tube (its
+ * vertical size). Hollow is a pipe.
+ */
+public class Torus extends ThreeClicksBuildMode {
+
+	public static List<BlockPos> getTorusBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
+		return getTorusBlocks(ModeOptions.getCircleStart() == ModeOptions.ActionEnum.CIRCLE_START_CORNER,
+				ModeOptions.getFill() != ModeOptions.ActionEnum.FULL, x1, y1, z1, x2, z2, y3);
+	}
+
+	/** Pure version (no options). */
+	public static List<BlockPos> getTorusBlocks(boolean corner, boolean hollow, int x1, int y1, int z1, int x2, int z2, int y3) {
+		List<BlockPos> list = new ArrayList<>();
+		double cx = corner ? (x1 + x2) / 2.0 : x1;
+		double cz = corner ? (z1 + z2) / 2.0 : z1;
+		double ox = Math.abs(x2 - cx);
+		double oz = Math.abs(z2 - cz);
+		double cy = (y1 + y3) / 2.0;
+		double tube = Math.abs(y3 - y1) / 2.0;
+		// Semi-axes of the ring through the middle of the tube
+		double mx = Math.max(ox - tube, 0.5);
+		double mz = Math.max(oz - tube, 0.5);
+		double reach = (tube + 0.4) * (tube + 0.4);
+
+		int minX = (int) Math.floor(cx - ox);
+		int maxX = (int) Math.ceil(cx + ox);
+		int minZ = (int) Math.floor(cz - oz);
+		int maxZ = (int) Math.ceil(cz + oz);
+		int minY = Math.min(y1, y3);
+		int maxY = Math.max(y1, y3);
+		final double fcx = cx;
+		final double fcz = cz;
+		ShapeMath.Solid solid = (x, y, z) -> {
+			double dx = x - fcx;
+			double dz = z - fcz;
+			double len = Math.hypot(dx, dz);
+			double rho = Math.hypot(dx / mx, dz / mz);
+			// horizontal distance to the ring along the same ray from the centre
+			double q = rho < 1e-9 ? Math.min(mx, mz) : len * Math.abs(1 - 1 / rho);
+			double dy = y - cy;
+			return q * q + dy * dy < reach;
+		};
+		if (hollow) ShapeMath.shell(list, minX, maxX, minY, maxY, minZ, maxZ, false, solid);
+		else ShapeMath.fill(list, minX, maxX, minY, maxY, minZ, maxZ, solid);
+		return list;
+	}
+
+	@Override
+	protected BlockPos findSecondPos(Player player, BlockPos firstPos, boolean skipRaytrace) {
+		return Floor.findFloor(player, firstPos, skipRaytrace);
+	}
+
+	@Override
+	protected BlockPos findThirdPos(Player player, BlockPos firstPos, BlockPos secondPos, boolean skipRaytrace) {
+		return findHeight(player, secondPos, skipRaytrace);
+	}
+
+	@Override
+	protected List<BlockPos> getIntermediateBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
+		return Circle.getCircleBlocks(ModeOptions.getCircleStart() == ModeOptions.ActionEnum.CIRCLE_START_CORNER, false, x1, y1, z1, x2, y2, z2);
+	}
+
+	@Override
+	protected List<BlockPos> getFinalBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
+		return getTorusBlocks(player, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+	}
+}

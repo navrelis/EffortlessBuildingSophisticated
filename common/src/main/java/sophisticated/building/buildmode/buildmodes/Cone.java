@@ -70,7 +70,7 @@ public class Cone extends ThreeClicksBuildMode {
 
 	@Override
 	protected List<BlockPos> getIntermediateBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return Circle.getCircleBlocks(player, x1, y1, z1, x2, y2, z2);
+		return Circle.getCircleBlocks(ModeOptions.getCircleStart() == ModeOptions.ActionEnum.CIRCLE_START_CORNER, false, x1, y1, z1, x2, y2, z2);
 	}
 
 	@Override

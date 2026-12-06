@@ -60,6 +60,11 @@
   "effortlessbuildingremastered.mode.pyramid": "Pyramid",
   "effortlessbuildingremastered.mode.cone": "Cone",
   "effortlessbuildingremastered.mode.terrain_mound": "Terrain Mound",
+  "effortlessbuildingremastered.mode.dome": "Dome",
+  "effortlessbuildingremastered.mode.arch": "Arch",
+  "effortlessbuildingremastered.mode.torus": "Torus",
+  "effortlessbuildingremastered.mode.spiral_staircase": "Spiral Staircase",
+  "effortlessbuildingremastered.mode.stairs": "Stairs",
 
 
   "effortlessbuildingremastered.action.undo": "Undo",
@@ -110,6 +115,9 @@
   "effortlessbuildingremastered.action.terrain_flat": "Flat",
   "effortlessbuildingremastered.action.terrain_mountain": "Mountain",
   "effortlessbuildingremastered.action.terrain_wall": "Wall",
+  "effortlessbuildingremastered.action.cylinder_caps": "Top and Bottom",
+  "effortlessbuildingremastered.action.caps_open": "Open",
+  "effortlessbuildingremastered.action.caps_closed": "Closed",
 
   "effortlessbuildingremastered.gui.scrollInput.defaultTitle": "Choose an Option:",
   "effortlessbuildingremastered.gui.scrollInput.scrollToModify": "Scroll to Modify",
