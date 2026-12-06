@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " # ",
+        "#O#",
+        " # "
+    ],
+    "key": {
+        "O": "minecraft:ender_pearl",
+		"#": "minecraft:blaze_powder"
+    },
+    "result": {
+        "count": 1,
+        "id": "effortlessbuildingexpanded:reach_upgrade2"
+    }
+}

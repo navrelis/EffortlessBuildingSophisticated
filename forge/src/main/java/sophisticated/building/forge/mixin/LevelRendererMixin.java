@@ -21,7 +21,7 @@ import sophisticated.building.render.RenderHandler;
 public abstract class LevelRendererMixin {
 
     @Inject(method = "submitFeatures", at = @At("TAIL"))
-    private void effortlessbuildingremastered$submitPreviews(LevelRenderState levelRenderState, SubmitNodeCollector submitNodeCollector,
+    private void effortlessbuildingexpanded$submitPreviews(LevelRenderState levelRenderState, SubmitNodeCollector submitNodeCollector,
                                                       boolean renderOutline, CallbackInfo ci) {
         RenderHandler.onSubmitLevel(new PoseStack(), submitNodeCollector);
     }

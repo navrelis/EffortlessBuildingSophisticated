@@ -36,7 +36,7 @@ public class SkipFirstGameTest {
         SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, stoneRow(helper), helper.getLevel().getGameTime());
     }
 
-    @GameTest(environment = "effortlessbuildingremastered-gametest:skip_first", maxTicks = 100)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:skip_first", maxTicks = 100)
     public void likeVanillaSkipsFirst(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -61,11 +61,12 @@ public class SkipFirstGameTest {
                 .thenSucceed();
     }
 
-    @GameTest(environment = "effortlessbuildingremastered-gametest:skip_first", maxTicks = 100)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:skip_first", maxTicks = 100)
     public void quickReplacingPlacesFirst(GameTestHelper helper) {
         //Quick Replace needs canReplaceBlocks: creative always, survival only with survival replace enabled
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         var config = ConfigScope.baseline();
+        player.getInventory().setItem(0, new ItemStack(Items.STONE, 3));
         ServerBuildState.setIsQuickReplacing(player, true);
         expectTrue(helper, !ServerBuildState.isLikeVanilla(player), "Quick replacing player should not be like vanilla");
 
@@ -84,7 +85,7 @@ public class SkipFirstGameTest {
                 .thenSucceed();
     }
 
-    @GameTest(environment = "effortlessbuildingremastered-gametest:skip_first", maxTicks = 100)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:skip_first", maxTicks = 100)
     public void buildModePlacesFirst(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();

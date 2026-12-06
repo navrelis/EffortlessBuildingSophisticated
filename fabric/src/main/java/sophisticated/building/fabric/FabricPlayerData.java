@@ -26,13 +26,13 @@ public final class FabricPlayerData {
     /** Implemented by {@link Player} through {@code PlayerDataMixin}. */
     public interface Holder {
         @Nullable
-        PowerLevel effortlessbuildingremastered$getPowerLevel();
+        PowerLevel effortlessbuildingexpanded$getPowerLevel();
 
-        void effortlessbuildingremastered$setPowerLevel(@Nullable PowerLevel powerLevel);
+        void effortlessbuildingexpanded$setPowerLevel(@Nullable PowerLevel powerLevel);
 
-        CompoundTag effortlessbuildingremastered$getData();
+        CompoundTag effortlessbuildingexpanded$getData();
 
-        void effortlessbuildingremastered$setData(CompoundTag data);
+        void effortlessbuildingexpanded$setData(CompoundTag data);
     }
 
     public static Holder of(Player player) {
@@ -41,10 +41,10 @@ public final class FabricPlayerData {
 
     public static PowerLevel getOrCreatePowerLevel(Player player) {
         Holder holder = of(player);
-        PowerLevel powerLevel = holder.effortlessbuildingremastered$getPowerLevel();
+        PowerLevel powerLevel = holder.effortlessbuildingexpanded$getPowerLevel();
         if (powerLevel == null) {
             powerLevel = new PowerLevel();
-            holder.effortlessbuildingremastered$setPowerLevel(powerLevel);
+            holder.effortlessbuildingexpanded$setPowerLevel(powerLevel);
         }
         return powerLevel;
     }
@@ -57,11 +57,11 @@ public final class FabricPlayerData {
     public static CompoundTag save(Player player) {
         Holder holder = of(player);
         CompoundTag tag = new CompoundTag();
-        PowerLevel powerLevel = holder.effortlessbuildingremastered$getPowerLevel();
+        PowerLevel powerLevel = holder.effortlessbuildingexpanded$getPowerLevel();
         if (powerLevel != null) {
             tag.put(POWER_LEVEL, powerLevel.serializeNBT(player.registryAccess()));
         }
-        CompoundTag data = holder.effortlessbuildingremastered$getData();
+        CompoundTag data = holder.effortlessbuildingexpanded$getData();
         if (!data.isEmpty()) {
             tag.put(DATA, data.copy());
         }
@@ -74,21 +74,21 @@ public final class FabricPlayerData {
         tag.getCompound(POWER_LEVEL).ifPresent(saved -> {
             PowerLevel powerLevel = new PowerLevel();
             powerLevel.deserializeNBT(player.registryAccess(), saved);
-            holder.effortlessbuildingremastered$setPowerLevel(powerLevel);
+            holder.effortlessbuildingexpanded$setPowerLevel(powerLevel);
         });
-        holder.effortlessbuildingremastered$setData(tag.getCompoundOrEmpty(DATA).copy());
+        holder.effortlessbuildingexpanded$setData(tag.getCompoundOrEmpty(DATA).copy());
     }
 
     /** Death, respawn, leaving the End: the new player object takes over the old one's data. */
     public static void copy(Player from, Player to) {
         Holder source = of(from);
         Holder target = of(to);
-        PowerLevel powerLevel = source.effortlessbuildingremastered$getPowerLevel();
+        PowerLevel powerLevel = source.effortlessbuildingexpanded$getPowerLevel();
         if (powerLevel != null) {
             PowerLevel copy = new PowerLevel();
             copy.setPowerLevel(powerLevel.getPowerLevel());
-            target.effortlessbuildingremastered$setPowerLevel(copy);
+            target.effortlessbuildingexpanded$setPowerLevel(copy);
         }
-        target.effortlessbuildingremastered$setData(source.effortlessbuildingremastered$getData().copy());
+        target.effortlessbuildingexpanded$setData(source.effortlessbuildingexpanded$getData().copy());
     }
 }

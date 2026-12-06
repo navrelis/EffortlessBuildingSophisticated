@@ -3,9 +3,9 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import sophisticated.building.buildmode.BuildParams;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.buildmode.BuildModes;
-import sophisticated.building.buildmode.ModeOptions;
 import sophisticated.building.buildmode.TwoClicksBuildMode;
 
 import java.util.ArrayList;
@@ -51,16 +51,16 @@ public class Wall extends TwoClicksBuildMode {
 		return BlockPos.containing(selected.planeBound);
 	}
 
-	public static List<BlockPos> getWallBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
+	public static List<BlockPos> getWallBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
 		List<BlockPos> list = new ArrayList<>();
 
 		if (x1 == x2) {
-			if (ModeOptions.getFill() == ModeOptions.ActionEnum.FULL)
+			if (!options.hollow())
 				addXWallBlocks(list, x1, y1, y2, z1, z2);
 			else
 				addXHollowWallBlocks(list, x1, y1, y2, z1, z2);
 		} else {
-			if (ModeOptions.getFill() == ModeOptions.ActionEnum.FULL)
+			if (!options.hollow())
 				addZWallBlocks(list, x1, x2, y1, y2, z1);
 			else
 				addZHollowWallBlocks(list, x1, x2, y1, y2, z1);
@@ -109,8 +109,8 @@ public class Wall extends TwoClicksBuildMode {
 	}
 
 	@Override
-	protected List<BlockPos> getAllBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return getWallBlocks(player, x1, y1, z1, x2, y2, z2);
+	protected List<BlockPos> getAllBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
+		return getWallBlocks(options, axisLimit, x1, y1, z1, x2, y2, z2);
 	}
 
 	static class Criteria {
