@@ -834,14 +834,15 @@ final class GuiScenarios {
         d.clientRun(() -> d.mc.screen.onClose());
         d.waitUntil("the player settings to close", 40, () -> d.mc.screen == null);
 
+        d.clientRun(() -> d.mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(
+                d.mc.player, d.mc.player.connection.enabledFeatures(), true)));
+        d.waitTicks(5);
+        // The screen's init restores the last selected tab, so the mod's tab is selected after it is open
         d.clientRun(() -> {
-            var creative = new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(
-                    d.mc.player, d.mc.player.connection.enabledFeatures(), true);
-            d.mc.setScreen(creative);
             try {
-                var select = creative.getClass().getDeclaredMethod("selectTab", net.minecraft.world.item.CreativeModeTab.class);
+                var select = d.mc.screen.getClass().getDeclaredMethod("selectTab", net.minecraft.world.item.CreativeModeTab.class);
                 select.setAccessible(true);
-                select.invoke(creative, SophisticatedBuilding.CREATIVE_TAB.get());
+                select.invoke(d.mc.screen, SophisticatedBuilding.CREATIVE_TAB.get());
             } catch (ReflectiveOperationException e) {
                 throw new RuntimeException(e);
             }
