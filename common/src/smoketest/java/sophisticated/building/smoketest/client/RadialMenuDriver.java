@@ -48,16 +48,15 @@ final class RadialMenuDriver {
         d.waitUntil("the radial menu to render (mouse tracking initialised)", 40, () -> getBoolean("mouseInitialized"));
     }
 
-    /** Moves the mouse onto the mode's sector and waits until the menu's render pass highlights it. */
+    /** Moves the mouse onto the mode's icon ({@link RadialMenu#modeSpots()}) and waits until the menu's render pass highlights it. */
     void hover(BuildModeEnum mode) {
+        d.waitUntil("the radial menu to draw " + mode, 40, () -> spot(mode) != null);
         d.clientRun(() -> {
-            int total = Math.max(3, BuildModeEnum.values().length);
-            double radiansPerMode = 2.0 * Math.PI / total;
-            double angle = (mode.ordinal() + 0.5) * radiansPerMode - Math.PI / 2.0;
-            double radius = (getDouble("ringInnerEdge") + getDouble("ringOuterEdge")) / 2.0;
-            set("accumulatedMouseX", Math.cos(angle) * radius);
-            set("accumulatedMouseY", Math.sin(angle) * radius);
+            RadialMenu.ModeSpot spot = spot(mode);
+            set("accumulatedMouseX", spot.x() - RadialMenu.instance.width / 2.0);
+            set("accumulatedMouseY", spot.y() - RadialMenu.instance.height / 2.0);
         });
+        pointerToMenuMouse();
         d.waitUntil("the radial menu to highlight " + mode, 40, () -> RadialMenu.instance.switchTo == mode);
     }
 
@@ -74,6 +73,13 @@ final class RadialMenuDriver {
         });
         pointerToMenuMouse();
         d.waitUntil("the radial menu to highlight the " + action + " button", 40, () -> RadialMenu.instance.doAction == action);
+    }
+
+    private static RadialMenu.ModeSpot spot(BuildModeEnum mode) {
+        for (RadialMenu.ModeSpot spot : RadialMenu.instance.modeSpots()) {
+            if (spot.mode() == mode) return spot;
+        }
+        return null;
     }
 
     private static RadialMenu.SideButton button(ModeOptions.ActionEnum action) {

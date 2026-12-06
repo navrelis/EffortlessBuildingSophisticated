@@ -69,8 +69,7 @@ public enum AllGuiTextures implements ScreenElement {
 		graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, startX, startY, width, height, 256, 256);
 	}
 
-	public void render(GuiGraphicsExtractor graphics, int x, int y, Color c) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, startX, startY, width, height, 256, 256, c.toARGB());
+		graphics.blit(RenderPipelines.GUI_TEXTURED, sophisticated.building.AllIcons.variant("widgets"), x, y, startX, startY, width, height, 256, 256);
 	}
 
 }
