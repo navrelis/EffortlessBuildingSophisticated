@@ -44,6 +44,9 @@ public class DiagonalLine extends ThreeClicksBuildMode {
 			if (centerLine.isEmpty() || !centerLine.get(centerLine.size() - 1).equals(candidate))
 				centerLine.add(candidate);
 		}
+		//The steps of t add up with rounding and can pass 1 before the last sample: the end block is always part of the line
+		BlockPos end = new BlockPos(x2, y2, z2);
+		if (!centerLine.get(centerLine.size() - 1).equals(end)) centerLine.add(end);
 
 		if (thickness <= 1) {
 			return centerLine;
