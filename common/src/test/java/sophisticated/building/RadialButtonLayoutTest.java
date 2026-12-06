@@ -3,6 +3,8 @@ package sophisticated.building;
 import org.junit.jupiter.api.Test;
 import sophisticated.building.gui.buildmode.RadialButtonLayout;
 import sophisticated.building.gui.buildmode.RadialButtonLayout.Cell;
+import sophisticated.building.gui.buildmode.RadialButtonLayout.Sector;
+import sophisticated.building.gui.buildmode.WheelStyle;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RadialButtonLayoutTest {
 
-    // RadialMenu's values: buttonDistance 105, ring outer edge 65 (+20 clearance), option rows 39 apart from y -13 with a
-    // 14 px label above and 24 px kept free at the bottom right; action rows 26 apart from y -39
-    private static final double PREFERRED = 105;
-    private static final double MIN_INNER = 85;
+    // RadialMenu's values at full ring size: ring outer edge 88, side buttons 26 from it (at least 14), option rows 39
+    // apart from y -13 with a 14 px label above and 14 px kept free at the bottom right; action rows 24 apart from y -36
+    private static final double PREFERRED = 114;
+    private static final double MIN_INNER = 102;
 
     /** Option button counts per row of every build mode (BuildModeEnum options: speed 2, thickness 3, fill 2, ...). */
     private static final List<int[]> MODE_OPTION_COUNTS = List.of(
@@ -43,11 +45,11 @@ class RadialButtonLayoutTest {
     }
 
     private static RadialButtonLayout.Result right(int[] counts, double w, double h) {
-        return RadialButtonLayout.layout(true, rows(counts), w, h, PREFERRED, MIN_INNER, -13, 39, 14, 24);
+        return RadialButtonLayout.layout(true, rows(counts), w, h, PREFERRED, MIN_INNER, -13, 39, 14, 14);
     }
 
     private static RadialButtonLayout.Result left(boolean canReplace, double w, double h) {
-        return RadialButtonLayout.layout(false, leftRows(canReplace), w, h, PREFERRED, MIN_INNER, -39, 26, 0, 0);
+        return RadialButtonLayout.layout(false, leftRows(canReplace), w, h, PREFERRED, MIN_INNER, -36, RadialButtonLayout.PITCH, 0, 0);
     }
 
     private static void assertFits(List<Cell> cells, double w, double h, double bottomReserve, String what) {
@@ -67,7 +69,7 @@ class RadialButtonLayoutTest {
     void everyModesOptionsAndBothActionSetsFitEveryScreenSize() {
         for (double[] size : SIZES) {
             for (int[] counts : MODE_OPTION_COUNTS) {
-                assertFits(right(counts, size[0], size[1]).cells(), size[0], size[1], 24, "options " + counts.length + " rows");
+                assertFits(right(counts, size[0], size[1]).cells(), size[0], size[1], 14, "options " + counts.length + " rows");
             }
             assertFits(left(true, size[0], size[1]).cells(), size[0], size[1], 0, "actions (replace)");
             assertFits(left(false, size[0], size[1]).cells(), size[0], size[1], 0, "actions");
@@ -82,11 +84,11 @@ class RadialButtonLayoutTest {
             assertEquals(-13 + c.row() * 39, c.y());
         }
         List<Cell> actions = left(true, 960, 540).cells();
-        assertEquals(-(PREFERRED + 52), actions.get(0).x()); // player settings above modifier settings
-        assertEquals(-39, actions.get(0).y());
+        assertEquals(-(PREFERRED + 2 * RadialButtonLayout.PITCH), actions.get(0).x()); // player settings above modifier settings
+        assertEquals(-36, actions.get(0).y());
         for (Cell c : actions.subList(1, actions.size())) {
             assertEquals(-(PREFERRED + c.column() * RadialButtonLayout.PITCH), c.x());
-            assertEquals(c.row() == 1 ? -13 : 13, c.y());
+            assertEquals(c.row() == 1 ? -12 : 12, c.y());
         }
     }
 
@@ -103,8 +105,68 @@ class RadialButtonLayoutTest {
     void theSmallestScreenWrapsLongRowsIntoExtraLines() {
         RadialButtonLayout.Result result = right(new int[]{2, 2, 2, 5}, 320, 240);
         long terrainLines = result.cells().stream().filter(c -> c.row() == 3).mapToDouble(Cell::y).distinct().count();
-        assertEquals(2, terrainLines);
+        // 2 columns fit beside the ring: 5 buttons take 3 lines
+        assertEquals(3, terrainLines);
         long actionLines = left(true, 320, 240).cells().stream().filter(c -> c.row() == 1).mapToDouble(Cell::y).distinct().count();
-        assertEquals(2, actionLines);
+        assertEquals(3, actionLines);
+    }
+
+    // BuildModeEnum's categories in ring order: 6 basic, 5 diagonal, 5 circular, 3 roof, 1 terrain
+    private static final int[] MODE_GROUPS = {0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 4};
+    private static final double GAP = 0.05;
+
+    @Test
+    void sectorsShareTheRingEvenlyWithAGapBetweenCategories() {
+        List<Sector> sectors = RadialButtonLayout.sectors(MODE_GROUPS, GAP);
+        assertEquals(20, sectors.size());
+        double each = (2 * Math.PI - 5 * GAP) / 20;
+        for (int i = 0; i < 20; i++) {
+            Sector s = sectors.get(i);
+            Sector next = sectors.get((i + 1) % 20);
+            assertEquals(each, s.end() - s.begin(), 1e-9);
+            double nextBegin = next.begin() + (i == 19 ? 2 * Math.PI : 0);
+            assertEquals(MODE_GROUPS[i] != MODE_GROUPS[(i + 1) % 20] ? GAP : 0, nextBegin - s.end(), 1e-9, "after mode " + i);
+        }
+        // The gap between the last and the first mode is centred on the top
+        assertEquals(-Math.PI / 2 + GAP / 2, sectors.get(0).begin(), 1e-9);
+        assertEquals(1.5 * Math.PI - GAP / 2, sectors.get(19).end(), 1e-9);
+    }
+
+    @Test
+    void sectorsWithoutGroupsStartAtTheTop() {
+        List<Sector> sectors = RadialButtonLayout.sectors(new int[]{0, 0, 0, 0}, GAP);
+        assertEquals(-Math.PI / 2, sectors.get(0).begin(), 1e-9);
+        assertEquals(0, sectors.get(0).end(), 1e-9);
+        assertEquals(1.5 * Math.PI, sectors.get(3).end(), 1e-9);
+    }
+
+    @Test
+    void a16PixelIconFitsEverySectorAtFullRingSize() {
+        Sector s = RadialButtonLayout.sectors(MODE_GROUPS, GAP).get(0);
+        double iconRadius = (48 + 88) / 2.0;
+        assertTrue((s.end() - s.begin()) * iconRadius >= 16 + 4, "arc " + (s.end() - s.begin()) * iconRadius);
+    }
+
+    @Test
+    void theRingShrinksOnlyOnScreensTooSmallForIt() {
+        for (double[] size : SIZES) {
+            assertEquals(1, RadialButtonLayout.ringScale(size[0], size[1], 88), size[0] + "x" + size[1]);
+        }
+        assertEquals((90 - 4) / 88.0, RadialButtonLayout.ringScale(320, 180, 88), 1e-9);
+        assertEquals(0.6, RadialButtonLayout.ringScale(100, 60, 88));
+    }
+
+    @Test
+    void aStyleTakesThePresetsPartsUnlessAPartHasItsOwnChoice() {
+        for (WheelStyle.Preset preset : WheelStyle.Preset.values()) {
+            String p = WheelStyle.FROM_PRESET;
+            WheelStyle style = WheelStyle.of(WheelStyle.id(preset), p, p, p, p, p);
+            assertEquals(new WheelStyle(preset, preset.background, preset.shape, preset.icons, preset.labels, preset.highlight), style);
+        }
+        WheelStyle mixed = WheelStyle.of("classic", "glass", "preset", "flat", "nonsense", "pop");
+        assertEquals(new WheelStyle(WheelStyle.Preset.CLASSIC, WheelStyle.Background.GLASS, WheelStyle.Shape.SEGMENTS, WheelStyle.Icons.FLAT,
+                WheelStyle.Labels.OUTSIDE, WheelStyle.Highlight.POP), mixed);
+        assertEquals(List.of("preset", "glow", "fill", "ring", "pop", "underline"), WheelStyle.choices(WheelStyle.Highlight.class, true));
+        assertEquals(List.of("modern", "classic", "minimal", "glass", "high_contrast"), WheelStyle.choices(WheelStyle.Preset.class, false));
     }
 }

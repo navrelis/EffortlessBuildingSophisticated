@@ -19,6 +19,7 @@ import org.lwjgl.glfw.GLFW;
 import sophisticated.building.ClientConfig;
 import sophisticated.building.ClientEvents;
 import sophisticated.building.SophisticatedBuildingClient;
+import sophisticated.building.config.ChoiceConfigValue;
 import sophisticated.building.config.ConfigValue;
 import sophisticated.building.config.NumberConfigValue;
 import sophisticated.building.create.catnip.gui.UIRenderHelper;
@@ -83,6 +84,14 @@ public class PlayerSettingsGui extends Screen {
 				value -> value == 0 ? Component.translatable(LANG + "value.no_limit") : blocks(value)));
 		list.addHeader(Component.translatable(LANG + "gameplay"));
 		add(new BooleanEntry("balancedBreaking", ClientConfig.gameplay.balancedBreaking));
+		var wheel = ClientConfig.wheel;
+		list.addHeader(Component.translatable(LANG + "wheel"));
+		add(new ChoiceEntry("wheelPreset", wheel.preset));
+		add(new ChoiceEntry("wheelBackground", wheel.background));
+		add(new ChoiceEntry("wheelShape", wheel.shape));
+		add(new ChoiceEntry("wheelIcons", wheel.icons));
+		add(new ChoiceEntry("wheelLabels", wheel.labels));
+		add(new ChoiceEntry("wheelHighlight", wheel.highlight));
 		addRenderableWidget(list);
 		list.setScrollAmount(scroll);
 
@@ -304,6 +313,46 @@ public class PlayerSettingsGui extends Screen {
 		void reset() {
 			config.set(config.getDefault());
 			button.setMessage(CommonComponents.optionStatus(config.get()));
+		}
+	}
+
+	/** A button that steps through a choice setting's values; their names are {@code wheel.value.<choice>} lang keys. */
+	protected class ChoiceEntry extends SettingEntry<String> {
+		private final ChoiceConfigValue choice;
+		private final Button button;
+
+		ChoiceEntry(String key, ChoiceConfigValue config) {
+			super(key, config);
+			choice = config;
+			button = Button.builder(name(), b -> {
+						List<String> choices = choice.getChoices();
+						set(choices.get((choices.indexOf(choice.get()) + 1) % choices.size()));
+					})
+					.bounds(0, 0, 150, 20)
+					.tooltip(tooltip)
+					.build();
+		}
+
+		private Component name() {
+			return Component.translatable(LANG + "wheel.value." + choice.get());
+		}
+
+		/** Sets the choice (applied at once, saved on Done). */
+		public void set(String value) {
+			choice.set(value);
+			button.setMessage(name());
+			onChanged();
+		}
+
+		@Override
+		public AbstractWidget widget() {
+			return button;
+		}
+
+		@Override
+		void reset() {
+			choice.set(choice.getDefault());
+			button.setMessage(name());
 		}
 	}
 

@@ -321,6 +321,57 @@ final class GuiScenarios {
     }
 
     /**
+     * The wheel's look: every preset, then mixes that between them use every choice of every part, each drawn with a
+     * mode hovered (screenshots wheel_*). The style is set the way the client config editor does, on
+     * {@link ClientConfig#wheel}, and reset afterwards.
+     */
+    String wheelStyles() {
+        var wheel = ClientConfig.wheel;
+        List<sophisticated.building.config.ChoiceConfigValue> parts = List.of(wheel.preset, wheel.background, wheel.shape, wheel.icons, wheel.labels, wheel.highlight);
+        // preset, background, shape, icons, labels, highlight
+        String[][] looks = {
+                {"modern", "preset", "preset", "preset", "preset", "preset"},
+                {"classic", "preset", "preset", "preset", "preset", "preset"},
+                {"minimal", "preset", "preset", "preset", "preset", "preset"},
+                {"glass", "preset", "preset", "preset", "preset", "preset"},
+                {"high_contrast", "preset", "preset", "preset", "preset", "preset"},
+                {"modern", "vanilla", "hexagons", "filled", "outside", "pop"},
+                {"modern", "solid", "rounded", "outlined", "tooltip", "underline"},
+                {"modern", "none", "circles", "monochrome", "none", "fill"},
+                {"modern", "glass", "segments", "classic", "center", "ring"},
+                {"classic", "dim", "minimal", "flat", "center", "glow"}};
+        BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
+        d.clientRun(() -> SophisticatedBuildingClient.BUILD_MODES.setBuildMode(BuildModeEnum.CYLINDER));
+        try {
+            for (int i = 0; i < looks.length; i++) {
+                String[] look = looks[i];
+                d.clientRun(() -> {
+                    for (int part = 0; part < parts.size(); part++) parts.get(part).set(look[part]);
+                });
+                radial.open();
+                radial.hover(BuildModeEnum.SPIRAL_STAIRCASE);
+                d.waitTicks(6);
+                d.screenshot(i < 5 ? "wheel_preset_" + look[0] : "wheel_mix_" + String.join("_", look));
+                radial.hoverButton(ModeOptions.ActionEnum.UNDO);
+                d.waitTicks(6);
+                if (i < 5) d.screenshot("wheel_preset_" + look[0] + "_button");
+                radial.hoverNothing();
+                radial.clickAndRelease();
+            }
+        } finally {
+            if (d.client(() -> d.mc.screen instanceof RadialMenu)) {
+                radial.hoverNothing();
+                radial.clickAndRelease();
+            }
+            d.clientRun(() -> {
+                for (var part : parts) part.set(part.getDefault());
+                SophisticatedBuildingClient.BUILD_MODES.setBuildMode(before);
+            });
+        }
+        return "The wheel drew and hit-tested a mode and a side button in all 5 presets and 5 mixes covering every choice of every part";
+    }
+
+    /**
      * With the radial menu open: switches through every build mode (the menu shows that mode's options) and checks the
      * side buttons as the menu drew them. Restores nothing (the caller sets the mode it needs next).
      */

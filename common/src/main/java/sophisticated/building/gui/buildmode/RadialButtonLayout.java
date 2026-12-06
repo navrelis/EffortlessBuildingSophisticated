@@ -15,7 +15,7 @@ import java.util.List;
 public final class RadialButtonLayout {
 
     /** Distance between the centres of two neighbouring buttons. */
-    public static final double PITCH = 26;
+    public static final double PITCH = 24;
     /** Half the size of a button (buttons are 20 x 20). */
     public static final double HALF = 10;
     /** Space kept free between a button and the screen edge. */
@@ -107,5 +107,44 @@ public final class RadialButtonLayout {
             for (int r = 0; r < rowFirstY.length; r++) rowFirstY[r] -= shift;
         }
         return new Result(List.copyOf(cells), inner, rowFirstY);
+    }
+
+    /**
+     * A mode's part of the ring, in radians (0 points right, angles grow clockwise on screen; the ring starts at the
+     * top, -PI/2).
+     */
+    public record Sector(double begin, double end) {
+        public double middle() {
+            return (begin + end) / 2;
+        }
+    }
+
+    /**
+     * Splits the ring evenly among the modes and leaves {@code gap} radians free wherever two neighbouring modes are in
+     * different groups (also between the last and the first mode).
+     *
+     * @param groups the group of every mode, in ring order
+     */
+    public static List<Sector> sectors(int[] groups, double gap) {
+        int count = groups.length;
+        int gaps = 0;
+        for (int i = 0; i < count; i++) {
+            if (groups[i] != groups[(i + 1) % count]) gaps++;
+        }
+        double each = (2 * Math.PI - gaps * gap) / count;
+        // A gap between the last and the first mode is centred on the top
+        double angle = -Math.PI / 2 + (count > 1 && groups[count - 1] != groups[0] ? gap / 2 : 0);
+        List<Sector> sectors = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            sectors.add(new Sector(angle, angle + each));
+            angle += each + (groups[i] != groups[(i + 1) % count] ? gap : 0);
+        }
+        return sectors;
+    }
+
+    /** Factor (at most 1, at least 0.6) by which a ring of radius {@code outer} shrinks to fit the screen. */
+    public static double ringScale(double screenWidth, double screenHeight, double outer) {
+        double room = Math.min(screenWidth, screenHeight) / 2 - MARGIN;
+        return Math.max(0.6, Math.min(1, room / outer));
     }
 }

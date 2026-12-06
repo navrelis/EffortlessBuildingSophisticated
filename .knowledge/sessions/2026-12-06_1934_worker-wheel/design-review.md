@@ -1,11 +1,11 @@
 # Wheel design review (7.0.0, mc/1.21.1, before the redesign; see before.png, 854x480 at GUI scale 2)
 
 ## Why it is cluttered
-1. 21 modes share one ring of radius 30-65. A sector is 17.1 degrees: 9 px wide at the inner edge, 14.6 px at the icon
-   radius (49), 19 px at the outer edge. The icons are 16 px, so every icon is wider than its sector and overlaps both
-   neighbours (6.x had 15 modes: 20.5 px per sector, the icons fitted).
+1. 20 modes share one ring of radius 30-65. A sector is 18 degrees: 9.4 px wide at the inner edge, 15.4 px at the icon
+   radius (49), 20.4 px at the outer edge. The icons are 16 px, so an icon is wider than its sector and touches or
+   overlaps both neighbours (with 15 modes a sector is 20.5 px at the icon radius, and the icons fit).
 2. No grouping. The five categories are only a 1 px coloured line on the inner edge; sectors are separated by hairlines
-   (0.9 degrees), so the ring reads as one band of 21 touching shapes.
+   (0.9 degrees), so the ring reads as one band of 20 touching shapes.
 3. The hovered mode's name is drawn outside the ring at radius 75, over the lower icons and, on the sides, into the
    side buttons (their minimum distance is 85).
 4. 10 left buttons and up to 4 labelled option rows sit in two blocks of flat 50 % grey squares, the same weight as the
@@ -13,7 +13,7 @@
 5. The centre of the ring (60 px) is empty; the only text feedback is outside.
 
 ## Why the mode icons look bad
-1. Scale/spacing: 16 px icons in 14.6 px sectors (above); bounding boxes of the mode icons are 10-16 px wide and
+1. Scale/spacing: 16 px icons in 15.4 px sectors (above); bounding boxes of the mode icons are 10-16 px wide and
    11-16 px high with different baselines, so they neither align nor keep a gap.
 2. Three art styles in one ring: the 6.x set (grey shaded isometric solids, 3-7 colours), the 7.0.0 additions
    (Arch, Torus, Spiral Staircase, Stairs: thick 1 px black outline, flat hatching, drawn front-on) and Terrain Mound
