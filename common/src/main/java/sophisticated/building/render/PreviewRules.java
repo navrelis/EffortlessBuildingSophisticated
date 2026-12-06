@@ -6,7 +6,17 @@ package sophisticated.building.render;
  */
 public final class PreviewRules {
 
+    /** Most blocks that still get ghost blocks (whatever the client config allows); more get only an outline. */
+    public static final int GHOST_LIMIT = 4096;
+    /** Most blocks whose cluster outline is drawn block by block; more get the outline of their bounding box. */
+    public static final int CLUSTER_LIMIT = 16384;
+
     private PreviewRules() {
+    }
+
+    /** Whether a build of this size gets ghost blocks (and appear/dissolve animations); configMax: the client's maxBlockPreviews. */
+    public static boolean ghostsAllowed(int blockCount, int configMax) {
+        return blockCount <= GHOST_LIMIT && blockCount <= configMax;
     }
 
     /**

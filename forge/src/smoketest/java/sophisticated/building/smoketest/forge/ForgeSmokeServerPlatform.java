@@ -22,12 +22,10 @@ public final class ForgeSmokeServerPlatform implements SmokeServerPlatform {
 
     @Override
     public ServerPlayer createPlayer(ServerLevel level, GameType gameType) {
-        FakePlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "sb-smoketest"));
-        player.setGameMode(gameType);
-        player.getInventory().clearContent();
-        player.getInventory().selected = 0;
-        return player;
+        //Not Forge's FakePlayer: it reports its position as the origin, which the break pacing (distance to the player) reads
+        return sophisticated.building.smoketest.server.VanillaFakePlayers.create(level, gameType);
     }
+
 
     @Override
     public synchronized boolean refusePlacementsAt(Set<BlockPos> positions) {

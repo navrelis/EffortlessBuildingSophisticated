@@ -31,8 +31,12 @@ class ConfigSpecTest {
         return ModConfigs.spec(ServerConfig.spec);
     }
 
+    private static ConfigSpec commonSpec() {
+        return ModConfigs.spec(CommonConfig.spec);
+    }
+
     private static <T> SimpleConfigValue<T> simple(ConfigValue<T> value) {
-        return (SimpleConfigValue<T>) value;
+        return (SimpleConfigValue<T>) (value instanceof sophisticated.building.config.PresetValue<T> governed ? governed.option() : value);
     }
 
     private static final class TestConfig {
@@ -139,7 +143,7 @@ class ConfigSpecTest {
     @Test
     void fileIsCreatedFilledAndNeverOverwrittenWhenInvalid(@TempDir Path dir) throws IOException {
         TestConfig config = new TestConfig();
-        Path file = dir.resolve("effortlessbuildingremastered-test.json");
+        Path file = dir.resolve("effortlessbuildingexpanded-test.json");
 
         ConfigFile.load(config.spec, dir, LOGGER);
         assertTrue(Files.exists(file));
@@ -162,7 +166,7 @@ class ConfigSpecTest {
     @Test
     void outOfRangeValueIsCorrectedWithBackupAndSecondLoadIsClean(@TempDir Path dir) throws IOException {
         TestConfig config = new TestConfig();
-        Path file = dir.resolve("effortlessbuildingremastered-test.json");
+        Path file = dir.resolve("effortlessbuildingexpanded-test.json");
         String original = "{\"General\": {\"enabled\": true, \"count\": 500, \"scale\": 0.25, \"names\": [\"a\", \"b\"]}, "
                 + "\"Other\": {\"other\": 5}}";
         Files.writeString(file, original);
@@ -173,7 +177,7 @@ class ConfigSpecTest {
         JsonObject rewritten = new JsonParser().parse(Files.readString(file)).getAsJsonObject();
         assertEquals(100, rewritten.getAsJsonObject("General").get("count").getAsInt());
 
-        Path backup = dir.resolve("effortlessbuildingremastered-test.json.bak");
+        Path backup = dir.resolve("effortlessbuildingexpanded-test.json.bak");
         assertTrue(Files.exists(backup));
         assertEquals(original, Files.readString(backup));
 
@@ -185,13 +189,13 @@ class ConfigSpecTest {
 
         // A second ConfigFile.load() on the already-corrected file must not create another backup.
         ConfigFile.load(config.spec, dir, LOGGER);
-        assertFalse(Files.exists(dir.resolve("effortlessbuildingremastered-test-1.json.bak")));
+        assertFalse(Files.exists(dir.resolve("effortlessbuildingexpanded-test-1.json.bak")));
     }
 
     @Test
     void wrongTypeIsCorrectedWithBackupAndSecondLoadIsClean(@TempDir Path dir) throws IOException {
         TestConfig config = new TestConfig();
-        Path file = dir.resolve("effortlessbuildingremastered-test.json");
+        Path file = dir.resolve("effortlessbuildingexpanded-test.json");
         String original = "{\"General\": {\"enabled\": \"yes\", \"count\": 10, \"scale\": 0.25, \"names\": [\"a\", \"b\"]}, "
                 + "\"Other\": {\"other\": 5}}";
         Files.writeString(file, original);
@@ -202,7 +206,7 @@ class ConfigSpecTest {
         JsonObject rewritten = new JsonParser().parse(Files.readString(file)).getAsJsonObject();
         assertEquals(true, rewritten.getAsJsonObject("General").get("enabled").getAsBoolean());
 
-        Path backup = dir.resolve("effortlessbuildingremastered-test.json.bak");
+        Path backup = dir.resolve("effortlessbuildingexpanded-test.json.bak");
         assertTrue(Files.exists(backup));
         assertEquals(original, Files.readString(backup));
 
@@ -212,13 +216,13 @@ class ConfigSpecTest {
         assertTrue(secondResult.unknownKeys().isEmpty());
 
         ConfigFile.load(config.spec, dir, LOGGER);
-        assertFalse(Files.exists(dir.resolve("effortlessbuildingremastered-test-1.json.bak")));
+        assertFalse(Files.exists(dir.resolve("effortlessbuildingexpanded-test-1.json.bak")));
     }
 
     @Test
     void unknownKeyIsDroppedFromFileButKeptInBackupAndReported(@TempDir Path dir) throws IOException {
         TestConfig config = new TestConfig();
-        Path file = dir.resolve("effortlessbuildingremastered-test.json");
+        Path file = dir.resolve("effortlessbuildingexpanded-test.json");
         String original = "{\"General\": {\"enabled\": true, \"count\": 10, \"scale\": 0.25, \"names\": [\"a\", \"b\"], "
                 + "\"legacyOption\": 1}, \"Other\": {\"other\": 5}}";
         Files.writeString(file, original);
@@ -231,7 +235,7 @@ class ConfigSpecTest {
 
         assertFalse(Files.readString(file).contains("legacyOption"));
 
-        Path backup = dir.resolve("effortlessbuildingremastered-test.json.bak");
+        Path backup = dir.resolve("effortlessbuildingexpanded-test.json.bak");
         assertTrue(Files.exists(backup));
         assertTrue(Files.readString(backup).contains("legacyOption"));
 
@@ -244,25 +248,25 @@ class ConfigSpecTest {
     @Test
     void secondBackupUsesNumberedSuffixWhenFirstAlreadyExists(@TempDir Path dir) throws IOException {
         TestConfig config = new TestConfig();
-        Path file = dir.resolve("effortlessbuildingremastered-test.json");
+        Path file = dir.resolve("effortlessbuildingexpanded-test.json");
         Files.writeString(file, "{\"General\": {\"enabled\": true, \"count\": 500, \"scale\": 0.25, \"names\": [\"a\", \"b\"]}, "
                 + "\"Other\": {\"other\": 5}}");
-        Files.writeString(dir.resolve("effortlessbuildingremastered-test.json.bak"), "existing backup");
+        Files.writeString(dir.resolve("effortlessbuildingexpanded-test.json.bak"), "existing backup");
 
         ConfigFile.load(config.spec, dir, LOGGER);
 
-        assertTrue(Files.exists(dir.resolve("effortlessbuildingremastered-test-1.json.bak")));
-        assertEquals("existing backup", Files.readString(dir.resolve("effortlessbuildingremastered-test.json.bak")));
+        assertTrue(Files.exists(dir.resolve("effortlessbuildingexpanded-test-1.json.bak")));
+        assertEquals("existing backup", Files.readString(dir.resolve("effortlessbuildingexpanded-test.json.bak")));
     }
 
     @Test
     void serverConfigContainsSurvivalReplaceAndSyncRoundTrips() {
         try {
             JsonObject file = new JsonParser().parse(serverSpec().toFileJson()).getAsJsonObject();
-            assertFalse(file.getAsJsonObject("SurvivalReplace").get("enabled").getAsBoolean());
-            assertFalse(ServerConfig.survivalReplace.enabled.get());
+            assertTrue(file.getAsJsonObject("SurvivalReplace").get("enabled").getAsBoolean());
+            assertTrue(ServerConfig.survivalReplace.enabled.get());
 
-            simple(ServerConfig.survivalReplace.enabled).set(true);
+            simple(ServerConfig.survivalReplace.enabled).set(false);
             simple(ServerConfig.survivalBreaking.maxDelayTicks).set(99);
             String sync = serverSpec().toSyncJson();
             serverSpec().resetToDefaults();
@@ -270,9 +274,71 @@ class ConfigSpecTest {
             ConfigSpec.LoadResult result = serverSpec().loadSync(sync);
             assertTrue(result.parsed());
             assertFalse(result.missingKeys());
-            assertTrue(ServerConfig.survivalReplace.enabled.get());
+            assertFalse(simple(ServerConfig.survivalReplace.enabled).get());
             assertEquals(99, ServerConfig.survivalBreaking.maxDelayTicks.get());
             assertFalse(sync.contains("_comment"));
+        } finally {
+            serverSpec().resetToDefaults();
+        }
+    }
+
+    @Test
+    void anOldConfigGetsTheBalancedPresetAndKeepsItsOwnValuesForCustom() {
+        try {
+            // A 6.0 config: the old defaults of every option a preset governs, no Preset section
+            JsonObject server = new JsonParser().parse(serverSpec().toFileJson()).getAsJsonObject();
+            server.remove("Preset");
+            server.getAsJsonObject("SurvivalReplace").addProperty("enabled", false);
+            server.getAsJsonObject("BalancedBreaking2").addProperty("durabilityMultiplier", 2);
+            server.getAsJsonObject("BalancedBreaking2").addProperty("exhaustionPerBlock", 0.02);
+            server.getAsJsonObject("BalancedBreaking2").addProperty("minFoodLevel", 7);
+            JsonObject common = new JsonParser().parse(commonSpec().toFileJson()).getAsJsonObject();
+            common.getAsJsonObject("Reach").addProperty("reachLevel0", 0);
+            common.getAsJsonObject("MaxBlocksPlacedAtOnce").addProperty("maxBlocksPlacedAtOnceLevel0", 128);
+
+            ConfigSpec.LoadResult result = serverSpec().load(server.toString());
+            assertTrue(result.parsed());
+            assertTrue(result.missingKeys());
+            assertTrue(commonSpec().load(common.toString()).parsed());
+
+            // New defaults reach the old install through the preset
+            assertEquals("balanced", ServerConfig.preset.preset.get());
+            assertEquals(8, CommonConfig.reach.level0.get());
+            assertEquals(256, CommonConfig.maxBlocksPlacedAtOnce.level0.get());
+            assertEquals(1.5, ServerConfig.balancedBreaking.durabilityMultiplier.get());
+            assertEquals(0.01, ServerConfig.balancedBreaking.exhaustionPerBlock.get());
+            assertEquals(6, ServerConfig.balancedBreaking.minFoodLevel.get());
+            assertTrue(ServerConfig.survivalReplace.enabled.get());
+
+            // Custom reads the values of the file (an integer durability multiplier still loads)
+            simple(ServerConfig.preset.preset).set("custom");
+            assertEquals(0, CommonConfig.reach.level0.get());
+            assertEquals(128, CommonConfig.maxBlocksPlacedAtOnce.level0.get());
+            assertEquals(2.0, ServerConfig.balancedBreaking.durabilityMultiplier.get());
+            assertEquals(0.02, ServerConfig.balancedBreaking.exhaustionPerBlock.get());
+            assertEquals(7, ServerConfig.balancedBreaking.minFoodLevel.get());
+            assertFalse(ServerConfig.survivalReplace.enabled.get());
+        } finally {
+            serverSpec().resetToDefaults();
+            commonSpec().resetToDefaults();
+        }
+    }
+
+    @Test
+    void anUnknownPresetFallsBackToTheDefault() {
+        try {
+            JsonObject server = new JsonParser().parse(serverSpec().toFileJson()).getAsJsonObject();
+            server.getAsJsonObject("Preset").addProperty("preset", "nightmare");
+            ConfigSpec.LoadResult result = serverSpec().load(server.toString());
+            assertTrue(result.parsed());
+            assertFalse(result.warnings().isEmpty());
+            assertEquals("balanced", ServerConfig.preset.preset.get());
+
+            server.getAsJsonObject("Preset").addProperty("preset", "Hardcore");
+            serverSpec().load(server.toString());
+            assertEquals("hardcore", ServerConfig.preset.preset.get());
+            assertEquals(0, CommonConfig.reach.level0.get());
+            assertEquals(3.0, ServerConfig.balancedBreaking.durabilityMultiplier.get());
         } finally {
             serverSpec().resetToDefaults();
         }
@@ -299,9 +365,9 @@ class ConfigSpecTest {
 
             ConfigFile.load(serverSpec(), dir, LOGGER);
             assertTrue(ServerConfig.balancedBreaking.enabled.get());
-            assertEquals(2, ServerConfig.balancedBreaking.durabilityMultiplier.get());
-            assertEquals(2, ServerConfig.balancedBreaking.cooldownBaseSeconds.get());
-            assertEquals(43, ServerConfig.balancedBreaking.cooldownMillisPerBlock.get());
+            assertEquals(1.5, ServerConfig.balancedBreaking.durabilityMultiplier.get());
+            assertEquals(0.6, ServerConfig.breakPacing.ticksPerUnit.get(), 1e-9);
+            assertEquals(40, ServerConfig.breakPacing.maxToolReductionPercent.get());
             JsonObject rewritten = new JsonParser().parse(Files.readString(file)).getAsJsonObject();
             assertTrue(rewritten.getAsJsonObject("BalancedBreaking2").get("enabled").getAsBoolean());
             assertFalse(rewritten.has("BalancedBreaking"));

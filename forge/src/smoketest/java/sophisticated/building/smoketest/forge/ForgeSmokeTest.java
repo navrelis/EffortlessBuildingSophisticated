@@ -6,7 +6,7 @@ import sophisticated.building.smoketest.SmokeTest;
 import sophisticated.building.smoketest.server.SmokeServer;
 
 /**
- * Forge glue of the smoke harness (mod "effortlessbuildingremastered_smoketest", only loaded by runSmokeClient /
+ * Forge glue of the smoke harness (mod "effortlessbuildingexpanded_smoketest", only loaded by runSmokeClient /
  * runSmokeServer). On the dedicated server of runSmokeServer {@link ForgeSmokeServerTests} runs the server scenarios as
  * game tests.
  */

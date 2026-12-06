@@ -20,7 +20,7 @@ abstract class LegacyRegistryNamesMixin {
     @ModifyVariable(method = {"getValue(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraftforge/registries/IForgeRegistryEntry;",
             "getRaw(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraftforge/registries/IForgeRegistryEntry;",
             "containsKey(Lnet/minecraft/resources/ResourceLocation;)Z"}, at = @At("HEAD"), argsOnly = true)
-    private ResourceLocation effortlessbuildingremastered$remapLegacyName(ResourceLocation name) {
+    private ResourceLocation effortlessbuildingexpanded$remapLegacyName(ResourceLocation name) {
         return LegacyIds.remap(name);
     }
 }

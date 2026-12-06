@@ -9,7 +9,7 @@ import sophisticated.building.platform.services.IConfigHelper;
 import java.util.Locale;
 
 /**
- * Fabric config backend: one JSON file per type, {@code config/effortlessbuildingremastered-<type>.json}
+ * Fabric config backend: one JSON file per type, {@code config/effortlessbuildingexpanded-<type>.json}
  * (see {@link sophisticated.building.config.ModConfigs}).
  */
 public final class FabricConfigHelper implements IConfigHelper {
@@ -22,5 +22,12 @@ public final class FabricConfigHelper implements IConfigHelper {
     @Override
     public void save(Object spec) {
         ModConfigs.save(ModConfigs.spec(spec));
+    }
+
+    @Override
+    public void syncServerConfig(net.minecraft.server.MinecraftServer server) {
+        for (net.minecraft.server.level.ServerPlayer player : server.getPlayerList().getPlayers()) {
+            sophisticated.building.platform.Services.NETWORK.sendToPlayer(player, sophisticated.building.network.message.ServerConfigSyncPacket.fromCurrent());
+        }
     }
 }

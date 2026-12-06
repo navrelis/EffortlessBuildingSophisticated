@@ -1,9 +1,8 @@
 package sophisticated.building.buildmodifier;
 
-import net.minecraft.client.Minecraft;
+import sophisticated.building.SophisticatedBuildingClient;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.utilities.BlockEntry;
@@ -20,13 +19,10 @@ public class Mirror extends BaseModifier {
 	
 	public Mirror() {
 		super();
-		var player = Minecraft.getInstance().player;
-		if (player != null)
-			position = Vec3.atLowerCornerOf(Minecraft.getInstance().player.blockPosition());
 	}
 	
 	@Override
-	public void findCoordinates(BlockSet blocks, Player player) {
+	public void findCoordinates(BlockSet blocks, int axisLimit) {
 		if (!(enabled && (mirrorX || mirrorY || mirrorZ))) return;
 
 		var originalBlocks = new BlockSet(blocks);
@@ -41,7 +37,7 @@ public class Mirror extends BaseModifier {
 
 	@Override
 	public void onPowerLevelChanged(int powerLevel) {
-		radius = AttachmentHandler.getMaxMirrorRadius(Minecraft.getInstance().player, false);
+		radius = AttachmentHandler.getMaxMirrorRadius(SophisticatedBuildingClient.clientPlayer(), false);
 	}
 
 	private void performMirrorX(BlockSet blocks, BlockEntry blockEntry) {
