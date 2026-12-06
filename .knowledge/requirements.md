@@ -109,3 +109,4 @@ for the version. Backpacks integration only where SB exists for that loader+vers
 - (2026-12-06) User: "i allow all just finisht the job and upload it": finish all 18 ports, then push main + mc/* to GitHub and upload all 7.0.0 jars to CurseForge (approved). CF description/images and wiki deploy stay as in the line above.
 - (2026-12-06) User: rename command /ebr to /ebe (mod is Effortless Building Expanded); /ebr was never released, so no alias. Then update CurseForge and deploy the wiki.
 - 2026-12-06: Too-many-blocks message gets a SUGGEST_COMMAND [Raise limit] for ops (user choice); wheel styles per part plus presets (user choice). Hotfix collects all user-reported problems before upload.
+- (2026-12-07) User: ship the config-upgrade crash fix as 7.1.1 everywhere (all branches, CF upload, GitHub releases v7.1.1+<mc>). User accepted the Minecraft EULA for the local bench servers. CF description via Claude in Chrome.
