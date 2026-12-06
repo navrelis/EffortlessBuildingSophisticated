@@ -5,7 +5,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -15,7 +14,6 @@ import sophisticated.building.CommonConfig;
 import sophisticated.building.LegacyIds;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
-import sophisticated.building.compatibility.CompatHelper;
 import sophisticated.building.item.AbstractRandomizerBagItem;
 import sophisticated.building.neoforge.platform.NeoForgePlatformHelper;
 
@@ -26,7 +24,6 @@ public class SophisticatedBuildingNeoForge {
         // Fills the deferred registers, which must happen before they are registered to the mod bus.
         SophisticatedBuilding.init();
 
-        modEventBus.addListener(SophisticatedBuildingNeoForge::setup);
         modEventBus.addListener(SophisticatedBuildingNeoForge::registerCapabilities);
         modEventBus.addListener(NeoForgeNetworking::setupPackets);
 
@@ -43,13 +40,6 @@ public class SophisticatedBuildingNeoForge {
         if (dist.isClient()) {
             context.registerConfig(ModConfig.Type.CLIENT, (ModConfigSpec) ClientConfig.spec);
             SophisticatedBuildingNeoForgeClient.onConstructorClient(modEventBus);
-        }
-    }
-
-    public static void setup(final FMLCommonSetupEvent event) {
-        if (CompatHelper.isSophisticatedBackpacksLoaded()) {
-            // Registers the upgrade containers through the integration, so SophisticatedCore is never loaded at class init time
-            event.enqueueWork(SophisticatedBuilding::registerBackpacksUpgradeContainers);
         }
     }
 
