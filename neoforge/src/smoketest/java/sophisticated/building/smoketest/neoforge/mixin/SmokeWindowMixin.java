@@ -24,7 +24,7 @@ import java.util.function.Supplier;
 abstract class SmokeWindowMixin {
 
     @Redirect(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/neoforged/fml/loading/ImmediateWindowHandler;setupMinecraftWindow(Ljava/util/function/IntSupplier;Ljava/util/function/IntSupplier;Ljava/util/function/Supplier;Ljava/util/function/LongSupplier;)J", remap = false))
-    private long effortlessbuildingremastered_smoketest$createWithoutFocus(IntSupplier width, IntSupplier height, Supplier<String> title, LongSupplier monitor) {
+    private long effortlessbuildingexpanded_smoketest$createWithoutFocus(IntSupplier width, IntSupplier height, Supplier<String> title, LongSupplier monitor) {
         SmokeWindowHints.beforeWindowCreation();
         return ImmediateWindowHandler.setupMinecraftWindow(width, height, title, monitor);
     }

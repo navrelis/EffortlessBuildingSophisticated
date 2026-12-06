@@ -1,12 +1,13 @@
-# Sophisticated Building Update – 5.0.1 - Minecraft 1.20.4
+# Sophisticated Building Update – 5.0.1 - Minecraft 1.21.1
 
-A bug-fix release for 1.20.4: nothing to migrate, worlds and configs of 5.0.0 load unchanged.
+A bug-fix release for 1.21.1 and 1.21: nothing to migrate, worlds and configs of 5.0.0 load unchanged.
 
 ## Artifacts
 
-* `sophisticatedbuilding-fabric-1.20.4-5.0.1.jar` — Fabric
-* `sophisticatedbuilding-neoforge-1.20.4-5.0.1.jar` — NeoForge
-* `sophisticatedbuilding-forge-1.20.4-5.0.1.jar` — Forge
+* `sophisticatedbuilding-fabric-1.21.1-5.0.1.jar` — Fabric, Minecraft 1.21 and 1.21.1
+* `sophisticatedbuilding-neoforge-1.21.1-5.0.1.jar` — NeoForge, Minecraft 1.21 and 1.21.1
+* `sophisticatedbuilding-forge-1.21.1-5.0.1.jar` — Forge, Minecraft 1.21.1
+* `sophisticatedbuilding-forge-1.21-5.0.1.jar` — Forge, Minecraft 1.21 (Forge 51 cannot load the 1.21.1 Forge jar)
 
 ## Fixes
 
@@ -32,7 +33,7 @@ A bug-fix release for 1.20.4: nothing to migrate, worlds and configs of 5.0.0 lo
   Upgrades 1, 2 and 3 and `/powerlevel`. Unused texts, models and textures of items that never existed are removed.
 * **Fabric: player data kept in the world save:** the power level and the mod's per-player data (modifier settings,
   build state) were kept in memory by UUID: lost when the server restarted and carried over from one singleplayer
-  world into the next. They are now saved with the player, like on the other loaders, and follow the player on
+  world into the next. They are now saved with the player, like on NeoForge and Forge, and follow the player on
   respawn.
 * **Fabric: claim and protection mods:** blocks the mod breaks now fire Fabric API's player block break events
   (claim mods listening to them can refuse a break), and with a mod that provides the Common Protection API installed,

@@ -1,4 +1,4 @@
-# Effortless Building Remastered Update – 6.0.0 - Minecraft 1.20.4 (Fabric, Forge, NeoForge)
+# Effortless Building Remastered Update – 6.0.0 - Minecraft 1.21.1 (Fabric, Forge, Forge 1.21, NeoForge)
 
 ## Renamed: Sophisticated Building is now Effortless Building Remastered
 

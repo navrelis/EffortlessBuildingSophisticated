@@ -24,7 +24,7 @@ public record PerformUndoPacket() implements CustomPacketPayload {
 
 	public static class Handler {
 		public static void handle(final PerformUndoPacket packet, final Player sender) {
-			if (sender instanceof ServerPlayer player) {
+			if (sender instanceof ServerPlayer player && SophisticatedBuilding.SERVER_BLOCK_PLACER.acquireRequest(player)) {
 				SophisticatedBuilding.UNDO_REDO.undo(player);
 			}
 		}
