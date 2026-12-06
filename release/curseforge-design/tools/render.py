@@ -8,6 +8,8 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'docs', 'art-final', 'logo'))
+sys.path.insert(0, os.path.join(ROOT, 'docs', 'comparison', 'harness'))
+import proto  # noqa: E402  (the same block sets as TerrainMound.java)
 from logo import Pal, Grid, cube, cube_px, noise, t_stone, t_gold, CYAN  # noqa: E402
 
 OUT = os.path.join(HERE, '..', 'build', 'renders')
@@ -106,7 +108,7 @@ def line3(a, b):
     return sorted({tuple(round(a[k] + (b[k] - a[k]) * t / n) for k in range(3)) for t in range(n + 1)})
 
 
-# ---------------------------------------------------------------- the 15 build modes
+# ---------------------------------------------------------------- the 20 build modes
 def modes():
     m = {}
     m['line'] = mark([(x, 0, 0) for x in range(5)], {(0, 0, 0), (4, 0, 0)})
@@ -125,6 +127,32 @@ def modes():
                         if (x - 2) ** 2 + (y - 2) ** 2 + (z - 2) ** 2 <= 2.3 ** 2], {(2, 2, 4)})
     m['pyramid'] = mark([(x, y, z) for z in range(3) for x in range(z, 5 - z) for y in range(z, 5 - z)], {(2, 2, 2)})
     m['cone'] = mark([(x, y, z) for z in range(3) for x, y in disc(2.3 - z * .9, 2)], {(2, 2, 2)})
+    m['dome'] = mark([(x, y, z) for x in range(5) for y in range(5) for z in range(3)
+                      if ((x - 2) ** 2 + (y - 2) ** 2 + z * z) / 2.4 ** 2 < 1], {(2, 2, 2), (4, 2, 0)})
+    m['torus'] = mark([(x, y, z) for x in range(9) for y in range(9) for z in range(3)
+                       if (math.hypot(x - 4, y - 4) - 3) ** 2 + (z - 1) ** 2 < 1.4 ** 2], {(7, 4, 1), (4, 7, 1)})
+
+    def ins(x, z):
+        return 0 <= z <= 3 and ((x - 3) / 3.4) ** 2 + (z / 3.4) ** 2 < 1
+    arch = [(x, y, z) for x in range(7) for z in range(4)
+            if ins(x, z) and not (ins(x - 1, z) and ins(x + 1, z) and (z == 0 or ins(x, z - 1)) and ins(x, z + 1))
+            for y in range(3)]
+    m['arch'] = mark(arch, {(0, 1, 0), (6, 1, 0), (3, 1, 3)})
+    m['stairs'] = mark([(x, y, z) for x in range(5) for y in range(3) for z in range(max(0, (x + 1) * 3 // 5 - 1) + 1)],
+                       {(0, 2, 0), (4, 0, 0), (4, 0, 2)})
+    turn, hgt = 8, 8
+    spiral = []
+    for x in range(5):
+        for y in range(5):
+            a, b = (x - 2) / 2.4, (y - 2) / 2.4
+            if a * a + b * b >= 1:
+                continue
+            if math.hypot(x - 2, y - 2) <= .75:
+                spiral += [(x, y, z) for z in range(hgt)]
+                continue
+            ang = math.atan2(b, a) % (2 * math.pi)
+            spiral += [(x, y, z) for z in range(min(turn - 1, int(ang / (2 * math.pi) * turn)), hgt, turn)]
+    m['spiral_staircase'] = mark(spiral, {(2, 2, 7), (4, 2, 0)})
     m['terrain_mound'] = terrain('mound', 2, 2.6)
     out = {k: scene(v, 6, 2) for k, v in m.items()}
     out['disable'] = scene([(0, 0, 0, 'grass')], 6, 3)
@@ -134,27 +162,13 @@ def modes():
 
 # ---------------------------------------------------------------- terrain shapes (illustrations)
 def terrain(shape, c=5, amp=None):
-    out = []
-    for x in range(2 * c + 1):
-        for y in range(2 * c + 1):
-            d = math.hypot(x - c, y - c) / (c + .4)
-            if d > 1:
-                continue
-            t = 1 - (x + .5) / (2 * c + 1)  # 1 = the builder's side (drawn at the back), 0 = the far side
-            n = noise(x, y, 21) - .5
-            if shape == 'mound':
-                h = (amp or c * .8) * (1 - d * d) + n * .9
-            elif shape == 'slope':
-                h = c * 1.3 * t + n * .5
-            elif shape == 'flat':
-                h = 2 if d < .74 + n * .25 else 1 if d < .92 else 0
-            elif shape == 'mountain':
-                h = c * 1.7 * (1 - d) ** 1.5 + n * .4
-            else:  # wall: rises gently from the builder's side, drops steeply at the far side
-                h = c * 1.2 * (1 - t) ** .8 + n * .4 if t > .3 else 0
-            h = max(0, round(h))
-            out += [(x, y, z, 'grass' if z == h else 'dirt') for z in range(h + 1)]
-    return out
+    """The mod's smooth terrain shapes (docs/comparison/harness/proto.py = TerrainMound.java), c = radius, amp = height."""
+    h = round(amp or c * .8)
+    blocks = proto.terrain(0, 0, 0, 2 * c, 2 * c, h, shape, noise=False)
+    top = {}
+    for x, y, z in blocks:
+        top[(x, z)] = max(top.get((x, z), -1), y)
+    return [(x, z, y, 'grass' if y == top[(x, z)] else 'dirt') for x, y, z in blocks]
 
 
 # ---------------------------------------------------------------- modifiers

@@ -99,3 +99,5 @@
 - (2026-12-06) Rebrand 6.1.0: display name "Effortless Building Expanded" (user choice). Mod id `effortlessbuildingremastered` stays: a second id change right after 6.0.0 breaks addons, datapacks, packs and worlds again for no player-visible gain; the id is invisible to players.
 - (2026-12-06) New Pages project `effortlessbuilding-expanded` (effortlessbuilding-expanded.pages.dev); old project `effortlessbuilding` becomes a 301 redirect. CF title + slug change done in the browser at release.
 - (2026-12-06) Release number 7.0.0 instead of 6.1.0 (user asked, lead agreed): rebrand + new network protocol (old clients cannot join new servers) + stricter placement rules are breaking changes.
+- (2026-12-06) User overrode the lead: mod id changes to `effortlessbuildingexpanded` in 7.0.0, with migration from `effortlessbuildingremastered` and `sophisticatedbuilding`. Done on mc/1.21.1 after the config task merges (lang/assets paths move).
+- (2026-12-06) balance worker on Fable 5.2 (user request): feature review + balance proposal; user wants balanced breaking to take time while breaking (capped 60 s) instead of a lockout cooldown.
