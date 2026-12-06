@@ -38,7 +38,7 @@ public class ArrayLimitGameTest implements FabricGameTest {
             Array array = new Array();
             array.offset = new Vec3i(1, 0, 0);
             array.count = 20;
-            array.findCoordinates(blocks, player);
+            array.findCoordinates(blocks, sophisticated.building.attachment.AttachmentHandler.getMaxBlocksPerAxis(player, false));
 
             int limit = CommonConfig.maxBlocksPerAxis.level0.get();
             expectEquals(helper, "blocks of a 20x array from one block (axis limit " + limit + ")", 1 + limit, blocks.size());

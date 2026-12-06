@@ -10,7 +10,11 @@
     "D": { "item": "minecraft:dirt" }
   },
   "result": {
+<<<<<<<< HEAD:common/src/main/resources/data/effortlessbuildingexpanded/recipes/compressed_dirt.json
     "item": "effortlessbuildingexpanded:compressed_dirt",
+========
+    "id": "effortlessbuildingexpanded:compressed_dirt",
+>>>>>>>> mc/1.21.1:common/src/main/resources/data/effortlessbuildingexpanded/recipe/compressed_dirt.json
     "count": 1
   }
 }

@@ -7,14 +7,18 @@
     ],
     "key": {
         "O": {
-            "item": "minecraft:ender_pearl"
+            "item": "minecraft:spyglass"
         },
 		"#": {
-            "item": "minecraft:slime_ball"
+            "item": "minecraft:iron_ingot"
         }
     },
     "result": {
         "count": 1,
+<<<<<<<< HEAD:common/src/main/resources/data/effortlessbuildingexpanded/recipes/reach_upgrade1.json
         "item": "effortlessbuildingexpanded:reach_upgrade1"
+========
+        "id": "effortlessbuildingexpanded:reach_upgrade1"
+>>>>>>>> mc/1.21.1:common/src/main/resources/data/effortlessbuildingexpanded/recipe/reach_upgrade1.json
     }
 }

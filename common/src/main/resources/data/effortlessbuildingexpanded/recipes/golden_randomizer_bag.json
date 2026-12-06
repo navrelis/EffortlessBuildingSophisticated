@@ -18,6 +18,10 @@
     },
     "result": {
       "count": 1,
+<<<<<<<< HEAD:common/src/main/resources/data/effortlessbuildingexpanded/recipes/golden_randomizer_bag.json
       "item": "effortlessbuildingexpanded:golden_randomizer_bag"
+========
+      "id": "effortlessbuildingexpanded:golden_randomizer_bag"
+>>>>>>>> mc/1.21.1:common/src/main/resources/data/effortlessbuildingexpanded/recipe/golden_randomizer_bag.json
     }
 }

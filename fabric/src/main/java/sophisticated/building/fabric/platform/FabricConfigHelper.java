@@ -23,4 +23,11 @@ public final class FabricConfigHelper implements IConfigHelper {
     public void save(Object spec) {
         ModConfigs.save(ModConfigs.spec(spec));
     }
+
+    @Override
+    public void syncServerConfig(net.minecraft.server.MinecraftServer server) {
+        for (net.minecraft.server.level.ServerPlayer player : server.getPlayerList().getPlayers()) {
+            sophisticated.building.platform.Services.NETWORK.sendToPlayer(player, sophisticated.building.network.message.ServerConfigSyncPacket.fromCurrent());
+        }
+    }
 }

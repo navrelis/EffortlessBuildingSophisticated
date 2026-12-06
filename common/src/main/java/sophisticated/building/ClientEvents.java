@@ -8,6 +8,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.entity.player.Player;
+import sophisticated.building.utilities.ServerSettingsState;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.buildmode.BuildModeEnum;
 import sophisticated.building.buildmode.ModeOptions;
@@ -15,6 +16,7 @@ import sophisticated.building.client.ClientBackpackItemCache;
 import sophisticated.building.client.ClientBackpackToolCache;
 import sophisticated.building.client.ClientBalanceState;
 import sophisticated.building.client.ClientBreakCountdown;
+import sophisticated.building.client.ClientBreakProgress;
 import sophisticated.building.client.ClientBuildingUpgradeState;
 import sophisticated.building.gui.buildmode.PlayerSettingsGui;
 import sophisticated.building.gui.buildmode.RadialMenu;
@@ -61,6 +63,7 @@ public class ClientEvents {
         SophisticatedBuildingClient.BLOCK_PREVIEWS.onTick();
 
         ClientBreakCountdown.tick();
+        ClientBreakProgress.tick();
     }
 
     public static void onClientTickPost() {
@@ -199,10 +202,12 @@ public class ClientEvents {
 
     public static void onLoggingOut() {
         CommonConfig.SERVER_VALUES.clear();
+        ServerSettingsState.clear();
         ClientBackpackItemCache.clear();
         ClientBuildingUpgradeState.clear();
         ClientBackpackToolCache.clear();
         ClientBreakCountdown.clear();
+        ClientBreakProgress.clear();
         ClientBalanceState.clear();
     }
 

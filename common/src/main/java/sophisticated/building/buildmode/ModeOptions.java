@@ -5,6 +5,8 @@ import sophisticated.building.AllIcons;
 import sophisticated.building.ClientEvents;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.SophisticatedBuildingClient;
+import sophisticated.building.buildmode.buildmodes.Line;
+import sophisticated.building.buildmode.buildmodes.TerrainMound;
 import sophisticated.building.network.message.PerformRedoPacket;
 import sophisticated.building.network.message.PerformUndoPacket;
 import sophisticated.building.systems.BuildSettings;
@@ -20,6 +22,7 @@ public class ModeOptions {
 	private static ActionEnum circleStart = ActionEnum.CIRCLE_START_CORNER;
 	private static ActionEnum terrainNoise = ActionEnum.TERRAIN_NOISE_ON;
 	private static ActionEnum terrainType = ActionEnum.TERRAIN_MOUND;
+	private static ActionEnum cylinderCaps = ActionEnum.CYLINDER_CAPS_OPEN;
 
 	public static ActionEnum getOptionSetting(OptionEnum option) {
 		switch (option) {
@@ -39,9 +42,19 @@ public class ModeOptions {
 				return getTerrainNoise();
 			case TERRAIN_TYPE:
 				return getTerrainType();
+			case CYLINDER_CAPS:
+				return getCylinderCaps();
 			default:
 				return null;
 		}
+	}
+
+	/** The current options as the plain values the shape code reads (see {@link BuildParams.Options}). */
+	public static BuildParams.Options current() {
+		return new BuildParams.Options(fill == ActionEnum.HOLLOW,
+				cubeFill == ActionEnum.CUBE_SKELETON ? BuildParams.CubeFill.SKELETON : cubeFill == ActionEnum.CUBE_HOLLOW ? BuildParams.CubeFill.HOLLOW : BuildParams.CubeFill.FULL,
+				raisedEdge == ActionEnum.SHORT_EDGE, Line.thicknessOf(lineThickness), circleStart == ActionEnum.CIRCLE_START_CORNER,
+				terrainNoise == ActionEnum.TERRAIN_NOISE_ON, TerrainMound.typeOf(terrainType), cylinderCaps == ActionEnum.CYLINDER_CAPS_CLOSED);
 	}
 
 	public static ActionEnum getBuildSpeed() {
@@ -74,6 +87,10 @@ public class ModeOptions {
 
 	public static ActionEnum getTerrainType() {
 		return terrainType;
+	}
+
+	public static ActionEnum getCylinderCaps() {
+		return cylinderCaps;
 	}
 
 	public static void performAction(Player player, ActionEnum action) {
@@ -125,6 +142,9 @@ public class ModeOptions {
 			case TERRAIN_FLAT -> terrainType = ActionEnum.TERRAIN_FLAT;
 			case TERRAIN_MOUNTAIN -> terrainType = ActionEnum.TERRAIN_MOUNTAIN;
 			case TERRAIN_WALL -> terrainType = ActionEnum.TERRAIN_WALL;
+
+			case CYLINDER_CAPS_OPEN -> cylinderCaps = ActionEnum.CYLINDER_CAPS_OPEN;
+			case CYLINDER_CAPS_CLOSED -> cylinderCaps = ActionEnum.CYLINDER_CAPS_CLOSED;
 		}
 
 		if (player.level.isClientSide &&
@@ -179,7 +199,10 @@ public class ModeOptions {
 		TERRAIN_SLOPE("terrain_slope", AllIcons.I_TERRAIN_SLOPE),
 		TERRAIN_FLAT("terrain_flat", AllIcons.I_TERRAIN_FLAT),
 		TERRAIN_MOUNTAIN("terrain_mountain", AllIcons.I_TERRAIN_MOUNTAIN),
-		TERRAIN_WALL("terrain_wall", AllIcons.I_TERRAIN_WALL);
+		TERRAIN_WALL("terrain_wall", AllIcons.I_TERRAIN_WALL),
+
+		CYLINDER_CAPS_OPEN("caps_open", AllIcons.I_CAPS_OPEN),
+		CYLINDER_CAPS_CLOSED("caps_closed", AllIcons.I_CAPS_CLOSED);
 
 		public String name;
 		public AllIcons icon;
@@ -210,7 +233,8 @@ public class ModeOptions {
 		LINE_THICKNESS("effortlessbuildingexpanded.action.thickness", ActionEnum.THICKNESS_1, ActionEnum.THICKNESS_3, ActionEnum.THICKNESS_5),
 		CIRCLE_START("effortlessbuildingexpanded.action.circle_start", ActionEnum.CIRCLE_START_CORNER, ActionEnum.CIRCLE_START_CENTER),
 		TERRAIN_NOISE("effortlessbuildingexpanded.action.terrain_noise", ActionEnum.TERRAIN_NOISE_OFF, ActionEnum.TERRAIN_NOISE_ON),
-		TERRAIN_TYPE("effortlessbuildingexpanded.action.terrain_type", ActionEnum.TERRAIN_MOUND, ActionEnum.TERRAIN_SLOPE, ActionEnum.TERRAIN_FLAT, ActionEnum.TERRAIN_MOUNTAIN, ActionEnum.TERRAIN_WALL);
+		TERRAIN_TYPE("effortlessbuildingexpanded.action.terrain_type", ActionEnum.TERRAIN_MOUND, ActionEnum.TERRAIN_SLOPE, ActionEnum.TERRAIN_FLAT, ActionEnum.TERRAIN_MOUNTAIN, ActionEnum.TERRAIN_WALL),
+		CYLINDER_CAPS("effortlessbuildingexpanded.action.cylinder_caps", ActionEnum.CYLINDER_CAPS_OPEN, ActionEnum.CYLINDER_CAPS_CLOSED);
 
 		public String name;
 		public ActionEnum[] actions;

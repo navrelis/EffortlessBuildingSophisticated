@@ -19,4 +19,7 @@ public interface ConfigValue<T> extends Supplier<T> {
     void set(T value);
 
     T getDefault();
+
+    /** The option's name in its file: section and key joined by a dot, e.g. {@code Validation.allowInSurvival}. */
+    String getPath();
 }

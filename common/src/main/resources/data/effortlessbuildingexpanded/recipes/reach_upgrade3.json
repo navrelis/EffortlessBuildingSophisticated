@@ -7,17 +7,21 @@
     ],
     "key": {
         "O": {
-            "item": "minecraft:end_crystal"
+            "item": "minecraft:ender_eye"
         },
 		"#": {
-            "item": "minecraft:chorus_fruit"
+            "item": "minecraft:diamond"
         },
 		"x": {
-			"item": "minecraft:ghast_tear"
+			"item": "minecraft:amethyst_shard"
 		}
     },
     "result": {
       "count": 1,
+<<<<<<<< HEAD:common/src/main/resources/data/effortlessbuildingexpanded/recipes/reach_upgrade3.json
       "item": "effortlessbuildingexpanded:reach_upgrade3"
+========
+      "id": "effortlessbuildingexpanded:reach_upgrade3"
+>>>>>>>> mc/1.21.1:common/src/main/resources/data/effortlessbuildingexpanded/recipe/reach_upgrade3.json
     }
 }

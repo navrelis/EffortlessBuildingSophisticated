@@ -54,13 +54,13 @@ public class ModifiersScreen extends AbstractSimiScreen {
 		
 		addMirrorButton = new BoxWidget(listR - 60, 10, 20, 20)
 			.withPadding(2, 2)
-			.withCallback(() -> addModifier(new Mirror()));
+			.withCallback(() -> { var mirror = new Mirror(); mirror.position = playerCorner(); addModifier(mirror); });
 		addMirrorButton.showingElement(AllIcons.I_ADD.asStencil().withElementRenderer(BoxWidget.gradientFactory.apply(addMirrorButton)));
 		addMirrorButton.getToolTip().add(Components.translatable("effortlessbuildingexpanded.gui.modifier.add_mirror"));
 		
 		addRadialMirrorButton = new BoxWidget(listR - 30, 10, 20, 20)
 			.withPadding(2, 2)
-			.withCallback(() -> addModifier(new RadialMirror()));
+			.withCallback(() -> { var mirror = new RadialMirror(); mirror.position = playerCorner(); addModifier(mirror); });
 		addRadialMirrorButton.showingElement(AllIcons.I_ADD.asStencil().withElementRenderer(BoxWidget.gradientFactory.apply(addRadialMirrorButton)));
 		addRadialMirrorButton.getToolTip().add(Components.translatable("effortlessbuildingexpanded.gui.modifier.add_radial_mirror"));
 
@@ -98,6 +98,12 @@ public class ModifiersScreen extends AbstractSimiScreen {
 		} else {
 			return null;
 		}
+	}
+
+	//A new mirror starts at the player
+	private static net.minecraft.world.phys.Vec3 playerCorner() {
+		var player = net.minecraft.client.Minecraft.getInstance().player;
+		return player == null ? new net.minecraft.world.phys.Vec3(0.5, 64.5, 0.5) : net.minecraft.world.phys.Vec3.atLowerCornerOf(player.blockPosition());
 	}
 
 	private void addModifier(BaseModifier modifier) {

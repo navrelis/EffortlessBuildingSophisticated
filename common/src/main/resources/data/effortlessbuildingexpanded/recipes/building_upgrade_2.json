@@ -25,7 +25,11 @@
     "B": { "item": "effortlessbuildingexpanded:building_upgrade_1" }
   },
   "result": {
+<<<<<<<< HEAD:common/src/main/resources/data/effortlessbuildingexpanded/recipes/building_upgrade_2.json
     "item": "effortlessbuildingexpanded:building_upgrade_2",
+========
+    "id": "effortlessbuildingexpanded:building_upgrade_2",
+>>>>>>>> mc/1.21.1:common/src/main/resources/data/effortlessbuildingexpanded/recipe/building_upgrade_2.json
     "count": 1
   }
 }

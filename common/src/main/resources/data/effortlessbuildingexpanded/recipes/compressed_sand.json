@@ -10,7 +10,11 @@
     "S": { "item": "minecraft:sand" }
   },
   "result": {
+<<<<<<<< HEAD:common/src/main/resources/data/effortlessbuildingexpanded/recipes/compressed_sand.json
     "item": "effortlessbuildingexpanded:compressed_sand",
+========
+    "id": "effortlessbuildingexpanded:compressed_sand",
+>>>>>>>> mc/1.21.1:common/src/main/resources/data/effortlessbuildingexpanded/recipe/compressed_sand.json
     "count": 1
   }
 }

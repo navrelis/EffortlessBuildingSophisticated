@@ -10,7 +10,11 @@
     "D": { "item": "minecraft:cobbled_deepslate" }
   },
   "result": {
+<<<<<<<< HEAD:common/src/main/resources/data/effortlessbuildingexpanded/recipes/compressed_cobbled_deepslate.json
     "item": "effortlessbuildingexpanded:compressed_cobbled_deepslate",
+========
+    "id": "effortlessbuildingexpanded:compressed_cobbled_deepslate",
+>>>>>>>> mc/1.21.1:common/src/main/resources/data/effortlessbuildingexpanded/recipe/compressed_cobbled_deepslate.json
     "count": 1
   }
 }

@@ -70,8 +70,12 @@ public final class FabricPlayerData {
     /** Reads the data back from the player's save tag. */
     public static void load(Player player, CompoundTag playerTag) {
         Holder holder = of(player);
-        // Up to 5.2.0 the data was saved under the old mod id
-        CompoundTag tag = playerTag.getCompound(playerTag.contains(TAG) ? TAG : LegacyIds.OLD_MODID);
+        // Older versions saved the data under an old mod id (newest first)
+        String key = TAG;
+        for (int i = LegacyIds.OLD_MODIDS.size() - 1; i >= 0 && !playerTag.contains(key); i--) {
+            key = LegacyIds.OLD_MODIDS.get(i);
+        }
+        CompoundTag tag = playerTag.getCompound(key);
         if (tag.contains(POWER_LEVEL)) {
             PowerLevel powerLevel = new PowerLevel();
             powerLevel.deserializeNBT(tag.getCompound(POWER_LEVEL));

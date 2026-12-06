@@ -1,0 +1,4 @@
+forge\platform\ForgeConfigHelper.java:154: error: constructor Value in class Value<T> cannot be applied to given types;
+            super(value);
+forge\platform\ForgeConfigHelper.java:154: error: constructor Value in class Value<T> cannot be applied to given types;
+              super(value);

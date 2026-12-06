@@ -22,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.config.ConfigValue;
+import sophisticated.building.config.PresetValue;
 import sophisticated.building.config.SimpleConfigValue;
 import sophisticated.building.systems.ServerBuildState;
 import sophisticated.building.utilities.BlockEntry;
@@ -33,6 +34,8 @@ import java.util.UUID;
 
 /** Shared helpers for the Effortless Building Expanded game tests. */
 public final class GameTestSupport {
+
+    private static final java.util.Map<UUID, EmbeddedChannel> CHANNELS = new java.util.HashMap<>();
 
     private GameTestSupport() {
     }
@@ -72,12 +75,26 @@ public final class GameTestSupport {
         ServerBuildState.setIsUsingBuildMode(player, false);
         ServerBuildState.setIsQuickReplacing(player, false);
         SophisticatedBuilding.UNDO_REDO.clear(player);
+        CHANNELS.remove(player.getUUID());
         MinecraftServer server = player.getServer();
         if (server != null && server.getPlayerList().getPlayer(player.getUUID()) != null) {
             server.getPlayerList().remove(player);
         } else {
             player.getLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
         }
+    }
+
+    /** The payloads the server sent to this player since the last call (the fake connection keeps the packet objects). */
+    public static List<net.minecraft.network.protocol.common.custom.CustomPacketPayload> sentPayloads(ServerPlayer player) {
+        List<net.minecraft.network.protocol.common.custom.CustomPacketPayload> payloads = new ArrayList<>();
+        EmbeddedChannel channel = CHANNELS.get(player.getUUID());
+        Object message;
+        while (channel != null && (message = channel.readOutbound()) != null) {
+            if (message instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket packet) {
+                payloads.add(packet.payload());
+            }
+        }
+        return payloads;
     }
 
     //endregion
@@ -89,9 +106,15 @@ public final class GameTestSupport {
      * and resets them to their defaults, so every test starts from the same rules; {@link #close()} restores the
      * saved values.
      */
+    /** The durability {@code blocks} balanced blocks cost a fresh player: the whole uses of the multiplier (the rest is carried on). */
+    public static int wear(int blocks, double multiplier) {
+        return (int) Math.floor(blocks * multiplier + 1e-9);
+    }
+
     /** The Fabric config value behind a loader-neutral one, to set it in a test. */
     public static <T> SimpleConfigValue<T> fabricValue(ConfigValue<T> value) {
-        return (SimpleConfigValue<T>) value;
+        //The options a preset governs: the option itself, not the effective value
+        return (SimpleConfigValue<T>) (value instanceof PresetValue<T> governed ? governed.option() : value);
     }
 
     public static final class ConfigScope implements AutoCloseable {
@@ -100,9 +123,13 @@ public final class GameTestSupport {
 
         public static ConfigScope baseline() {
             ConfigScope scope = new ConfigScope();
+            //The single options only count with the custom preset (their defaults are the balanced preset's values)
+            scope.reset(ServerConfig.preset.preset);
+            fabricValue(ServerConfig.preset.preset).set("custom");
             scope.reset(ServerConfig.validation.allowInSurvival);
             scope.reset(ServerConfig.validation.useWhitelist);
             scope.reset(ServerConfig.validation.maxBlocksPlacedAtOnce);
+            scope.reset(ServerConfig.validation.maxRequestsPerSecond);
             scope.reset(ServerConfig.survivalBreaking.enabled);
             scope.reset(ServerConfig.survivalBreaking.stopBeforeToolBreaks);
             scope.reset(ServerConfig.survivalBreaking.maxDelayTicks);
@@ -112,13 +139,12 @@ public final class GameTestSupport {
             scope.reset(ServerConfig.balancedBreaking.durabilityMultiplier);
             scope.reset(ServerConfig.balancedBreaking.exhaustionPerBlock);
             scope.reset(ServerConfig.balancedBreaking.minFoodLevel);
-            scope.reset(ServerConfig.balancedBreaking.cooldownBaseSeconds);
-            scope.reset(ServerConfig.balancedBreaking.cooldownWindowMinutes);
-            scope.reset(ServerConfig.balancedBreaking.cooldownFreeUses);
-            scope.reset(ServerConfig.balancedBreaking.cooldownStepSeconds);
-            scope.reset(ServerConfig.balancedBreaking.cooldownMaxSeconds);
-            scope.reset(ServerConfig.balancedBreaking.cooldownMillisPerBlock);
-            scope.reset(ServerConfig.balancedBreaking.maxToolReductionPercent);
+            scope.reset(ServerConfig.breakPacing.ticksPerUnit);
+            scope.reset(ServerConfig.breakPacing.maxSeconds);
+            scope.reset(ServerConfig.breakPacing.maxBlocksPerTickPerJob);
+            scope.reset(ServerConfig.breakPacing.maxBlocksPerTickServer);
+            scope.reset(ServerConfig.breakPacing.toolReductionPercentPerDoubling);
+            scope.reset(ServerConfig.breakPacing.maxToolReductionPercent);
             scope.reset(ServerConfig.balancedBreaking.upgradeReductionPercentPerTier);
             return scope;
         }
@@ -183,6 +209,10 @@ public final class GameTestSupport {
     //region Assertions
 
     /** GameTestHelper#assertTrue of 1.20+: Minecraft 1.19.2's helper has none. */
+    public static void assertFalse(boolean condition, String message) {
+        assertTrue(!condition, message);
+    }
+
     public static void assertTrue(boolean condition, String message) {
         if (!condition) {
             throw new GameTestAssertException(message);
