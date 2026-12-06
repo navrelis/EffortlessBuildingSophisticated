@@ -68,6 +68,7 @@ public class ServerBlockPlacer {
 
     public void forgetPlayer(Player player) {
         requestBudget.forget(player.getUUID());
+        BuildRequests.forget(player);
         progressiveBreak.stop(player);
         delayedEntries.removeIf(entry -> entry.player.getUUID().equals(player.getUUID()));
     }

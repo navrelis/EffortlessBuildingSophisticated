@@ -172,6 +172,7 @@ Range: %s",
 
   "effortlessbuildingexpanded.networking.is_using_build_mode.failed": "Failed to set player build mode: %s",
   "effortlessbuildingexpanded.networking.is_quick_replacing.failed": "Failed to set player quick replacing: %s",
+  "effortlessbuildingexpanded.networking.hello.failed": "Failed to check the mod version on the server: %s",
   "effortlessbuildingexpanded.networking.build_request.failed": "Failed to build on the server: %s",
   "effortlessbuildingexpanded.networking.build_result.failed": "Failed to read the server's build result: %s",
   "effortlessbuildingexpanded.networking.perform_undo.failed": "Failed to perform undo on the server: %s",

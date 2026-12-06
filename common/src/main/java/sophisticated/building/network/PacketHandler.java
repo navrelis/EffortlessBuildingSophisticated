@@ -9,6 +9,7 @@ import sophisticated.building.network.message.BackpackToolsPacket;
 import sophisticated.building.network.message.BalanceStatePacket;
 import sophisticated.building.network.message.BuildRequestPacket;
 import sophisticated.building.network.message.BuildResultPacket;
+import sophisticated.building.network.message.HelloPacket;
 import sophisticated.building.network.message.BreakCountdownPacket;
 import sophisticated.building.network.message.BreakProgressPacket;
 import sophisticated.building.network.message.CancelBreakPacket;
@@ -37,6 +38,7 @@ import java.util.function.BiConsumer;
 public final class PacketHandler {
 
 	public static final List<Payload<?>> SERVERBOUND = List.of(
+			new Payload<>(HelloPacket.ID, HelloPacket.CODEC, HelloPacket.Handler::handle, "hello"),
 			new Payload<>(IsUsingBuildModePacket.ID, IsUsingBuildModePacket.CODEC, IsUsingBuildModePacket.Handler::handle, "is_using_build_mode"),
 			new Payload<>(IsQuickReplacingPacket.ID, IsQuickReplacingPacket.CODEC, IsQuickReplacingPacket.Handler::handle, "is_quick_replacing"),
 			new Payload<>(BuildRequestPacket.ID, BuildRequestPacket.CODEC, BuildRequestPacket.Handler::handle, "build_request"),

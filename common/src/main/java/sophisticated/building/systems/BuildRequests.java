@@ -13,6 +13,7 @@ import sophisticated.building.item.AbstractRandomizerBagItem;
 import sophisticated.building.network.message.BuildRequestPacket;
 import sophisticated.building.network.message.BuildResultPacket;
 import sophisticated.building.network.message.BuildResultPacket.Status;
+import sophisticated.building.network.message.HelloPacket;
 import sophisticated.building.network.message.ModifierSettingsPacket;
 import sophisticated.building.platform.Services;
 import sophisticated.building.utilities.BlockEntry;
@@ -23,6 +24,9 @@ import sophisticated.building.utilities.ModifierLimits;
 import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The server side of a {@link BuildRequestPacket}: checks the slot, delay, anchors and count, computes the positions
@@ -33,13 +37,32 @@ import java.util.Map;
 public final class BuildRequests {
 
 	private static final BuilderFilter FILTER = new BuilderFilter();
+	//Players whose client sent this server's protocol (HelloPacket) since they joined
+	private static final Set<UUID> GREETED = ConcurrentHashMap.newKeySet();
 
 	private BuildRequests() {
 	}
 
-	/** Handles the request and answers with a {@link BuildResultPacket}; null when the request budget dropped it. */
+	public static void hello(ServerPlayer player, int protocol) {
+		if (protocol == HelloPacket.PROTOCOL) {
+			GREETED.add(player.getUUID());
+		} else {
+			GREETED.remove(player.getUUID());
+			player.sendSystemMessage(HelloPacket.outdatedMessage());
+		}
+	}
+
+	public static void forget(Player player) {
+		GREETED.remove(player.getUUID());
+	}
+
+	/**
+	 * Handles the request and answers with a {@link BuildResultPacket}; null when it was dropped (no matching hello, or
+	 * over the request budget).
+	 */
 	@Nullable
 	public static Status handle(ServerPlayer player, BuildRequestPacket request) {
+		if (!GREETED.contains(player.getUUID())) return null;
 		ServerBlockPlacer placer = SophisticatedBuilding.SERVER_BLOCK_PLACER;
 		if (!placer.acquireRequest(player)) return null;
 		BlockSet blocks = new BlockSet();
@@ -108,12 +131,13 @@ public final class BuildRequests {
 		}
 		BuildSettings.ReplaceMode replaceMode = AttachmentHandler.canReplaceBlocks(player) ? params.replaceMode() : BuildSettings.ReplaceMode.ONLY_AIR;
 		BuilderFilter.filterOnExistingBlockStates(blocks, player, !request.breaking(), replaceMode, request.protectTileEntities());
-		if (!request.breaking()) findNewBlockStates(player, held, params, request.seed(), blocks);
+		if (!request.breaking()) findNewBlockStates(player, held, params, request.seed(), request.protectTileEntities(), blocks);
 		return Status.ACCEPTED;
 	}
 
 	//The held block or the bag's pick per position; entries without a placeable state are dropped
-	private static void findNewBlockStates(Player player, ItemStack held, BuildParams params, long seed, BlockSet blocks) {
+	private static void findNewBlockStates(Player player, ItemStack held, BuildParams params, long seed, boolean protectTileEntities,
+										   BlockSet blocks) {
 		Map<BlockPos, ItemStack> bagPicks = held.getItem() instanceof AbstractRandomizerBagItem bag
 				? bag.pickForPositions(held, blocks.keySet(), seed, player) : null;
 		var iterator = blocks.values().iterator();
@@ -125,7 +149,7 @@ public final class BuildRequests {
 				continue;
 			}
 			entry.setItemAndFindNewBlockState(stack, player.level(), player, params.facing(), params.face(), params.hit());
-			if (BuilderFilter.filterOnNewBlockState(entry, player, true) || entry.newBlockState == null) iterator.remove();
+			if (BuilderFilter.filterOnNewBlockState(entry, player, true, protectTileEntities) || entry.newBlockState == null) iterator.remove();
 		}
 	}
 

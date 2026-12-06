@@ -30,6 +30,7 @@ import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.network.message.PerformRedoPacket;
 import sophisticated.building.network.message.PerformUndoPacket;
 import sophisticated.building.network.message.BuildRequestPacket;
+import sophisticated.building.network.message.HelloPacket;
 import sophisticated.building.smoketest.backpack.SmokeAccessorySlots;
 import sophisticated.building.smoketest.backpack.SmokeBackpacks;
 import sophisticated.building.buildmode.BuildModeEnum;
@@ -600,6 +601,7 @@ public final class ServerScenarios {
         BlockSet positions = BuildRequests.positions(player, params);
         BuildRequestPacket packet = roundTrip(new BuildRequestPacket(false, false, true, params, player.getInventory().selected, 1L, 0,
                 positions.size(), BuildRequests.positionHash(positions.keySet())), BuildRequestPacket.CODEC);
+        HelloPacket.Handler.handle(roundTrip(new HelloPacket(HelloPacket.PROTOCOL), HelloPacket.CODEC), player);
         BuildRequestPacket.Handler.handle(packet, player);
     }
 

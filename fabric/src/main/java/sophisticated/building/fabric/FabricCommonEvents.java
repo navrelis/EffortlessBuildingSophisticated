@@ -8,6 +8,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import sophisticated.building.network.message.BuildResultPacket;
+import sophisticated.building.network.message.HelloPacket;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.MinecraftServer;
@@ -66,6 +68,8 @@ public final class FabricCommonEvents {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayer player = handler.getPlayer();
             ServerPlayNetworking.send(player, ServerConfigSyncPacket.fromCurrent());
+            //Fabric does not refuse an old client at login: it cannot receive the build result, so it is told to update
+            if (!ServerPlayNetworking.canSend(player, BuildResultPacket.ID)) player.sendSystemMessage(HelloPacket.outdatedMessage());
             CommonEvents.onPlayerLoggedIn(player);
         });
 

@@ -61,14 +61,15 @@ public class BuilderFilter {
     //Returns true if we should remove the entry
     public boolean filterOnNewBlockState(BlockEntry blockEntry, Player player) {
         return filterOnNewBlockState(blockEntry, player,
-                SophisticatedBuildingClient.BUILDER_CHAIN.getPretendBuildingState() == BuilderChain.BuildingState.PLACING);
+                SophisticatedBuildingClient.BUILDER_CHAIN.getPretendBuildingState() == BuilderChain.BuildingState.PLACING,
+                SophisticatedBuildingClient.BUILD_SETTINGS.shouldProtectTileEntities());
     }
 
     //Returns true if we should remove the entry; without client state
-    public static boolean filterOnNewBlockState(BlockEntry blockEntry, Player player, boolean placing) {
+    public static boolean filterOnNewBlockState(BlockEntry blockEntry, Player player, boolean placing, boolean protectTileEntities) {
         boolean remove = false;
 
-        if (placing && !PlaceChecker.shouldPlaceBlock(player.level(), blockEntry)) remove = true;
+        if (placing && !PlaceChecker.shouldPlaceBlock(player.level(), blockEntry, protectTileEntities)) remove = true;
 
         return remove;
     }
