@@ -354,7 +354,7 @@ public class RadialMenu extends Screen {
 			}
 			case DIM -> guiGraphics.fillGradient(0, 0, width, height, (int) (visibility * 98) << 24, (int) (visibility * 128) << 24);
 			case GLASS -> {
-				renderBlurredBackground(partialTicks);
+				renderBlurredBackground();
 				guiGraphics.fill(0, 0, width, height, argb(0x1C2434, visibility * 0.25f));
 			}
 			case SOLID -> guiGraphics.fill(0, 0, width, height, argb(0x0C0E12, visibility * 0.94f));
