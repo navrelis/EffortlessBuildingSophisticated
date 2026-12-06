@@ -36,6 +36,39 @@ public abstract class OutlineRenderTypes extends RenderType {
 			.setWriteMaskState(COLOR_WRITE)
 			.createCompositeState(false)));
 
+	//Translucent, no depth test and no depth write: draws through terrain (break preview, occluded part)
+	private static final RenderType OUTLINE_XRAY =
+		RenderType.create(createLayerName("outline_xray"), DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, CompositeState.builder()
+			.setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+			.setTextureState(new TextureStateShard(AllSpecialTextures.BLANK.getLocation(), false, false))
+			.setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+			.setCullState(NO_CULL)
+			.setDepthTestState(NO_DEPTH_TEST)
+			.setLightmapState(LIGHTMAP)
+			.setOverlayState(OVERLAY)
+			.setWriteMaskState(COLOR_WRITE)
+			.createCompositeState(false));
+
+	private static final BiFunction<ResourceLocation, Boolean, RenderType> OUTLINE_XRAY_FACES = Util.memoize((texture, unused) ->
+		RenderType.create(createLayerName("outline_xray_faces"), DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, CompositeState.builder()
+			.setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_CULL_SHADER)
+			.setTextureState(new TextureStateShard(texture, false, false))
+			.setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+			.setCullState(CULL)
+			.setDepthTestState(NO_DEPTH_TEST)
+			.setLightmapState(LIGHTMAP)
+			.setOverlayState(OVERLAY)
+			.setWriteMaskState(COLOR_WRITE)
+			.createCompositeState(false)));
+
+	public static RenderType outlineXray() {
+		return OUTLINE_XRAY;
+	}
+
+	public static RenderType outlineXrayFaces(ResourceLocation texture) {
+		return OUTLINE_XRAY_FACES.apply(texture, true);
+	}
+
 	public static RenderType outlineSolid() {
 		return OUTLINE_SOLID;
 	}
