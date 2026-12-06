@@ -12,6 +12,8 @@ import sophisticated.building.config.ConfigEditing;
 import sophisticated.building.config.ConfigValue;
 import sophisticated.building.config.ServerConfigEditor;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -57,14 +59,15 @@ public final class ConfigCommand {
     /** Values worth suggesting for a key: true/false for switches, the default and the range ends for numbers. */
     static List<String> valueSuggestions(String key) {
         ServerConfigEditor.Entry entry = ServerConfigEditor.find(key);
-        if (entry == null) return List.of();
+        if (entry == null) return Collections.emptyList();
         ConfigValue<?> value = entry.value();
-        if (value.getDefault() instanceof Boolean) return List.of("true", "false");
-        if (value instanceof sophisticated.building.config.ChoiceConfigValue choice) return choice.getChoices();
-        if (value instanceof sophisticated.building.config.NumberConfigValue<?> number) {
-            return List.of(String.valueOf(number.getDefault()), String.valueOf(number.getMin()), String.valueOf(number.getMax()));
+        if (value.getDefault() instanceof Boolean) return Arrays.asList("true", "false");
+        if (value instanceof sophisticated.building.config.ChoiceConfigValue) return ((sophisticated.building.config.ChoiceConfigValue) value).getChoices();
+        if (value instanceof sophisticated.building.config.NumberConfigValue<?>) {
+            sophisticated.building.config.NumberConfigValue<?> number = (sophisticated.building.config.NumberConfigValue<?>) value;
+            return Arrays.asList(String.valueOf(number.getDefault()), String.valueOf(number.getMin()), String.valueOf(number.getMax()));
         }
-        return List.of();
+        return Collections.emptyList();
     }
 
     private static int list(CommandSourceStack source) {

@@ -4,6 +4,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.ListTag;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -26,11 +30,20 @@ public final class ModifierLimits {
     /** The summed reach of all modifiers is cut to this many times (blocks per axis + two mirror radii). */
     public static final int REACH_FACTOR = 4;
 
-    private static final Set<String> BASE_KEYS = Set.of("type", "enabled");
-    private static final Map<String, Set<String>> KEYS = Map.of(
-            "Array", Set.of("offset", "count"),
-            "Mirror", Set.of("positionX", "positionY", "positionZ", "mirrorX", "mirrorY", "mirrorZ", "radius", "drawLines", "drawPlanes"),
-            "RadialMirror", Set.of("positionX", "positionY", "positionZ", "slices", "alternate", "radius", "drawLines", "drawPlanes"));
+    private static final Set<String> BASE_KEYS = setOf("type", "enabled");
+    private static final Map<String, Set<String>> KEYS;
+
+    static {
+        Map<String, Set<String>> keys = new HashMap<>();
+        keys.put("Array", setOf("offset", "count"));
+        keys.put("Mirror", setOf("positionX", "positionY", "positionZ", "mirrorX", "mirrorY", "mirrorZ", "radius", "drawLines", "drawPlanes"));
+        keys.put("RadialMirror", setOf("positionX", "positionY", "positionZ", "slices", "alternate", "radius", "drawLines", "drawPlanes"));
+        KEYS = Collections.unmodifiableMap(keys);
+    }
+
+    private static Set<String> setOf(String... values) {
+        return Collections.unmodifiableSet(new HashSet<>(Arrays.asList(values)));
+    }
 
     /**
      * A copy of the modifier settings that only holds what the modifier screen can produce: at most
@@ -48,7 +61,7 @@ public final class ModifierLimits {
             for (String key : modifier.getAllKeys()) {
                 if (!BASE_KEYS.contains(key) && !allowed.contains(key)) continue;
                 Tag value = modifier.get(key);
-                if (key.equals("offset") && !(value instanceof IntArrayTag array && array.size() == 3)) continue;
+                if (key.equals("offset") && !(value instanceof IntArrayTag && ((IntArrayTag) value).size() == 3)) continue;
                 clean.put(key, value.copy());
             }
             if (clean.getString("type").equals("Array")) {

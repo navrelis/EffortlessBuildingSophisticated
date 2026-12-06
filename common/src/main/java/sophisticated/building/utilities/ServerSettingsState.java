@@ -2,6 +2,7 @@ package sophisticated.building.utilities;
 
 import sophisticated.building.network.message.ServerSettingsPacket;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,7 +14,7 @@ import java.util.Map;
 public final class ServerSettingsState {
     private static volatile boolean canEdit;
     private static volatile boolean canEditPermissionLevel;
-    private static volatile Map<String, String> values = Map.of();
+    private static volatile Map<String, String> values = Collections.emptyMap();
 
     private ServerSettingsState() {
     }
@@ -23,7 +24,7 @@ public final class ServerSettingsState {
         for (ServerSettingsPacket.Value value : received) {
             map.put(value.path(), value.value());
         }
-        ServerSettingsState.values = Map.copyOf(map);
+        ServerSettingsState.values = Collections.unmodifiableMap(new HashMap<>(map));
         ServerSettingsState.canEdit = canEdit;
         ServerSettingsState.canEditPermissionLevel = canEditPermissionLevel;
     }
@@ -31,7 +32,7 @@ public final class ServerSettingsState {
     public static void clear() {
         canEdit = false;
         canEditPermissionLevel = false;
-        values = Map.of();
+        values = Collections.emptyMap();
     }
 
     public static boolean canEdit() {

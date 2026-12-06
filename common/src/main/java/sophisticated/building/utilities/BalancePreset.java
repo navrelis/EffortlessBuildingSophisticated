@@ -19,7 +19,53 @@ public enum BalancePreset {
     public static final String DEFAULT_NAME = "balanced";
 
     /** Reach, blocks per operation, blocks per axis, mirror radius of one power level. */
-    private record Limits(int reach, int blocks, int axis, int mirror) {
+    private static final class Limits {
+    	private final int reach;
+    	private final int blocks;
+    	private final int axis;
+    	private final int mirror;
+
+    	public Limits(int reach, int blocks, int axis, int mirror) {
+    		this.reach = reach;
+    		this.blocks = blocks;
+    		this.axis = axis;
+    		this.mirror = mirror;
+    	}
+
+    	public int reach() {
+    		return reach;
+    	}
+
+    	public int blocks() {
+    		return blocks;
+    	}
+
+    	public int axis() {
+    		return axis;
+    	}
+
+    	public int mirror() {
+    		return mirror;
+    	}
+
+    	@Override
+    	public boolean equals(Object other) {
+    		if (this == other) return true;
+    		if (!(other instanceof Limits)) return false;
+    		Limits o = (Limits) other;
+    		return reach == o.reach && blocks == o.blocks && axis == o.axis && mirror == o.mirror;
+    	}
+
+    	@Override
+    	public int hashCode() {
+    		return java.util.Objects.hash(reach, blocks, axis, mirror);
+    	}
+
+    	@Override
+    	public String toString() {
+    		return "Limits[reach=" + reach + ", blocks=" + blocks + ", axis=" + axis + ", mirror=" + mirror + "]";
+    	}
+
     }
 
     public enum Limit {REACH, BLOCKS, AXIS, MIRROR}
@@ -64,12 +110,18 @@ public enum BalancePreset {
     /** A power level limit (level 0 to 3) of this preset; not for {@link #CUSTOM}. */
     public int limit(Limit limit, int level) {
         Limits l = levels[Math.max(0, Math.min(3, level))];
-        return switch (limit) {
-            case REACH -> l.reach;
-            case BLOCKS -> l.blocks;
-            case AXIS -> l.axis;
-            case MIRROR -> l.mirror;
-        };
+        switch (limit) {
+        	case REACH:
+        		return l.reach;
+        	case BLOCKS:
+        		return l.blocks;
+        	case AXIS:
+        		return l.axis;
+        	case MIRROR:
+        		return l.mirror;
+        	default:
+        		throw new IllegalStateException(String.valueOf(limit));
+        }
     }
 
     /** The preset of a config name; unknown names count as the default. */
