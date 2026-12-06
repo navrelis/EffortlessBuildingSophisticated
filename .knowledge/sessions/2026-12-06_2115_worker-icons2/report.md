@@ -46,3 +46,5 @@
   check client.mode_icon_variants (modes_<v>_{hover,scale4,small}). Smoke 4 PASSED (32 checks); pass 1 on its shots:
   diagonal line cubes too small, spiral unreadable, mound read as a peak, stairs read as a wedge -> redrawn.
 - Left: pass 2 on smoke 5 (incl. scale 4 and small window), neoforge build, contact-sheet-mode-icons.png, recommendation.
+- Pass 2 (smoke 5, PASSED 32 checks; hover, scale 4 and small-window shots looked at): all read at scale 2 and 4;
+  mound still read as a peak -> rounder profile. Final validation bcufq1ehk (fabric test + smoke, neoforge build) running, not yet read.

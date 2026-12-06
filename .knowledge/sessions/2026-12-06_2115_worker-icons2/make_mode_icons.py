@@ -248,7 +248,7 @@ def cone():
 
 def terrain_mound():
     g = G()
-    top = lambda x: 14 - 3.9 * (1 + math.cos(math.pi * min(1, abs(x - 7.5) / 7.2)))
+    top = lambda x: 14 - 6.5 * (1 - min(1, abs(x - 7.5) / 7) ** 2.2)
     g.where(lambda x, y: 1 <= x <= 14 and top(x) <= y <= 14, 1)
     g.retone(lambda x, y: x >= 10, 3)
     return g.retone(lambda x, y: (x, y - 2) not in g.p, 0)
