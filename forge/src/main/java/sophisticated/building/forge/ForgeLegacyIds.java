@@ -33,7 +33,7 @@ public final class ForgeLegacyIds {
             ForgeRegistry<Item> items = (ForgeRegistry<Item>) (Object) event.getForgeRegistry();
             for (ResourceLocation id : List.copyOf(items.getKeys())) {
                 if (id.getNamespace().equals(SophisticatedBuilding.MODID)) {
-                    items.addAlias(LegacyIds.oldId(id.getPath()), id);
+                    for (ResourceLocation old : LegacyIds.oldIds(id.getPath())) items.addAlias(old, id);
                 }
             }
         }

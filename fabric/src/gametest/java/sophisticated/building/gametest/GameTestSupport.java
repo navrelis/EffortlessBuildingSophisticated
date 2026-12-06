@@ -96,6 +96,10 @@ public final class GameTestSupport {
         Object message;
         while (channel != null && (message = channel.readOutbound()) != null) {
             if (message instanceof net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket packet) {
+                // Fabric-only, so not in CLIENTBOUND
+                if (sophisticated.building.network.message.ServerConfigSyncPacket.ID.equals(packet.getIdentifier())) {
+                    payloads.add(new sophisticated.building.network.message.ServerConfigSyncPacket(new net.minecraft.network.FriendlyByteBuf(packet.getData().copy())));
+                }
                 for (var payload : sophisticated.building.network.PacketHandler.CLIENTBOUND) {
                     if (payload.id().equals(packet.getIdentifier())) {
                         payloads.add(payload.reader().apply(new net.minecraft.network.FriendlyByteBuf(packet.getData().copy())));
