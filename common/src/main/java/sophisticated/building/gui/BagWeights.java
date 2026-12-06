@@ -48,7 +48,7 @@ final class BagWeights {
 			return;
 		}
 		ItemStack heldBag = Minecraft.getInstance().player.getItemInHand(InteractionHand.MAIN_HAND);
-		if (heldBag.getItem() instanceof WeightedRandomizerBagItem bag) {
+		if (heldBag.getItem() instanceof WeightedRandomizerBagItem) { WeightedRandomizerBagItem bag = (WeightedRandomizerBagItem) heldBag.getItem();
 			// Reset all weights to 1
 			for (int i = 0; i < size; i++) {
 				Slot slot = menu.getSlot(i);
@@ -78,7 +78,7 @@ final class BagWeights {
 
 			if (mouseX >= slotX && mouseX < slotX + 16 && mouseY >= slotY && mouseY < slotY + 16) {
 				ItemStack heldBag = Minecraft.getInstance().player.getItemInHand(InteractionHand.MAIN_HAND);
-				if (heldBag.getItem() instanceof WeightedRandomizerBagItem bag) {
+				if (heldBag.getItem() instanceof WeightedRandomizerBagItem) { WeightedRandomizerBagItem bag = (WeightedRandomizerBagItem) heldBag.getItem();
 					int currentWeight = bag.getSlotWeight(heldBag, i);
 					int newWeight = currentWeight;
 
@@ -112,7 +112,8 @@ final class BagWeights {
 			return;
 		}
 		ItemStack heldBag = Minecraft.getInstance().player.getItemInHand(InteractionHand.MAIN_HAND);
-		if (!(heldBag.getItem() instanceof WeightedRandomizerBagItem bag)) return;
+		if (!(heldBag.getItem() instanceof WeightedRandomizerBagItem)) return;
+		WeightedRandomizerBagItem bag = (WeightedRandomizerBagItem) heldBag.getItem();
 		
 		Font font = Minecraft.getInstance().font;
 		PoseStack ms = guiGraphics.pose();

@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * Migration from the mod's old ids {@link #OLD_MODIDS} (Sophisticated Building up to 5.2.0, Effortless Building
@@ -31,7 +32,7 @@ import java.util.Arrays;
 public final class LegacyIds {
 
     /** Every id the mod had before, oldest first. */
-    public static final List<String> OLD_MODIDS = List.of("sophisticatedbuilding", "effortlessbuildingremastered");
+    public static final List<String> OLD_MODIDS = java.util.Collections.unmodifiableList(Arrays.asList("sophisticatedbuilding", "effortlessbuildingremastered"));
     // Own logger: SophisticatedBuilding.logger would initialise SophisticatedBuilding, which registers the content
     private static final Logger LOGGER = LogManager.getLogger(SophisticatedBuilding.MODID);
 
@@ -40,7 +41,7 @@ public final class LegacyIds {
 
     /** The old ids of the registry name {@code <new id>:<path>}, one per old mod id. */
     public static List<ResourceLocation> oldIds(String path) {
-        return OLD_MODIDS.stream().map(old -> new ResourceLocation(old, path)).toList();
+        return OLD_MODIDS.stream().map(old -> new ResourceLocation(old, path)).collect(java.util.stream.Collectors.toList());
     }
 
     /** The new id of an id in an old namespace; any other id (and null) unchanged. */
@@ -60,7 +61,7 @@ public final class LegacyIds {
     public static void renameKeys(CompoundTag tag) {
         for (int i = OLD_MODIDS.size() - 1; i >= 0; i--) {
             String prefix = OLD_MODIDS.get(i) + ":";
-            for (String key : List.copyOf(tag.getAllKeys())) {
+            for (String key : new ArrayList<>(tag.getAllKeys())) {
                 if (key.startsWith(prefix)) {
                     Tag value = tag.get(key);
                     tag.remove(key);

@@ -1,5 +1,6 @@
 package sophisticated.building.item;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -18,10 +19,10 @@ public abstract class WeightedRandomizerBagItem extends AbstractRandomizerBagIte
     public int getSlotWeight(ItemStack bag, int slotIndex) {
         if (slotIndex < 0 || slotIndex >= getInventorySize()) return DEFAULT_WEIGHT;
         
-        var tag = bag.getTag();
+        CompoundTag tag = bag.getTag();
         if (tag == null || !tag.contains(WEIGHTS_TAG)) return DEFAULT_WEIGHT;
         
-        var weightsArray = tag.getIntArray(WEIGHTS_TAG);
+        int[] weightsArray = tag.getIntArray(WEIGHTS_TAG);
         if (weightsArray.length <= slotIndex) return DEFAULT_WEIGHT;
         
         return Math.max(MIN_WEIGHT, Math.min(MAX_WEIGHT, weightsArray[slotIndex]));
@@ -34,7 +35,7 @@ public abstract class WeightedRandomizerBagItem extends AbstractRandomizerBagIte
         if (slotIndex < 0 || slotIndex >= getInventorySize()) return;
         weight = Math.max(MIN_WEIGHT, Math.min(MAX_WEIGHT, weight));
         
-        var tag = bag.getOrCreateTag();
+        CompoundTag tag = bag.getOrCreateTag();
         
         int[] weights;
         if (tag.contains(WEIGHTS_TAG)) {

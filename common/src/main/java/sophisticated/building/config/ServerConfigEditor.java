@@ -109,7 +109,7 @@ public final class ServerConfigEditor {
             List<Entry> found = new ArrayList<>();
             collect(CommonConfig.class, CommonConfig.spec, found);
             collect(ServerConfig.class, ServerConfig.spec, found);
-            entries = List.copyOf(found);
+            entries = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(found));
         }
         return entries;
     }
@@ -120,7 +120,7 @@ public final class ServerConfigEditor {
                 if (!Modifier.isStatic(section.getModifiers()) || section.getType().getEnclosingClass() != holder) continue;
                 Object sectionObject = section.get(null);
                 for (Field field : section.getType().getFields()) {
-                    if (field.get(sectionObject) instanceof ConfigValue<?> value) {
+                    if (field.get(sectionObject) instanceof ConfigValue<?>) { ConfigValue<?> value = (ConfigValue<?>) field.get(sectionObject);
                         into.add(new Entry(value.getPath(), value, spec));
                     }
                 }
@@ -185,7 +185,10 @@ public final class ServerConfigEditor {
     private static void leavePreset(Entry changed) {
         if (!(changed.value() instanceof PresetValue) || ServerConfig.currentPreset().isCustom()) return;
         for (Entry entry : entries()) {
-            if (entry.value() instanceof PresetValue governed) governed.set(governed.get());
+            if (entry.value() instanceof PresetValue) {
+                PresetValue governed = (PresetValue) entry.value();
+                governed.set(governed.get());
+            }
         }
         ServerConfig.preset.preset.set(BalancePreset.CUSTOM.id());
         Services.CONFIG.save(CommonConfig.spec);

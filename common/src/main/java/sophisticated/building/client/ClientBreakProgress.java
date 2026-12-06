@@ -81,7 +81,7 @@ public class ClientBreakProgress {
 	/** The job's blocks that are still there (a replace job shows none: its blocks are replaced, not removed). */
 	public static Set<BlockPos> remainingOutline() {
 		Set<BlockPos> remaining = new HashSet<>();
-		var level = Minecraft.getInstance().level;
+		net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
 		if (!running || placing || level == null) return remaining;
 		for (BlockPos pos : outline) {
 			if (!level.getBlockState(pos).isAir()) remaining.add(pos);

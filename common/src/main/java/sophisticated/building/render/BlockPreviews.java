@@ -108,20 +108,20 @@ public class BlockPreviews {
 					renderBlockPreviews(blocks, false, 0f);
 				}
 
-				var coordinates = blocks.keySet(); //the outline copies it only when it changed
+				Set<BlockPos> coordinates = blocks.keySet(); //the outline copies it only when it changed
 				PreviewRenderHelper.showCluster(outlineID, coordinates, "checkered",
 						1 / 32f, 1f, 1f, 1f, 1f);
 			} else {
 				//Thicker outline without block previews - still need coordinates for outline
-				var coordinates = blocks.keySet(); //the outline copies it only when it changed
+				Set<BlockPos> coordinates = blocks.keySet(); //the outline copies it only when it changed
 				PreviewRenderHelper.showCluster(outlineID, coordinates, "highlight_checkered",
 						1 / 16f, 1f, 1f, 1f, 1f);
 			}
 
 		} else {
 			//Breaking - split into blocks we can break (red) and blocks we cannot (grey, invalid)
-			var validCoordinates = new HashSet<BlockPos>();
-			var invalidCoordinates = new HashSet<BlockPos>();
+			HashSet<BlockPos> validCoordinates = new HashSet<BlockPos>();
+			HashSet<BlockPos> invalidCoordinates = new HashSet<BlockPos>();
 			for (BlockEntry entry : blocks) {
 				if (entry.invalid) {
 					invalidCoordinates.add(entry.blockPos);

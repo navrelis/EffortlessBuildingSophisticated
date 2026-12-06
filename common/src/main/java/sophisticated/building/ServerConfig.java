@@ -55,7 +55,7 @@ public class ServerConfig {
                             "Server Settings screen switches to custom and keeps the values you saw.",
                             "casual: every level has the limits of level 3, light wear and hunger. balanced: the defaults, level 0 builds a 16 x 16 wall.",
                             "hardcore: the limits of 6.0 (level 0 has vanilla reach and 8 blocks per axis), heavy wear and hunger, no survival replace.")
-                    .defineChoice("preset", BalancePreset.DEFAULT_NAME, Arrays.stream(BalancePreset.values()).map(BalancePreset::id).toList());
+                    .defineChoice("preset", BalancePreset.DEFAULT_NAME, Arrays.stream(BalancePreset.values()).map(BalancePreset::id).collect(java.util.stream.Collectors.toList()));
 
             builder.pop();
         }

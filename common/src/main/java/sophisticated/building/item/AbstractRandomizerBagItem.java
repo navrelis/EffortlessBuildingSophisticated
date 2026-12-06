@@ -112,7 +112,7 @@ public abstract class AbstractRandomizerBagItem extends Item {
 		// Use weighted selection for bags with slot weights
 		if (this instanceof WeightedRandomizerBagItem && player != null) {
 			ItemStack bagStack = player.getItemInHand(InteractionHand.MAIN_HAND);
-			if (bagStack.getItem() instanceof WeightedRandomizerBagItem omegaBag) {
+			if (bagStack.getItem() instanceof WeightedRandomizerBagItem) { WeightedRandomizerBagItem omegaBag = (WeightedRandomizerBagItem) bagStack.getItem();
 				int selectedSlot = pickWeightedSlot(slots, omegaBag, bagStack);
 				return bagInventory.getStackInSlot(selectedSlot).copy();
 			}
@@ -142,7 +142,7 @@ public abstract class AbstractRandomizerBagItem extends Item {
 		}
 		int[] weights = new int[slots.size()];
 		for (int i = 0; i < slots.size(); i++) {
-			weights[i] = this instanceof WeightedRandomizerBagItem weighted ? weighted.getSlotWeight(bag, slots.get(i)) : 1;
+			weights[i] = this instanceof WeightedRandomizerBagItem ? ((WeightedRandomizerBagItem) this).getSlotWeight(bag, slots.get(i)) : 1;
 		}
 		Map<Item, Integer> remaining = null;
 		if (!player.isCreative()) {
@@ -150,7 +150,7 @@ public abstract class AbstractRandomizerBagItem extends Item {
 			for (Item item : keys) remaining.put(item, InventoryHelper.findTotalItemsInInventory(player, item));
 		}
 
-		for (var pick : BagPicks.pick(keys, weights, remaining, positions, seed).entrySet()) {
+		for (Map.Entry<BlockPos, Integer> pick : BagPicks.pick(keys, weights, remaining, positions, seed).entrySet()) {
 			result.put(pick.getKey(), bagInventory.getStackInSlot(slots.get(pick.getValue())).copy());
 		}
 		return result;

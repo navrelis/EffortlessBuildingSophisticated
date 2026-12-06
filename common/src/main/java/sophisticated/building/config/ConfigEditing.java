@@ -44,15 +44,15 @@ public final class ConfigEditing {
 
     /** The text of the value as the command prints it and {@link #parse} reads it back. */
     public static String format(Object value) {
-        if (value instanceof List<?> list) {
-            return String.join(",", list.stream().map(String::valueOf).toList());
+        if (value instanceof List<?>) { List<?> list = (List<?>) value;
+            return String.join(",", list.stream().map(String::valueOf).collect(java.util.stream.Collectors.toList()));
         }
         return String.valueOf(value);
     }
 
     /** "min ~ max" of a number option, else empty. */
     public static String range(ConfigValue<?> value) {
-        return value instanceof NumberConfigValue<?> number ? number.getMin() + " ~ " + number.getMax() : "";
+        return value instanceof NumberConfigValue<?> ? ((NumberConfigValue<?>) value).getMin() + " ~ " + ((NumberConfigValue<?>) value).getMax() : "";
     }
 
     /** Parses {@code text} as a new value of {@code config}; throws {@link Invalid} for anything out of type, range or size. */
@@ -62,7 +62,7 @@ public final class ConfigEditing {
         }
         String trimmed = text.trim();
         Object defaultValue = config.getDefault();
-        if (config instanceof ChoiceConfigValue choice) {
+        if (config instanceof ChoiceConfigValue) { ChoiceConfigValue choice = (ChoiceConfigValue) config;
             String lower = trimmed.toLowerCase(Locale.ROOT);
             if (!choice.getChoices().contains(lower)) {
                 throw new Invalid("effortlessbuildingexpanded.commands.config.not_choice", trimmed, String.join(", ", choice.getChoices()));
@@ -116,7 +116,7 @@ public final class ConfigEditing {
                     entries.add(name);
                 }
             }
-            return List.copyOf(entries);
+            return java.util.Collections.unmodifiableList(new java.util.ArrayList<>(entries));
         }
         throw new Invalid("effortlessbuildingexpanded.commands.config.unsupported");
     }

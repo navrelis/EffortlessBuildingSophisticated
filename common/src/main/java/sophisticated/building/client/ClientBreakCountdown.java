@@ -93,7 +93,7 @@ public class ClientBreakCountdown {
 
 	/** A break job started for the oldest pending request of that kind: its outline goes to {@link ClientBreakProgress}. */
 	public static Set<BlockPos> takePending(boolean placing) {
-		for (var iterator = PENDING.iterator(); iterator.hasNext(); ) {
+		for (java.util.Iterator<PendingSet> iterator = PENDING.iterator(); iterator.hasNext(); ) {
 			PendingSet pending = iterator.next();
 			if (pending.placing == placing) {
 				iterator.remove();

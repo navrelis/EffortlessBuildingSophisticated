@@ -43,7 +43,7 @@ public class BlockClusterOutline extends Outline {
 	public BlockClusterOutline(Iterable<BlockPos> positions) {
 		cluster = new Cluster();
 		positions.forEach(cluster::include);
-		this.positions = positions instanceof Set<BlockPos> set ? new HashSet<>(set) : null;
+		this.positions = positions instanceof Set ? new HashSet<>((Set<BlockPos>) positions) : null;
 	}
 
 	private BlockClusterOutline(Cluster cluster, Set<BlockPos> positions) {
@@ -57,7 +57,7 @@ public class BlockClusterOutline extends Outline {
 	 */
 	@Nullable
 	BlockClusterOutline withSamePositions(Iterable<BlockPos> selection) {
-		if (positions == null || !(selection instanceof Set<BlockPos> set) || !positions.equals(set))
+		if (positions == null || !(selection instanceof Set) || !positions.equals(selection))
 			return null;
 		return new BlockClusterOutline(cluster, positions);
 	}
