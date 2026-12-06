@@ -303,7 +303,7 @@ public final class ServerScenarios {
                     ServerPlayer restored = SmokeServerPlatform.get().createPlayer(helper.getLevel(), GameType.SURVIVAL);
                     CompoundTag saved = player.saveWithoutId(new CompoundTag());
                     saved.remove("UUID");
-                    restored.load(legacy);
+                    restored.load(saved);
                     expectEquals(helper, "cooldown after a restart", Arrays.toString(stored), Arrays.toString(BalancedBreaking.load(restored).toArray()));
 
                     ServerPlayer respawned = SmokeServerPlatform.get().createPlayer(helper.getLevel(), GameType.SURVIVAL);
