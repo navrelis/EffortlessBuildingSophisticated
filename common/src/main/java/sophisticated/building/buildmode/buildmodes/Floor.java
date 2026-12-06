@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.buildmode.BuildModes;
 import sophisticated.building.buildmode.TwoClicksBuildMode;
@@ -12,6 +13,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Floor extends TwoClicksBuildMode {
+
+	@Override
+	protected boolean scansVolume() {
+		return false;
+	}
 
 	public static BlockPos findFloor(Player player, BlockPos firstPos, boolean skipRaytrace) {
 		if (firstPos == null) return null;
@@ -39,7 +45,7 @@ public class Floor extends TwoClicksBuildMode {
 	}
 
 	public static List<BlockPos> getFloorBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
-		List<BlockPos> list = new ArrayList<>();
+		List<BlockPos> list = new ShapeList();
 
 		if (!options.hollow())
 			addFloorBlocks(list, x1, x2, y1, z1, z2);

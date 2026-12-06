@@ -3,6 +3,7 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.buildmode.ModeOptions;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
@@ -12,6 +13,11 @@ import java.util.List;
 import java.util.Set;
 
 public class DiagonalWall extends ThreeClicksBuildMode {
+
+	@Override
+	protected boolean scansVolume() {
+		return false;
+	}
 
 	/**
 	 * Diagonal wall between the diagonal line (first-&gt;second) and the third-click height.
@@ -29,7 +35,7 @@ public class DiagonalWall extends ThreeClicksBuildMode {
 		int highest = Math.max(y1, y3);
 
 		if (!hollow || lowest == highest) {
-			List<BlockPos> list = new ArrayList<>();
+			List<BlockPos> list = new ShapeList();
 			for (int y = lowest; y <= highest; y++) {
 				for (BlockPos blockPos : diagonalLineBlocks) {
 					list.add(new BlockPos(blockPos.getX(), y, blockPos.getZ()));

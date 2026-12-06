@@ -100,6 +100,32 @@ public class UndoRedo {
 		}
 
 		undoStacks.get(player.getUUID()).push(blockSet);
+		trim(player);
+	}
+
+	//The blocks of a redo go back on the undo stack without clearing the rest of the redo stack
+	public void addUndoKeepingRedo(Player player, BlockSet blockSet) {
+		redoing = true;
+		try {
+			addUndo(player, blockSet);
+		} finally {
+			redoing = false;
+		}
+	}
+
+	//Entries a large undo or redo did not do stay on the stack they came from
+	public void returnToUndo(Player player, BlockSet blockSet) {
+		if (blockSet.isEmpty()) return;
+		var stack = undoStacks.get(player.getUUID());
+		if (stack == null) addUndoKeepingRedo(player, blockSet);
+		else {
+			stack.push(blockSet);
+			trim(player);
+		}
+	}
+
+	public void returnToRedo(Player player, BlockSet blockSet) {
+		addRedo(player, blockSet);
 	}
 
 	public void addRedo(Player player, BlockSet blockSet) {
@@ -111,6 +137,31 @@ public class UndoRedo {
 		}
 
 		redoStacks.get(player.getUUID()).push(blockSet);
+		trim(player);
+	}
+
+	//Keeps the blocks remembered for a player (undo and redo together) within maxUndoBlocks: the oldest entries go
+	//first, the undo stack before the redo stack; the newest entry of a stack always stays, however large
+	private void trim(Player player) {
+		FixedStack<BlockSet> undo = undoStacks.get(player.getUUID());
+		FixedStack<BlockSet> redo = redoStacks.get(player.getUUID());
+		trim(undo, redo, ServerConfig.memory.maxUndoBlocks.get());
+	}
+
+	public static void trim(FixedStack<BlockSet> undo, FixedStack<BlockSet> redo, long maxBlocks) {
+		long total = blocks(undo) + blocks(redo);
+		for (FixedStack<BlockSet> stack : java.util.Arrays.asList(undo, redo)) {
+			if (stack == null) continue;
+			while (total > maxBlocks && stack.elements().size() > 1) {
+				total -= stack.removeOldest().size();
+			}
+		}
+	}
+
+	private static long blocks(FixedStack<BlockSet> stack) {
+		long total = 0;
+		if (stack != null) for (BlockSet set : stack.elements()) total += set.size();
+		return total;
 	}
 
 	public boolean undo(Player player) {
@@ -121,6 +172,7 @@ public class UndoRedo {
 
 		//A running break job stops first; its broken blocks become the undo entry the next undo restores
 		if (SophisticatedBuilding.SERVER_BLOCK_PLACER.progressiveBreak().cancel(player)) return true;
+		if (SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().cancel(player)) return true;
 
 		if (!undoStacks.containsKey(player.getUUID())) return false;
 
@@ -142,6 +194,11 @@ public class UndoRedo {
 		if (!isAllowedToUndo(player)) {
 			SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.not_allowed_to_undo");
 			return false;
+		}
+
+		if (SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().isRunning(player)) {
+			SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_large_build_pending");
+			return true;
 		}
 
 		if (!redoStacks.containsKey(player.getUUID())) return false;

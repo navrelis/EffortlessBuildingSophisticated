@@ -3,6 +3,7 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.buildmode.ShapeMath;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
@@ -16,6 +17,11 @@ import java.util.List;
  */
 public class Stairs extends ThreeClicksBuildMode {
 
+	@Override
+	protected boolean scansVolume() {
+		return false;
+	}
+
 	public static List<BlockPos> getStairsBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
 		return getStairsBlocks(!options.hollow(), x1, y1, z1, x2, z2, y3);
 	}
@@ -27,7 +33,7 @@ public class Stairs extends ThreeClicksBuildMode {
 
 	/** Pure version (no options). */
 	public static List<BlockPos> getStairsBlocks(boolean filled, int x1, int y1, int z1, int x2, int z2, int y3) {
-		List<BlockPos> list = new ArrayList<>();
+		List<BlockPos> list = new ShapeList();
 		boolean alongX = Math.abs(x2 - x1) >= Math.abs(z2 - z1);
 		int length = (alongX ? Math.abs(x2 - x1) : Math.abs(z2 - z1)) + 1;
 		int height = Math.abs(y3 - y1) + 1;
@@ -61,7 +67,7 @@ public class Stairs extends ThreeClicksBuildMode {
 
 	@Override
 	protected List<BlockPos> getIntermediateBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
-		List<BlockPos> list = new ArrayList<>();
+		List<BlockPos> list = new ShapeList();
 		Floor.addFloorBlocks(list, x1, x2, y1, z1, z2);
 		return list;
 	}

@@ -29,7 +29,15 @@ class ServerConfigEditorTest {
         assertNotNull(ServerConfigEditor.find("BalancedBreaking2.exhaustionPerBlock"));
         assertNotNull(ServerConfigEditor.find("SurvivalBreaking.exhaustionPerBlock"));
         assertNull(ServerConfigEditor.find("Visuals.showBlockPreviews"));
-        assertEquals(20 + 24, ServerConfigEditor.entries().size());
+        assertEquals(22 + 24, ServerConfigEditor.entries().size());
+    }
+
+    @Test
+    void creativeBuildLimitsAllowHugeBuilds() {
+        assertEquals(100000, CommonConfig.maxBlocksPlacedAtOnce.creative.getDefault());
+        assertEquals(100000, CommonConfig.maxBlocksPerAxis.creative.getDefault());
+        assertEquals(1000000, ServerConfig.validation.maxBlocksPlacedAtOnce.getDefault());
+        assertEquals(2048, ServerConfig.memory.maxBlocksPerTick.getDefault());
     }
 
     @Test
