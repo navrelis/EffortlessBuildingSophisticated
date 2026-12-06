@@ -26,6 +26,37 @@ every Minecraft version and loader is now 7.0.0. Install it on the client and th
 
 * **For pack makers.** Addons, datapacks, recipes, tags, loot tables, quests and KubeJS scripts that use
   `effortlessbuildingremastered:` (or `sophisticatedbuilding:`) must be updated to `effortlessbuildingexpanded:`.
+* **Balance presets.** Server config `Preset.preset`: `casual`, `balanced` (default), `hardcore` or `custom`. A preset sets
+  the survival limits per Building Upgrade level (reach, blocks at once, blocks per axis, mirror radius), tool wear,
+  hunger and the break speed together; only `custom` reads the single options. Balanced: reach 8 / 16 / 32 / 48, blocks
+  at once 256 / 512 / 1,024 / 2,048, tool wear x1.5, hunger 0.01 per block, no breaking below 6 food. Survival replace is
+  on by default. Reach Upgrade 1 and 3 and the Omega Randomizer Bag have new recipes.
+* **Progressive breaking.** Survival breaking is a job: blocks are broken block by block, paced by hardness and tool
+  (`BreakPacing`: 0.6 ticks per hardness unit, at most 60 s, 32 blocks per tick per job, 256 per tick on the server;
+  every tool doubling of speed shortens it by 10 %, up to 40 %), with a progress bar on the HUD. It stops at the tool's
+  last durability point, when hungry, on logout, death, dimension change and protection denial; undo restores what was
+  broken. The old breaking cooldown is gone.
+* **Break preview through terrain.** The outline of the blocks to break is also drawn dimly through terrain (x-ray).
+* **Compact, server-checked build packet.** The client sends one small `BuildRequest` (mode, anchors, settings, seed;
+  47 bytes for a 30,000 block build) instead of block lists; the server computes the positions itself, checks the count and
+  hash, filters protected blocks and sets the states. Randomizer bag picks come from a seed, so both sides agree. A
+  handshake (network protocol 2) refuses mismatched clients and servers; the server sends back its capped modifier
+  settings, so the client shows what is really applied.
+* **In-game server config.** `/ebr config list|get|set|reset` for the server config (permission level
+  `Admin.configPermissionLevel`, default 2) and a Server Settings screen opened from Player Settings; changes are synced to
+  the clients at once.
+* **Creative builds up to 100,000 blocks.** The creative blocks-at-once and per-axis limits are 100,000 by default (config
+  range up to 1,000,000), the server hard cap `Validation.maxBlocksPlacedAtOnce` 1,000,000. Survival limits are unchanged.
+  Config files that still hold the old defaults (10,000 blocks, 1,000 per axis, server cap 10,000) are moved to the new
+  ones once, when the first player joins (`Version.configVersion = 7`); a value you set yourself stays.
+* **Large builds no longer lag the server.** A place, break, undo or redo of more blocks than `Memory.maxBlocksPerTick`
+  (default 2048, shared between running builds) is applied over several ticks, still as one undo entry. A player has one
+  large build at a time; the undo key stops it and keeps what was done.
+* **Undo memory is bounded.** `Memory.maxUndoBlocks` (default 300,000 per player, undo and redo together): the oldest
+  entries are dropped beyond it, the newest is always kept.
+* **Preview cap.** Ghost blocks and animations stop at 4,096 blocks, the cluster outline at 16,384; larger builds show the
+  outline of their bounding box (red when breaking). Very large volume shapes are bounded when generated.
+
 
 * **Terrain Mound rewritten.** Smooth, natural hills; Hollow is a closed skin; never above the clicked height; the
   direction of Slope and Wall comes from the clicks, not from the camera.
@@ -41,10 +72,6 @@ every Minecraft version and loader is now 7.0.0. Install it on the client and th
 
 * Randomizer bag charged twice. Delayed builds could land in another dimension. Ice breaking. A new build now clears
   redo. Creative undo keeps chest and sign data.
-
-### More to come in 7.0.0
-
-* Compact, secure build packet and in-game server config (`/ebr config`): still in progress.
 
 ## 6.0.0 — Renamed to Effortless Building Remastered, new textures and logo
 
