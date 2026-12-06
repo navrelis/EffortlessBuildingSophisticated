@@ -415,6 +415,42 @@ final class GuiScenarios {
         return "The 4 Modern variants drew and hit-tested a mode at " + sizes + "and a side button on the default window";
     }
 
+    /**
+     * The button art candidates (client config wheel.buttonIcons): each with Undo hovered next to the Cube options, and
+     * with the Terrain Mound and Cylinder options (screenshots icons_<variant>_undo, _terrain, _cylinder).
+     */
+    String buttonIconVariants() {
+        var buttonIcons = ClientConfig.wheel.buttonIcons;
+        BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
+        BuildModeEnum[] modes = {BuildModeEnum.CUBE, BuildModeEnum.TERRAIN_MOUND, BuildModeEnum.CYLINDER};
+        String[] names = {"undo", "terrain", "cylinder"};
+        try {
+            for (int mode = 0; mode < modes.length; mode++) {
+                BuildModeEnum buildMode = modes[mode];
+                d.clientRun(() -> SophisticatedBuildingClient.BUILD_MODES.setBuildMode(buildMode));
+                for (String variant : buttonIcons.getChoices()) {
+                    d.clientRun(() -> buttonIcons.set(variant));
+                    radial.open();
+                    if (mode == 0) radial.hoverButton(ModeOptions.ActionEnum.UNDO); else radial.hoverNothing();
+                    d.waitTicks(6);
+                    d.screenshot("icons_" + variant + "_" + names[mode]);
+                    radial.hoverNothing();
+                    radial.clickAndRelease();
+                }
+            }
+        } finally {
+            if (d.client(() -> d.mc.screen instanceof RadialMenu)) {
+                radial.hoverNothing();
+                radial.clickAndRelease();
+            }
+            d.clientRun(() -> {
+                buttonIcons.set(buttonIcons.getDefault());
+                SophisticatedBuildingClient.BUILD_MODES.setBuildMode(before);
+            });
+        }
+        return "The wheel drew its side and option buttons in every button art variant " + buttonIcons.getChoices();
+    }
+
     /** Resizes the game window (the OS may clamp it) and sets the GUI scale option, then waits for the new GUI size. */
     private void resizeWindow(int width, int height, int guiScale) {
         d.clientRun(() -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(d.mc.getWindow().getWindow(), width, height));
@@ -718,6 +754,13 @@ final class GuiScenarios {
             d.scrollAt(countCenter.x(), countCenter.y(), 1.0);
             d.waitUntil("the mouse wheel to raise the Count input", 20, () -> array.count == countBefore + 1);
             d.screenshot("modifier_widgets");
+            var buttonIcons = ClientConfig.wheel.buttonIcons;
+            for (String variant : buttonIcons.getChoices()) {
+                d.clientRun(() -> buttonIcons.set(variant));
+                d.waitTicks(3);
+                d.screenshot("icons_" + variant + "_widgets");
+            }
+            d.clientRun(() -> buttonIcons.set(buttonIcons.getDefault()));
 
             Point close = d.client(() -> center(widget(d.mc.screen, "closeButton", AbstractWidget.class)));
             d.clickAt(close.x(), close.y());

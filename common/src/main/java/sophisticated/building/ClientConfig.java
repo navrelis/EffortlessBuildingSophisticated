@@ -140,6 +140,7 @@ public class ClientConfig {
         public final ChoiceConfigValue icons;
         public final ChoiceConfigValue labels;
         public final ChoiceConfigValue highlight;
+        public final ChoiceConfigValue buttonIcons;
 
         public Wheel(IConfigBuilder builder) {
             builder.comment("Look of the build mode wheel (the radial menu).",
@@ -170,6 +171,11 @@ public class ClientConfig {
             highlight = builder
                     .comment("How the hovered mode or button is marked: glow, fill, outline ring, pop out or underline.")
                     .defineChoice("highlight", WheelStyle.FROM_PRESET, WheelStyle.choices(WheelStyle.Highlight.class, true));
+
+            buttonIcons = builder
+                    .comment("Art of the side and option buttons and of the modifier screen's buttons, to compare the candidates:",
+                            "a = shaded faces with an ink outline, b = soft gradient, c = flat with a drop shadow, d = pixel bevel.")
+                    .defineChoice("buttonIcons", "a", java.util.List.of("a", "b", "c", "d"));
 
             builder.pop();
         }

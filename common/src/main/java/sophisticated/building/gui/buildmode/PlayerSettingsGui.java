@@ -92,6 +92,7 @@ public class PlayerSettingsGui extends Screen {
 		add(new ChoiceEntry("wheelIcons", wheel.icons));
 		add(new ChoiceEntry("wheelLabels", wheel.labels));
 		add(new ChoiceEntry("wheelHighlight", wheel.highlight));
+		add(new ChoiceEntry("wheelButtonIcons", wheel.buttonIcons));
 		addRenderableWidget(list);
 		list.setScrollAmount(scroll);
 
