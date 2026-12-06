@@ -2,6 +2,7 @@ package sophisticated.building.systems;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -24,6 +25,7 @@ import sophisticated.building.utilities.BuildLimits;
 import sophisticated.building.utilities.InventoryHelper;
 import sophisticated.building.utilities.ModifierLimits;
 import sophisticated.building.utilities.PlacementTemplates;
+import sophisticated.building.utilities.RequestBudget;
 import sophisticated.building.utilities.ReplaceRules;
 import sophisticated.building.utilities.ToolSelector;
 import sophisticated.building.platform.Services;
@@ -38,61 +40,111 @@ import java.util.concurrent.ConcurrentHashMap;
 // Receives block placement requests from the client and places them
 public class ServerBlockPlacer {
     private boolean isPlacingOrBreakingBlocks = false;
+    private final ProgressiveBreak progressiveBreak = new ProgressiveBreak(this);
+
+    public ProgressiveBreak progressiveBreak() {
+        return progressiveBreak;
+    }
 
 //region Delays
     private final Set<DelayedEntry> delayedEntries = ConcurrentHashMap.newKeySet();
     private final Set<DelayedEntry> delayedEntriesView = Collections.unmodifiableSet(delayedEntries);
+
+    //The client chooses when a request is applied (its appear animation): never later than this many ticks from now
+    public static final int MAX_APPLY_DELAY_TICKS = 40;
+    //Requests of one player waiting in the queue; more are refused
+    public static final int MAX_PENDING_PER_PLAYER = 16;
+    private final RequestBudget requestBudget = new RequestBudget();
+
+    //Counts a place, break, undo or redo request of the player against the per-second budget (maxRequestsPerSecond);
+    //false: over the budget, drop the request
+    public boolean acquireRequest(Player player) {
+        int result = requestBudget.tryAcquire(player.getUUID(), player.level().getGameTime(), ServerConfig.validation.maxRequestsPerSecond.get());
+        if (result == RequestBudget.REFUSED) {
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_rate_limited");
+        }
+        return result == RequestBudget.ALLOWED;
+    }
+
+    public void forgetPlayer(Player player) {
+        requestBudget.forget(player.getUUID());
+        BuildRequests.forget(player);
+        progressiveBreak.stop(player);
+        delayedEntries.removeIf(entry -> entry.player.getUUID().equals(player.getUUID()));
+    }
+
+    //Pending survival breaks: a running break job counts as one
+    private int pendingCount(Player player, boolean breaking) {
+        int count = breaking && progressiveBreak.isRunning(player) ? 1 : 0;
+        for (DelayedEntry entry : delayedEntries) {
+            if (entry.player == player && (!breaking || entry.breaking)) count++;
+        }
+        return count;
+    }
 
     public void placeBlocksDelayed(Player player, BlockSet blocks, long placeTime) {
 
         resolveSkipFirst(player, blocks);
         if (!checkAndNotifyAllowedToUseMod(player)) return;
         if (!validateBlockSet(player, blocks)) return;
+        String rejected = RequestChecks.rejectPlacement(player, blocks);
+        if (rejected != null) {
+            SophisticatedBuilding.message(player, true, rejected);
+            return;
+        }
         if (!validateRequest(player, blocks)) return;
+        if (pendingCount(player, false) >= MAX_PENDING_PER_PLAYER) {
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_queue_full");
+            return;
+        }
+        long now = player.level().getGameTime();
+        placeTime = Math.max(now, Math.min(placeTime, now + MAX_APPLY_DELAY_TICKS));
 
-        boolean balanced = false;
         if (!player.isCreative() && ServerConfig.survivalReplace.enabled.get()) {
-            ReplaceSchedule schedule = scheduleReplaceMining(player, blocks, placeTime);
-            if (schedule == null) return;
-            placeTime = schedule.placeTime();
-            balanced = schedule.balanced();
+            Long minedPlaceTime = scheduleReplaceMining(player, blocks, placeTime);
+            if (minedPlaceTime == null) return;
+            placeTime = minedPlaceTime;
         }
 
-        delayedEntries.add(new DelayedEntry(player, blocks, placeTime, balanced));
+        delayedEntries.add(new DelayedEntry(player, blocks, placeTime, player.level().dimension(), false));
     }
 
-    private record ReplaceSchedule(long placeTime, boolean balanced) {}
-
     //Survival replace: the blocks in the way are mined, so wait for the mining delay like survival breaking.
-    //Mining 2+ blocks is a balanced operation when balanced breaking is on; null when that was refused (cooldown, hunger).
+    //Mining 2+ blocks is a balanced operation when balanced breaking is on: it runs as a break job (ProgressiveBreak)
+    //that mines and places each block in its turn. Null when the placement was refused (hunger, a break still
+    //running) or handed to a job.
     @Nullable
-    private ReplaceSchedule scheduleReplaceMining(Player player, BlockSet blocks, long clientPlaceTime) {
-        MiningEstimate estimate = estimateReplaceMining(player, blocks, 1);
-        boolean balanced = BalancedBreaking.appliesTo(player, estimate.blocks());
-        if (balanced) {
-            estimate = estimateReplaceMining(player, blocks, BalancedBreaking.usesPerBlock(true));
-            if (!BalancedBreaking.tryStart(player, true, estimate.cost())) return null;
+    private Long scheduleReplaceMining(Player player, BlockSet blocks, long clientPlaceTime) {
+        MiningEstimate estimate = estimateReplaceMining(player, blocks);
+        if (estimate.blocks() > 0 && pendingCount(player, true) > 0) {
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_break_pending");
+            return null;
         }
-        if (estimate.blocks() == 0) return new ReplaceSchedule(clientPlaceTime, balanced);
+        if (BalancedBreaking.appliesTo(player, estimate.blocks())) {
+            if (BalancedBreaking.tryStart(player, true)) {
+                progressiveBreak.start(player, blocks, true, maxRequestDistance(player));
+            }
+            return null;
+        }
+        if (estimate.blocks() == 0) return clientPlaceTime;
 
         long now = player.level().getGameTime();
         long placeTime = ReplaceRules.placeTime(clientPlaceTime, now, estimate.ticks(), ServerConfig.survivalBreaking.maxDelayTicks.get());
         if (player instanceof ServerPlayer serverPlayer) {
             Services.NETWORK.sendToPlayer(serverPlayer, new BreakCountdownPacket((int) Math.max(0, placeTime - now), estimate.blocks(), true));
         }
-        return new ReplaceSchedule(placeTime, balanced);
+        return placeTime;
     }
 
-    //blocks: the blocks a tool can mine; ticks: their estimated mining time; cost: their balanced cooldown cost
-    private record MiningEstimate(int blocks, int ticks, double cost) {}
+    //blocks: the blocks a tool can mine; ticks: their estimated mining time
+    private record MiningEstimate(int blocks, int ticks) {}
 
-    //The blocks a survival placement has to mine first, with the tool rule of usesNeeded durability uses per block
-    private static MiningEstimate estimateReplaceMining(Player player, BlockSet blocks, int usesNeeded) {
+    //The blocks a survival placement has to mine first, with the tool rule of one durability use per block
+    private static MiningEstimate estimateReplaceMining(Player player, BlockSet blocks) {
         Level level = player.level();
         List<BreakToolHelper.ToolSlot> candidates = BreakToolHelper.collectCandidates(player);
         int totalTicks = 0;
         int replaceCount = 0;
-        double cost = 0;
         for (BlockEntry block : blocks) {
             if (blocks.isSkipped(block)) continue;
             if (BlockUtilities.isNullOrAir(block.newBlockState)) continue;
@@ -100,15 +152,14 @@ public class ServerBlockPlacer {
             BlockState state = level.getBlockState(block.blockPos);
             if (!BlockUtilities.needsMining(state) || state.is(block.newBlockState.getBlock())) continue;
 
-            var selected = BreakToolHelper.selectTool(player, level, block.blockPos, state, candidates, usesNeeded);
+            var selected = BreakToolHelper.selectTool(player, level, block.blockPos, state, candidates, 1);
             if (BreakToolHelper.isImpossible(selected)) continue;
 
             replaceCount++;
             var tool = selected == null ? ItemStack.EMPTY : selected.get();
             totalTicks += BreakToolHelper.estimateBreakTicks(level, block.blockPos, state, tool);
-            cost += BreakToolHelper.balanceCost(level, block.blockPos, state, tool);
         }
-        return new MiningEstimate(replaceCount, totalTicks, cost);
+        return new MiningEstimate(replaceCount, totalTicks);
     }
     
     public void tick() {
@@ -117,108 +168,176 @@ public class ServerBlockPlacer {
         for (var iterator = delayedEntries.iterator(); iterator.hasNext(); ) {
             DelayedEntry entry = iterator.next();
             // Check if player is still valid/online to avoid crashes
-            if (entry.player.isRemoved()) {
+            if (entry.player.isRemoved() || !entry.player.isAlive()) {
+                iterator.remove();
+                continue;
+            }
+            //The player changed dimension while the request waited: its positions are not meant for this world
+            if (entry.player.level().dimension() != entry.dimension) {
                 iterator.remove();
                 continue;
             }
             
             long gameTime = entry.player.level().getGameTime();
             if (gameTime >= entry.placeTime) {
-                applyBlockSet(entry.player, entry.blocks, false, entry.balanced);
+                applyBlockSet(entry.player, entry.blocks, false);
                 iterator.remove();
             }
         }
+        progressiveBreak.tick();
     }
 
     public Set<DelayedEntry> getDelayedEntries() {
         return delayedEntriesView;
     }
 
-    //balanced: a balanced operation (BalancedBreaking), whose mined blocks cost more durability and hunger
-    public record DelayedEntry(Player player, BlockSet blocks, long placeTime, boolean balanced) {}
+    //dimension: where the request was made; breaking: a survival break (a player has at most one pending). Compared by
+    //identity: two equal requests are two entries, and the block set is not hashed. Balanced operations run as break
+    //jobs instead (ProgressiveBreak).
+    public record DelayedEntry(Player player, BlockSet blocks, long placeTime, ResourceKey<Level> dimension, boolean breaking) {
+        @Override
+        public boolean equals(Object other) {
+            return this == other;
+        }
+
+        @Override
+        public int hashCode() {
+            return System.identityHashCode(this);
+        }
+    }
 //endregion
 
     public void breakBlocks(Player player, BlockSet blocks) {
         resolveSkipFirst(player, blocks);
+        //A break request has no blocks to place: whatever states the client sent with it are dropped, so it cannot place
+        for (BlockEntry block : blocks) {
+            block.newBlockState = null;
+            block.item = null;
+        }
         if (player.isCreative()) {
-            if (blocks.isEmpty() || !validateRequest(player, blocks)) return;
+            if (blocks.isEmpty()) {
+                SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.no_blocks");
+                return;
+            }
+            if (!validateRequest(player, blocks)) return;
             applyBlockSet(player, blocks);
             return;
         }
 
         if (!ServerConfig.survivalBreaking.enabled.get()) {
-            SophisticatedBuilding.message(player, true, "effortlessbuildingremastered.message.survival_breaking_disabled");
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.survival_breaking_disabled");
             return;
         }
 
         if (!checkAndNotifyAllowedToUseMod(player)) return;
         if (!validateBlockSet(player, blocks)) return;
         if (!validateRequest(player, blocks)) return;
+        //One survival break at a time: a client could otherwise start many in parallel, each with its own short delay
+        if (pendingCount(player, true) > 0) {
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_break_pending");
+            return;
+        }
 
-        //Breaking 2+ blocks is a balanced operation when balanced breaking is on: estimated again with its tool rule,
-        //then checked (cooldown, hunger) and counted now with the cost of its blocks
-        BreakEstimate estimate = estimateBreak(player, blocks, 1);
-        boolean balanced = BalancedBreaking.appliesTo(player, estimate.breakable());
-        if (balanced) {
-            estimate = estimateBreak(player, blocks, BalancedBreaking.usesPerBlock(true));
-            if (!BalancedBreaking.tryStart(player, false, estimate.cost())) return;
+        //Breaking 2+ blocks is a balanced operation when balanced breaking is on: checked (hunger), then run as a
+        //break job that takes its time while the blocks break (ProgressiveBreak)
+        BreakEstimate estimate = estimateBreak(player, blocks);
+        if (BalancedBreaking.appliesTo(player, estimate.breakable())) {
+            if (BalancedBreaking.tryStart(player, false)) {
+                progressiveBreak.start(player, blocks, false, maxRequestDistance(player));
+            }
+            return;
         }
         int delay = ToolSelector.capDelay(estimate.ticks(), ServerConfig.survivalBreaking.maxDelayTicks.get());
 
         // Tools are not pre-damaged here; selection (and the actual durability cost) happens again
         // at apply time in applyBlockSet, against the live stacks.
-        delayedEntries.add(new DelayedEntry(player, blocks, player.level().getGameTime() + delay, balanced));
+        delayedEntries.add(new DelayedEntry(player, blocks, player.level().getGameTime() + delay, player.level().dimension(), true));
 
         if (player instanceof ServerPlayer serverPlayer) {
             Services.NETWORK.sendToPlayer(serverPlayer, new BreakCountdownPacket(delay, estimate.blockCount(), false));
         }
     }
 
-    //blockCount: the blocks of the request; breakable: those a tool (or the hand) can break; ticks: their mining time;
-    //cost: the balanced cooldown cost of the breakable ones
-    private record BreakEstimate(int blockCount, int breakable, int ticks, double cost) {}
+    //blockCount: the blocks of the request; breakable: those a tool (or the hand) can break; ticks: their mining time
+    private record BreakEstimate(int blockCount, int breakable, int ticks) {}
 
-    //A survival break request, with the tool rule of usesNeeded durability uses per block
-    private static BreakEstimate estimateBreak(Player player, BlockSet blocks, int usesNeeded) {
+    //A survival break request, with the tool rule of one durability use per block
+    private static BreakEstimate estimateBreak(Player player, BlockSet blocks) {
         List<BreakToolHelper.ToolSlot> candidates = BreakToolHelper.collectCandidates(player);
         int totalTicks = 0;
         int blockCount = 0;
         int breakable = 0;
-        double cost = 0;
         for (BlockEntry block : blocks) {
             if (blocks.isSkipped(block)) continue;
             blockCount++;
 
             var state = player.level().getBlockState(block.blockPos);
-            var selected = BreakToolHelper.selectTool(player, player.level(), block.blockPos, state, candidates, usesNeeded);
+            var selected = BreakToolHelper.selectTool(player, player.level(), block.blockPos, state, candidates, 1);
             if (BreakToolHelper.isImpossible(selected)) continue;
             if (!state.isAir()) breakable++;
 
             var tool = selected == null ? net.minecraft.world.item.ItemStack.EMPTY : selected.get();
             totalTicks += BreakToolHelper.estimateBreakTicks(player.level(), block.blockPos, state, tool);
-            if (!state.isAir()) cost += BreakToolHelper.balanceCost(player.level(), block.blockPos, state, tool);
         }
-        return new BreakEstimate(blockCount, breakable, totalTicks, cost);
+        return new BreakEstimate(blockCount, breakable, totalTicks);
     }
 
     public void applyBlockSet(Player player, BlockSet blocks) {
-        applyBlockSet(player, blocks, false, false);
+        applyBlockSet(player, blocks, false);
+    }
+
+    /**
+     * One tick of a break job ({@link ProgressiveBreak}): its blocks are applied one by one like the entries of
+     * {@link #applyBlockSet}, with the tools and templates read once, and the items used are taken from the inventory
+     * at {@link #finish}.
+     */
+    final class Batch {
+        private final Player player;
+        @Nullable
+        private final List<BreakToolHelper.ToolSlot> candidates;
+        private final PlacementTemplates templates;
+
+        Batch(Player player) {
+            this.player = player;
+            SophisticatedBuilding.ITEM_USAGE_TRACKER.initialize();
+            UndoRedo.startOperation();
+            candidates = player.isCreative() ? null : BreakToolHelper.collectCandidates(player);
+            templates = new PlacementTemplates(player);
+        }
+
+        /** Whether no tool (nor the hand) can mine this block now. */
+        boolean noTool(BlockPos pos, BlockState state, boolean balanced) {
+            return candidates != null && BreakToolHelper.isImpossible(BreakToolHelper.selectTool(player, player.level(), pos, state,
+                    candidates, BalancedBreaking.usesPerBlock(balanced)));
+        }
+
+        boolean apply(BlockEntry block, boolean balanced) {
+            return applyBlockEntry(player, block, candidates, templates, false, balanced);
+        }
+
+        void finish() {
+            SophisticatedBuilding.ITEM_USAGE_TRACKER.calculateMissingItems(player);
+            if (!player.isCreative()) {
+                InventoryHelper.removeFromInventory(player, SophisticatedBuilding.ITEM_USAGE_TRACKER.getBulkRemovalCounts());
+            }
+        }
     }
 
     //Redo restores whole states, so multi-item states (double slabs, candles...) cost all their items
     //Returns the entries that could not be redone (missing items, unminable block...), for the caller to keep
     //on the redo stack
     public BlockSet redoBlockSet(Player player, BlockSet blocks) {
-        return applyBlockSet(player, blocks, true, false);
+        return applyBlockSet(player, blocks, true);
     }
 
     //Returns the entries that were not applied (empty unless restoring, see redoBlockSet)
-    private BlockSet applyBlockSet(Player player, BlockSet blocks, boolean restoring, boolean balanced) {
+    private BlockSet applyBlockSet(Player player, BlockSet blocks, boolean restoring) {
 
         if (!checkAndNotifyAllowedToUseMod(player)) return blocks;
         if (!validateBlockSet(player, blocks)) return blocks;
 
         SophisticatedBuilding.ITEM_USAGE_TRACKER.initialize();
+        UndoRedo.startOperation();
         List<BreakToolHelper.ToolSlot> candidates = player.isCreative() ? null : BreakToolHelper.collectCandidates(player);
         var templates = new PlacementTemplates(player);
         //Only the blocks the mod itself changed (never the skipped first block, which vanilla handled)
@@ -232,7 +351,7 @@ public class ServerBlockPlacer {
             boolean breaking = BlockUtilities.isNullOrAir(block.newBlockState);
             if (breaking && candidates != null) survivalBreaksAttempted++;
 
-            if (applyBlockEntry(player, block, candidates, templates, restoring, balanced)) {
+            if (applyBlockEntry(player, block, candidates, templates, restoring, false)) {
                 undoSet.add(block);
                 if (breaking && candidates != null) survivalBreaksSucceeded++;
             } else {
@@ -248,14 +367,14 @@ public class ServerBlockPlacer {
         }
 
         if (survivalBreaksAttempted > 0 && survivalBreaksSucceeded == 0) {
-            SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingremastered.message.survival_break_nothing", "", true);
+            SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingexpanded.message.survival_break_nothing", "", true);
         }
 
         SophisticatedBuilding.UNDO_REDO.addUndo(player, undoSet);
 
         //Redo: nothing at all could be restored (as opposed to a partial success)
         if (restoring && undoSet.isEmpty() && !notAppliedSet.isEmpty()) {
-            SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingremastered.message.redo_nothing", "", true);
+            SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingexpanded.message.redo_nothing", "", true);
         }
 
         return notAppliedSet;
@@ -268,6 +387,7 @@ public class ServerBlockPlacer {
         if (!SophisticatedBuilding.UNDO_REDO.isAllowedToUndo(player)) return blocks;
 
         SophisticatedBuilding.ITEM_USAGE_TRACKER.initialize();
+        UndoRedo.startOperation();
         List<BreakToolHelper.ToolSlot> candidates = player.isCreative() ? null : BreakToolHelper.collectCandidates(player);
         var templates = new PlacementTemplates(player);
         var redoSet = new BlockSet();
@@ -293,7 +413,7 @@ public class ServerBlockPlacer {
 
         //Nothing at all could be undone (as opposed to a partial success)
         if (redoSet.isEmpty() && !notUndoneSet.isEmpty()) {
-            SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingremastered.message.undo_nothing", "", true);
+            SophisticatedBuilding.logTranslate(player, "", "effortlessbuildingexpanded.message.undo_nothing", "", true);
         }
 
         return notUndoneSet;
@@ -317,13 +437,18 @@ public class ServerBlockPlacer {
 
         int count = breaking ? 1 : restoreCost(action, block.existingBlockState, block.newBlockState);
 
+        if (!restoring) block.oldBlockEntityTag = UndoRedo.captureBlockEntity(player, block.blockPos);
+
         isPlacingOrBreakingBlocks = true;
         try {
-            return switch (action) {
+            boolean done = switch (action) {
                 case BREAK -> BlockPlacerHelper.breakBlock(player, block, candidates, balanced);
                 case REPLACE -> mineAndPlace(player, block, candidates, templates, count, balanced);
                 default -> placeIfAvailable(player, block, templates, count);
             };
+            //Redo: the data the block had when it was undone
+            if (done && restoring) UndoRedo.restoreBlockEntity(player, block.blockPos, block.newBlockEntityTag);
+            return done;
         } finally {
             isPlacingOrBreakingBlocks = false;
         }
@@ -431,14 +556,18 @@ public class ServerBlockPlacer {
 
         int count = breaking ? 1 : restoreCost(action, current, temp);
 
+        block.newBlockEntityTag = UndoRedo.captureBlockEntity(player, block.blockPos);
+
         isPlacingOrBreakingBlocks = true;
         try {
-            return switch (action) {
+            boolean done = switch (action) {
                 case BREAK -> BlockPlacerHelper.breakBlock(player, tempBlockEntry, candidates);
                 case UNMERGE -> unmerge(player, tempBlockEntry, current, candidates != null);
                 case REPLACE -> mineAndPlace(player, tempBlockEntry, candidates, templates, count, false);
                 default -> placeIfAvailable(player, tempBlockEntry, templates, count);
             };
+            if (done) UndoRedo.restoreBlockEntity(player, block.blockPos, block.oldBlockEntityTag);
+            return done;
         } finally {
             isPlacingOrBreakingBlocks = false;
         }
@@ -452,12 +581,12 @@ public class ServerBlockPlacer {
     private boolean checkAndNotifyAllowedToUseMod(Player player) {
 
         if (!player.getAbilities().mayBuild) {
-            SophisticatedBuilding.message(player, false, "effortlessbuildingremastered.message.not_allowed_to_build");
+            SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.not_allowed_to_build");
             return false;
         }
 
         if (!isAllowedToUseMod(player)) {
-            SophisticatedBuilding.message(player, false, "effortlessbuildingremastered.message.not_allowed_to_use_mod");
+            SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.not_allowed_to_use_mod");
             return false;
         }
         return true;
@@ -489,24 +618,23 @@ public class ServerBlockPlacer {
         double startReach = BuildLimits.startReach(AttachmentHandler.getPlacementReach(player, false), player.blockInteractionRange());
         BlockPos center = player.blockPosition();
         if (!BuildLimits.startWithinReach(center.distSqr(blocks.firstPos), startReach)) {
-            SophisticatedBuilding.message(player, true, "effortlessbuildingremastered.message.request_out_of_reach");
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_out_of_reach");
             return false;
         }
         BlockPos last = blocks.lastPos != null ? blocks.lastPos : blocks.firstPos;
         if (!BuildLimits.extentWithinAxisLimit(last.getX() - blocks.firstPos.getX(), last.getY() - blocks.firstPos.getY(),
                 last.getZ() - blocks.firstPos.getZ(), maxPerAxis)) {
-            SophisticatedBuilding.message(player, true, "effortlessbuildingremastered.message.request_over_axis_limit", maxPerAxis);
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_over_axis_limit", maxPerAxis);
             return false;
         }
-        CompoundTag modifiers = Services.PLATFORM.getPersistentData(player).getCompoundOrEmpty(ModifierSettingsPacket.DATA_KEY);
-        int modifierReach = ModifierLimits.reach(modifiers, maxPerAxis, AttachmentHandler.getMaxMirrorRadius(player, false));
-        int maxDistance = BuildLimits.maxBlockDistance(AttachmentHandler.getBuildModeReach(player), startReach, maxPerAxis, modifierReach);
+        int maxDistance = maxRequestDistance(player);
         for (BlockEntry block : blocks) {
             BlockPos pos = block.blockPos;
-            int distance = Math.max(Math.abs(pos.getX() - center.getX()),
-                    Math.max(Math.abs(pos.getY() - center.getY()), Math.abs(pos.getZ() - center.getZ())));
+            //long: positions near the int limits would overflow the difference to a small or negative number
+            long distance = Math.max(Math.abs((long) pos.getX() - center.getX()),
+                    Math.max(Math.abs((long) pos.getY() - center.getY()), Math.abs((long) pos.getZ() - center.getZ())));
             if (distance > maxDistance) {
-                SophisticatedBuilding.message(player, true, "effortlessbuildingremastered.message.request_out_of_reach");
+                SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_out_of_reach");
                 return false;
             }
         }
@@ -517,34 +645,49 @@ public class ServerBlockPlacer {
             if (!blocks.isSkipped(block)) unskipped.add(block);
         }
         int allowed = BuildLimits.allowedCount(unskipped.size(), maxAtOnce);
-        if (allowed <= 0) return false;
+        if (allowed <= 0) {
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_capped", maxAtOnce);
+            return false;
+        }
         if (allowed < unskipped.size()) {
             //The start stays, the rest is cut
             unskipped.sort((a, b) -> Boolean.compare(!a.blockPos.equals(blocks.firstPos), !b.blockPos.equals(blocks.firstPos)));
             for (BlockEntry block : unskipped.subList(allowed, unskipped.size())) {
                 blocks.remove(block.blockPos);
             }
-            SophisticatedBuilding.message(player, true, "effortlessbuildingremastered.message.request_capped", maxAtOnce);
+            SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_capped", maxAtOnce);
         }
         return true;
+    }
+
+    //Farthest a block of a request may be from the player (largest axis distance): the build mode's reach and the
+    //player's modifiers, within the limits of the power level
+    static int maxRequestDistance(Player player) {
+        int maxPerAxis = AttachmentHandler.getMaxBlocksPerAxis(player, false);
+        double startReach = BuildLimits.startReach(AttachmentHandler.getPlacementReach(player, false), player.blockInteractionRange());
+        int maxMirrorRadius = AttachmentHandler.getMaxMirrorRadius(player, false);
+        CompoundTag modifiers = ModifierLimits.sanitize(Services.PLATFORM.getPersistentData(player).getCompoundOrEmpty(ModifierSettingsPacket.DATA_KEY),
+                maxPerAxis, maxMirrorRadius);
+        int modifierReach = ModifierLimits.reach(modifiers, maxPerAxis, maxMirrorRadius);
+        return BuildLimits.maxBlockDistance(AttachmentHandler.getBuildModeReach(player), startReach, maxPerAxis, modifierReach);
     }
 
     private boolean validateBlockSet(Player player, BlockSet blocks) {
 
         if (blocks.isEmpty()) {
-            SophisticatedBuilding.message(player, false, "effortlessbuildingremastered.message.no_blocks");
+            SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.no_blocks");
             return false;
         }
         //Vanilla already handled the only block
         if (!blocks.hasUnskippedEntries()) return false;
         if (blocks.size() > ServerConfig.validation.maxBlocksPlacedAtOnce.get()) {
-            SophisticatedBuilding.message(player, false, "effortlessbuildingremastered.message.too_many_blocks", ServerConfig.validation.maxBlocksPlacedAtOnce.get());
+            SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.too_many_blocks", ServerConfig.validation.maxBlocksPlacedAtOnce.get());
             return false;
         }
 
         //Dont allow mixing breaking and placing blocks
         if (isMixedPlacingAndBreaking(blocks)) {
-            SophisticatedBuilding.message(player, false, "effortlessbuildingremastered.message.mixed_place_break");
+            SophisticatedBuilding.message(player, false, "effortlessbuildingexpanded.message.mixed_place_break");
             return false;
         }
 

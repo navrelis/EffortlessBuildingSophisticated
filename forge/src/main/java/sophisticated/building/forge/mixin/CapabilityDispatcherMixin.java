@@ -15,7 +15,7 @@ import sophisticated.building.LegacyIds;
 abstract class CapabilityDispatcherMixin {
 
     @ModifyVariable(method = "deserializeNBT(Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/nbt/CompoundTag;)V", at = @At("HEAD"), argsOnly = true)
-    private CompoundTag effortlessbuildingremastered$renameLegacyKeys(CompoundTag nbt) {
+    private CompoundTag effortlessbuildingexpanded$renameLegacyKeys(CompoundTag nbt) {
         LegacyIds.renameKeys(nbt);
         return nbt;
     }

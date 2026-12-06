@@ -8,6 +8,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.SophisticatedBuildingClient;
+import sophisticated.building.network.message.HelloPacket;
 import sophisticated.building.network.message.IsQuickReplacingPacket;
 import sophisticated.building.network.message.IsUsingBuildModePacket;
 import sophisticated.building.utilities.BlockSet;
@@ -63,6 +64,7 @@ public class BuildModes {
 	 * active after a rejoin (see 08_SURVIVAL_BREAKING_ANALYSIS.md section 3). Call on every join.
 	 */
 	public void resyncToServer() {
+		Services.NETWORK.sendToServer(new HelloPacket(HelloPacket.PROTOCOL));
 		Services.NETWORK.sendToServer(new IsUsingBuildModePacket(this.buildMode != BuildModeEnum.DISABLED));
 		Services.NETWORK.sendToServer(new IsQuickReplacingPacket(SophisticatedBuildingClient.BUILD_SETTINGS.isQuickReplacing()));
 	}

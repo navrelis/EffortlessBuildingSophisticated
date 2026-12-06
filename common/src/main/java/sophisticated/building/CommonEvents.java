@@ -13,6 +13,7 @@ import net.minecraft.world.level.Level;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.attachment.PowerLevel;
 import sophisticated.building.compatibility.CompatHelper;
+import sophisticated.building.config.ServerConfigEditor;
 import sophisticated.building.inventory.IItemHandler;
 import sophisticated.building.item.AbstractRandomizerBagItem;
 import sophisticated.building.network.message.BackpackItemCountPacket;
@@ -25,6 +26,7 @@ import sophisticated.building.platform.Services;
 import sophisticated.building.systems.BalancedBreaking;
 import sophisticated.building.systems.ServerBuildState;
 import sophisticated.building.utilities.BreakToolHelper;
+import sophisticated.building.utilities.ConfigCommand;
 import sophisticated.building.utilities.PowerLevelCommand;
 
 import java.util.ArrayList;
@@ -50,6 +52,7 @@ public final class CommonEvents {
 
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         PowerLevelCommand.register(dispatcher);
+        ConfigCommand.register(dispatcher);
     }
 
     /** Once per server tick, for the overworld only. */
@@ -65,6 +68,7 @@ public final class CommonEvents {
         LAST_UPGRADE_STATE.clear();
         LAST_BACKPACK_TOOLS.clear();
         BalancedBreaking.onServerStopped();
+        SophisticatedBuilding.SERVER_BLOCK_PLACER.progressiveBreak().clear();
     }
 
     /**
@@ -106,6 +110,7 @@ public final class CommonEvents {
     public static void onPlayerLoggedIn(ServerPlayer player) {
         // Persistent data saved up to 5.2.0 has keys in the old namespace (modifier settings, balance cooldown, ...)
         LegacyIds.renameKeys(Services.PLATFORM.getPersistentData(player));
+        BalancedBreaking.dropLegacyData(player);
         ServerBuildState.handleNewPlayer(player);
         Services.NETWORK.sendToPlayer(player, CommonConfigSyncPacket.fromCurrent());
         Services.NETWORK.sendToPlayer(player, new ModifierSettingsPacket(player));
@@ -116,9 +121,11 @@ public final class CommonEvents {
         sendBuildingUpgradeState(player, true);
         sendBackpackTools(player, true);
         BalancedBreaking.sendState(player);
+        ServerConfigEditor.sendSettings(player);
     }
 
     public static void onPlayerLoggedOut(ServerPlayer player) {
+        SophisticatedBuilding.SERVER_BLOCK_PLACER.forgetPlayer(player);
         SophisticatedBuilding.UNDO_REDO.clear(player);
         LAST_BACKPACK_COUNTS.remove(player.getUUID());
         LAST_UPGRADE_STATE.remove(player.getUUID());
@@ -138,18 +145,12 @@ public final class CommonEvents {
         sendBuildingUpgradeState(player, true);
         sendBackpackTools(player, true);
         BalancedBreaking.sendState(player);
-    }
-
-    /**
-     * Death, respawn or leaving the End built a new player object from {@code original}: for the loaders whose
-     * persistent data is not copied as a whole (Forge, NeoForge), the mod's data that must survive it is copied here.
-     */
-    public static void onPlayerCloned(Player original, Player clone) {
-        BalancedBreaking.copyData(original, clone);
+        ServerConfigEditor.sendSettings(player);
     }
 
     public static void onPlayerChangedDimension(ServerPlayer player) {
-        //Undo redo has no dimension data, so clear it
+        //Undo redo has no dimension data, so clear it (after a running break job stopped and added its entry)
+        SophisticatedBuilding.SERVER_BLOCK_PLACER.progressiveBreak().stop(player);
         SophisticatedBuilding.UNDO_REDO.clear(player);
 
         PowerLevel powerLevel = AttachmentHandler.getOrCreatePowerLevel(player);
@@ -158,6 +159,7 @@ public final class CommonEvents {
         sendBuildingUpgradeState(player, true);
         sendBackpackTools(player, true);
         BalancedBreaking.sendState(player);
+        ServerConfigEditor.sendSettings(player);
     }
 
     /**
