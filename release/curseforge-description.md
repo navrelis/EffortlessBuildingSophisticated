@@ -1,41 +1,154 @@
 ![Effortless Building Remastered](https://media.forgecdn.net/attachments/description/1414718/description_507b21fe-da8e-413a-a403-c92a6c2e8b1e.png)
 
-[![Discord](https://media.forgecdn.net/attachments/description/1414718/description_4081a245-0df1-4077-bbdd-3400db069c57.png)](https://discord.gg/VtxfC6mAq9) [![Wiki Page](https://media.forgecdn.net/attachments/description/1414718/description_cf24d1e5-e80b-4505-9143-a22c2886f179.png)](https://github.com/navrelis/EffortlessBuildingSophisticated/wiki)
+[![Discord](https://media.forgecdn.net/attachments/description/1414718/description_4081a245-0df1-4077-bbdd-3400db069c57.png)](https://discord.gg/VtxfC6mAq9) [![Wiki Page](https://media.forgecdn.net/attachments/description/1414718/description_cf24d1e5-e80b-4505-9143-a22c2886f179.png)](https://effortlessbuilding.pages.dev/)
 
 [![BisectHosting Game Server](https://media.forgecdn.net/attachments/2340/970/spec_nytheria_promobanner-png.png)](https://www.bisecthosting.com/OBCR)
 
+![Effortless Building Remastered 6.0.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.3](https://media.forgecdn.net/attachments/2344/42/01-hero-png.png)
+
 **Effortless Building Remastered is a fork of [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building) by Requios, with Sophisticated Backpacks support and balanced survival breaking.** It was formerly called **Sophisticated Building** (renamed in 6.0.0; your worlds, items, player data and configs carry over automatically).
 
-It is a stability-focused, feature-rich fork tailored for large-scale survival builds. Pick a build mode, click two or three points, check the live preview, and a whole line, wall, floor, cube, circle, sphere, pyramid, cone or natural-looking hill is placed at once. Mirror, radial-mirror and array your builds, swap blocks with replace modes, and undo anything with Ctrl+Z.
+Pick a build mode, click two or three points, check the live preview, and a whole line, wall, floor, cube, circle, sphere, pyramid, cone or natural-looking hill is placed at once. Mirror, radial-mirror and array your builds, swap blocks with replace modes, and undo anything with Ctrl+Z.
 
-It runs on **every Minecraft version from 1.16.3 to 26.3**, on **Fabric, NeoForge and Forge** wherever the loader exists for that version, and it is fair in Survival: every block costs its item, mass breaking uses your tools, durability and hunger, and undo refunds exactly what it should. With the optional **[Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks)** integration, a Building Upgrade feeds your builds straight from your backpacks.
+**Full wiki:** [effortlessbuilding.pages.dev](https://effortlessbuilding.pages.dev/)
 
-![Radial menu with all build modes](https://media.forgecdn.net/attachments/2343/776/01-radial-menu-png.png)
+![Quick start in 5 steps, the radial menu and the live preview](https://media.forgecdn.net/attachments/2344/44/02-quick-start-png.png)
 
----
+To get back to plain vanilla placing and mining, choose **Disable** in the radial menu. The game always starts in Disable mode. With a build mode active, **left-clicks break in the same shape**: set the points with left-clicks, the last one breaks everything in the outline, right-click cancels.
 
-## Contents
+![The 15 build modes](https://media.forgecdn.net/attachments/2344/46/03-build-modes-png.png)
 
-1. Features at a glance
-2. Getting started (radial menu, placing, breaking, cancelling, previews)
-3. Power level and reach
-4. Build modes (every mode and option)
-5. Modifiers (Mirror, Array, Radial Mirror)
-6. Replace modes and protection
-7. Survival rules (items, mass breaking, balanced breaking, undo/redo)
-8. Items and recipes
-9. Sophisticated Backpacks integration
-10. Player Settings and HUD
-11. Configuration
-12. Controls and commands
-13. Supported versions and compatibility
-14. FAQ and troubleshooting
-15. Dependencies
-16. Attribution
+- **One click:** Disable and Single. **Two clicks:** Line, Wall, Floor, Circle. **Three clicks:** the rest: start, a point at the same height (the base), then the height.
+- **Filling:** Filled or Hollow for Wall, Floor, Diagonal Wall, Circle, Cylinder, Sphere, Pyramid, Cone and Terrain Mound; the Cube also has Skeleton (twelve edges).
+- **Line Thickness** 1, 3 or 5 for Line and Diagonal Line. **Start Point** Corner or Middle for Circle, Cylinder, Sphere, Cone and Terrain Mound. **Raised Edge** Short or Long for Slope Floor.
 
----
+![Terrain Mound: Mound, Slope, Flat, Mountain and Wall](https://media.forgecdn.net/attachments/2344/48/04-terrain-png.png)
 
-## 1. Features at a glance
+![Modifiers: Mirror, Array and Radial Mirror](https://media.forgecdn.net/attachments/2344/50/05-modifiers-png.png)
+
+Copies count towards *max blocks placed at once*, and in Survival every copy costs its item. Mirror and Radial Mirror only copy blocks within their **radius** (default 10 and 20).
+
+![Replace modes and Quick Replace](https://media.forgecdn.net/attachments/2344/52/06-replace-png.png)
+
+When a build places one of these onto the same block, it **merges** one step for one item instead of being skipped: slab to double slab, one more candle, sea pickle, turtle egg, snow layer or pink petal.
+
+![Survival rules and balanced survival breaking](https://media.forgecdn.net/attachments/2344/53/07-survival-png.png)
+
+- **Which items are used:** first your backpacks (with an enabled Building Upgrade, up to its tier), then the stack in your hand, then the rest of your inventory.
+- **Mass breaking** (on by default): the first effective tool from your main hand, hotbar, inventory, offhand or a Tool Swapper backpack. Protected and unbreakable blocks are skipped. The mining delay is at most 2 seconds by default.
+- **Survival replace** is off by default (`SurvivalReplace.enabled`).
+- **Balanced breaking:** every mined block costs 2 durability instead of 1 and more hunger; an operation is refused while your food level is below 7. The cooldown is 2 s plus 43 ms per counted block, at most 90 s, in real time. On a dedicated server `BalancedBreaking2.enabled` decides; in singleplayer and on a LAN world you host, your **Balanced Breaking** toggle in the Player Settings decides.
+- **Undo and redo:** the server keeps the last 50 actions per player. Undoing a build mines the blocks and gives you their drops; undoing a break places them back and costs their items.
+
+![Items: Randomizer Bags, Reach Upgrades with the power levels, compressed blocks](https://media.forgecdn.net/attachments/2344/40/08-items-png.png)
+
+| Item | Recipe |
+|---|---|
+| Sophisticated Leather Randomizer Bag | any planks in the centre, leather above, below, left and right |
+| Sophisticated Golden Randomizer Bag | leather in the centre, gold ingots on the sides, quartz in the corners |
+| Sophisticated Diamond Randomizer Bag | leather in the centre, diamonds on the sides, amethyst shards in the corners |
+| Omega Randomizer Bag | leather in the centre, netherite ingots on the sides, amethyst shards in the corners |
+| Reach Upgrade 1 | 4 slime balls around an ender pearl (plus shape) |
+| Reach Upgrade 2 | 4 blaze powder around an ender pearl (plus shape) |
+| Reach Upgrade 3 | end crystal in the centre, chorus fruit on the sides, ghast tears in the corners |
+| Compressed Dirt, Cobblestone, Sand, Cobbled Deepslate | 9 blocks in a 3x3 (and back into 9) |
+
+**Sneak + right-click** opens a bag. The blocks are taken from your inventory, not from the bag. In the **Omega** bag, scroll the mouse wheel over a slot to change its weight. On Minecraft 1.16.x the Diamond and Omega bags use prismarine crystals instead of amethyst shards, and Compressed Cobbled Deepslate uses blackstone. In Creative the limits are: reach 200, 1000 blocks per axis, 10000 blocks at once, mirror radius 200.
+
+![Sophisticated Backpacks integration: Building Upgrade tiers and the upgrade tab](https://media.forgecdn.net/attachments/2344/41/09-backpacks-png.png)
+
+| Building Upgrade | Recipe |
+|---|---|
+| Tier 1 | 8 Compressed Dirt around a Sophisticated Backpacks Upgrade Base |
+| Tier 2 | 8 Compressed Cobblestone around Tier 1 |
+| Tier 3 | 8 Compressed Sand around Tier 2 |
+| Tier 4 | 8 Compressed Cobbled Deepslate around Tier 3 |
+| Omega | 7 netherite blocks, Tier 4 in the centre, a nether star bottom-centre |
+
+One Building Upgrade per backpack. With several backpacks, the limit is the highest tier among them. The tier does not raise your power-level limits. The recipes only exist when [Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks) is installed; without it the five items are inert placeholders.
+
+![Player Settings and HUD](https://media.forgecdn.net/attachments/2344/55/10-settings-png.png)
+
+## Controls and commands
+
+All keys are in Options > Controls, category **Effortless Building Remastered**.
+
+| Key | Default | Action |
+|---|---|---|
+| Radial Menu | Left Alt (hold) | Choose build modes, options and actions |
+| Modifier Menu | Numpad + | Open or close the Modifier Settings |
+| Undo / Redo | Ctrl + Z / Ctrl + Y | Undo or redo the last build or break |
+| Activate Previous Build Mode | not bound | Switch back to the previous build mode |
+| Toggle Disabled <> Previous Build Mode | not bound | Switch between Disable and your last build mode |
+| Open Player Settings | not bound | Open the Player Settings screen |
+
+**Commands** (operator permission level 2): `/powerlevel query [player]` shows a power level, `/powerlevel set <player> <0-3>` sets it.
+
+## Configuration
+
+| File | Fabric | NeoForge / Forge | Scope |
+|---|---|---|---|
+| Client | `config/effortlessbuildingremastered-client.json` | `config/effortlessbuildingremastered-client.toml` | Your own previews (also in the Player Settings screen) |
+| Common | `config/effortlessbuildingremastered-common.json` | `config/effortlessbuildingremastered-common.toml` | Power level limits |
+| Server | `config/effortlessbuildingremastered-server.json` | `<world>/serverconfig/effortlessbuildingremastered-server.toml` | Rules the server enforces |
+
+| Server option | Default | Meaning |
+|---|---|---|
+| `Validation.allowInSurvival` | true | Allow the mod in Survival. |
+| `Validation.useWhitelist` / `whitelist` | false | Only listed players may use the mod. |
+| `Validation.maxBlocksPlacedAtOnce` | 10000 | Larger builds are refused. |
+| `Memory.undoStackSize` | 50 | Undo and redo steps per player (10 - 200). |
+| `SurvivalBreaking.enabled` | true | Mass breaking in Survival. |
+| `SurvivalBreaking.maxDelayTicks` | 40 | Longest mining delay (20 ticks = 1 s). |
+| `SurvivalReplace.enabled` | false | Replace modes and Quick Replace in Survival. |
+| `BalancedBreaking2.enabled` | true | Balanced survival breaking on a dedicated server. |
+| `BalancedBreaking2.durabilityMultiplier` | 2 | Durability uses per mined block (1 - 20). |
+| `BalancedBreaking2.minFoodLevel` | 7 | Refused while the food level is below this (0 = never). |
+| `BalancedBreaking2.cooldownBaseSeconds` / `cooldownMillisPerBlock` / `cooldownMaxSeconds` | 2 / 43 / 90 | The cooldown formula. |
+
+The common config holds `Reach`, `MaxBlocksPlacedAtOnce`, `MaxBlocksPerAxis` and `MaxMirrorRadius` for Creative and levels 0 to 3; keep the client's and the server's copy the same. **Upgrading from Sophisticated Building (5.2.0 and older):** each old `sophisticatedbuilding-<type>` config file is copied once to the new name on the first start.
+
+![Supported versions: Minecraft 1.16.3 to 26.3 on Fabric, NeoForge and Forge](https://media.forgecdn.net/attachments/2344/56/11-versions-png.png)
+
+One jar per Minecraft version and loader: `effortlessbuildingremastered-<loader>-<minecraft>-6.0.0.jar`. Install it on the client **and** the server. Remove the old `sophisticatedbuilding` jar when you install 6.0.0.
+
+- **NeoForge 26.1 / 26.1.1:** needs NeoForge 26.1.0.19-beta or newer; with Sophisticated Backpacks use Backpacks 26.1-3.25.48 with Core 26.1-1.4.26.
+- **Forge 1.16.3 and 1.16.4 servers:** Forge 34 and 35 do not start on Java 8u321 or newer; use an older Java 8 for the dedicated server.
+- **Minecraft 1.19.4 (Fabric):** the Sophisticated Backpacks Fabric port only has beta builds. **Minecraft 1.21 (Fabric):** the integration works on 1.21.1.
+- **Protection and claim mods** can refuse placed and broken blocks (refused blocks are not charged); spawn protection, the world border and adventure-mode rules are always respected.
+
+## FAQ
+
+**Blocks are not taken from my backpack.** Check that the backpack has a Building Upgrade, that it is **Enabled** in its tab, and that the blocks are exactly the same item. A Tier 1 upgrade supplies at most 32 blocks per build.
+
+**The preview does not show.** Make sure you are in a build mode (not Disable) and hold a block or a Randomizer Bag. Check *Block Previews* in the Player Settings. In Survival at power level 0 you have vanilla reach, so aim at a nearby block.
+
+**Mass breaking does nothing or skips blocks.** You need an effective tool; tools with 1 use left are not used; protected, unbreakable and tile-entity blocks are skipped. Use Disable mode for normal mining.
+
+**"Balanced breaking: cooldown X s" or "too hungry".** Wait for the cooldown or eat until your food level is above 7. The server owner can set `BalancedBreaking2.enabled = false`; in singleplayer, switch off the toggle in the Player Settings.
+
+**I cannot replace blocks in Survival.** Ask the server owner to set `SurvivalReplace.enabled = true`.
+
+**Undo gave me cobblestone instead of stone.** In Survival, undo mines the blocks like normal mining, so you get their normal drops.
+
+**Bug reports:** Minecraft version, loader, the jar name, Sophisticated Backpacks/Core versions and `logs/latest.log`, at <https://github.com/navrelis/EffortlessBuildingSophisticated/issues>.
+
+## Dependencies
+
+- **Required:** Fabric API on Fabric. Nothing else on NeoForge or Forge.
+- **Optional:** [Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks) (with Sophisticated Core); on Fabric the unofficial Fabric port. Curios, Trinkets or Accessories for worn backpacks.
+
+![Credits: based on Effortless Building by Requios](https://media.forgecdn.net/attachments/2344/54/12-credits-png.png)
+
+Original mod: <https://www.curseforge.com/minecraft/mc-mods/effortless-building> (CurseForge project ID 302113). Source code of this fork (LGPL-3.0-only): <https://github.com/navrelis/EffortlessBuildingSophisticated>
+
+## Full reference
+
+The complete text of every section is below and on the [wiki](https://effortlessbuilding.pages.dev/).
+
+### Features at a glance
+
+<div class="spoiler">
 
 - **15 build modes:** Disable, Single, Line, Wall, Floor, Cube, Diagonal Line, Diagonal Wall, Slope Floor, Circle, Cylinder, Sphere, Pyramid, Cone and Terrain Mound, each with its own options (filled, hollow, skeleton, line thickness 1/3/5, corner or middle start, short or long raised edge, five terrain shapes with optional natural variation).
 - **3 modifiers that stack:** Mirror (X, Y and Z planes), Radial Mirror (3 to 1000 slices) and Array (up to 100 copies). Add as many as you like; they apply in list order.
@@ -50,11 +163,13 @@ It runs on **every Minecraft version from 1.16.3 to 26.3**, on **Fabric, NeoForg
 - **Player Settings screen** for all preview, performance and gameplay settings, no config file editing needed.
 - **Works without Sophisticated Backpacks:** everything except the backpack features works on its own; the Building Upgrade items then stay as inert placeholders without recipes.
 
----
+</div>
 
-## 2. Getting started
+### Getting started
 
-### Quick start in 5 steps
+<div class="spoiler">
+
+#### Quick start in 5 steps
 
 1. **Hold a block** (for example a stack of stone) in your main hand.
 2. **Hold Left Alt** to open the radial menu, point at **Line** and release the key (or click).
@@ -64,7 +179,7 @@ It runs on **every Minecraft version from 1.16.3 to 26.3**, on **Fabric, NeoForg
 
 To get back to plain vanilla placing and mining, choose **Disable** in the radial menu. The game always starts in Disable mode.
 
-### The radial menu
+#### The radial menu
 
 Hold **Left Alt** (key *Radial Menu*) to open it; it stays open while you hold the key and does not pause the game. Point at an entry and click it or release the key. A soft click confirms the choice, and the new mode's name appears above the hotbar.
 
@@ -77,7 +192,7 @@ Hold **Left Alt** (key *Radial Menu*) to open it; it stays open while you hold t
 
 You "may replace blocks" in Creative, and in Survival only when the server has enabled survival replace (off by default). Opening the menu does not cancel a build you have started; choosing a different mode does.
 
-### Placing
+#### Placing
 
 Hold a **block** or a **Randomizer Bag** in your main hand, pick a build mode and right-click the points. While you build you see:
 
@@ -86,27 +201,27 @@ Hold a **block** or a **Randomizer Bag** in your main hand, pick a build mode an
 - the hint *Left-click to cancel, Right-click to place*,
 - a list of the blocks needed at the left edge of the screen (for example `5x Stone`).
 
-![Line preview with outline, ghost blocks and block count](https://media.forgecdn.net/attachments/2343/777/02-line-preview-png.png)
-
 The first click must hit a block; clicking into the air starts nothing. Holding the right mouse button repeats the click every 4 ticks (every tick with the *Fast* build speed).
 
-### Breaking
+#### Breaking
 
-With a build mode active, **left-clicks** break in the same shape: set the points with left-clicks, the last one breaks everything in the outline, right-click cancels. In Creative this is instant; in Survival it follows the survival rules in section 7. While a build mode is active, the mod handles mining instead of vanilla (in Creative, and in Survival while survival breaking is enabled). Switch to **Disable** for normal mining.
+With a build mode active, **left-clicks** break in the same shape: set the points with left-clicks, the last one breaks everything in the outline, right-click cancels. In Creative this is instant; in Survival it follows the survival rules in Survival rules. While a build mode is active, the mod handles mining instead of vanilla (in Creative, and in Survival while survival breaking is enabled). Switch to **Disable** for normal mining.
 
-### Cancelling
+#### Cancelling
 
 A build or break in progress is cancelled when you left-click while placing (or right-click while breaking), right-click an interactive block such as a chest or door without sneaking, open any screen other than the radial menu, or choose another build mode. A short sound confirms it.
 
-### Previews
+#### Previews
 
 - Blocks that cannot be placed (missing items, a block in the way in Survival) or broken (no suitable tool, unbreakable, protected) get a grey checkered outline and are skipped.
 - The **mini block preview** draws a small block inside each ghost block so you can see its rotation (radial menu or Player Settings).
 - For performance, ghost blocks are drawn only up to *Max Block Previews* (4096) and within *Preview Distance* (64 blocks); the outline is always drawn.
 
----
+</div>
 
-## 3. Power level and reach
+### Power level and reach
+
+<div class="spoiler">
 
 In Survival your building power depends on your **power level** (0 to 3); Creative has its own, higher limits. Each level raises four limits (defaults, configurable in the common config):
 
@@ -122,15 +237,17 @@ In Survival your building power depends on your **power level** (0 to 3); Creati
 - **Max blocks placed at once:** the size of one build (copies from modifiers included); a larger preview is cut off.
 - **Max mirror radius:** how far Mirror and Radial Mirror reach.
 
-You raise your power level by using **Reach Upgrade 1, 2 and 3** in that order (section 8); operators can set it with `/powerlevel` (section 12). The server checks every build and break request against these limits itself (reach, blocks per axis, blocks placed at once, and what the modifiers add on top), using its own common config, not the client's; a request outside them is refused or cut down with a message. The server additionally rejects any single build larger than `Validation.maxBlocksPlacedAtOnce` (10000 blocks) for everyone.
+You raise your power level by using **Reach Upgrade 1, 2 and 3** in that order (Items and recipes); operators can set it with `/powerlevel` (Controls and commands). The server checks every build and break request against these limits itself (reach, blocks per axis, blocks placed at once, and what the modifiers add on top), using its own common config, not the client's; a request outside them is refused or cut down with a message. The server additionally rejects any single build larger than `Validation.maxBlocksPlacedAtOnce` (10000 blocks) for everyone.
 
 **Reach upgrades are permanent.** Once used, a Reach Upgrade is saved with your player and is never lost: it stays through death and respawn, relog and server restarts. (Before 5.1.0 the game could show the old, lower limits after a respawn until you relogged; the server always kept them.)
 
----
+</div>
 
-## 4. Build modes
+### Build modes
 
-### How the clicks work
+<div class="spoiler">
+
+#### How the clicks work
 
 - **One click:** Disable and Single.
 - **Two clicks:** Line, Wall, Floor, Circle. Click 1 sets the start, click 2 places.
@@ -138,7 +255,7 @@ You raise your power level by using **Reach Upgrade 1, 2 and 3** in that order (
 
 Right-clicks place, left-clicks break the same shape. Options are shared between modes (for example *Filling* is one setting for all modes that have it) and go back to their defaults when you restart the game.
 
-### Options
+#### Options
 
 | Option | Choices | Default | Modes |
 |---|---|---|---|
@@ -153,7 +270,7 @@ Right-clicks place, left-clicks break the same shape. Options are shared between
 
 **Start Point:** with *Corner* your first click is a corner of the shape's bounding box and the second click the opposite corner; with *Middle* the first click is the centre and the second sets the radius.
 
-### Basic modes
+#### Basic modes
 
 - **Disable** - *"Disable mod and use vanilla placement rules."* Your modifiers and Quick Replace still apply to blocks you place by hand.
 - **Single** - *"Like vanilla, but with increased reach and placement preview."* One block per click at your placement reach. *Build Speed:* Normal repeats every 4 ticks while holding the button, Fast every tick.
@@ -162,24 +279,24 @@ Right-clicks place, left-clicks break the same shape. Options are shared between
 - **Floor** (2 clicks) - a horizontal rectangle at the height of click 1. *Filled* or *Hollow* (outline only).
 - **Cube** (3 clicks) - floor corners, then height. *Filled*, *Hollow* (six faces, empty inside) or *Skeleton* (twelve edges).
 
-### Diagonal modes
+#### Diagonal modes
 
 - **Diagonal Line** (3 clicks) - a straight line in any direction, from click 1 to the point set by clicks 2 and 3. Line Thickness 1, 3 or 5.
 - **Diagonal Wall** (3 clicks) - a diagonal line on the floor (clicks 1 and 2) raised to the height of click 3. *Filled*, or *Hollow* (bottom and top line plus both end columns). Always one block thick.
 - **Slope Floor** (3 clicks) - a ramp: clicks 1 and 2 set the rectangle, click 3 the height of the raised side. *Raised Edge*: slope along the *Short Edge* or the *Long Edge*.
 
-### Circular modes
+#### Circular modes
 
 - **Circle** (2 clicks) - a flat circle or ellipse. Start Point; *Filled* disc or *Hollow* ring.
 - **Cylinder** (3 clicks) - a circle extruded to a height. Start Point; filled or hollow tube.
 - **Sphere** (3 clicks) - size on the floor, then height: spheres and ellipsoids. Start Point; *Filled* ball or *Hollow* shell.
 
-### Roof modes
+#### Roof modes
 
 - **Pyramid** (3 clicks) - a rectangular base shrinking layer by layer up (or down) to the height. *Hollow* keeps the base and top layers full and only the outline of the layers in between.
 - **Cone** (3 clicks) - a round base narrowing to a point. Start Point; *Filled* or *Hollow* (outer surface only).
 
-### Terrain Mound
+#### Terrain Mound
 
 **Terrain Mound** (3 clicks) - *"Build natural-looking terrain shapes."* Click 1 sets the centre (or corner), click 2 the radius (at least 1), click 3 the maximum height (up to your max blocks per axis).
 
@@ -194,15 +311,15 @@ Right-clicks place, left-clicks break the same shape. Options are shared between
 
   Slope and Wall turn to match the direction you look when you build.
 
-![Terrain Mound options in the radial menu](https://media.forgecdn.net/attachments/2343/778/03-terrain-mound-options-png.png)
+</div>
 
----
+### Modifiers
 
-## 5. Modifiers
+<div class="spoiler">
 
 Modifiers copy everything you place or break, in every build mode (Single and Disable included).
 
-### Modifier Settings screen
+#### Modifier Settings screen
 
 Open it with **Numpad +** (key *Modifier Menu*) or the radial menu button; press the key again, Escape or the **«** button to close it (your settings are saved on the server then, so they are back when you join).
 
@@ -213,9 +330,7 @@ Open it with **Numpad +** (key *Modifier Menu*) or the radial menu button; press
 
 Copies count towards *max blocks placed at once*, and in Survival every copy costs its item.
 
-![Modifier Settings with a mirror](https://media.forgecdn.net/attachments/2343/779/04-modifier-settings-mirror-png.png)
-
-### Mirror
+#### Mirror
 
 | Setting | Default | Notes |
 |---|---|---|
@@ -227,9 +342,7 @@ Copies count towards *max blocks placed at once*, and in Survival every copy cos
 
 Mirrored blocks are flipped too, so stairs and other directional blocks face the mirrored way.
 
-![A mirror in the world](https://media.forgecdn.net/attachments/2343/780/05-mirror-in-world-png.png)
-
-### Array
+#### Array
 
 | Setting | Default | Range |
 |---|---|---|
@@ -238,9 +351,7 @@ Mirrored blocks are flipped too, so stairs and other directional blocks face the
 
 The panel shows the array's length (largest offset x count) against your max blocks per axis, for example `0/32`; it turns red when the array is longer. The server caps the count to fit the limit, so only the copies that fit are built (the *max blocks placed at once* limit still applies on top of that).
 
-![Array settings](https://media.forgecdn.net/attachments/2343/781/06-array-settings-png.png)
-
-### Radial Mirror
+#### Radial Mirror
 
 Copies blocks around a vertical axis, like slices of a cake - for round towers, fountains, rose windows.
 
@@ -254,11 +365,13 @@ Copies blocks around a vertical axis, like slices of a cake - for round towers, 
 
 Copied blocks are rotated with their slice.
 
----
+</div>
 
-## 6. Replace modes and protection
+### Replace modes and protection
 
-### Replace modes
+<div class="spoiler">
+
+#### Replace modes
 
 | Mode | What it does |
 |---|---|
@@ -269,27 +382,27 @@ Copied blocks are rotated with their slice.
 
 The replace modes are available in Creative and, in Survival, only when the server enables survival replace.
 
-### Quick Replace
+#### Quick Replace
 
 Every replace mode except *Replace Only Air* is **Quick Replace**: your click targets the block you look at instead of the space in front of it. It also works in **Disable** mode, where each right-click replaces the block you look at, with a preview of that block.
 
-![Quick Replace preview in Disable mode](https://media.forgecdn.net/attachments/2343/782/07-quick-replace-preview-png.png)
-
-### Protect Tile Entities
+#### Protect Tile Entities
 
 On by default. Blocks that hold data (chests, furnaces, hoppers, barrels, signs, ...) are never replaced by a build and are skipped by mass breaking. The toggle is shown next to the replace modes; when those are hidden (Survival without survival replace) the protection stays on, so mine such blocks in Disable mode.
 
-### Merges
+#### Merges
 
 When a build places one of these onto the same block, it merges one step for one item instead of being skipped: slab to double slab, one more candle, sea pickle, turtle egg, snow layer or pink petal (candles from Minecraft 1.17, pink petals from 1.20). Other blocks with states (crops, composters, respawn anchors) are never advanced by building over them.
 
----
+</div>
 
-## 7. Survival rules
+### Survival rules
 
-Nothing is free in Survival, and the server checks everything. Players who may not build (for example in Adventure mode) cannot use the mod; a server can also disable it in Survival or limit it to a whitelist (section 11).
+<div class="spoiler">
 
-### Which items are used
+Nothing is free in Survival, and the server checks everything. Players who may not build (for example in Adventure mode) cannot use the mod; a server can also disable it in Survival or limit it to a whitelist (Configuration).
+
+#### Which items are used
 
 - **Every block costs its item.** Blocks you cannot pay for are marked and skipped; the rest is placed.
 - **Multi-item blocks cost all their items:** a double slab costs two slabs, three candles three candles; a merge costs only the item it adds.
@@ -298,7 +411,7 @@ Nothing is free in Survival, and the server checks everything. Players who may n
 - **Failed placements are not charged:** if the server does not place a block (a protection mod cancels it on NeoForge or Forge, a claim mod refuses it through the Common Protection API on Fabric, water plants in the Nether, the block is already there), you keep the item.
 - With a Building Upgrade active and the same block in your backpack, the **last block in your hand stays**, so your hand never runs empty while the backpack still has more.
 
-### Mass breaking
+#### Mass breaking
 
 On by default (`SurvivalBreaking.enabled`).
 
@@ -312,11 +425,11 @@ On by default (`SurvivalBreaking.enabled`).
 
 In Creative, mass breaking is instant, needs no tools and drops nothing.
 
-### Survival replace
+#### Survival replace
 
 Off by default (`SurvivalReplace.enabled`). When on, the replace modes and Quick Replace work in Survival: each block in the way is **mined** with the rules above (tool, durability, drops into your inventory, hunger, skipping, delay shown as *"Replacing N blocks in X s"*), then the new block is placed and paid for. The item is checked first; without the item or a tool, nothing is mined or charged at that spot.
 
-### Balanced survival breaking
+#### Balanced survival breaking
 
 **On by default** since 5.2.0; with it off nothing changes. When it is on, build-mode mass breaking and the mining done by survival replace cost survival players more, so they are no longer a shortcut past mining. Breaking a **single block**, **Creative** players and **placing** are never affected.
 
@@ -327,9 +440,9 @@ Off by default (`SurvivalReplace.enabled`). When on, the replace modes and Quick
 - **Tools and Building Upgrade:** a faster tool takes 5 % off each block's cooldown and hunger per doubling of its mining speed (Efficiency included) above a stone pickaxe, at most 20 % (diamond 5 %, netherite with Efficiency V about 15 %). With Sophisticated Backpacks each tier of the Building Upgrade makes the cooldown 5 % shorter (tier 5: 25 %).
 - **Escalation (off by default):** a server can set `cooldownStepSeconds` to add seconds for every operation within the last `cooldownWindowMinutes` beyond the first `cooldownFreeUses`.
 - **Feedback:** if an operation is refused, a message above the hotbar tells you why (cooldown seconds left, or too hungry); the HUD shows the remaining cooldown below the break countdown.
-- **Settings:** all numbers are in the server config, section `BalancedBreaking2` (section 11; the 5.1 section `BalancedBreaking` is no longer read). Client and server both need 5.2.0 for this behaviour.
+- **Settings:** all numbers are in the server config, section `BalancedBreaking2` (Configuration; the 5.1 section `BalancedBreaking` is no longer read). Client and server both need 5.2.0 for this behaviour.
 
-### Undo and redo
+#### Undo and redo
 
 **Ctrl+Z** / **Ctrl+Y** (or the radial menu buttons). The server keeps the last **50** actions per player (`Memory.undoStackSize`, 10 to 200), with a separate redo list. The lists are cleared when you log out or change dimension and are not kept over a server restart. Undo and redo happen immediately (no delay).
 
@@ -344,11 +457,13 @@ In Survival they follow the same rules as building and breaking:
 
 In Creative, undo and redo are instant and free.
 
----
+</div>
 
-## 8. Items and recipes
+### Items and recipes
 
-### Randomizer Bags
+<div class="spoiler">
+
+#### Randomizer Bags
 
 Put blocks in the bag as **templates**; building with the bag places a **random block from the templates** at every position. The blocks themselves are taken from your **inventory** (and from backpacks with a Building Upgrade), not from the bag, and only templates you actually have are picked (in Creative all of them).
 
@@ -368,11 +483,9 @@ On Minecraft 1.16.x (no amethyst) the Diamond and Omega bags use prismarine crys
 
 **Omega weights:** in the Omega bag, **scroll the mouse wheel over a slot** to change its weight (1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 40, 50, 65, 80, 90; default 1). A badge shows each weight; pointing at a slot shows *Weight* and the resulting *Chance* in percent. **Reset** sets all weights back to 1. The weights are stored on the bag.
 
-![Omega Randomizer Bag with slot weights](https://media.forgecdn.net/attachments/2343/783/08-omega-bag-weights-png.png)
+#### Reach Upgrades
 
-### Reach Upgrades
-
-Right-click to consume. Each one raises your power level by one (section 3) and must be used in order.
+Right-click to consume. Each one raises your power level by one (Power level and reach) and must be used in order.
 
 | Item | Needs power level | Gives | Recipe |
 |---|---|---|---|
@@ -382,7 +495,7 @@ Right-click to consume. Each one raises your power level by one (section 3) and 
 
 Using one out of order says *"Use Reach Upgrade N first."*; using one you already have says *"Already used this upgrade!"*. Reach upgrades are permanent: your power level is saved with you and kept through death, relog and server restarts.
 
-### Compressed blocks
+#### Compressed blocks
 
 Crafting materials for the Building Upgrades: 9 blocks in a 3x3 give 1 compressed block, and 1 compressed block crafts back into 9.
 
@@ -393,9 +506,9 @@ Crafting materials for the Building Upgrades: 9 blocks in a 3x3 give 1 compresse
 | Compressed Sand | 9 sand |
 | Compressed Cobbled Deepslate | 9 cobbled deepslate (9 blackstone on Minecraft 1.16.x) |
 
-### Building Upgrades
+#### Building Upgrades
 
-Backpack upgrades for Sophisticated Backpacks (section 9). Each tier is crafted from the previous one:
+Backpack upgrades for Sophisticated Backpacks (Sophisticated Backpacks integration). Each tier is crafted from the previous one:
 
 | Item | Blocks per build from backpacks | Recipe |
 |---|---|---|
@@ -407,11 +520,13 @@ Backpack upgrades for Sophisticated Backpacks (section 9). Each tier is crafted 
 
 The recipes only exist when Sophisticated Backpacks is installed.
 
----
+</div>
 
-## 9. Sophisticated Backpacks integration
+### Sophisticated Backpacks integration
 
-### Building Upgrade
+<div class="spoiler">
+
+#### Building Upgrade
 
 Put a **Building Upgrade** into a backpack's upgrade slot. While it is **enabled**, builds take blocks from that backpack before your inventory. The tier sets **how many blocks one build may take from your backpacks**: 32, 64, 128, 256 or 2048 (Omega). It does **not** raise your power-level limits (reach, blocks per axis, blocks placed at once); those still apply. Anything above the tier limit comes from your inventory.
 
@@ -420,16 +535,14 @@ Put a **Building Upgrade** into a backpack's upgrade slot. While it is **enabled
 - **Where backpacks count:** main inventory, offhand, the chest slot, and worn backpacks in **Curios** (Forge, NeoForge), **Trinkets** or **Accessories** slots, as far as Sophisticated Backpacks itself supports them.
 - **Matching:** a backpack stack must be the same item with the same data as the block you build with.
 - **Settings tab:** the upgrade has a tab in the backpack window with an **Enabled / Disabled** button and *"Tier N - up to M blocks"*. A disabled upgrade supplies nothing.
-- **HUD:** the block counts on screen include the blocks in your backpacks (section 10).
+- **HUD:** the block counts on screen include the blocks in your backpacks (Player Settings and HUD).
 - **Tooltip:** *"Place up to N blocks at once from backpack inventory"*.
 
-![Building Upgrade tab in a backpack](https://media.forgecdn.net/attachments/2343/785/10-building-upgrade-tab-png.png)
-
-### Tool Swapper
+#### Tool Swapper
 
 Survival mass breaking also uses the tools stored in a backpack that has an **enabled Tool Swapper or Advanced Tool Swapper** upgrade (not set to "no swap"). The Advanced Tool Swapper's filter is respected. Durability is taken from the tool in the backpack.
 
-### Where the integration exists
+#### Where the integration exists
 
 | Loader | Minecraft versions with integration |
 |---|---|
@@ -439,19 +552,19 @@ Survival mass breaking also uses the tools stored in a backpack that has an **en
 
 Everywhere else (for example Fabric 1.21.4 or Forge 1.20.4 and newer) there is no Sophisticated Backpacks build for that loader, and the mod runs **standalone**.
 
-### Without Sophisticated Backpacks
+#### Without Sophisticated Backpacks
 
 Everything else works. The five Building Upgrade items still exist (so worlds and item lists stay intact) but are inert placeholders without recipes and without any effect. Nothing is read from backpacks and mass breaking only uses your own tools.
 
----
+</div>
 
-## 10. Player Settings and HUD
+### Player Settings and HUD
 
-### Player Settings screen
+<div class="spoiler">
+
+#### Player Settings screen
 
 Open it with the button at the top left of the radial menu or the key *Open Player Settings* (unbound by default). Switches are ON/OFF buttons, numbers are sliders (arrow keys move one step). Changes apply at once; **Done** or Escape saves them to your client config; **Reset to Defaults** restores all values. Every setting has a tooltip.
-
-![Player Settings screen](https://media.forgecdn.net/attachments/2343/784/09-player-settings-png.png)
 
 | Setting | Default | Range | What it does |
 |---|---|---|---|
@@ -468,9 +581,9 @@ Open it with the button at the top left of the radial menu or the key *Open Play
 | Update Throttling | ON | | Skip preview calculations while you do not move. |
 | Max Mini Previews | 4096 blocks | 0 - 100000 (0 = no limit) | Maximum number of mini block previews. |
 | **Gameplay** | | | |
-| Balanced Breaking | ON | | Singleplayer and LAN worlds you host: mass breaking and survival replace cost more durability and hunger and have a cooldown that grows with the mined blocks (section 7). In these worlds this toggle alone decides; on a dedicated server only the server config decides. |
+| Balanced Breaking | ON | | Singleplayer and LAN worlds you host: mass breaking and survival replace cost more durability and hunger and have a cooldown that grows with the mined blocks (Survival rules). In these worlds this toggle alone decides; on a dedicated server only the server config decides. |
 
-### HUD
+#### HUD
 
 - **While building:** outline and ghost blocks; `N blocks (W x D x H)` above the hotbar; the hint *Left-click to cancel, Right-click to place* (or *Left-click to break, Right-click to cancel*); the list of needed blocks at the left edge (`5x Stone`).
 - **Next to the crosshair (placing):** the blocks the build uses with their counts; **red counts** for missing blocks. In Creative only when a build uses more than one block type.
@@ -480,9 +593,11 @@ Open it with the button at the top left of the radial menu or the key *Open Play
 - **Bottom right (Survival):** how many of the held block (or of each template of a held Randomizer Bag) you have in your inventory and backpacks, shortened like `11.2k`.
 - **Radial menu, bottom right:** your power level; point at it for all current and next-level limits.
 
----
+</div>
 
-## 11. Configuration
+### Configuration
+
+<div class="spoiler">
 
 There are three config files. Every option below lists its default and allowed range.
 
@@ -497,7 +612,7 @@ There are three config files. Every option below lists its default and allowed r
 - **NeoForge:** config screen in the mod list (not on 1.20.4). **Forge:** no config screen; edit the files.
 - The **common** config is read on both sides; keep the client's and server's copy the same.
 
-### Server config
+#### Server config
 
 | Option | Default | Range | Meaning |
 |---|---|---|---|
@@ -511,7 +626,7 @@ There are three config files. Every option below lists its default and allowed r
 | `SurvivalBreaking.maxDelayTicks` | 40 | 0 - 1200 | Longest mining delay of one survival break or replace (20 ticks = 1 s). |
 | `SurvivalBreaking.exhaustionPerBlock` | 0.005 | 0.0 - 1.0 | Hunger exhaustion per broken block. |
 | `SurvivalReplace.enabled` | false | | Replace modes and Quick Replace in Survival (blocks in the way are mined like survival breaking). |
-| `BalancedBreaking2.enabled` | true | | Balanced survival breaking for all players of a dedicated server (section 7). In singleplayer and on a LAN world you host, only the Player Settings toggle decides. |
+| `BalancedBreaking2.enabled` | true | | Balanced survival breaking for all players of a dedicated server (Survival rules). In singleplayer and on a LAN world you host, only the Player Settings toggle decides. |
 | `BalancedBreaking2.durabilityMultiplier` | 2 | 1 - 20 | Durability uses each mined block costs the tool. |
 | `BalancedBreaking2.exhaustionPerBlock` | 0.02 | 0.0 - 1.0 | Hunger exhaustion per mined stone block (weighted by hardness and tool) instead of `SurvivalBreaking.exhaustionPerBlock`. |
 | `BalancedBreaking2.minFoodLevel` | 7 | 0 - 20 | An operation is refused while the food level is below this (0 = never). |
@@ -524,7 +639,7 @@ There are three config files. Every option below lists its default and allowed r
 | `BalancedBreaking2.cooldownFreeUses` | 10 | 0 - 1000 | Operations in the window that get no escalation. |
 | `BalancedBreaking2.cooldownStepSeconds` | 0 | 0 - 3600 | Escalation: seconds added for every operation in the window beyond the free ones (0 = off). |
 
-### Common config (power level limits)
+#### Common config (power level limits)
 
 | Option | Creative | Level 0 | Level 1 | Level 2 | Level 3 | Range |
 |---|---|---|---|---|---|---|
@@ -535,13 +650,15 @@ There are three config files. Every option below lists its default and allowed r
 
 A level-0 limit of 0 for blocks placed at once or blocks per axis disables the build modes until the power level is raised.
 
-### Client config
+#### Client config
 
 The eleven Player Settings above: `Visuals.showBlockPreviews`, `onlyShowBlockPreviewsWhenBuilding`, `showMiniBlockPreview`, `maxBlockPreviews`, `appearAnimationLength`, `breakAnimationLength`, `previewScale`, and `Performance.previewRenderDistance`, `enableUpdateThrottling`, `maxMiniBlockPreviews`, and `Gameplay.balancedBreakingEnabled` (default on; applies to singleplayer and LAN worlds you host).
 
----
+</div>
 
-## 12. Controls and commands
+### Controls and commands
+
+<div class="spoiler">
 
 All keys are in Options > Controls, category **Effortless Building Remastered**.
 
@@ -562,11 +679,13 @@ Mouse: **right-click** places / sets points, **left-click** breaks / cancels a p
 - `/powerlevel query` - show your power level. `/powerlevel query <player>` - show a player's.
 - `/powerlevel set <player> <0-3>` - set a player's power level.
 
----
+</div>
 
-## 13. Supported versions and compatibility
+### Supported versions and compatibility
 
-One jar per Minecraft version and loader; the file name says both: `effortlessbuildingremastered-<loader>-<minecraft>-<version>.jar`, where the version is 6.0.0 for every jar of every Minecraft version and loader. Install it on the client **and** the server; since 5.1.0 they need the same version. Up to 5.2.0 the mod was called Sophisticated Building, with mod id `sophisticatedbuilding` and jars named `sophisticatedbuilding-<loader>-<minecraft>-<version>.jar`; remove the old jar when you install 6.0.0. Worlds, player data and configs of older versions are migrated automatically (see section 11).
+<div class="spoiler">
+
+One jar per Minecraft version and loader; the file name says both: `effortlessbuildingremastered-<loader>-<minecraft>-<version>.jar`, where the version is 6.0.0 for every jar of every Minecraft version and loader. Install it on the client **and** the server; since 5.1.0 they need the same version. Up to 5.2.0 the mod was called Sophisticated Building, with mod id `sophisticatedbuilding` and jars named `sophisticatedbuilding-<loader>-<minecraft>-<version>.jar`; remove the old jar when you install 6.0.0. Worlds, player data and configs of older versions are migrated automatically (see Configuration).
 
 | Minecraft | Fabric | NeoForge | Forge | Backpacks integration | Java |
 |---|---|---|---|---|---|
@@ -590,7 +709,7 @@ One jar per Minecraft version and loader; the file name says both: `effortlessbu
 
 **Fabric** needs Fabric API. Minimum loader versions are in each file's details; the jar refuses older Sophisticated Backpacks/Core builds at loading with a message naming the version.
 
-### Version notes
+#### Version notes
 
 - **NeoForge 26.1 / 26.1.1:** NeoForge only released beta builds; the `neoforge-26.1` jar needs 26.1.0.19-beta or newer. With Sophisticated Backpacks use **Backpacks 26.1-3.25.48 with Core 26.1-1.4.26**: Core 1.4.27 needs NeoForge 26.1.2 and crashes the beta builds when a backpack is opened, so the jar refuses it.
 - **Minecraft 1.20.1 on NeoForge:** use the Forge jar (tested on NeoForge 1.20.1-47.1.106).
@@ -602,23 +721,25 @@ One jar per Minecraft version and loader; the file name says both: `effortlessbu
 - **Recipes on 1.16.x:** no deepslate or amethyst, so Compressed Cobbled Deepslate uses blackstone and the Diamond and Omega bags use prismarine crystals.
 - **Key category:** since Minecraft 1.21.9 the key category id is `key.category.sophisticatedbuilding.main` (custom language packs need the new key; your bindings are kept).
 
-### Other mods
+#### Other mods
 
 - **Protection and claim mods:** on NeoForge and Forge every block the mod places or breaks fires the normal place and break events, so claims and protection mods can refuse them (refused blocks are not charged). On Fabric, breaks fire Fabric API's player block break events, so a claim mod listening to them can refuse a break; on Minecraft 1.18 and newer, placements and breaks also ask an installed mod that provides the Common Protection API, so a claim mod that registers a provider is asked for placements too. The Common Protection API needs Java 17, so on the 1.16.x (Java 8) and 1.17.1 (Java 16) Fabric jars only the break event applies; spawn protection, the world border and adventure-mode rules are always respected everywhere.
 - **Storage blocks** (shulker boxes, Supplementaries sacks, ...) keep their contents and name when placed by a build.
 - **Items that use right-click while you hold them** (for example a wrench) are not blocked: the mod only takes over placement while you hold a block item.
 - The mod does not need Create, Flywheel or Ponder; the preview rendering is built in.
 
-### Known issues
+#### Known issues
 
 - **Forge:** loading a singleplayer world directly with `--quickPlaySingleplayer` can crash with "Can not retrieve LootModifierManager until resources have loaded once" - a Forge bug that also happens without this mod.
 - **Fabric:** the unofficial Sophisticated Backpacks Fabric port logs a harmless `No data fixer registered for` error at start-up.
 
----
+</div>
 
-## 14. FAQ and troubleshooting
+### FAQ and troubleshooting
 
-**Blocks are not taken from my backpack.** Check that the backpack has a Building Upgrade, that it is **Enabled** in its tab, that the blocks in the backpack are exactly the same item with the same data as the ones you build with, and that Sophisticated Backpacks exists for your loader and version (section 9). Remember the tier limit: a Tier 1 upgrade supplies at most 32 blocks per build.
+<div class="spoiler">
+
+**Blocks are not taken from my backpack.** Check that the backpack has a Building Upgrade, that it is **Enabled** in its tab, that the blocks in the backpack are exactly the same item with the same data as the ones you build with, and that Sophisticated Backpacks exists for your loader and version (Sophisticated Backpacks integration). Remember the tier limit: a Tier 1 upgrade supplies at most 32 blocks per build.
 
 **The preview does not show.** Make sure you are in a build mode (not Disable) and hold a block or a Randomizer Bag. Check *Block Previews* in the Player Settings. Big builds show only the outline above *Max Block Previews*, and nothing beyond *Preview Distance*. In Survival at power level 0 you have vanilla reach, so aim at a nearby block.
 
@@ -638,19 +759,4 @@ One jar per Minecraft version and loader; the file name says both: `effortlessbu
 
 **What should I send with a bug report?** Minecraft version, loader and its version, the Effortless Building Remastered jar name, Sophisticated Backpacks/Core versions if installed, `logs/latest.log` (and the crash report from `crash-reports/` if the game crashed), and the steps to reproduce. Report issues at <https://github.com/navrelis/EffortlessBuildingSophisticated/issues>.
 
----
-
-## 15. Dependencies
-
-- **Required:** Fabric API on Fabric. Nothing else on NeoForge or Forge.
-- **Optional:** [Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks) (with Sophisticated Core) for the Building Upgrade and Tool Swapper features; on Fabric the unofficial Fabric port. Curios, Trinkets or Accessories for worn backpacks, as supported by Sophisticated Backpacks.
-
----
-
-## 16. Attribution
-
-Effortless Building Remastered is based on **Effortless Building** by **Requios** (CurseForge project ID 302113), who created the original mod and the concept of build modes and modifiers. Original page:
-<https://www.curseforge.com/minecraft/mc-mods/effortless-building>
-
-This fork is maintained by Navrelis and licensed under LGPL-3.0-only. Source code:
-<https://github.com/navrelis/EffortlessBuildingSophisticated>
+</div>
