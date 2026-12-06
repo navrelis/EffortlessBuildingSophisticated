@@ -6,9 +6,11 @@
 
 ![Effortless Building Expanded 7.0.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.3](https://media.forgecdn.net/attachments/2344/42/01-hero-png.png)
 
+![Why Expanded is better: measured against the original Effortless Building](IMAGE: out/13-why-expanded.png)
+
 **A building QoL mod that makes building faster and easier: 20 build modes, mirror, array and radial copies, undo/redo, survival mass breaking and Sophisticated Backpacks support.**
 
-Based on [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building) by Requios. Formerly Effortless Building Remastered and Sophisticated Building; mod id is now `effortlessbuildingexpanded` (from `effortlessbuildingexpanded` and `sophisticatedbuilding`); worlds, items, player data and configs carry over automatically.
+Based on [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building) by Requios. Formerly Effortless Building Remastered and Sophisticated Building; mod id is now `effortlessbuildingexpanded` (from `effortlessbuildingremastered` and `sophisticatedbuilding`); worlds, items, player data and configs carry over automatically.
 
 **For pack makers and addon authors:** the mod id changed to `effortlessbuildingexpanded`. Update recipes, tags, loot tables, datapacks, quests, KubeJS scripts and commands that use `effortlessbuildingremastered:` (or the older `sophisticatedbuilding:`).
 

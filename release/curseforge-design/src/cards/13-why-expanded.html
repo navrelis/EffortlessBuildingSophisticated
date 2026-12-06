@@ -1,0 +1,25 @@
+<!-- lime -->
+<header class="banner px" data-r="5"><div>
+  <img class="art" src="build/renders/block_gold.png" alt="">
+  <div class="txt"><p class="kicker">Why Expanded</p><h2>Why Expanded is better</h2><p class="sub">Measured in the game against the original Effortless Building.</p></div>
+  <img class="art" src="build/renders/block_ghost.png" alt="">
+</div></header>
+<h3>Big builds, measured (30,000 blocks)</h3>
+<div class="grid g3">
+<div class="stat px"><div><p class="v">33-48 ms</p><p class="l">peak server tick placing 30k blocks, the original: 66-81 ms</p></div></div>
+<div class="stat px"><div><p class="v">6-13x</p><p class="l">more FPS while the build preview is shown</p></div></div>
+<div class="stat px"><div><p class="v">52 KB</p><p class="l">network traffic of a 30k break, the original: 647 KB</p></div></div>
+</div>
+<div class="grid g2">
+<div class="stat px"><div><p class="v">141 ms</p><p class="l">until a 30k break shows on the client (NeoForge), the original: 565 ms (Fabric: 143 ms vs 797 ms)</p></div></div>
+<div class="stat px"><div><p class="v">48-52 ms</p><p class="l">peak server tick breaking 30k blocks, the original: 81-89 ms</p></div></div>
+</div>
+<p class="note">Minecraft 1.21.1 on NeoForge and Fabric, median of 5 runs, version 6.0.0 against Effortless Building 4.2.</p>
+<h3>More than speed</h3>
+<ul class="rules">
+  <li><b>8 extra build modes:</b> Pyramid, Cone, Terrain Mound, Dome, Arch, Torus, Stairs and Spiral Staircase, plus line thickness. The original has none of them.</li>
+  <li><b>Adventure mode is respected:</b> 0 of 1,024 blocks placed. The original placed 64.</li>
+  <li><b>Other mods can veto breaks:</b> a protection mod that cancels the break event stops the build (0 of 1,024 broken; the original: all 1,024).</li>
+  <li><b>Security fixes:</b> the server checks the block against the held item, operator-only blocks need operator rights, packets are size-bounded and requests are rate limited.</li>
+</ul>
+<div class="chips center"><span class="chip lime">Minecraft 1.16.3 to 26.3</span><span class="chip gold">Fabric</span><span class="chip gold">NeoForge</span><span class="chip gold">Forge</span></div>
