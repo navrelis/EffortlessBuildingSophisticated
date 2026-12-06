@@ -9,7 +9,6 @@ import sophisticated.building.create.catnip.data.Pair;
 import sophisticated.building.create.catnip.outliner.Outliner;
 import sophisticated.building.create.catnip.theme.Color;
 
-import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -21,7 +20,7 @@ public class PreviewRenderHelper {
     /**
      * Show a cluster outline.
      */
-    public static void showCluster(Object id, HashSet<BlockPos> coordinates, String textureType,
+    public static void showCluster(Object id, Set<BlockPos> coordinates, String textureType,
                                     float lineWidth, float r, float g, float b, float a) {
         showCluster(id, coordinates, textureType, lineWidth, r, g, b, a, false);
     }
