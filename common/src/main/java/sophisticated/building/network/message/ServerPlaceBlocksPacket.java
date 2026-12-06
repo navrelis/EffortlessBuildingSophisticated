@@ -34,7 +34,7 @@ public record ServerPlaceBlocksPacket(BlockSet blocks, long placeTime) implement
 
 	public static class Handler {
 		public static void handle(final ServerPlaceBlocksPacket packet, final Player sender) {
-			if (sender instanceof ServerPlayer player) {
+			if (sender instanceof ServerPlayer player && SophisticatedBuilding.SERVER_BLOCK_PLACER.acquireRequest(player)) {
 				SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, packet.blocks(), packet.placeTime());
 			}
 		}

@@ -5,6 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,6 +35,7 @@ public class ServerLimitsGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void legitRequestIsScheduled(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
+        player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (var config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
             List<BlockEntry> line = new ArrayList<>();
@@ -48,6 +51,7 @@ public class ServerLimitsGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void startOutOfReachIsRejected(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
+        player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (var config = ConfigScope.baseline()) {
             BlockPos far = player.blockPosition().above(60);
             SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(far, far, List.of(place(far, STONE))), gameTime(helper));
@@ -62,6 +66,7 @@ public class ServerLimitsGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void extentOverTheAxisLimitIsRejected(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
+        player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (var config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
             //A line from the start 20 blocks along x (limit 8); only its near end is sent, like a trimmed crafted request
@@ -79,6 +84,7 @@ public class ServerLimitsGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void blocksFarFromTheBuildAreRejected(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
+        player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (var config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
             //A legit start, plus a block no build mode or modifier of this player could reach
@@ -95,6 +101,7 @@ public class ServerLimitsGameTest implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void tooManyBlocksAreCappedToTheLimit(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
+        player.getInventory().setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (var config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 2, 1));
             List<BlockEntry> floor = new ArrayList<>();

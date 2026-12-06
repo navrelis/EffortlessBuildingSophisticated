@@ -33,7 +33,7 @@ public record ServerBreakBlocksPacket(BlockSet blocks) implements CustomPacketPa
 
 	public static class Handler {
 		public static void handle(final ServerBreakBlocksPacket packet, final Player sender) {
-			if (sender instanceof ServerPlayer player) {
+			if (sender instanceof ServerPlayer player && SophisticatedBuilding.SERVER_BLOCK_PLACER.acquireRequest(player)) {
 				SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, packet.blocks());
 			}
 		}

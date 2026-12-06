@@ -23,6 +23,7 @@ public class ServerConfig {
         public final ConfigValue<Boolean> useWhitelist;
         public final ConfigValue<List<String>> whitelist;
         public final ConfigValue<Integer> maxBlocksPlacedAtOnce;
+        public final ConfigValue<Integer> maxRequestsPerSecond;
 
         public Validation(IConfigBuilder builder) {
             builder.push("Validation");
@@ -43,6 +44,11 @@ public class ServerConfig {
             maxBlocksPlacedAtOnce = builder
                     .comment("Maximum number of blocks that can be placed at once. This is a last check. If you want the player to receive visual feedback instead of an error message, change values in the common config.")
                     .defineInRange("maxBlocksPlacedAtOnce", 10000, 1, 100000);
+
+            maxRequestsPerSecond = builder
+                    .comment("Maximum number of build, break, undo and redo requests one player may send per second. More are dropped.",
+                            "Normal building sends a handful per second; this only stops modified clients from flooding the server.")
+                    .defineInRange("maxRequestsPerSecond", 30, 1, 1000);
 
             builder.pop();
         }

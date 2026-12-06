@@ -123,16 +123,19 @@ public final class ServerScenarios {
         helper.getLevel().setBlock(snowPos, snow, Block.UPDATE_ALL);
         helper.getLevel().setBlock(candlePos, candle, Block.UPDATE_ALL);
         List<BlockEntry> entries = List.of(new BlockEntry(snowPos, snow2, Items.SNOW), new BlockEntry(candlePos, candle2, Items.CANDLE));
-        sendPlace(player, new BlockSet(entries, snowPos, candlePos, false));
+        //Placed items must be held: one request per held item
+        sendPlace(player, new BlockSet(List.of(entries.get(0)), snowPos, snowPos, false));
+        player.getInventory().selected = 1;
+        sendPlace(player, new BlockSet(List.of(entries.get(1)), candlePos, candlePos, false));
 
         helper.startSequence()
                 .thenWaitUntil(() -> expectStates(helper, snowPos, snow2, candlePos, candle2))
                 .thenIdle(5)
                 .thenExecute(() -> expectItems(helper, player, "after the merges", 0))
-                .thenExecute(() -> PerformUndoPacket.Handler.handle(roundTrip(new PerformUndoPacket(), PerformUndoPacket.CODEC), player))
+                .thenExecute(() -> { for (int i = 0; i < 2; i++) PerformUndoPacket.Handler.handle(roundTrip(new PerformUndoPacket(), PerformUndoPacket.CODEC), player); })
                 .thenWaitUntil(() -> expectStates(helper, snowPos, snow, candlePos, candle))
                 .thenExecute(() -> expectItems(helper, player, "after undo", 1))
-                .thenExecute(() -> PerformRedoPacket.Handler.handle(roundTrip(new PerformRedoPacket(), PerformRedoPacket.CODEC), player))
+                .thenExecute(() -> { for (int i = 0; i < 2; i++) PerformRedoPacket.Handler.handle(roundTrip(new PerformRedoPacket(), PerformRedoPacket.CODEC), player); })
                 .thenWaitUntil(() -> expectStates(helper, snowPos, snow2, candlePos, candle2))
                 .thenExecute(() -> {
                     expectItems(helper, player, "after redo", 0);

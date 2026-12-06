@@ -252,10 +252,10 @@ public abstract class AbstractRandomizerBagItem extends Item {
 	}
 
 	/**
-	 * Pick a random template and consume one matching item from player's inventory.
-	 * Returns the item that was consumed, or empty if not available.
+	 * Pick a random template the player has in the inventory. Nothing is consumed here: the placement charges the item.
+	 * Returns the picked template, or empty if none is available.
 	 */
-	public ItemStack pickAndConsumeFromInventory(IItemHandler bagInventory, Player player) {
+	public ItemStack pickFromInventory(IItemHandler bagInventory, Player player) {
 		if (bagInventory == null) return ItemStack.EMPTY;
 
 		// Build list of available templates that the player has in inventory
@@ -284,11 +284,6 @@ public abstract class AbstractRandomizerBagItem extends Item {
 		// Pick random available template
 		int randomIndex = ThreadLocalRandom.current().nextInt(availableTemplates.size());
 		ItemStack template = availableTemplates.get(randomIndex);
-
-		// Consume from player inventory (unless creative)
-		if (!player.isCreative()) {
-			InventoryHelper.removeFromInventory(player, template.getItem(), 1);
-		}
 
 		return template.copy();
 	}
@@ -351,8 +346,8 @@ public abstract class AbstractRandomizerBagItem extends Item {
 			if (bagInventory == null)
 				return InteractionResult.FAIL;
 
-			// Pick random template and consume from player inventory
-			ItemStack toPlace = pickAndConsumeFromInventory(bagInventory, player);
+			// Pick a random template the player has; the placement below charges it
+			ItemStack toPlace = pickFromInventory(bagInventory, player);
 			if (toPlace.isEmpty()) return InteractionResult.FAIL;
 
 			BlockPlaceContext blockItemUseContext = new BlockPlaceContext(new UseOnContext(player, ctx.getHand(), new BlockHitResult(hitVec, facing, pos, false)));
@@ -360,7 +355,9 @@ public abstract class AbstractRandomizerBagItem extends Item {
 				pos = pos.relative(facing);
 			}
 
+			//No placeable state (pointed dripstone without support...): nothing is placed or charged
 			BlockState blockState = Block.byItem(toPlace.getItem()).getStateForPlacement(blockItemUseContext);
+			if (blockState == null) return InteractionResult.FAIL;
 
 			var blockEntry = new BlockEntry(pos, blockState, toPlace.getItem());
 			var blockSet = new BlockSet(List.of(blockEntry), pos, pos, false);
