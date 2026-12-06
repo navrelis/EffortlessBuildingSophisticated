@@ -43,6 +43,23 @@ final class ModAdapter {
         }
     }
 
+    boolean hasMode(String name) {
+        for (Object c : modeEnum.getEnumConstants()) if (((Enum<?>) c).name().equals(name)) return true;
+        return false;
+    }
+
+    /** Whether the LINE build mode lists a thickness option (an OptionEnum array field of the enum constant). */
+    boolean hasLineThickness() throws ReflectiveOperationException {
+        Object line = null;
+        for (Object c : modeEnum.getEnumConstants()) if (((Enum<?>) c).name().equals("LINE")) line = c;
+        for (java.lang.reflect.Field f : modeEnum.getDeclaredFields()) {
+            if (!f.getType().isArray() || !f.getType().getComponentType().isEnum()) continue;
+            f.setAccessible(true);
+            for (Object o : (Object[]) f.get(line)) if (((Enum<?>) o).name().contains("THICKNESS")) return true;
+        }
+        return false;
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     void setBuildMode(String name) throws ReflectiveOperationException {
         setBuildMode.invoke(holder, Enum.valueOf((Class) modeEnum, name));

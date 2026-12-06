@@ -34,6 +34,7 @@ neoForge {
             systemProperty 'ebbench.label', prop('benchLabel', 'dev')
             systemProperty 'ebbench.runs', prop('benchRuns', '5')
             systemProperty 'ebbench.scenarios', prop('benchScenarios', 'all')
+            systemProperty 'ebbench.checklist', prop('benchChecklist', 'false')
         }
     }
 }

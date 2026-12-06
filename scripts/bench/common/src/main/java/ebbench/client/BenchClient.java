@@ -29,14 +29,14 @@ import java.util.function.Supplier;
  * the rest and sends it back; one JSON line per run goes to client-results.jsonl.
  */
 public final class BenchClient {
-    private static final Minecraft mc = Minecraft.getInstance();
-    private static volatile long ticks;
-    private static long lastFrame;
-    private static FrameRecorder recorder;
-    private static volatile Scenario watching;
-    private static volatile long visibleEpochMs;
-    private static volatile String serverLine;
-    private static boolean windowDone;
+    static final Minecraft mc = Minecraft.getInstance();
+    static volatile long ticks;
+    static long lastFrame;
+    static FrameRecorder recorder;
+    static volatile Scenario watching;
+    static volatile long visibleEpochMs;
+    static volatile String serverLine;
+    static boolean windowDone;
 
     private BenchClient() {
     }
@@ -72,14 +72,14 @@ public final class BenchClient {
         return true;
     }
 
-    private static boolean complete(Level level, Scenario s) {
+    static boolean complete(Level level, Scenario s) {
         for (BlockPos pos : BlockPos.betweenClosed(s.min(), s.max())) if (level.getBlockState(pos).isAir() == s.place()) return false;
         return true;
     }
 
     // ---- driver thread ----
 
-    private static void drive() {
+    static void drive() {
         try {
             waitUntil(600_000, () -> mc.player != null && mc.level != null && mc.screen == null && mc.getConnection() != null);
             waitTicks(100);
@@ -96,7 +96,8 @@ public final class BenchClient {
             List<Scenario> scenarios = new ArrayList<>();
             for (Scenario s : Scenario.ALL) if (only.equals("all") || List.of(only.split("[,; ]+")).contains(s.name())) scenarios.add(s);
             Bench.LOGGER.info("ebbench: mod {}, {} scenarios, 1 warm-up + {} runs", adapter.mod, scenarios.size(), runs);
-            for (int r = 0; r <= runs; r++) {
+            if (Boolean.getBoolean("ebbench.checklist")) Checklist.run(adapter);
+            else for (int r = 0; r <= runs; r++) {
                 for (Scenario s : scenarios) runScenario(adapter, s, r);
             }
             command("ebbench stop");
@@ -108,7 +109,7 @@ public final class BenchClient {
         mc.execute(mc::stop);
     }
 
-    private static void runScenario(ModAdapter adapter, Scenario s, int run) throws Exception {
+    static void runScenario(ModAdapter adapter, Scenario s, int run) throws Exception {
         String id = s.name() + "#" + run;
         Bench.LOGGER.info("ebbench: {}", id);
         serverLine = null;
@@ -183,7 +184,7 @@ public final class BenchClient {
         waitTicks(20);
     }
 
-    private static Map<String, Object> record(int forTicks) throws Exception {
+    static Map<String, Object> record(int forTicks) throws Exception {
         FrameRecorder f = new FrameRecorder();
         run(() -> {
             recorder = f;
@@ -194,7 +195,7 @@ public final class BenchClient {
         return f.stats();
     }
 
-    private static void aim(Vec3 target) throws Exception {
+    static void aim(Vec3 target) throws Exception {
         run(() -> {
             LocalPlayer player = mc.player;
             Vec3 eye = player.getEyePosition();
@@ -212,14 +213,14 @@ public final class BenchClient {
     }
 
     /** Client thread: the mouse button goes down (KeyMapping#set + #click, as MouseHandler does). */
-    private static void pressKey(KeyMapping mapping) {
+    static void pressKey(KeyMapping mapping) {
         InputConstants.Key key = InputConstants.getKey(mapping.saveString());
         KeyMapping.set(key, true);
         KeyMapping.click(key);
     }
 
     /** A click held for one client tick. */
-    private static void click(KeyMapping mapping) throws Exception {
+    static void click(KeyMapping mapping) throws Exception {
         run(() -> pressKey(mapping));
         long at = ticks;
         waitUntil(5_000, () -> ticks > at);
@@ -227,11 +228,11 @@ public final class BenchClient {
         waitTicks(1);
     }
 
-    private static void command(String command) throws Exception {
+    static void command(String command) throws Exception {
         run(() -> mc.player.connection.sendCommand(command));
     }
 
-    private static void run(Runnable action) throws Exception {
+    static void run(Runnable action) throws Exception {
         get(() -> {
             action.run();
             return null;
@@ -242,7 +243,7 @@ public final class BenchClient {
         T get() throws Exception;
     }
 
-    private static <T> T get(ThrowingSupplier<T> action) throws Exception {
+    static <T> T get(ThrowingSupplier<T> action) throws Exception {
         CompletableFuture<T> f = new CompletableFuture<>();
         mc.execute(() -> {
             try {
@@ -254,16 +255,16 @@ public final class BenchClient {
         return f.get(60, TimeUnit.SECONDS);
     }
 
-    private static void waitTicks(int n) throws InterruptedException {
+    static void waitTicks(int n) throws InterruptedException {
         long target = ticks + n;
         waitUntil(n * 1000L + 30_000, () -> ticks >= target);
     }
 
-    private static void waitUntil(long timeoutMs, BooleanSupplier condition) throws InterruptedException {
+    static void waitUntil(long timeoutMs, BooleanSupplier condition) throws InterruptedException {
         if (!waitUntilQuietly(timeoutMs, condition)) throw new IllegalStateException("timeout after " + timeoutMs + " ms");
     }
 
-    private static boolean waitUntilQuietly(long timeoutMs, BooleanSupplier condition) throws InterruptedException {
+    static boolean waitUntilQuietly(long timeoutMs, BooleanSupplier condition) throws InterruptedException {
         long end = System.currentTimeMillis() + timeoutMs;
         while (!condition.getAsBoolean()) {
             if (System.currentTimeMillis() > end) return false;

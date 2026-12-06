@@ -45,6 +45,14 @@ public final class BenchServer {
     static long tickStart, lastTickStart, taskNanos;
 
     static Run run;
+    static int timeoutTicks = TIMEOUT_TICKS;
+    /** Checklist: positions in this box are refused by the loader's place/break event (as a protection mod would). */
+    public static volatile net.minecraft.world.level.levelgen.structure.BoundingBox protectedBox;
+
+    public static boolean isProtected(BlockPos pos) {
+        var box = protectedBox;
+        return box != null && box.isInside(pos);
+    }
 
     private BenchServer() {
     }
@@ -82,6 +90,7 @@ public final class BenchServer {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     switch (a[0]) {
                         case "begin" -> begin(player, a);
+                        case "probe" -> probe(player, a);
                         case "stop" -> player.server.halt(false);
                         default -> throw new IllegalArgumentException(a[0]);
                     }
@@ -94,6 +103,16 @@ public final class BenchServer {
     }
 
     /** begin id place|break x0 y0 z0 x1 y1 z1 creative|survival feetX feetY feetZ */
+    /** probe id x0 y0 z0 x1 y1 z1: how many blocks of the box are not air, and how much stone the player holds. */
+    static void probe(ServerPlayer player, String[] a) {
+        BlockPos min = new BlockPos(Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]));
+        BlockPos max = new BlockPos(Integer.parseInt(a[5]), Integer.parseInt(a[6]), Integer.parseInt(a[7]));
+        int blocks = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(min, max)) if (!player.serverLevel().getBlockState(pos).isAir()) blocks++;
+        int stone = player.getInventory().countItem(Items.STONE);
+        player.sendSystemMessage(Component.literal(Bench.CHAT_PREFIX + "PROBE " + a[1] + " " + blocks + " " + stone));
+    }
+
     static void begin(ServerPlayer player, String[] a) {
         String id = a[1];
         boolean place = a[2].equals("place");
@@ -111,7 +130,11 @@ public final class BenchServer {
         for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(-4, -60, -4), new BlockPos(36, -10, 36))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
         if (!place) for (BlockPos pos : BlockPos.betweenClosed(min, max)) level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2 | 16);
 
-        player.setGameMode(survival ? GameType.SURVIVAL : GameType.CREATIVE);
+        player.setGameMode(a[9].equals("adventure") ? GameType.ADVENTURE : survival ? GameType.SURVIVAL : GameType.CREATIVE);
+        // optional (checklist): flags (protect), timeout in ticks
+        String flags = a.length > 13 ? a[13] : "";
+        protectedBox = flags.contains("protect") ? net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(min, max) : null;
+        timeoutTicks = a.length > 14 ? Integer.parseInt(a[14]) : TIMEOUT_TICKS;
         if (survival && server.getCommands().getDispatcher().getRoot().getChild("powerlevel") != null) {
             // Effortless Building Remastered: survival building needs power level 3 for a 32 x 32 floor (2048 blocks, 32 per axis)
             command("powerlevel set " + player.getGameProfile().getName() + " 3");
@@ -182,7 +205,7 @@ public final class BenchServer {
                 completeEpochMs = System.currentTimeMillis();
             }
             boolean settled = complete >= 0 && index >= complete + SETTLE_TICKS;
-            if (settled || index >= TIMEOUT_TICKS) finish(p);
+            if (settled || index >= timeoutTicks) finish(p);
         }
 
         void finish(int progress) {

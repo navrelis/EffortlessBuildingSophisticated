@@ -106,5 +106,22 @@ if (Test-Path $startupFile) {
     $md.Add('')
 }
 
+# ---- feature checklist ----
+$checks = foreach ($file in Get-ChildItem $DataDir -Filter 'checklist-*.jsonl') {
+    $label = $file.BaseName -replace '^checklist-'
+    Get-Content $file.FullName | Where-Object { $_ } | ForEach-Object { $c = $_ | ConvertFrom-Json; $c | Add-Member -Force label $label; $c }
+}
+if ($checks) {
+    $labels = @($checks.label | Sort-Object -Unique)
+    $md.Add('### Feature checklist'); $md.Add('')
+    $md.Add('| Check | ' + ($labels -join ' | ') + ' |')
+    $md.Add('|---|' + ('---|' * $labels.Count))
+    foreach ($name in $checks.check | Select-Object -Unique) {
+        $cells = foreach ($l in $labels) { $c = $checks | Where-Object { $_.label -eq $l -and $_.check -eq $name }; if ($c) { if ($c.pass) { 'pass' } else { 'FAIL' } } else { 'n/a' } }
+        $md.Add("| $name | " + ($cells -join ' | ') + ' |')
+    }
+    $md.Add('')
+}
+
 Set-Content -Encoding utf8 (Join-Path $DataDir 'summary.md') $md
 Write-Host "Wrote $(Join-Path $DataDir 'summary.md')"

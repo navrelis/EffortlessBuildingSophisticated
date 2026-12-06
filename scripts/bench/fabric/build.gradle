@@ -18,7 +18,7 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation 'net.fabricmc:fabric-loader:0.19.5'
     // Same Fabric API as on the bench server; both mods under test only need it.
-    modRuntimeOnly 'net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1'
 }
 
 def prop = { String name, String fallback -> (findProperty(name) ?: fallback) as String }
@@ -33,7 +33,8 @@ loom {
                     "-Debbench.out=${prop('benchOut', file('run/out').absolutePath)}",
                     "-Debbench.label=${prop('benchLabel', 'dev')}",
                     "-Debbench.runs=${prop('benchRuns', '5')}",
-                    "-Debbench.scenarios=${prop('benchScenarios', 'all')}"
+                    "-Debbench.scenarios=${prop('benchScenarios', 'all')}",
+                    "-Debbench.checklist=${prop('benchChecklist', 'false')}"
             programArgs((prop('benchJoin', '--quickPlayMultiplayer localhost:25599').split(' ') as List) + ['--width', '1280', '--height', '720'])
         }
     }

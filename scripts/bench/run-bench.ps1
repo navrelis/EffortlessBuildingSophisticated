@@ -21,7 +21,9 @@ param(
     [int]$StartupRuns = 5,
     [string]$Scenarios = 'all',
     [switch]$SkipStartup,
-    [switch]$SkipBuilding
+    [switch]$SkipBuilding,
+    # feature checklist instead of the building benchmark (implies -SkipStartup)
+    [switch]$Checklist
 )
 
 $ErrorActionPreference = 'Stop'
@@ -146,7 +148,7 @@ $env_info.jars['fabric-api'] = [ordered]@{ file = Split-Path -Leaf $FabricApi; b
 $env_info | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $DataDir 'environment.json')
 
 # ---- startup and memory ----
-if (-not $SkipStartup) {
+if (-not $SkipStartup -and -not $Checklist) {
     $startupFile = Join-Path $DataDir 'startup.jsonl'
     Remove-Item -ErrorAction SilentlyContinue $startupFile
     foreach ($loader in $Loaders) {
@@ -207,13 +209,13 @@ if (-not $SkipBuilding) {
 
             $clientLog = Join-Path $Logs "bench-$label-client.log"
             & (Get-Gradlew $loader) -p (Join-Path $PSScriptRoot $loader) runClient --no-daemon `
-                "-PbenchClientDir=$clientDir" "-PbenchOut=$out" "-PbenchLabel=$label" "-PbenchRuns=$Runs" "-PbenchScenarios=$Scenarios" *> $clientLog
+                "-PbenchClientDir=$clientDir" "-PbenchOut=$out" "-PbenchLabel=$label" "-PbenchRuns=$Runs" "-PbenchScenarios=$Scenarios" "-PbenchChecklist=$($Checklist.IsPresent.ToString().ToLower())" *> $clientLog
             Write-Host "  client exited ($LASTEXITCODE)"
             if (-not $server.WaitForExit(60000)) { Stop-Server $server } else { $server.LogStream.Dispose() }
 
-            $results = Join-Path $out 'client-results.jsonl'
+            $results = Join-Path $out $(if ($Checklist) { 'checklist.jsonl' } else { 'client-results.jsonl' })
             if (-not (Test-Path $results)) { throw "No results for $label, see $clientLog" }
-            Copy-Item $results (Join-Path $DataDir "building-$label.jsonl")
+            Copy-Item $results (Join-Path $DataDir "$(if ($Checklist) { 'checklist' } else { 'building' })-$label.jsonl")
         }
     }
 }
