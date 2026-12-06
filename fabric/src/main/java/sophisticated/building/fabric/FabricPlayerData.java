@@ -29,13 +29,13 @@ public final class FabricPlayerData {
     /** Implemented by {@link Player} through {@code PlayerDataMixin}. */
     public interface Holder {
         @Nullable
-        PowerLevel effortlessbuildingremastered$getPowerLevel();
+        PowerLevel effortlessbuildingexpanded$getPowerLevel();
 
-        void effortlessbuildingremastered$setPowerLevel(@Nullable PowerLevel powerLevel);
+        void effortlessbuildingexpanded$setPowerLevel(@Nullable PowerLevel powerLevel);
 
-        CompoundTag effortlessbuildingremastered$getData();
+        CompoundTag effortlessbuildingexpanded$getData();
 
-        void effortlessbuildingremastered$setData(CompoundTag data);
+        void effortlessbuildingexpanded$setData(CompoundTag data);
     }
 
     public static Holder of(Player player) {
@@ -44,10 +44,10 @@ public final class FabricPlayerData {
 
     public static PowerLevel getOrCreatePowerLevel(Player player) {
         Holder holder = of(player);
-        PowerLevel powerLevel = holder.effortlessbuildingremastered$getPowerLevel();
+        PowerLevel powerLevel = holder.effortlessbuildingexpanded$getPowerLevel();
         if (powerLevel == null) {
             powerLevel = new PowerLevel();
-            holder.effortlessbuildingremastered$setPowerLevel(powerLevel);
+            holder.effortlessbuildingexpanded$setPowerLevel(powerLevel);
         }
         return powerLevel;
     }
@@ -56,11 +56,11 @@ public final class FabricPlayerData {
     public static void save(Player player, ValueOutput output) {
         Holder holder = of(player);
         CompoundTag tag = new CompoundTag();
-        PowerLevel powerLevel = holder.effortlessbuildingremastered$getPowerLevel();
+        PowerLevel powerLevel = holder.effortlessbuildingexpanded$getPowerLevel();
         if (powerLevel != null) {
             tag.put(POWER_LEVEL, powerLevel.serializeNBT(player.registryAccess()));
         }
-        CompoundTag data = holder.effortlessbuildingremastered$getData();
+        CompoundTag data = holder.effortlessbuildingexpanded$getData();
         if (!data.isEmpty()) {
             tag.put(DATA, data.copy());
         }
@@ -72,27 +72,32 @@ public final class FabricPlayerData {
     /** Reads the data back from the player's save. */
     public static void load(Player player, ValueInput input) {
         Holder holder = of(player);
-        // Up to 5.2.0 the data was saved under the old mod id
-        CompoundTag tag = input.read(TAG, CompoundTag.CODEC).or(() -> input.read(LegacyIds.OLD_MODID, CompoundTag.CODEC))
-                .orElseGet(CompoundTag::new);
+        // Older versions saved the data under an old mod id (newest first)
+        CompoundTag tag = input.read(TAG, CompoundTag.CODEC).orElse(null);
+        for (int i = LegacyIds.OLD_MODIDS.size() - 1; i >= 0 && tag == null; i--) {
+            tag = input.read(LegacyIds.OLD_MODIDS.get(i), CompoundTag.CODEC).orElse(null);
+        }
+        if (tag == null) {
+            tag = new CompoundTag();
+        }
         if (tag.contains(POWER_LEVEL)) {
             PowerLevel powerLevel = new PowerLevel();
             powerLevel.deserializeNBT(player.registryAccess(), tag.getCompoundOrEmpty(POWER_LEVEL));
-            holder.effortlessbuildingremastered$setPowerLevel(powerLevel);
+            holder.effortlessbuildingexpanded$setPowerLevel(powerLevel);
         }
-        holder.effortlessbuildingremastered$setData(tag.getCompoundOrEmpty(DATA).copy());
+        holder.effortlessbuildingexpanded$setData(tag.getCompoundOrEmpty(DATA).copy());
     }
 
     /** Death, respawn, leaving the End: the new player object takes over the old one's data. */
     public static void copy(Player from, Player to) {
         Holder source = of(from);
         Holder target = of(to);
-        PowerLevel powerLevel = source.effortlessbuildingremastered$getPowerLevel();
+        PowerLevel powerLevel = source.effortlessbuildingexpanded$getPowerLevel();
         if (powerLevel != null) {
             PowerLevel copy = new PowerLevel();
             copy.setPowerLevel(powerLevel.getPowerLevel());
-            target.effortlessbuildingremastered$setPowerLevel(copy);
+            target.effortlessbuildingexpanded$setPowerLevel(copy);
         }
-        target.effortlessbuildingremastered$setData(source.effortlessbuildingremastered$getData().copy());
+        target.effortlessbuildingexpanded$setData(source.effortlessbuildingexpanded$getData().copy());
     }
 }

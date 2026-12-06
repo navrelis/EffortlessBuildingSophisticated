@@ -47,8 +47,48 @@ public class BlockClusterOutline extends Outline {
 		int lightmap = params.lightmap;
 		boolean disableLineNormals = params.disableLineNormals;
 
+		if (params.seeThrough)
+			renderSeeThrough(ms, buffer, camera, color, lightmap);
 		renderFaces(ms, buffer, camera, pt, color, lightmap);
 		renderEdges(ms, buffer, camera, pt, color, lightmap, disableLineNormals);
+	}
+
+	/** Dim copy of faces and edges without depth test, drawn in the early phase so the normal outline stays on top. */
+	protected void renderSeeThrough(PoseStack ms, SuperRenderTypeBuffer buffer, Vec3 camera, Vector4f color, int lightmap) {
+		if (cluster.isEmpty())
+			return;
+		Vector4f dim = new Vector4f(color.x, color.y, color.z, color.w * 0.35f);
+
+		ms.pushPose();
+		ms.translate(cluster.anchor.getX() - camera.x, cluster.anchor.getY() - camera.y,
+			cluster.anchor.getZ() - camera.z);
+		PoseStack.Pose pose = ms.last();
+
+		if (params.faceTexture != null) {
+			Vector4f faint = new Vector4f(color.x, color.y, color.z, color.w * 0.15f);
+			VertexConsumer faces = buffer.getEarlyBuffer(OutlineRenderTypes.outlineXrayFaces(params.faceTexture.getLocation()));
+			cluster.visibleFaces.forEach((face, axisDirection) -> {
+				Direction direction = Direction.get(axisDirection, face.axis);
+				BlockPos pos = face.pos;
+				if (axisDirection == AxisDirection.POSITIVE)
+					pos = pos.relative(direction.getOpposite());
+				bufferBlockFace(pose, faces, pos, direction, faint, lightmap);
+			});
+		}
+
+		float lineWidth = params.getLineWidth();
+		if (lineWidth != 0) {
+			VertexConsumer edges = buffer.getEarlyBuffer(OutlineRenderTypes.outlineXray());
+			cluster.visibleEdges.forEach(edge -> {
+				BlockPos pos = edge.pos;
+				Vector3f origin = originTemp;
+				origin.set(pos.getX(), pos.getY(), pos.getZ());
+				Direction direction = Direction.get(AxisDirection.POSITIVE, edge.axis);
+				bufferCuboidLine(pose, edges, origin, direction, 1, lineWidth, dim, lightmap, params.disableLineNormals);
+			});
+		}
+
+		ms.popPose();
 	}
 
 	protected void renderFaces(PoseStack ms, SuperRenderTypeBuffer buffer, Vec3 camera, float pt, Vector4f color, int lightmap) {

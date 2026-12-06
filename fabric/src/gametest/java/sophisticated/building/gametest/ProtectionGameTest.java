@@ -24,7 +24,7 @@ public class ProtectionGameTest {
     private static final BlockPos OUTSIDE = new BlockPos(6, 1, 6);
 
     //Own batch: the world border is global, so no other test may run while it is shrunk
-    @GameTest(environment = "effortlessbuildingremastered-gametest:world_border")
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:world_border")
     public void worldBorderSkipsOutside(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         WorldBorder border = helper.getLevel().getWorldBorder();
