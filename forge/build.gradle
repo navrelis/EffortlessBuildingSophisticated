@@ -32,7 +32,7 @@ sourceSets {
     }
     // In-game smoke test harness (runSmokeClient / runSmokeServer, see TESTING.md): loader-neutral scenarios from
     // ../common/src/smoketest and the Forge glue from src/smoketest. No Sophisticated Backpacks on Forge 1.21.5, so no
-    // backpack fixture. Its own mod ("effortlessbuildingremastered_smoketest", META-INF/mods.toml), loaded
+    // backpack fixture. Its own mod ("effortlessbuildingexpanded_smoketest", META-INF/mods.toml), loaded
     // only by the smoke runs (every classpath folder with a mods.toml is a mod in the Forge dev runtime); never packaged.
     smoketest {
         java.srcDir "${commonDir}/src/smoketest/java"
@@ -63,10 +63,10 @@ minecraft {
             // scenarios, writes <smoketestOut>/smoketest-result.json and exits. gradlew runSmokeClient -PsmoketestOut=<dir>
             with(sourceSets.smoketest) {
                 workingDir = layout.projectDirectory.dir('build/smoketest/client-run')
-                systemProperty 'effortlessbuildingremastered.smoketest.mode', 'client'
-                systemProperty 'effortlessbuildingremastered.smoketest.out', smoketestOutDir('client').absolutePath
+                systemProperty 'effortlessbuildingexpanded.smoketest.mode', 'client'
+                systemProperty 'effortlessbuildingexpanded.smoketest.out', smoketestOutDir('client').absolutePath
                 // Harness mixin (SmokeWindowMixin): the window is created without taking the focus
-                args "--mixin.config=effortlessbuildingremastered_smoketest.mixins.json"
+                args "--mixin.config=effortlessbuildingexpanded_smoketest.mixins.json"
             }
         }
 
@@ -80,8 +80,8 @@ minecraft {
             // writes the same JSON. gradlew runSmokeServer -PsmoketestOut=<dir>
             with(sourceSets.smoketest) {
                 workingDir = layout.projectDirectory.dir('build/smoketest/server-run')
-                systemProperty 'effortlessbuildingremastered.smoketest.mode', 'server'
-                systemProperty 'effortlessbuildingremastered.smoketest.out', smoketestOutDir('server').absolutePath
+                systemProperty 'effortlessbuildingexpanded.smoketest.mode', 'server'
+                systemProperty 'effortlessbuildingexpanded.smoketest.out', smoketestOutDir('server').absolutePath
             }
         }
     }

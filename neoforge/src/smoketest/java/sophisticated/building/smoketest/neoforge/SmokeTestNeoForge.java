@@ -13,7 +13,7 @@ import sophisticated.building.smoketest.server.SmokeServerTests;
 import java.util.function.Consumer;
 
 /**
- * NeoForge glue of the smoke harness (mod "effortlessbuildingremastered_smoketest", only loaded by runSmokeClient /
+ * NeoForge glue of the smoke harness (mod "effortlessbuildingexpanded_smoketest", only loaded by runSmokeClient /
  * runSmokeServer). Registers the server scenarios as game test functions; their test instances are data (see
  * {@link SmokeServerTests}); the NeoForge-only block drops event scenarios ({@link NeoForgeDropsEventScenarios}) are
  * registered here and not in the loader-neutral {@link SmokeServerTests}.

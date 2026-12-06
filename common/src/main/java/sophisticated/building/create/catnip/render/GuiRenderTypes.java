@@ -14,7 +14,7 @@ import java.util.function.Function;
  * GUI render types of the mod. Catnip drew its stencilled icons through the GL stencil buffer; Minecraft 1.21.5 render
  * pipelines have no stencil state, so a stencilled icon is drawn as one quad of the icon texture whose opaque texels
  * show the vertex colours (the gradient) and whose transparent texels are discarded
- * ({@code assets/effortlessbuildingremastered/shaders/core/gui_stencil_gradient.fsh}).
+ * ({@code assets/effortlessbuildingexpanded/shaders/core/gui_stencil_gradient.fsh}).
  */
 public abstract class GuiRenderTypes extends RenderType {
 
