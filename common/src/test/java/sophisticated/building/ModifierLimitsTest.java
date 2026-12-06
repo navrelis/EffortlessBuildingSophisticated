@@ -80,7 +80,7 @@ class ModifierLimitsTest {
 		CompoundTag tag = ModifierLimits.sanitize(modifiers(bad), 8, 16);
 		CompoundTag out = tag.getListOrEmpty(ModifierLimits.LIST_KEY).getCompoundOrEmpty(0);
 		assertEquals(false, out.contains("offset"));
-		assertEquals(8, out.getInt("count"));
+		assertEquals(8, out.getIntOr("count", 0));
 	}
 
 	@Test

@@ -39,7 +39,7 @@ public class BalancePresetGameTest {
                 .orElse(AIR);
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balance_preset")
     public void reachUpgrade1NeedsASpyglassAndIron(GameTestHelper helper) {
         Item iron = Items.IRON_INGOT;
         expectEquals(helper, "spyglass in a plus of iron", SophisticatedBuilding.REACH_UPGRADE_1_ITEM.get(),
@@ -49,7 +49,7 @@ public class BalancePresetGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balance_preset")
     public void reachUpgrade2IsUnchanged(GameTestHelper helper) {
         Item powder = Items.BLAZE_POWDER;
         expectEquals(helper, "ender pearl in a plus of blaze powder", SophisticatedBuilding.REACH_UPGRADE_2_ITEM.get(),
@@ -57,7 +57,7 @@ public class BalancePresetGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balance_preset")
     public void reachUpgrade3NeedsAnEyeOfEnderDiamondsAndAmethyst(GameTestHelper helper) {
         Item diamond = Items.DIAMOND;
         Item amethyst = Items.AMETHYST_SHARD;
@@ -69,7 +69,7 @@ public class BalancePresetGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balance_preset")
     public void omegaBagNeedsOneNetheriteIngotAndThreeDiamonds(GameTestHelper helper) {
         Item amethyst = Items.AMETHYST_SHARD;
         Item diamond = Items.DIAMOND;
@@ -81,7 +81,7 @@ public class BalancePresetGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balance_preset")
     public void diamondBagHasSlotWeights(GameTestHelper helper) {
         WeightedRandomizerBagItem diamondBag = SophisticatedBuilding.DIAMOND_RANDOMIZER_BAG_ITEM.get();
         ItemStack bag = new ItemStack(diamondBag);
@@ -102,7 +102,7 @@ public class BalancePresetGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balance_preset")
     public void defaultsAreTheBalancedPreset(GameTestHelper helper) {
         expectEquals(helper, "preset", "balanced", ServerConfig.preset.preset.getDefault());
         expectEquals(helper, "level 0 reach", 8, CommonConfig.reach.level0.getDefault());
@@ -117,7 +117,7 @@ public class BalancePresetGameTest {
     }
 
     /** No config scope: the shipped defaults must let a survival player replace a block. */
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balance_preset")
     public void survivalReplaceWorksWithoutAnyConfig(GameTestHelper helper) {
         BlockPos rel = new BlockPos(3, 1, 3);
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);

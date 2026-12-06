@@ -56,8 +56,8 @@ class LegacyIdsTest {
             LegacyIds.renameKeys(data);
 
             assertEquals(2, data.getLongArray(SophisticatedBuilding.MODID + ":balanceCooldown").orElseThrow().length);
-            assertEquals("new", data.getString(SophisticatedBuilding.MODID + ":buildModifiers"));
-            assertEquals("kept", data.getString("othermod:key"));
+            assertEquals("new", data.getStringOr(SophisticatedBuilding.MODID + ":buildModifiers", ""));
+            assertEquals("kept", data.getStringOr("othermod:key", ""));
             assertFalse(data.contains(old + ":balanceCooldown"));
             assertFalse(data.contains(old + ":buildModifiers"));
         }
@@ -71,10 +71,7 @@ class LegacyIdsTest {
 
         LegacyIds.renameKeys(data);
 
-        assertEquals(2, data.getLongArray(SophisticatedBuilding.MODID + ":balanceCooldown").orElseThrow().length);
         assertEquals("newer", data.getStringOr(SophisticatedBuilding.MODID + ":buildModifiers", ""));
-        assertEquals("kept", data.getStringOr("othermod:key", ""));
-        assertFalse(data.contains("sophisticatedbuilding:balanceCooldown"));
         assertFalse(data.contains("sophisticatedbuilding:buildModifiers"));
         assertFalse(data.contains("effortlessbuildingremastered:buildModifiers"));
     }

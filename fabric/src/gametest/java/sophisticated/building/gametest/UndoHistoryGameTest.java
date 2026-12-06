@@ -20,7 +20,7 @@ public class UndoHistoryGameTest {
     private static final BlockPos REL_B = new BlockPos(4, 1, 3);
     private static final BlockPos CHEST = new BlockPos(3, 1, 3);
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:undo_history")
     public void newBuildClearsRedoStack(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         try (var config = ConfigScope.baseline()) {
@@ -48,7 +48,7 @@ public class UndoHistoryGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:undo_history")
     public void creativeChestKeepsContentsThroughUndoAndRedo(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         try (var config = ConfigScope.baseline()) {

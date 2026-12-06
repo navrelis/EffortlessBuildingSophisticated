@@ -22,7 +22,7 @@ public class RequestChecksGameTest {
 
     private static final BlockPos REL = new BlockPos(3, 1, 3);
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:request_checks")
     public void wallVariantsAreAccepted(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try {
@@ -42,7 +42,7 @@ public class RequestChecksGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:request_checks")
     public void blocksWithoutAnItemAreRefused(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try {

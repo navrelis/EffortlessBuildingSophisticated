@@ -83,7 +83,7 @@ public class HostilePacketGameTest {
 
     //region S1
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void honestRequestIsAccepted(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 4));
         try (var config = ConfigScope.baseline()) {
@@ -97,7 +97,7 @@ public class HostilePacketGameTest {
     }
 
     //Survival: pay one dirt, place a diamond block
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void stateOfAnotherItemIsRefused(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.DIRT, 4));
         try (var config = ConfigScope.baseline()) {
@@ -110,7 +110,7 @@ public class HostilePacketGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void statesWithoutAnItemAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.DIRT, 4));
         try (var config = ConfigScope.baseline()) {
@@ -131,7 +131,7 @@ public class HostilePacketGameTest {
     }
 
     //Spawners, barriers, bedrock and command blocks have an item but only operators in creative place them
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void operatorBlocksAreRefusedForPlayersWithoutOperatorCreative(GameTestHelper helper) {
         BlockPos pos = helper.absolutePos(REL);
         net.minecraft.world.item.Item[] items = {Items.SPAWNER, Items.BARRIER, Items.BEDROCK, Items.COMMAND_BLOCK, Items.STRUCTURE_BLOCK, Items.JIGSAW};
@@ -152,7 +152,7 @@ public class HostilePacketGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void itemThatIsNotHeldIsRefused(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.DIRT, 4));
         try (var config = ConfigScope.baseline()) {
@@ -166,7 +166,7 @@ public class HostilePacketGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void bagRequestsMustUseTheBagsItems(GameTestHelper helper) {
         ItemStack bag = new ItemStack(SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get());
         SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get().getBagInventory(bag).setStackInSlot(0, new ItemStack(Items.STONE, 1));
@@ -186,7 +186,7 @@ public class HostilePacketGameTest {
     }
 
     //A request without states cannot break through the place packet, a break request cannot place through its states
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void placePacketCannotBreakAndBreakPacketCannotPlace(GameTestHelper helper) {
         ServerPlayer survival = survivalHolding(helper, new ItemStack(Items.STONE, 4));
         ServerPlayer creative = spawnPlayer(helper, GameType.CREATIVE);
@@ -212,7 +212,7 @@ public class HostilePacketGameTest {
     //region S2
 
     //A request has no counts to inflate; its few fields are checked while decoding
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void malformedRequestsAreRefusedWhileDecoding(GameTestHelper helper) {
         expectDecoderException(helper, "an unknown build mode", request(255, 0, 1));
         expectDecoderException(helper, "unknown option bits", request(0, 1 << 20, 1));
@@ -243,7 +243,7 @@ public class HostilePacketGameTest {
 
     //region Positions
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void farAndOverflowingPositionsAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 64));
         try (var config = ConfigScope.baseline()) {
@@ -267,7 +267,7 @@ public class HostilePacketGameTest {
 
     //region S4
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void manyModifiersAreCappedAndStripped(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 64));
         try (var config = ConfigScope.baseline()) {
@@ -313,7 +313,7 @@ public class HostilePacketGameTest {
 
     //region S3, B3
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void parallelBreaksAreQueuedOnePerPlayer(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (var config = ConfigScope.baseline()) {
@@ -331,7 +331,7 @@ public class HostilePacketGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void packetFloodIsLimitedPerSecond(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 64));
         try (var config = ConfigScope.baseline()) {
@@ -347,7 +347,7 @@ public class HostilePacketGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void queueIsBoundedAndTheApplyTimeIsClamped(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 64));
         try (var config = ConfigScope.baseline()) {
@@ -374,7 +374,7 @@ public class HostilePacketGameTest {
 
     //region B2
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void queuedRequestIsDroppedAfterAChangeOfDimension(GameTestHelper helper) {
         ServerPlayer player = survivalHolding(helper, new ItemStack(Items.STONE, 4));
         ServerLevel overworld = helper.getLevel();
@@ -401,7 +401,7 @@ public class HostilePacketGameTest {
     //region B1, B9
 
     //Bag in hand, build mode off: one block costs one item (before: two, and the last item was lost)
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void bagInVanillaModeChargesOneItemPerBlock(GameTestHelper helper) {
         for (int stock : new int[]{1, 3}) {
             ItemStack bag = new ItemStack(SophisticatedBuilding.RANDOMIZER_BAG_ITEM.get());
@@ -425,7 +425,7 @@ public class HostilePacketGameTest {
     }
 
     //Mining ice succeeds (water above a solid block on NeoForge and Forge, like vanilla) and counts as a build step that can be undone
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:hostile_packet")
     public void brokenIceCountsAsBroken(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (var config = ConfigScope.baseline()) {

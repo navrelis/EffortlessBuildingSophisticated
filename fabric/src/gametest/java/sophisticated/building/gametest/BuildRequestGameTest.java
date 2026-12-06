@@ -85,7 +85,7 @@ public class BuildRequestGameTest {
         return new BuildRequestPacket(buf);
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:build_request")
     public void requestRoundTripsAndBuildsTheServersPositions(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -94,7 +94,7 @@ public class BuildRequestGameTest {
             expectEquals(helper, "decoded request", request, decoded);
             expectEquals(helper, "status", Status.ACCEPTED, BuildRequests.handle(player, decoded));
             expectEquals(helper, "queued requests", 1, pending(player));
-            ServerBlockPlacer.DelayedEntry entry = SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries().iterator().next();
+            ServerBlockPlacer.DelayedEntry entry = SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries().stream().filter(e -> e.player() == player).findFirst().orElseThrow();
             expectEquals(helper, "queued blocks", 4, entry.blocks().size());
             for (BlockEntry block : entry.blocks()) expectEquals(helper, "state", Blocks.STONE.defaultBlockState(), block.newBlockState);
         } finally {
@@ -103,7 +103,7 @@ public class BuildRequestGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:build_request")
     public void otherPositionsThanThePreviewAreAMismatch(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -116,7 +116,7 @@ public class BuildRequestGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:build_request")
     public void clicksOutOfReachAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -131,7 +131,7 @@ public class BuildRequestGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:build_request")
     public void countsOverTheLimitAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -144,7 +144,7 @@ public class BuildRequestGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:build_request")
     public void forgedSlotDelayOrMissingHelloAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -162,7 +162,7 @@ public class BuildRequestGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:build_request")
     public void anchorCountsAndHitPositionsMustFitTheMode(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -185,7 +185,7 @@ public class BuildRequestGameTest {
     }
 
     //Logs the C2S bytes of a 30 000 block place: the build request against the old block list packet (BlockSet + place time)
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:build_request")
     public void requestSizeOfA30kPlace(GameTestHelper helper) {
         BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
         BlockPos end = start.offset(29, 39, 24);

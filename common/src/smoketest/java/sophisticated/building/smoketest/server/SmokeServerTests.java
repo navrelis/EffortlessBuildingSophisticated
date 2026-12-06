@@ -32,6 +32,7 @@ public final class SmokeServerTests {
         functions.put("server_merge_undo_refund", ServerScenarios::server_merge_undo_refund);
         functions.put("server_refused_place_not_charged", ServerScenarios::server_refused_place_not_charged);
         functions.put("server_request_limits", ServerScenarios::server_request_limits);
+        functions.put("server_config_command", ServerScenarios::server_config_command);
         functions.put("server_balanced_breaking", ServerScenarios::server_balanced_breaking);
         functions.put("server_legacy_ids", ServerScenarios::server_legacy_ids);
         if (SmokeBackpacks.find().isPresent()) {
