@@ -94,7 +94,7 @@ public final class BenchClient {
             int runs = Integer.parseInt(System.getProperty("ebbench.runs", "5"));
             String only = System.getProperty("ebbench.scenarios", "all");
             List<Scenario> scenarios = new ArrayList<>();
-            for (Scenario s : Scenario.ALL) if (only.equals("all") || List.of(only.split(",")).contains(s.name())) scenarios.add(s);
+            for (Scenario s : Scenario.ALL) if (only.equals("all") || List.of(only.split("[,; ]+")).contains(s.name())) scenarios.add(s);
             Bench.LOGGER.info("ebbench: mod {}, {} scenarios, 1 warm-up + {} runs", adapter.mod, scenarios.size(), runs);
             for (int r = 0; r <= runs; r++) {
                 for (Scenario s : scenarios) runScenario(adapter, s, r);

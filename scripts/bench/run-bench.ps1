@@ -27,6 +27,10 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib/Setup.ps1')
 
+$script:Started = @()
+# a failed run never leaves a server started by this script running
+trap { foreach ($p in $script:Started) { if (-not $p.HasExited) { $p.Kill($true) } }; break }
+
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $MainRoot = Split-Path -Parent (Resolve-Path (git -C $RepoRoot rev-parse --git-common-dir)).Path
 $Bench = Join-Path $MainRoot 'local/bench'
@@ -65,12 +69,12 @@ function Start-Server([string]$Loader, [string]$Log, [string[]]$ExtraJvm = @()) 
     $psi.UseShellExecute = $false
     $psi.RedirectStandardInput = $true
     $psi.RedirectStandardOutput = $true
-    $psi.RedirectStandardError = $true
     $p = [System.Diagnostics.Process]::new()
     $p.StartInfo = $psi
     $null = $p.Start()
-    $out = [System.IO.File]::Open($Log, 'Create', 'Write', 'ReadWrite')
-    $script:copyTasks = @($p.StandardOutput.BaseStream.CopyToAsync($out), $p.StandardError.BaseStream.CopyToAsync($out))
+    $script:Started += $p
+    $out = [System.IO.FileStream]::new($Log, 'Create', 'Write', 'ReadWrite', 1)
+    $null = $p.StandardOutput.BaseStream.CopyToAsync($out)
     $p | Add-Member -NotePropertyName LogStream -NotePropertyValue $out
     return $p
 }
@@ -108,7 +112,7 @@ function Set-OursLimits([string]$Root) {
     Get-ChildItem -Recurse -File $Root -Include 'effortlessbuildingremastered-*' -ErrorAction SilentlyContinue | ForEach-Object {
         $text = Get-Content -Raw $_.FullName
         $new = $text -replace '(maxBlocksPlacedAtOnce(?:Creative)?"?\s*[=:]\s*)10000', '${1}50000'
-        if ($new -ne $text) { Set-Content -NoNewline $_.FullName $new; Write-Host "  limit 50000: $($_.FullName)" }
+        if ($new -ne $text) { [System.IO.File]::WriteAllText($_.FullName, $new); Write-Host "  limit 50000: $($_.FullName)" }
     }
 }
 

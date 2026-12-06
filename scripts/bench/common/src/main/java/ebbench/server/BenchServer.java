@@ -107,8 +107,9 @@ public final class BenchServer {
         command("time set noon");
 
         ServerLevel level = player.serverLevel();
-        BlockState fill = place ? Blocks.AIR.defaultBlockState() : Blocks.STONE.defaultBlockState();
-        for (BlockPos pos : BlockPos.betweenClosed(min, max)) level.setBlock(pos, fill, 2 | 16);
+        // every scenario starts from the same empty area (leftovers of the previous one removed), break scenarios with the box filled
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(-4, -60, -4), new BlockPos(36, -10, 36))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
+        if (!place) for (BlockPos pos : BlockPos.betweenClosed(min, max)) level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2 | 16);
 
         player.setGameMode(survival ? GameType.SURVIVAL : GameType.CREATIVE);
         if (survival && server.getCommands().getDispatcher().getRoot().getChild("powerlevel") != null) {

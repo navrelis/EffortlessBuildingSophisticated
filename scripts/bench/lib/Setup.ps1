@@ -44,13 +44,13 @@ function Set-ServerProperties([string]$ServerDir, [hashtable]$Values) {
     $file = Join-Path $ServerDir 'server.properties'
     $lines = if (Test-Path $file) { Get-Content $file } else { @() }
     $seen = @{}
-    $out = foreach ($line in $lines) {
+    $out = @(foreach ($line in $lines) {
         if ($line -match '^([^#=]+)=') {
             $key = $Matches[1]
             if ($Values.ContainsKey($key)) { $seen[$key] = $true; "$key=$($Values[$key])"; continue }
         }
         $line
-    }
+    })
     foreach ($k in $Values.Keys) { if (-not $seen[$k]) { $out += "$k=$($Values[$k])" } }
     Set-Content -Encoding ascii $file $out
 }
