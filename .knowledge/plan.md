@@ -239,4 +239,5 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | 1.19.2 | DONE: a305bfb0 merged (port-f2 reused; 98 GameTests, smoke F/Forge/Forge-1.19) | - |
 | 1.18.2, 1.18.1 | WIP port-1.18.1 (local_4efe9525, resumed) | review |
 | 1.17.1 | DONE: 8d32390e merged (perf restore, smoke F/Forge at 950a8cae) | - |
-| 1.16.5, 1.16.3 | not started | blocked: slots |
+| 1.16.5 | port-1.16.5 b8be82eb merged-not-compiling (Java 8 target): A = Java 8 syntax common/main (non-network) by 1-21-5 worker; B = network/systems/utilities/tests/fabric/forge; C = 1.16 API fixes + build/tests/smoke | A running |
+| 1.16.3 | not started (after 1.16.5, from it) | - |
