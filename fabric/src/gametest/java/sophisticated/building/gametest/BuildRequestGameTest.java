@@ -85,7 +85,7 @@ public class BuildRequestGameTest {
         return new BuildRequestPacket(buf);
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_req_1")
     public void requestRoundTripsAndBuildsTheServersPositions(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -103,7 +103,7 @@ public class BuildRequestGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_req_2")
     public void otherPositionsThanThePreviewAreAMismatch(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -116,7 +116,7 @@ public class BuildRequestGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_req_3")
     public void clicksOutOfReachAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -131,7 +131,7 @@ public class BuildRequestGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_req_4")
     public void countsOverTheLimitAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -144,7 +144,7 @@ public class BuildRequestGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_req_5")
     public void forgedSlotDelayOrMissingHelloAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -162,7 +162,7 @@ public class BuildRequestGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_req_6")
     public void anchorCountsAndHitPositionsMustFitTheMode(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -185,7 +185,7 @@ public class BuildRequestGameTest {
     }
 
     //Logs the C2S bytes of a 30 000 block place: the build request against the old block list packet (BlockSet + place time)
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_req_7")
     public void requestSizeOfA30kPlace(GameTestHelper helper) {
         BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
         BlockPos end = start.offset(29, 39, 24);

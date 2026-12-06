@@ -121,11 +121,14 @@ public final class GameTestSupport {
     }
 
     public static final class ConfigScope implements AutoCloseable {
-        private final List<Runnable> restorers = new ArrayList<>();
+        //Tests of the default environment run in parallel: only what the first open scope saw is restored, when the last one closes
+        private static final List<Runnable> SAVED = new ArrayList<>();
+        private static int active;
         private boolean closed;
 
         public static ConfigScope baseline() {
             ConfigScope scope = new ConfigScope();
+            active++;
             //The single options only count with the custom preset (their defaults are the balanced preset's values)
             scope.reset(ServerConfig.preset.preset);
             fabricValue(ServerConfig.preset.preset).set("custom");
@@ -155,7 +158,7 @@ public final class GameTestSupport {
         private <T> void reset(ConfigValue<T> configValue) {
             SimpleConfigValue<T> value = fabricValue(configValue);
             T old = value.get();
-            restorers.add(() -> value.set(old));
+            if (active == 1) SAVED.add(() -> value.set(old));
             value.set(value.getDefault());
         }
 
@@ -163,9 +166,9 @@ public final class GameTestSupport {
         public void close() {
             if (closed) return;
             closed = true;
-            for (Runnable restorer : restorers) {
-                restorer.run();
-            }
+            if (--active > 0) return;
+            SAVED.forEach(Runnable::run);
+            SAVED.clear();
         }
     }
 

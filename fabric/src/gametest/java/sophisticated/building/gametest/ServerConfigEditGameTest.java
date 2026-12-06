@@ -79,7 +79,7 @@ public class ServerConfigEditGameTest {
         return ServerConfigEditor.find(path).value().get();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_cfg_1")
     public void commandSetGetReset(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "default", 30, ServerConfig.validation.maxRequestsPerSecond.getDefault());
@@ -102,7 +102,7 @@ public class ServerConfigEditGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_cfg_2")
     public void presetIsSetByCommandAndSwitchesTheLimits(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "default preset", "balanced", value("Preset.preset"));
@@ -123,7 +123,7 @@ public class ServerConfigEditGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_cfg_3")
     public void changingASingleOptionSwitchesToCustomAndKeepsTheOthers(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "hardcore", 1, run(helper, 4, "ebr config set Preset.preset hardcore"));
@@ -137,7 +137,7 @@ public class ServerConfigEditGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_cfg_4")
     public void commandRefusesBadValues(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             for (String bad : new String[]{"0", "1001", "-3", "abc", "1.5", "99999999999", ""}) {
@@ -155,7 +155,7 @@ public class ServerConfigEditGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_cfg_5")
     public void permissionLevelDecidesWhoMayEdit(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             expectEquals(helper, "default level", 2, ServerConfig.admin.configPermissionLevel.get());
@@ -177,7 +177,7 @@ public class ServerConfigEditGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_cfg_6")
     public void changeIsSyncedToPlayers(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (var snapshot = new Snapshot()) {
@@ -228,7 +228,7 @@ public class ServerConfigEditGameTest {
         SetServerConfigValuePacket.Handler.handle(new SetServerConfigValuePacket(key, value), player);
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_cfg_7")
     public void hostileSetValuePacketsChangeNothing(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (var snapshot = new Snapshot()) {
@@ -266,7 +266,7 @@ public class ServerConfigEditGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_cfg_8")
     public void hostileDecodingIsBounded(GameTestHelper helper) {
         for (String[] pair : new String[][]{
                 {"k".repeat(ConfigEditing.MAX_KEY_LENGTH + 1), "1"},
@@ -302,7 +302,7 @@ public class ServerConfigEditGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:isolated_cfg_9")
     public void requestBudgetCountsSetValuePackets(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         try (var snapshot = new Snapshot()) {
