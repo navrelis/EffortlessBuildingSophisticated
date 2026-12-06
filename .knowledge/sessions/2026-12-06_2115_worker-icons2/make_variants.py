@@ -232,11 +232,12 @@ def terrain(kind):
     if kind == 'flat':
         return g.box(1, 9, 11, 14, 3)
     if kind == 'mountain':
-        g.where(lambda x, y: 6 <= y <= 14 and abs(x - 10.5) <= (y - 5.5) * 0.48, 'NF')
-        flank(g, lambda y: 11)
-        h = G(); h.where(lambda x, y: 1 <= y <= 14 and abs(x - 5.5) <= (y - 0.5) * 0.42, 'NF')
-        flank(h, lambda y: 6, 3)
-        g.p.update(h.p)
+        # two peaks: shaded right flanks, a lit cap only at each summit (caps along the whole ridge read as noise)
+        for (cx, top, k) in ((10.5, 6, 0.48), (5.5, 1, 0.42)):
+            h = G(); h.where(lambda x, y: top <= y <= 14 and abs(x - cx) <= (y - top + 0.5) * k, 'NF')
+            h.where(lambda x, y: (x, y) in h.p and x > cx, 'NS')
+            h.where(lambda x, y: (x, y) in h.p and y < top + 3, 'NT')
+            g.p.update(h.p)
         g.clear(lambda x, y: x > 14 or x < 1)
         return g
     if kind == 'wall':

@@ -11,3 +11,6 @@
   bevel only on shapes >= 2 px, darker outline; hollow wall hole had inner faces that read as a dot -> clean hole;
   widget shots moved to the Mirror entry (the only place widgets.png buttons are drawn). Smoke run 2 (b8g7se6fq)
   running in the background, not yet looked at.
+- Pass 2 (smoke run 2, PASSED 31 checks, shots looked at): mountain caps along the ridge read as noise in B/C/D ->
+  cap only at each summit; all else clear at scale 2. gui/{icons,widgets,create_icons,building_icons}.png now = variant a.
+  Final validation (bjvsldij1: fabric test + runSmokeClient, then neoforge build) running, not yet read.
