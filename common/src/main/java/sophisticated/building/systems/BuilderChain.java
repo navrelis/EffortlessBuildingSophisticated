@@ -244,7 +244,7 @@ public class BuilderChain {
         //Same inputs as the last computation and nothing changed in the world: the preview is still right
         long timingStart = PREVIEW_TIMING ? System.nanoTime() : 0;
         if (ClientConfig.performance.enableUpdateThrottling.get() && !forceUpdate
-                && !previewCache.shouldRecompute(previewInputs(mc, player)) && !worldChanged(world)) {
+                && !previewCache.shouldRecompute(previewInputs(mc, player)) && (++worldCheckTicks % WORLD_CHECK_INTERVAL != 0 || !worldChanged(world))) {
             if (PREVIEW_TIMING) logTiming(System.nanoTime() - timingStart, false);
             return;
         }
@@ -282,6 +282,9 @@ public class BuilderChain {
     }
 
     private final PreviewCache previewCache = new PreviewCache();
+    //Scanning every previewed block for changes costs about as much as the inputs, so it runs every few ticks
+    private static final int WORLD_CHECK_INTERVAL = 5;
+    private int worldCheckTicks;
 
     //Everything the preview is computed from (compared with equals); inventory counts are rechecked by PreviewCache's age
     private Object[] previewInputs(Minecraft mc, Player player) {
