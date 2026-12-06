@@ -164,16 +164,16 @@ public class AllIcons implements ScreenElement {
 	}
 
 	public void bind() {
-		Minecraft.getInstance().getTextureManager().bind(ICON_ATLAS);
+		Minecraft.getInstance().getTextureManager().bind(sophisticated.building.AllIcons.variant("create_icons"));
 	}
 
 	@Override
 	public void render(GuiGraphics graphics, int x, int y) {
-		graphics.blit(ICON_ATLAS, x, y, 0, iconX, iconY, 16, 16, 256, 256);
+		graphics.blit(sophisticated.building.AllIcons.variant("create_icons"), x, y, 0, iconX, iconY, 16, 16, 256, 256);
 	}
 
 	public void render(PoseStack ms, MultiBufferSource buffer, int color) {
-		VertexConsumer builder = buffer.getBuffer(RenderType.text(ICON_ATLAS));
+		VertexConsumer builder = buffer.getBuffer(RenderType.text(sophisticated.building.AllIcons.variant("create_icons")));
 		Matrix4f matrix = ms.last().pose();
 		Color rgb = new Color(color);
 		int light = LightTexture.pack(15, 15);
