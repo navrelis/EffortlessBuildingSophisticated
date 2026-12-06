@@ -36,7 +36,7 @@ $rows = foreach ($file in Get-ChildItem $DataDir -Filter 'building-*.jsonl') {
         }
         [pscustomobject][ordered]@{
             loader = $loader; mod = $mod; scenario = $g.Name; blocks = $runs[0].blocks
-            runs = $runs.Count; complete = @($runs | Where-Object { $_.server.complete }).Count
+            runs = $runs.Count; placed = Get-Median ($runs | ForEach-Object { $_.server.placed }); complete = @($runs | Where-Object { $_.server.complete }).Count
             serverCompleteMs = Get-Median ($runs | Where-Object { $_.serverCompleteMs -ge 0 } | ForEach-Object serverCompleteMs)
             clientVisibleMs = Get-Median ($runs | Where-Object { $_.clientVisibleMs -ge 0 } | ForEach-Object clientVisibleMs)
             peakTickMs = Get-Median ($runs | ForEach-Object { $_.server.peakTickMs })
@@ -74,8 +74,8 @@ function Add-Table([string]$Title, [string[]]$Columns, [scriptblock[]]$Cells) {
     $md.Add('')
 }
 if ($rows.Count) {
-    Add-Table 'Speed and server lag' @('Complete', 'Server done (ms)', 'Visible on client (ms)', 'Peak tick (ms)', 'Mean tick (ms)', 'Server work (ms)', 'Ticks', 'Max tick interval (ms)') @(
-        { param($r) "$($r.complete)/$($r.runs)" }, { param($r) Format-Num $r.serverCompleteMs 0 }, { param($r) Format-Num $r.clientVisibleMs 0 },
+    Add-Table 'Speed and server lag' @('Complete', 'Blocks changed', 'Server done (ms)', 'Visible on client (ms)', 'Peak tick (ms)', 'Mean tick (ms)', 'Server work (ms)', 'Ticks', 'Max tick interval (ms)') @(
+        { param($r) "$($r.complete)/$($r.runs)" }, { param($r) Format-Num $r.placed 0 }, { param($r) Format-Num $r.serverCompleteMs 0 }, { param($r) Format-Num $r.clientVisibleMs 0 },
         { param($r) Format-Num $r.peakTickMs }, { param($r) Format-Num $r.meanTickMs }, { param($r) Format-Num $r.workMs }, { param($r) Format-Num $r.windowTicks 0 }, { param($r) Format-Num $r.maxTickIntervalMs })
     Add-Table 'Network (whole operation window, wire bytes after compression)' @('C2S bytes', 'C2S packets', 'C2S mod bytes', 'C2S mod packets', 'S2C bytes', 'S2C packets', 'S2C mod packets') @(
         { param($r) Format-Num $r.c2sBytes 0 }, { param($r) Format-Num $r.c2sPackets 0 }, { param($r) Format-Num $r.c2sModBytes 0 }, { param($r) Format-Num $r.c2sModPackets 0 },

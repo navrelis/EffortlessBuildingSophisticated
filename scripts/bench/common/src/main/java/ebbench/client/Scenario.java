@@ -11,7 +11,18 @@ import java.util.List;
  * so that both mods' shared plane-intersection maths (BuildModes#findYBound / findXBound) land in the middle of the
  * intended block: the corner block's top face, then the opposite corner on the base plane, then the height.
  */
-record Scenario(String name, String mode, boolean place, boolean survival, BlockPos min, BlockPos max, Vec3 feet) {
+record Scenario(String name, String mode, boolean place, boolean survival, BlockPos min, BlockPos max, Vec3 feet, Kind kind) {
+
+    /**
+     * NORMAL: one click sequence, measured. UNDO: the box is built first (place, not measured), then the mod's own undo
+     * action is run and measured (the box has to become empty again). OURS_ONLY: normal, but beyond the original's
+     * limits: the original is run with a short timeout to show that it builds nothing.
+     */
+    enum Kind { NORMAL, UNDO, OURS_ONLY }
+
+    Scenario(String name, String mode, boolean place, boolean survival, BlockPos min, BlockPos max, Vec3 feet) {
+        this(name, mode, place, survival, min, max, feet, Kind.NORMAL);
+    }
 
     static final List<Scenario> ALL = List.of(
             new Scenario("floor_1k_place", "FLOOR", true, false, new BlockPos(0, -60, 0), new BlockPos(31, -60, 31), new Vec3(16, -46, 16)),
@@ -20,7 +31,10 @@ record Scenario(String name, String mode, boolean place, boolean survival, Block
             new Scenario("cube_8k_break", "CUBE", false, false, new BlockPos(0, -60, 0), new BlockPos(19, -41, 19), new Vec3(10, -29, 10)),
             new Scenario("cube_30k_place", "CUBE", true, false, new BlockPos(0, -60, 0), new BlockPos(30, -30, 30), new Vec3(15.5, -18, 15.5)),
             new Scenario("cube_30k_break", "CUBE", false, false, new BlockPos(0, -60, 0), new BlockPos(30, -30, 30), new Vec3(15.5, -18, 15.5)),
-            new Scenario("floor_1k_place_survival", "FLOOR", true, true, new BlockPos(0, -60, 0), new BlockPos(31, -60, 31), new Vec3(16, -46, 16)));
+            new Scenario("floor_1k_place_survival", "FLOOR", true, true, new BlockPos(0, -60, 0), new BlockPos(31, -60, 31), new Vec3(16, -46, 16)),
+            // 46^3 = 97,336 blocks: inside our creative limit (100,000), over the original's (50,000)
+            new Scenario("cube_97k_place", "CUBE", true, false, new BlockPos(0, -60, 0), new BlockPos(45, -15, 45), new Vec3(22.5, -10, 22.5), Kind.OURS_ONLY),
+            new Scenario("cube_30k_undo", "CUBE", true, false, new BlockPos(0, -60, 0), new BlockPos(30, -30, 30), new Vec3(15.5, -18, 15.5), Kind.UNDO));
 
     int total() {
         return (max.getX() - min.getX() + 1) * (max.getY() - min.getY() + 1) * (max.getZ() - min.getZ() + 1);
@@ -41,8 +55,14 @@ record Scenario(String name, String mode, boolean place, boolean survival, Block
     }
 
     String beginCommand(String id) {
-        return "ebbench begin " + id + " " + (place ? "place" : "break") + " " + min.getX() + " " + min.getY() + " " + min.getZ()
+        return beginCommand(id, place, "none", 0);
+    }
+
+    /** flags: "none", "protect" or "keep" (leave the area and the player as they are); timeoutTicks 0 = default */
+    String beginCommand(String id, boolean placeNotBreak, String flags, int timeoutTicks) {
+        return "ebbench begin " + id + " " + (placeNotBreak ? "place" : "break") + " " + min.getX() + " " + min.getY() + " " + min.getZ()
                 + " " + max.getX() + " " + max.getY() + " " + max.getZ() + " " + (survival ? "survival" : "creative")
-                + " " + feet.x + " " + feet.y + " " + feet.z;
+                + " " + feet.x + " " + feet.y + " " + feet.z
+                + (timeoutTicks > 0 || !flags.equals("none") ? " " + flags + " " + (timeoutTicks > 0 ? timeoutTicks : 1200) : "");
     }
 }

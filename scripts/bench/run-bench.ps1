@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Benchmarks Effortless Building Remastered 6.0.0 against the original Effortless Building 4.2 on Minecraft 1.21.1
+Benchmarks Effortless Building Expanded 7.1.0 against the original Effortless Building 4.2 on Minecraft 1.21.1
 (NeoForge and Fabric). See scripts/bench/README.md and docs/comparison/benchmark.md.
 
 .DESCRIPTION
@@ -42,8 +42,8 @@ $Logs = Join-Path $Bench 'logs'
 New-Item -ItemType Directory -Force $Bench, $DataDir, $Logs | Out-Null
 
 $ModJars = @{
-    'neoforge/ours'     = Join-Path $VersionDir 'neoforge/release/effortlessbuildingremastered-neoforge-1.21.1-6.0.0.jar'
-    'fabric/ours'       = Join-Path $VersionDir 'fabric/release/effortlessbuildingremastered-fabric-1.21.1-6.0.0.jar'
+    'neoforge/ours'     = Join-Path $VersionDir 'neoforge/release/effortlessbuildingexpanded-neoforge-1.21.1-7.1.0.jar'
+    'fabric/ours'       = Join-Path $VersionDir 'fabric/release/effortlessbuildingexpanded-fabric-1.21.1-7.1.0.jar'
     'neoforge/original' = Join-Path $Bench 'jars/upstream/effortlessbuilding-4.2+1.21.1.jar'
     'fabric/original'   = Join-Path $Bench 'jars/upstream/effortlessbuilding-4.2+1.21.1.jar'
 }
@@ -107,15 +107,6 @@ function Get-HeapUsedMiB([int]$ProcessId) {
     $info = (& jcmd $ProcessId GC.heap_info) -join "`n"
     if ($info -match 'garbage-first heap\s+total (?:reserved )?\d+K, (?:committed \d+K, )?used (\d+)K') { return [math]::Round([double]$Matches[1] / 1024, 1) }
     throw "Unexpected jcmd output: $info"
-}
-
-# Raises our mod's creative limit (10000 by default) to the original's (50000) so the 30k cube is allowed by both.
-function Set-OursLimits([string]$Root) {
-    Get-ChildItem -Recurse -File $Root -Include 'effortlessbuildingremastered-*' -ErrorAction SilentlyContinue | ForEach-Object {
-        $text = Get-Content -Raw $_.FullName
-        $new = $text -replace '(maxBlocksPlacedAtOnce(?:Creative)?"?\s*[=:]\s*)10000', '${1}50000'
-        if ($new -ne $text) { [System.IO.File]::WriteAllText($_.FullName, $new); Write-Host "  limit 50000: $($_.FullName)" }
-    }
 }
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -185,12 +176,11 @@ if (-not $SkipBuilding) {
             Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $out
             New-Item -ItemType Directory -Force $out | Out-Null
 
-            # first start creates the configs, then our creative limit is raised to the original's
+            # first start creates the configs
             $log = Join-Path $Logs "bench-$label-server-init.log"
             $p = Start-Server $loader $log @("-Debbench.out=$out")
             $null = Wait-ServerDone $p $log
             Stop-Server $p
-            if ($mod -eq 'ours') { Set-OursLimits $serverDir }
 
             $log = Join-Path $Logs "bench-$label-server.log"
             $server = Start-Server $loader $log @("-Debbench.out=$out")
@@ -200,7 +190,6 @@ if (-not $SkipBuilding) {
             New-Item -ItemType Directory -Force (Join-Path $clientDir 'mods'), (Join-Path $clientDir 'config') | Out-Null
             Get-ChildItem (Join-Path $clientDir 'mods') -File | Remove-Item -Force
             Copy-Item $ModJars["$loader/$mod"] (Join-Path $clientDir 'mods')
-            if ($mod -eq 'ours') { Set-OursLimits $clientDir }
             Set-Content -Encoding ascii (Join-Path $clientDir 'options.txt') @(
                 'onboardAccessibility:false', 'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'tutorialStep:none',
                 'pauseOnLostFocus:false', 'maxFps:260', 'enableVsync:false', 'renderDistance:8', 'simulationDistance:8',

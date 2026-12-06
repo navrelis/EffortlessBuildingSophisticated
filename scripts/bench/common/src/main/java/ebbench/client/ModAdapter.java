@@ -60,6 +60,16 @@ final class ModAdapter {
         return false;
     }
 
+    /** The mod's own undo action (what Ctrl+Z calls; the key itself needs the Ctrl key physically held). */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void undo(net.minecraft.world.entity.player.Player player) throws ReflectiveOperationException {
+        ClassLoader cl = modeEnum.getClassLoader();
+        String pkg = modeEnum.getPackageName();
+        Class<?> options = Class.forName(pkg + ".ModeOptions", true, cl);
+        Class<?> action = Class.forName(pkg + ".ModeOptions$ActionEnum", true, cl);
+        options.getMethod("performAction", net.minecraft.world.entity.player.Player.class, action).invoke(null, player, Enum.valueOf((Class) action, "UNDO"));
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     void setBuildMode(String name) throws ReflectiveOperationException {
         setBuildMode.invoke(holder, Enum.valueOf((Class) modeEnum, name));
