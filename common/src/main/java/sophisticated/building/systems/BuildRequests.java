@@ -87,9 +87,9 @@ public final class BuildRequests {
 	//Fills blocks with what the request places or breaks; anything but ACCEPTED leaves nothing to do
 	private static Status resolve(ServerPlayer player, BuildRequestPacket request, BlockSet blocks) {
 		BuildParams params = request.params();
-		if (request.slot() != player.getInventory().selected || request.delay() < 0 || request.delay() > ServerBlockPlacer.MAX_APPLY_DELAY_TICKS) {
+		if (request.slot() != player.inventory.selected || request.delay() < 0 || request.delay() > ServerBlockPlacer.MAX_APPLY_DELAY_TICKS) {
 			SophisticatedBuilding.logger.warn("Build request of {} refused: slot {} (selected {}), delay {}", player.getName().getString(),
-					request.slot(), player.getInventory().selected, request.delay());
+					request.slot(), player.inventory.selected, request.delay());
 			return Status.REJECTED;
 		}
 		if (params.anchors().size() != anchorCount(params.mode())) {
@@ -101,7 +101,7 @@ public final class BuildRequests {
 			SophisticatedBuilding.logger.warn("Build request of {} refused: hit position {}", player.getName().getString(), params.hit());
 			return Status.REJECTED;
 		}
-		ItemStack held = player.getInventory().getItem(request.slot());
+		ItemStack held = player.inventory.getItem(request.slot());
 		if (!request.breaking() && !(held.getItem() instanceof BlockItem) && !(held.getItem() instanceof AbstractRandomizerBagItem)) {
 			return Status.REJECTED;
 		}
@@ -153,8 +153,8 @@ public final class BuildRequests {
 	//The held block or the bag's pick per position; entries without a placeable state are dropped
 	private static void findNewBlockStates(Player player, ItemStack held, BuildParams params, long seed, boolean protectTileEntities,
 										   BlockSet blocks) {
-		Map<BlockPos, ItemStack> bagPicks = held.getItem() instanceof AbstractRandomizerBagItem bag
-				? bag.pickForPositions(held, blocks.keySet(), seed, player) : null;
+		Map<BlockPos, ItemStack> bagPicks = held.getItem() instanceof AbstractRandomizerBagItem
+				? ((AbstractRandomizerBagItem) held.getItem()).pickForPositions(held, blocks.keySet(), seed, player) : null;
 		Iterator<BlockEntry> iterator = blocks.values().iterator();
 		while (iterator.hasNext()) {
 			BlockEntry entry = iterator.next();

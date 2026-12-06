@@ -4,7 +4,6 @@ import java.util.Collections;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.chat.TextComponent;
 
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -14,7 +13,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -39,7 +37,6 @@ import java.util.List;
  * Opened from the Player Settings screen.
  */
 @ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class ServerSettingsGui extends Screen {
 
 	private static final String LANG = "effortlessbuildingexpanded.server_settings.";
@@ -79,10 +76,10 @@ public class ServerSettingsGui extends Screen {
 			options.add(row);
 			list.addEntry(row);
 		}
-		addRenderableWidget(list);
+		addWidget(list);
 		list.setScrollAmount(scroll);
 
-		addRenderableWidget(new Button(width / 2 - 75, height - BOTTOM + 8, 150, 20, CommonComponents.GUI_DONE, button -> onClose()));
+		addButton(new Button(width / 2 - 75, height - BOTTOM + 8, 150, 20, CommonComponents.GUI_DONE, button -> onClose()));
 	}
 
 	@Override
@@ -184,11 +181,6 @@ public class ServerSettingsGui extends Screen {
 		public List<? extends GuiEventListener> children() {
 			return Collections.emptyList();
 		}
-
-		@Override
-		public List<? extends NarratableEntry> narratables() {
-			return Collections.emptyList();
-		}
 	}
 
 	/** One option: its key on the left, its control on the right, range and default in the tooltip. */
@@ -237,10 +229,6 @@ public class ServerSettingsGui extends Screen {
 			return Collections.singletonList(widget());
 		}
 
-		@Override
-		public List<? extends NarratableEntry> narratables() {
-			return Collections.singletonList(widget());
-		}
 	}
 
 	private class BooleanRow extends OptionRow {

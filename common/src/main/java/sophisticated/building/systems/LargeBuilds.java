@@ -75,7 +75,7 @@ public class LargeBuilds {
         int share = Math.max(1, budget / order.size());
         int extra = Math.max(0, budget - share * order.size());
         for (Job job : order) {
-            if (job.player.isRemoved() || !job.player.isAlive() || job.player.level.dimension() != job.dimension) {
+            if (job.player.removed || !job.player.isAlive() || job.player.level.dimension() != job.dimension) {
                 end(job);
                 continue;
             }

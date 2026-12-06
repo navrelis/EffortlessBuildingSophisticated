@@ -157,7 +157,7 @@ public class ProgressiveBreak {
         Collections.rotate(order, -(turn++ % order.size()));
         for (Job job : order) {
             Player player = job.player;
-            if (player.isRemoved() || !player.isAlive() || player.level.dimension() != job.dimension) {
+            if (player.removed || !player.isAlive() || player.level.dimension() != job.dimension) {
                 end(job, BreakProgressPacket.STOPPED, null);
                 continue;
             }
@@ -279,7 +279,7 @@ public class ProgressiveBreak {
     private void end(Job job, int state, @Nullable String messageKey) {
         jobs.remove(job.player.getUUID());
         SophisticatedBuilding.UNDO_REDO.addUndo(job.player, job.undoSet);
-        if (job.player.isRemoved()) return;
+        if (job.player.removed) return;
         if (messageKey != null) {
             SophisticatedBuilding.message(job.player, true, messageKey, job.done, job.entries.size());
         } else if (state == BreakProgressPacket.FINISHED && job.done == 0 && !job.placing) {

@@ -223,7 +223,7 @@ public class ServerBlockPlacer {
         for (Iterator<DelayedEntry> iterator = delayedEntries.iterator(); iterator.hasNext(); ) {
             DelayedEntry entry = iterator.next();
             // Check if player is still valid/online to avoid crashes
-            if (entry.player.isRemoved() || !entry.player.isAlive()) {
+            if (entry.player.removed || !entry.player.isAlive()) {
                 iterator.remove();
                 continue;
             }
@@ -287,31 +287,18 @@ public class ServerBlockPlacer {
 
     	@Override
     	public boolean equals(Object other) {
-    		if (this == other) return true;
-    		if (!(other instanceof DelayedEntry)) return false;
-    		DelayedEntry o = (DelayedEntry) other;
-    		return java.util.Objects.equals(player, o.player) && java.util.Objects.equals(blocks, o.blocks) && placeTime == o.placeTime && java.util.Objects.equals(dimension, o.dimension) && breaking == o.breaking;
+    		return this == other;
     	}
 
     	@Override
     	public int hashCode() {
-    		return java.util.Objects.hash(player, blocks, placeTime, dimension, breaking);
+    		return System.identityHashCode(this);
     	}
 
     	@Override
     	public String toString() {
     		return "DelayedEntry[player=" + player + ", blocks=" + blocks + ", placeTime=" + placeTime + ", dimension=" + dimension + ", breaking=" + breaking + "]";
     	}
-
-        @Override
-        public boolean equals(Object other) {
-            return this == other;
-        }
-
-        @Override
-        public int hashCode() {
-            return System.identityHashCode(this);
-        }
     }
 //endregion
 

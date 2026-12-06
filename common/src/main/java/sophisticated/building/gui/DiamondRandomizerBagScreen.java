@@ -39,7 +39,7 @@ public class DiamondRandomizerBagScreen extends AbstractContainerScreen<DiamondR
 	protected void init() {
 		super.init();
 		resetWeightsButton = BagWeights.resetButton(leftPos, topPos, imageWidth, menu, DiamondRandomizerBagItem.INV_SIZE);
-		this.addRenderableWidget(resetWeightsButton);
+		this.addButton(resetWeightsButton);
 	}
 
 	@Override

@@ -3,6 +3,7 @@ package sophisticated.building.utilities;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -19,7 +20,7 @@ import java.util.Set;
 public final class ModifierLimits {
 
     public static final String LIST_KEY = "modifierSettingsList";
-    // Tag id of a compound (Tag.TAG_COMPOUND from 1.17 on)
+    // Tag id of a compound (10 from 1.17 on)
     private static final int COMPOUND = 10;
 
     private ModifierLimits() {
@@ -51,7 +52,7 @@ public final class ModifierLimits {
      * numbers), arrays and mirrors capped to the player's limits. For everything a client sends or the player data holds.
      */
     public static CompoundTag sanitize(CompoundTag modifiers, int maxPerAxis, int maxMirrorRadius) {
-        ListTag in = modifiers.getList(LIST_KEY, Tag.TAG_COMPOUND);
+        ListTag in = modifiers.getList(LIST_KEY, 10);
         ListTag out = new ListTag();
         for (int i = 0; i < in.size() && out.size() < MAX_MODIFIERS; i++) {
             CompoundTag modifier = in.getCompound(i);

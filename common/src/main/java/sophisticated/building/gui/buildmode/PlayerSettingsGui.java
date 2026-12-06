@@ -90,7 +90,7 @@ public class PlayerSettingsGui extends Screen {
 				value -> value == 0 ? new TranslatableComponent(LANG + "value.no_limit") : blocks(value)));
 		list.addHeader(new TranslatableComponent(LANG + "gameplay"));
 		add(new BooleanEntry("balancedBreaking", ClientConfig.gameplay.balancedBreaking));
-		addRenderableWidget(list);
+		addWidget(list);
 		list.setScrollAmount(scroll);
 
 		boolean serverSettings = ServerSettingsState.canEdit();
@@ -99,14 +99,14 @@ public class PlayerSettingsGui extends Screen {
 		int buttonX = (width - buttons * buttonWidth - (buttons - 1) * 10) / 2;
 		int buttonY = height - BOTTOM + 8;
 		Component resetTooltip = new TranslatableComponent(LANG + "reset.tooltip");
-		resetButton = addRenderableWidget(new Button(buttonX, buttonY, buttonWidth, 20, new TranslatableComponent(LANG + "reset"), button -> resetToDefaults(),
+		resetButton = addButton(new Button(buttonX, buttonY, buttonWidth, 20, new TranslatableComponent(LANG + "reset"), button -> resetToDefaults(),
 				(button, poseStack, mouseX, mouseY) -> pendingTooltip = resetTooltip));
 		if (serverSettings) {
 			// Only shown when the server says this player may edit its config (it checks again for every change)
-			addRenderableWidget(new Button(buttonX + buttonWidth + 10, buttonY, buttonWidth, 20, new TranslatableComponent("effortlessbuildingexpanded.screen.server_settings"),
+			addButton(new Button(buttonX + buttonWidth + 10, buttonY, buttonWidth, 20, new TranslatableComponent("effortlessbuildingexpanded.screen.server_settings"),
 					button -> minecraft.setScreen(new ServerSettingsGui(this))));
 		}
-		doneButton = addRenderableWidget(new Button(buttonX + (buttons - 1) * (buttonWidth + 10), buttonY, buttonWidth, 20, CommonComponents.GUI_DONE, button -> onClose()));
+		doneButton = addButton(new Button(buttonX + (buttons - 1) * (buttonWidth + 10), buttonY, buttonWidth, 20, CommonComponents.GUI_DONE, button -> onClose()));
 	}
 
 	private void add(SettingEntry<?> entry) {

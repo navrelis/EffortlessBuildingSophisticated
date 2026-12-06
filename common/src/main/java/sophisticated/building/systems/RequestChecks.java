@@ -62,7 +62,7 @@ public final class RequestChecks {
     /** Blocks that vanilla only lets operators (game master blocks) or nobody place; the list differs per Minecraft version. */
     public static boolean isOperatorBlock(Block block) {
         return block instanceof CommandBlock || block instanceof StructureBlock || block instanceof JigsawBlock
-                || block == Blocks.SPAWNER || block == Blocks.BARRIER || block == Blocks.LIGHT || block == Blocks.STRUCTURE_VOID
+                || block == Blocks.SPAWNER || block == Blocks.BARRIER || block == Blocks.STRUCTURE_VOID
                 || block == Blocks.BEDROCK || block == Blocks.END_PORTAL_FRAME;
     }
 

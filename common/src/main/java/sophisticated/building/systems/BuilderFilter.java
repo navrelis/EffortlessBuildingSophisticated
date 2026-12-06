@@ -47,7 +47,7 @@ public class BuilderFilter {
             BlockState blockState = blockEntry.existingBlockState;
             boolean remove = false;
 
-            if (protectTileEntities && blockState.hasBlockEntity()) remove = true;
+            if (protectTileEntities && blockState.getBlock().isEntityBlock()) remove = true;
 
             if (placing && !replaceFiltered) {
                 if (!replaceAir && blockState.isAir()) remove = true;
