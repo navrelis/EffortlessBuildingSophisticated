@@ -1,0 +1,21 @@
+# The smoke test harness mod (see TESTING.md). Only loaded by runSmokeClient / runSmokeServer, never packaged.
+modLoader="javafml"
+loaderVersion="[1,)"
+license="LGPL-3.0-only"
+
+[[mods]]
+modId="effortlessbuildingremastered_smoketest"
+version="1.0.0"
+displayName="Effortless Building Remastered Smoke Test"
+description='''In-game smoke test harness of Effortless Building Remastered.'''
+
+[[dependencies.effortlessbuildingremastered_smoketest]]
+    modId="effortlessbuildingremastered"
+    type="required"
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# Smoke client only: the game window is created without taking the focus (SmokeWindowMixin)
+[[mixins]]
+config="effortlessbuildingremastered_smoketest.mixins.json"

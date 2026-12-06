@@ -1,0 +1,17 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "x#x",
+        "#O#",
+        "x#x"
+    ],
+    "key": {
+        "O": "minecraft:leather",
+		"#": "minecraft:diamond",
+		"x": "minecraft:amethyst_shard"
+    },
+    "result": {
+        "count": 1,
+        "id": "effortlessbuildingremastered:diamond_randomizer_bag"
+    }
+}

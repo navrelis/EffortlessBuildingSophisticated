@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "effortlessbuildingremastered_smoketest:server_request_limits",
+  "environment": "effortlessbuildingremastered:smoke_limits",
+  "structure": "effortlessbuildingremastered:smoketest_empty",
+  "max_ticks": 400,
+  "required": true
+}
