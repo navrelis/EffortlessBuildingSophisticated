@@ -261,6 +261,113 @@ MODES = [(disabled, BLUE), (single, BLUE), (line, BLUE), (wall, BLUE), (floor, B
          (terrain_mound, BROWN)]
 
 
+# ---- variant a (the chosen one) detail pass: these replace the glyphs above for variant a only ----
+def a_disabled():
+    g = G()
+    g.where(lambda x, y: 4.9 <= math.hypot(x - 7.5, y - 7.5) <= 6.95, 'F')
+    ring = set(g.p)
+    g.where(lambda x, y: abs((x - 7.5) + (y - 7.5)) <= 1 and math.hypot(x - 7.5, y - 7.5) <= 5.5, 'F')
+    # light from the top left: lit upper outer rim, shaded lower outer rim
+    g.retone(lambda x, y: (x, y) in ring and y < 7 and (x, y - 1) not in ring, 'T')
+    return g.retone(lambda x, y: (x, y) in ring and y > 8 and (x, y + 1) not in ring, 'S')
+
+
+def a_cube():
+    g = cube()
+    # the side face gets the block seams the front and top have
+    return g.retone(lambda x, y: x > 9 and g.p[(x, y)] == 'S' and (y + (x - 9) == 10 or x == 11), 'D')
+
+
+def a_diagonal_line():
+    g = G()
+    for (x, y) in ((9, 3), (5, 7), (1, 11)):   # three blocks, far to near, each outlined against the one behind
+        c = G(); c.rect(x, y, x + 3, y + 3); over(g, c.extrude(1))
+    return g
+
+
+def a_stairs():
+    """Three steps from the front; what shows of a farther step below its riser is the shaded side wall."""
+    g = G()
+    for k in (2, 1, 0):
+        step = G(); step.rect(1 + 2 * k, 13 - 4 * k, 8 + 2 * k, 14); step.extrude(2)
+        step.retone(lambda x, y: y > 14 - 4 * k and step.p[(x, y)] == 'F', 'S')
+        g.p.update(step.p)
+    return g
+
+
+def a_spiral_staircase():
+    """Seen from above at an angle: eight treads fan around a centre post, each one a pixel higher than the last,
+    with a shaded riser under its edge; the treads behind the post are drawn first."""
+    cx, cy, rx, ry = 7.5, 11.0, 6.5, 3.4
+    treads = []
+    for k in range(8):
+        a0, a1 = 190 - 45 * (k + 1), 190 - 45 * k
+        up = round(k * 0.85)
+        t = G()
+
+        def inside(x, y):
+            dx, dy = (x - cx) / rx, (y + up - cy) / ry
+            a = math.degrees(math.atan2(dy, dx))
+            return 0.05 <= dx * dx + dy * dy <= 1 and any(a0 <= a + turn < a1 for turn in (-360, 0, 360))
+        t.where(inside, 'T' if k >= 5 else 'F' if k >= 2 else 2)
+        for (x, y) in list(t.p):
+            if (x, y + 1) not in t.p:
+                t.px(x, y + 1, 'S')
+        treads.append((math.sin(math.radians((a0 + a1) / 2)) > 0, t))
+    g = G()
+    for front, t in treads:
+        if not front:
+            g.p.update(t.p)
+    post = G(); post.rect(7, 2, 7, 11, 'W'); post.rect(8, 2, 8, 11, 'F')
+    g.p.update(post.p)
+    for front, t in treads:
+        if front:
+            g.p.update(t.p)
+    return g
+
+
+def a_dome():
+    g = G().where(ball(7.5, 13.4, 6.95, 13))
+    return g.retone(lambda x, y: y == 13, 3)
+
+
+def a_sphere():
+    return G().where(ball(7.5, 7.5, 6.95))
+
+
+def a_arch():
+    g = G()
+    g.where(lambda x, y: (math.hypot(x - 6.5, y - 9) <= 5.8 and y <= 9) or (1 <= x <= 12 and 9 <= y <= 14))
+    hole = lambda x, y: (math.hypot(x - 6.5, y - 9) <= 2.8 and y <= 9) or (4 <= x <= 9 and y >= 9)
+    g.clear(hole)
+    front = set(g.p)
+    g.extrude(2)
+    # one tone per face: lit outer top, shaded underside of the opening and right leg (no checker on the curve)
+    return g.retone(lambda x, y: (x, y) not in front, 'S').retone(
+        lambda x, y: (x, y) not in front and y < 8 and not hole(x - 1, y + 1) and not hole(x - 2, y + 2), 'T')
+
+
+def a_terrain_mound():
+    g = G()
+    top = lambda x: 14 - 6.5 * (1 - min(1, abs(x - 7.5) / 7) ** 2.2)
+    g.where(lambda x, y: 1 <= x <= 14 and top(x) <= y <= 14, 1)
+    g.retone(lambda x, y: x >= 11.5 - (14 - y) * 0.45, 3)   # the shaded flank follows the slope
+    return g.retone(lambda x, y: (x, y - 2) not in g.p, 0)
+
+
+A_GLYPHS = {disabled: a_disabled, cube: a_cube, stairs: a_stairs, diagonal_line: a_diagonal_line, spiral_staircase: a_spiral_staircase,
+            dome: a_dome, sphere: a_sphere, arch: a_arch, terrain_mound: a_terrain_mound}
+
+
+def centred(g):
+    """Variant a: every glyph centred in its cell, so sizes and baselines agree around the wheel."""
+    xs, ys = [k[0] for k in g.p], [k[1] for k in g.p]
+    dx, dy = (15 - min(xs) - max(xs)) // 2, (15 - min(ys) - max(ys) + 1) // 2
+    dx, dy = max(1 - min(xs), min(14 - max(xs), dx)), max(1 - min(ys), min(14 - max(ys), dy))
+    c = G(); c.p = {(x + dx, y + dy): t for (x, y), t in g.p.items()}
+    return c
+
+
 def tones(v, c):
     if v == 'a':     # the whole solid in the category colour
         flat, ramp = (light(c, 0.6), light(c, 0.15), dark(c, 0.45)), (light(c, 0.65), light(c, 0.2), dark(c, 0.2), dark(c, 0.5))
@@ -270,7 +377,7 @@ def tones(v, c):
         flat, ramp = (light(c, 0.4), (196, 206, 223), (112, 128, 156)), (light(c, 0.5), (210, 218, 231), (156, 169, 192), (100, 116, 144))
     else:            # white lit top, coloured body
         flat, ramp = ((255, 255, 255), light(c, 0.3), dark(c, 0.4)), ((255, 255, 255), light(c, 0.45), c, dark(c, 0.42))
-    t = {'T': flat[0], 'F': flat[1], 'S': flat[2], 'W': (242, 245, 250), 'K': INK}
+    t = {'T': flat[0], 'F': flat[1], 'S': flat[2], 'D': dark(flat[2], 0.35), 'W': (242, 245, 250), 'K': INK}
     t.update({k: ramp[k] for k in range(4)})
     return t
 
@@ -292,7 +399,7 @@ for v in 'abcd':
     sheet = Image.new('RGBA', (512, 16), (0, 0, 0, 0))
     prev = Image.new('RGBA', (20 * 20, 20), (20, 26, 36, 255))
     for n, (make, cat) in enumerate(MODES):
-        cell = render(make(), cat, v)
+        cell = render(centred(A_GLYPHS.get(make, make)()) if v == 'a' else make(), cat, v)
         sheet.paste(cell, (n * 16, 0))
         prev.alpha_composite(cell, (n * 20 + 2, 2))
     sheet.save(os.path.join(gui, v + '.png'))
