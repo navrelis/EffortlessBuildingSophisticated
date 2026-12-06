@@ -29,7 +29,7 @@ import java.util.List;
 public final class LegacyIds {
 
     /** Every id the mod had before, oldest first. */
-    public static final List<String> OLD_MODIDS = List.of("sophisticatedbuilding", "effortlessbuildingexpanded");
+    public static final List<String> OLD_MODIDS = List.of("sophisticatedbuilding", "effortlessbuildingremastered");
     // Own logger: SophisticatedBuilding.logger would initialise SophisticatedBuilding, which registers the content
     private static final Logger LOGGER = LogManager.getLogger(SophisticatedBuilding.MODID);
 
@@ -80,7 +80,7 @@ public final class LegacyIds {
 
     /**
      * Copies the old config file next to the given new one ({@code <new id>-client.toml} from
-     * {@code effortlessbuildingexpanded-client.toml}, else {@code sophisticatedbuilding-client.toml}) if an old one
+     * {@code effortlessbuildingremastered-client.toml}, else {@code sophisticatedbuilding-client.toml}) if an old one
      * exists and the new one does not, so it happens once. The newest old id wins.
      */
     public static void copyConfig(Path newFile) {
