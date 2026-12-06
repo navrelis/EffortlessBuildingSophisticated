@@ -121,8 +121,21 @@ def cube():
     return g.retone(lambda x, y: y < 6 and g.p[(x, y)] == 'T' and (x - (6 - y) == 5 or y == 4), 'F')
 
 
+def over(g, part):
+    """Puts a nearer part over the glyph with an ink line where it covers what is behind."""
+    for (x, y) in part.p:
+        for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if n not in part.p and n in g.p:
+                g.p[n] = 'K'
+    g.p.update(part.p)
+    return g
+
+
 def diagonal_line():
-    g = G(); g.rect(1, 12, 3, 14); g.rect(6, 7, 8, 9); g.rect(11, 2, 13, 4); return g.extrude(1)
+    g = G()
+    for (x, y) in ((9, 3), (5, 7), (1, 11)):   # far to near
+        c = G(); c.rect(x, y, x + 3, y + 3); over(g, c.extrude(2))
+    return g
 
 
 def diagonal_wall():
@@ -150,11 +163,17 @@ def stairs():
 
 
 def spiral_staircase():
-    """Side view: treads fanning around a pole, the far ones (right) shaded."""
+    """Seen from above: treads fanning around the pole, lighter as they rise; the gaps become ink lines."""
     g = G()
-    g.rect(7, 1, 8, 14, 'W')
-    for (y, x0, x1, near) in ((12, 8, 14, False), (9, 2, 8, True), (6, 8, 13, False), (3, 3, 8, True)):
-        g.rect(x0, y, x1, y, 'T' if near else 'F'); g.rect(x0, y + 1, x1, y + 1, 'F' if near else 'S')
+    for x in range(16):
+        for y in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            r = math.hypot(dx, dy)
+            turn = ((math.atan2(dy, dx) + math.pi / 2) % (2 * math.pi)) / (2 * math.pi) * 7
+            step = int(turn)
+            if 2.4 <= r <= 6.7 and abs(math.sin((turn - step) * math.pi)) * r > 1.1 and step < 6:
+                g.px(x, y, (3, 3, 2, 1, 1, 0)[step])
+    g.where(lambda x, y: math.hypot(x - 7.5, y - 7.5) <= 1.2, 'W')
     return g
 
 
@@ -229,7 +248,7 @@ def cone():
 
 def terrain_mound():
     g = G()
-    top = lambda x: 14 - 9.5 * math.exp(-((x - 7.5) / 4.4) ** 2)
+    top = lambda x: 14 - 3.9 * (1 + math.cos(math.pi * min(1, abs(x - 7.5) / 7.2)))
     g.where(lambda x, y: 1 <= x <= 14 and top(x) <= y <= 14, 1)
     g.retone(lambda x, y: x >= 10, 3)
     return g.retone(lambda x, y: (x, y - 2) not in g.p, 0)
@@ -251,7 +270,7 @@ def tones(v, c):
         flat, ramp = (light(c, 0.4), (196, 206, 223), (112, 128, 156)), (light(c, 0.5), (210, 218, 231), (156, 169, 192), (100, 116, 144))
     else:            # white lit top, coloured body
         flat, ramp = ((255, 255, 255), light(c, 0.3), dark(c, 0.4)), ((255, 255, 255), light(c, 0.45), c, dark(c, 0.42))
-    t = {'T': flat[0], 'F': flat[1], 'S': flat[2], 'W': (242, 245, 250), 'K': (10, 13, 19)}
+    t = {'T': flat[0], 'F': flat[1], 'S': flat[2], 'W': (242, 245, 250), 'K': INK}
     t.update({k: ramp[k] for k in range(4)})
     return t
 
