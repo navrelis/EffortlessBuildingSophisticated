@@ -1,13 +1,16 @@
-# port-h report (1.17.1 -> 1.16.5 -> 1.16.3): INCOMPLETE, stopped at context limit
-Branch port-1.17.1 (from mc/1.17.1). NOT done: 1.16.5, 1.16.3 not started. Nothing pushed.
-## 1.17.1 state
-- Method: `git merge -s ours v6.0.0+1.21.1` first, then `git merge mc/1.21.1` (base = 6.0.0 tag, so ~145 conflicts instead of ~300). Merge commit + commit "port: adapt 7.0.0 sources to 1.17.1 APIs (main compiles)".
-- DONE: fabric + forge `compileJava` green (common, ServerSettingsGui, BagWeights, packets via ModPayload instead of StreamCodec, NBT weights in WeightedRandomizerBagItem, mod id/resources renamed to effortlessbuildingexpanded, recipes folder kept as `recipes`, accesswidener/smoketest nbt moved, mod_version 7.0.0, neoforge/forge-1.21 files removed, SB (forge only) kept, IBackpackIntegration.getBuildingUpgradeState default added).
-- TODO (next worker): `fabric build` fails in test sources only (~100 errors, see below); forge build/tests/smoketest not run yet; `./build-all.ps1` never green yet; runSmokeServer not run.
-  - fabric/src/gametest: `helper.assertTrue/False(c, m)` -> `assertTrue(c, m)` (GameTestSupport has assertTrue; add assertFalse); GameTestSupport.sentPayloads uses 1.21 CustomPacketPayload/ClientboundCustomPayloadPacket -> use ModPayload / 1.17 ClientboundCustomPayloadPacket (needs payload capture as in ours); CHANNELS map put missing in spawnPlayer (add `CHANNELS.put(player.getUUID(), new EmbeddedChannel(connection))`).
-  - BalancePresetGameTest: CraftingInput -> CraftingContainer API; LegacyIdsGameTest (took theirs, 1.21 API: BuiltInRegistries, ClientInformation, spawnPlayer w/ profile) -> adapt to Registry.ITEM / ours; ProtectionEventsGameTest: remove CommonProtection block (1.21 only; ours had none); RequestChecksGameTest: remove hanging signs; HostilePacketGameTest: setServerLevel -> setLevel; ServerConfigEditGameTest: CustomPacketPayload -> ModPayload.
-  - common smoketest: ServerScenarios kept ours for the legacy_ids region (theirs dropped, uses 1.21 API); ClientScenarios kept ours (5.1.0 scenarios absent on this branch); ForgeSmokeServerTests kept ours (scenario list has no server_config_command yet).
-  - fabric/src/test ConfigSpecTest, common test LegacyIdsTest: took theirs, not yet compiled.
-- Adaptations: `player.level()`->`player.level`, sendSystemMessage->sendMessage(.., Util.NIL_UUID), blockInteractionRange->(creative?5:4.5), saveWithFullMetadata->save(new CompoundTag()), NBT size via DataOutputStream, Button.builder->new Button, Tooltip->pendingTooltip, GuiGraphics shim, Component.translatable->new TranslatableComponent, removed REINFORCED_DEEPSLATE/TRIAL_SPAWNER/VAULT from operator block list.
-- Skipped/unverified: BlockHelper ice->water uses getMaterial; HelloPacket PROTOCOL=2 forge channel version String.valueOf; old release jars in fabric/release, forge/release untouched.
-## Java-8 note for 1.16.x: new code uses records, `instanceof` patterns, List.toList()/stream.toList(), Files.readString (Java 11) -> rewrite.
+# port-h report: mc/1.17.1 (branch port-1.17.1b) DONE; 1.16.5 / 1.16.3 not started
+Base: port-1.17.1 (7b09b219). Contains mc/1.21.1 718928f7 (creative cap, LargeBuilds), checked with merge-base --is-ancestor. Nothing pushed.
+## Verified (all green)
+- `./build-all.ps1` (fabric + forge `build`, incl. unit tests): fabric 283 tests, forge 261 tests, 0 failed.
+- Fabric `runGametest`: 97/97 passed. Fabric `runSmokeServer`: PASSED 9 checks, 1 skipped (refused_place_not_charged: Fabric has no place event). Forge `runSmokeServer`: PASSED 14 checks, 0 failed.
+## Fixes this session
+- gametest: GameTestSupport.assertTrue/assertFalse used for `helper.assert*`; sentPayloads decodes ClientboundCustomPayloadPacket through PacketHandler.CLIENTBOUND (+ServerConfigSyncPacket); fake players are put in the player list (config sync reaches them) and removed again; CHANNELS.put added.
+- gametests adapted to 1.17 API: CraftingContainer, Registry.ITEM, setLevel, ModPayload, packet readers/`write` instead of CODEC; legacy item stacks use `Count` byte; CommonProtection and hanging-sign parts removed (1.21-only); nether check uses `!STONE` (natural nether terrain); LargeBuildGameTest builds 120 blocks above the terrain (natural stone below made the undo entry smaller) and loads its chunks.
+- smoketest: ServerScenarios (CODEC -> ::new, OLD_MODIDS, LEGACY_DATA_KEY: balance cooldown is gone after login in 7.0.0, local assertFalse), ClientScenarios import. Forge smoke player = VanillaFakePlayers (Forge 1.17 FakePlayer reports position 0,0,0, which stalled balanced break jobs by distance).
+- unit tests: ConfigSpecTest uses `new JsonParser().parse` (old Gson). Main change: TerrainMound.typeOf uses if-chain instead of switch (the switch made TerrainMound load ActionEnum -> AllIcons -> creative tab -> Registry without bootstrap, failing BuildParamsTest/TerrainMoundTest on 1.17).
+## 6.0.0 features dropped by the merge?
+- Checked BlockSet.markChanged/getChangeCount (present, only moved), MaterialCostOverlay cache, BlockClusterOutline reuse (same files as mc/1.21.1 apart from API adaptions). Only removal: Forge `CommonEvents.onPlayerCloned` (balance cooldown copy), intended: 7.0.0 drops the cooldown.
+## Open points
+- Fabric LargeBuild test has a 250 ms max-tick assertion: may flake on a loaded machine (87 ms measured, 326-385 ms seen while other builds ran).
+- Unused imports left in ForgeSmokeServerPlatform (FakePlayer*). Release jars untouched.
+## Java-8 note for 1.16.x: new code uses records, `instanceof` patterns, List.toList()/stream.toList(), switch expressions, Files.readString (Java 11), String.repeat -> rewrite.
