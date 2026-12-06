@@ -22,12 +22,21 @@ public class PreviewRenderHelper {
      */
     public static void showCluster(Object id, Set<BlockPos> coordinates, String textureType,
                                     float lineWidth, float r, float g, float b, float a) {
+        showCluster(id, coordinates, textureType, lineWidth, r, g, b, a, false);
+    }
+
+    /**
+     * Show a cluster outline; {@code seeThrough} adds a dim copy that is drawn through terrain (break previews).
+     */
+    public static void showCluster(Object id, Set<BlockPos> coordinates, String textureType,
+                                    float lineWidth, float r, float g, float b, float a, boolean seeThrough) {
         Color color = new Color(r, g, b, a);
 
         var outline = Outliner.getInstance().showCluster(id, coordinates)
                 .disableLineNormals()
                 .lineWidth(lineWidth)
                 .colored(color);
+        if (seeThrough) outline.seeThrough();
 
         // Apply texture based on type
         switch (textureType) {

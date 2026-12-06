@@ -51,7 +51,7 @@ public class BlockPreviews {
 		if (coordinates.isEmpty()) return;
 
 		PreviewRenderHelper.showCluster("pending-break", coordinates, "thin_checkered",
-				1 / 16f, 0.8f, 0.1f, 0.1f, 1f);
+				1 / 16f, 0.8f, 0.1f, 0.1f, 1f, true);
 	}
 
 	public void drawPlacedBlocks() {
@@ -126,12 +126,12 @@ public class BlockPreviews {
 
 			if (!validCoordinates.isEmpty()) {
 				PreviewRenderHelper.showCluster(outlineID, validCoordinates, "thin_checkered",
-						1 / 16f, 0.8f, 0.1f, 0.1f, 1f);
+						1 / 16f, 0.8f, 0.1f, 0.1f, 1f, true);
 			}
 			if (!invalidCoordinates.isEmpty()) {
 				Object invalidOutlineID = blockCount > 1 ? (blocks.firstPos + "-invalid") : "single-invalid";
 				PreviewRenderHelper.showCluster(invalidOutlineID, invalidCoordinates, "thin_checkered",
-						1 / 16f, 0.35f, 0.35f, 0.35f, 1f);
+						1 / 16f, 0.35f, 0.35f, 0.35f, 1f, true);
 			}
 		}
 
