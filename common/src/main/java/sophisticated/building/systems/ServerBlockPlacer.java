@@ -723,7 +723,7 @@ public class ServerBlockPlacer {
         ConfigValue<Integer> option = ServerConfig.validation.maxBlocksPlacedAtOnce;
         int current = option.get();
         MutableComponent message = Component.translatable("effortlessbuildingexpanded.message.too_many_blocks", current).withStyle(ChatFormatting.RED);
-        if (!ServerConfigEditor.canEdit(player::hasPermissions)) {
+        if (!ServerConfigEditor.canEdit(ServerConfigEditor.levelCheck(player.permissions()))) {
             message.append(Component.literal("\n")).append(Component.translatable("effortlessbuildingexpanded.message.too_many_blocks.ask_admin").withStyle(ChatFormatting.GRAY));
         } else if (option instanceof NumberConfigValue<?> number) {
             int target = BuildLimits.raisedLimit(current, size, number.getMax().intValue());
