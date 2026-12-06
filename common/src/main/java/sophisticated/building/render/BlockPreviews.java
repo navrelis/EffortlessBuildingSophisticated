@@ -106,12 +106,12 @@ public class BlockPreviews {
 					renderBlockPreviews(blocks, false, 0f);
 				}
 
-				var coordinates = blocks.getCoordinates();
-				PreviewRenderHelper.showCluster(outlineID, coordinates, "checkered", 
+				var coordinates = blocks.keySet(); //the outline copies it only when it changed
+				PreviewRenderHelper.showCluster(outlineID, coordinates, "checkered",
 						1 / 32f, 1f, 1f, 1f, 1f);
 			} else {
 				//Thicker outline without block previews - still need coordinates for outline
-				var coordinates = blocks.getCoordinates();
+				var coordinates = blocks.keySet(); //the outline copies it only when it changed
 				PreviewRenderHelper.showCluster(outlineID, coordinates, "highlight_checkered",
 						1 / 16f, 1f, 1f, 1f, 1f);
 			}
