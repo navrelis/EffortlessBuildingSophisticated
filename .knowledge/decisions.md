@@ -132,3 +132,4 @@
 - 2026-12-06: Button icons default A (iso ink), mode icons default A (colour), user choices.
 - 2026-12-06: Release version 7.1.0 (new features + fixes). User tests Fabric 1.21.1 in game before porting to the other 17 branches.
 - 2026-12-06: Compressed block textures revert to old art (user). Spiral audit 'ok' was wrong: in-game gaps/floating blocks; HF8 on Fable.
+- 2026-12-06: User asked to re-render all CF description images with the new art, then fix the CF description, then the wiki (HF13, HF14).
