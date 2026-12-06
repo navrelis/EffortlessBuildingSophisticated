@@ -8,6 +8,7 @@ import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.network.message.BalanceStatePacket;
 import sophisticated.building.platform.Services;
 import sophisticated.building.utilities.BalanceRules;
+import sophisticated.building.utilities.ToolWear;
 
 import javax.annotation.Nullable;
 
@@ -53,6 +54,11 @@ public final class BalancedBreaking {
     /** Durability uses one mined block costs (1 unless balanced). */
     public static int usesPerBlock(boolean balanced) {
         return BalanceRules.usesPerBlock(balanced, balanced ? ServerConfig.balancedBreaking.durabilityMultiplier.get() : 1);
+    }
+
+    /** Durability uses to charge for the block the player just mined (see {@link ToolWear}): 1 unless balanced. */
+    public static int usesToCharge(Player player, boolean balanced) {
+        return balanced ? ToolWear.next(player.getUUID(), ServerConfig.balancedBreaking.durabilityMultiplier.get()) : 1;
     }
 
     /** Hunger exhaustion of one mined (stone) block; balanced, it is scaled per block by {@link sophisticated.building.utilities.BreakToolHelper#balanceHungerFactor}. */

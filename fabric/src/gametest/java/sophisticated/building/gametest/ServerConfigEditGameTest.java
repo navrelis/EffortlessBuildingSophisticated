@@ -104,6 +104,41 @@ public class ServerConfigEditGameTest implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
+    public void presetIsSetByCommandAndSwitchesTheLimits(GameTestHelper helper) {
+        try (var snapshot = new Snapshot()) {
+            expectEquals(helper, "default preset", "balanced", value("Preset.preset"));
+            expectEquals(helper, "balanced level 0 reach", 8, CommonConfig.reach.level0.get());
+            expectEquals(helper, "hardcore", 1, run(helper, 4, "ebr config set Preset.preset hardcore"));
+            expectEquals(helper, "hardcore level 0 reach", 0, CommonConfig.reach.level0.get());
+            expectEquals(helper, "hardcore level 0 blocks", 128, CommonConfig.maxBlocksPlacedAtOnce.level0.get());
+            expectEquals(helper, "hardcore durability", 3.0, ServerConfig.balancedBreaking.durabilityMultiplier.get());
+            expectEquals(helper, "hardcore replace", false, ServerConfig.survivalReplace.enabled.get());
+            expectEquals(helper, "casual", 1, run(helper, 4, "ebr config set Preset.preset casual"));
+            expectEquals(helper, "casual level 0 reach", 48, CommonConfig.reach.level0.get());
+            expectEquals(helper, "casual min food", 0, ServerConfig.balancedBreaking.minFoodLevel.get());
+            expectEquals(helper, "unknown preset", 0, run(helper, 4, "ebr config set Preset.preset nightmare"));
+            expectEquals(helper, "preset after the refused one", "casual", value("Preset.preset"));
+            expectEquals(helper, "reset", 1, run(helper, 4, "ebr config reset Preset.preset"));
+            expectEquals(helper, "reset preset", "balanced", value("Preset.preset"));
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void changingASingleOptionSwitchesToCustomAndKeepsTheOthers(GameTestHelper helper) {
+        try (var snapshot = new Snapshot()) {
+            expectEquals(helper, "hardcore", 1, run(helper, 4, "ebr config set Preset.preset hardcore"));
+            expectEquals(helper, "one limit", 1, run(helper, 4, "ebr config set Reach.reachLevel3 40"));
+            expectEquals(helper, "preset", "custom", value("Preset.preset"));
+            expectEquals(helper, "the changed limit", 40, CommonConfig.reach.level3.get());
+            expectEquals(helper, "an untouched limit keeps the hardcore value", 0, CommonConfig.reach.level0.get());
+            expectEquals(helper, "an untouched survival value keeps it too", 3.0, ServerConfig.balancedBreaking.durabilityMultiplier.get());
+            expectEquals(helper, "replace stays off", false, ServerConfig.survivalReplace.enabled.get());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
     public void commandRefusesBadValues(GameTestHelper helper) {
         try (var snapshot = new Snapshot()) {
             for (String bad : new String[]{"0", "1001", "-3", "abc", "1.5", "99999999999", ""}) {

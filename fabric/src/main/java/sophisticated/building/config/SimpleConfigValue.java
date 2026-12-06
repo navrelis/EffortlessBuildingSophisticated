@@ -210,6 +210,41 @@ public abstract class SimpleConfigValue<T> implements ConfigValue<T> {
         }
     }
 
+    public static final class ChoiceValue extends SimpleConfigValue<String> implements ChoiceConfigValue {
+        private final List<String> choices;
+
+        ChoiceValue(String key, String comment, String defaultValue, List<String> choices) {
+            super(key, comment, defaultValue);
+            this.choices = List.copyOf(choices);
+        }
+
+        @Override
+        public List<String> getChoices() {
+            return choices;
+        }
+
+        @Override
+        protected String describeRange() {
+            return "Allowed: " + String.join(", ", choices) + ".";
+        }
+
+        @Override
+        JsonElement toJson(String value) {
+            return new JsonPrimitive(value);
+        }
+
+        @Override
+        void read(JsonElement json, String path, Consumer<String> warn) {
+            String text = json.isJsonPrimitive() && json.getAsJsonPrimitive().isString() ? json.getAsString().toLowerCase(java.util.Locale.ROOT) : null;
+            if (text != null && choices.contains(text)) {
+                set(text);
+            } else {
+                warn.accept(path + " must be one of " + String.join(", ", choices) + ", using default " + getDefault());
+                reset();
+            }
+        }
+    }
+
     public static final class StringListValue extends SimpleConfigValue<List<String>> {
         StringListValue(String key, String comment, List<String> defaultValue) {
             super(key, comment, List.copyOf(defaultValue));

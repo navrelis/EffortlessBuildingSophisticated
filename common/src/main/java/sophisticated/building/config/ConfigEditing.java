@@ -62,6 +62,13 @@ public final class ConfigEditing {
         }
         String trimmed = text.trim();
         Object defaultValue = config.getDefault();
+        if (config instanceof ChoiceConfigValue choice) {
+            String lower = trimmed.toLowerCase(Locale.ROOT);
+            if (!choice.getChoices().contains(lower)) {
+                throw new Invalid("effortlessbuildingexpanded.commands.config.not_choice", trimmed, String.join(", ", choice.getChoices()));
+            }
+            return lower;
+        }
         if (defaultValue instanceof Boolean) {
             String lower = trimmed.toLowerCase(Locale.ROOT);
             if (lower.equals("true")) return Boolean.TRUE;

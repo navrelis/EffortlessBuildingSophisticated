@@ -58,6 +58,7 @@ public final class ConfigCommand {
         if (entry == null) return List.of();
         ConfigValue<?> value = entry.value();
         if (value.getDefault() instanceof Boolean) return List.of("true", "false");
+        if (value instanceof sophisticated.building.config.ChoiceConfigValue choice) return choice.getChoices();
         if (value instanceof sophisticated.building.config.NumberConfigValue<?> number) {
             return List.of(String.valueOf(number.getDefault()), String.valueOf(number.getMin()), String.valueOf(number.getMax()));
         }

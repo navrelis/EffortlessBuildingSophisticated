@@ -1,8 +1,11 @@
 package sophisticated.building;
 
+import sophisticated.building.config.ChoiceConfigValue;
 import sophisticated.building.config.ConfigType;
 import sophisticated.building.config.ConfigValue;
 import sophisticated.building.config.IConfigBuilder;
+import sophisticated.building.config.PresetValue;
+import sophisticated.building.utilities.BalancePreset;
 import sophisticated.building.platform.Services;
 
 import java.util.Arrays;
@@ -10,6 +13,7 @@ import java.util.List;
 
 public class ServerConfig {
     private static final IConfigBuilder builder = Services.CONFIG.createBuilder(ConfigType.SERVER);
+    public static final Preset preset = new Preset(builder);
     public static final Validation validation = new Validation(builder);
     public static final Memory memory = new Memory(builder);
     public static final SurvivalBreaking survivalBreaking = new SurvivalBreaking(builder);
@@ -19,6 +23,35 @@ public class ServerConfig {
     public static final Admin admin = new Admin(builder);
     // The loader's spec object (Fabric ConfigSpec, NeoForge ModConfigSpec), registered by the loader project.
     public static final Object spec = builder.build();
+
+
+    /** The active preset; {@link BalancePreset#CUSTOM} lets every option count itself. */
+    public static BalancePreset currentPreset() {
+        return preset.current();
+    }
+
+    public static class Preset {
+        public final ChoiceConfigValue preset;
+
+        public Preset(IConfigBuilder builder) {
+            builder.push("Preset");
+
+            preset = builder
+                    .comment("Balance preset: casual, balanced, hardcore or custom. A preset sets the power level limits of the common config",
+                            "(reach, blocks per operation, blocks per axis, mirror radius) and the survival values: tool wear, hunger, minimum food and",
+                            "survival replace. With custom every single option counts instead; changing one of them with /ebr config or the",
+                            "Server Settings screen switches to custom and keeps the values you saw.",
+                            "casual: every level has the limits of level 3, light wear and hunger. balanced: the defaults, level 0 builds a 16 x 16 wall.",
+                            "hardcore: the limits of 6.0 (level 0 has vanilla reach and 8 blocks per axis), heavy wear and hunger, no survival replace.")
+                    .defineChoice("preset", BalancePreset.DEFAULT_NAME, Arrays.stream(BalancePreset.values()).map(BalancePreset::id).toList());
+
+            builder.pop();
+        }
+
+        public BalancePreset current() {
+            return BalancePreset.byName(preset.get());
+        }
+    }
 
     public static class Validation {
         public final ConfigValue<Boolean> allowInSurvival;
@@ -122,9 +155,9 @@ public class ServerConfig {
         public SurvivalReplace(IConfigBuilder builder) {
             builder.push("SurvivalReplace");
 
-            enabled = builder
+            enabled = new PresetValue<>(builder
                     .comment("Allow survival players to use the replace modes of the radial menu (replace blocks and air / only blocks / filtered by offhand) and Quick Replace. Replaced blocks are mined like survival breaking: the right tool is used and loses durability, drops go to the inventory, protected and unbreakable blocks are skipped, and the mining delay applies.")
-                    .define("enabled", false);
+                    .define("enabled", true), ServerConfig::currentPreset, preset -> preset.survivalReplace);
 
             builder.pop();
         }
@@ -132,7 +165,7 @@ public class ServerConfig {
 
     public static class BalancedBreaking {
         public final ConfigValue<Boolean> enabled;
-        public final ConfigValue<Integer> durabilityMultiplier;
+        public final ConfigValue<Double> durabilityMultiplier;
         public final ConfigValue<Double> exhaustionPerBlock;
         public final ConfigValue<Integer> minFoodLevel;
         public final ConfigValue<Integer> upgradeReductionPercentPerTier;
@@ -151,19 +184,19 @@ public class ServerConfig {
                             "setting (player settings, client config Gameplay.balancedBreakingEnabled) decides and this switch is ignored.")
                     .define("enabled", true);
 
-            durabilityMultiplier = builder
+            durabilityMultiplier = new PresetValue.Number<>(builder
                     .comment("Durability uses each mined block costs the tool (vanilla: 1). Unbreaking reduces it like vanilla.",
                             "With SurvivalBreaking.stopBeforeToolBreaks a tool is only used while it has more uses left than this.")
-                    .defineInRange("durabilityMultiplier", 2, 1, 20);
+                    .defineInRange("durabilityMultiplier", 1.5, 1.0, 20.0), ServerConfig::currentPreset, preset -> preset.durabilityMultiplier);
 
-            exhaustionPerBlock = builder
+            exhaustionPerBlock = new PresetValue.Number<>(builder
                     .comment("Hunger exhaustion per mined stone block, used instead of SurvivalBreaking.exhaustionPerBlock (4.0 exhaustion = 1 food point).",
                             "Scaled per block like the cooldown: softer blocks cost less, harder ones up to twice this; better tools a little less.")
-                    .defineInRange("exhaustionPerBlock", 0.02, 0.0, 1.0);
+                    .defineInRange("exhaustionPerBlock", 0.01, 0.0, 1.0), ServerConfig::currentPreset, preset -> preset.exhaustionPerBlock);
 
-            minFoodLevel = builder
+            minFoodLevel = new PresetValue.Number<>(builder
                     .comment("A balanced operation is refused while the player's food level (0-20, two per shank) is below this. 0 = never refused.")
-                    .defineInRange("minFoodLevel", 7, 0, 20);
+                    .defineInRange("minFoodLevel", 6, 0, 20), ServerConfig::currentPreset, preset -> preset.minFoodLevel);
 
             upgradeReductionPercentPerTier = builder
                     .comment("Percent the Building Upgrade of Sophisticated Backpacks takes off the time per tier (tier 5 with 5: 25 % shorter).")
@@ -186,32 +219,32 @@ public class ServerConfig {
                             "break, how many blocks break per tick, and how much better tools shorten it. Nothing is locked afterwards.")
                     .push("BreakPacing");
 
-            ticksPerUnit = builder
+            ticksPerUnit = new PresetValue.Number<>(builder
                     .comment("Ticks (1/20 s) each mined block adds to the operation. A stone block counts 1; a block counts its hardness / 1.5,",
                             "at least 0.1 and at most 3 (dirt about 0.33, deepslate 2, obsidian 3), less the tool reduction. Example with the",
                             "defaults and an iron pickaxe: 64 stone about 1.9 s, 512 stone about 14.5 s, 2048 stone about 58 s.")
-                    .defineInRange("ticksPerUnit", 0.6, 0.0, 100.0);
+                    .defineInRange("ticksPerUnit", 0.6, 0.0, 100.0), ServerConfig::currentPreset, preset -> preset.ticksPerUnit);
 
-            maxSeconds = builder
+            maxSeconds = new PresetValue.Number<>(builder
                     .comment("Longest time one operation takes, in seconds; larger ones break faster.")
-                    .defineInRange("maxSeconds", 60, 0, 3600);
+                    .defineInRange("maxSeconds", 60, 0, 3600), ServerConfig::currentPreset, preset -> preset.maxSeconds);
 
-            maxBlocksPerTickPerJob = builder
+            maxBlocksPerTickPerJob = new PresetValue.Number<>(builder
                     .comment("Most blocks one operation breaks per tick.")
-                    .defineInRange("maxBlocksPerTickPerJob", 32, 1, 4096);
+                    .defineInRange("maxBlocksPerTickPerJob", 32, 1, 4096), ServerConfig::currentPreset, preset -> preset.maxBlocksPerTickPerJob);
 
-            maxBlocksPerTickServer = builder
+            maxBlocksPerTickServer = new PresetValue.Number<>(builder
                     .comment("Most blocks all running operations of the server break per tick together, shared in turn.")
-                    .defineInRange("maxBlocksPerTickServer", 256, 1, 65536);
+                    .defineInRange("maxBlocksPerTickServer", 256, 1, 65536), ServerConfig::currentPreset, preset -> preset.maxBlocksPerTickServer);
 
-            toolReductionPercentPerDoubling = builder
+            toolReductionPercentPerDoubling = new PresetValue.Number<>(builder
                     .comment("Percent a tool takes off each block's time and hunger per doubling of its mining speed (Efficiency included)",
                             "above a stone pickaxe: with 10, iron about 6 %, diamond 10 %, netherite 12 %, netherite with Efficiency V about 31 %.")
-                    .defineInRange("toolReductionPercentPerDoubling", 10, 0, 100);
+                    .defineInRange("toolReductionPercentPerDoubling", 10, 0, 100), ServerConfig::currentPreset, preset -> preset.toolReductionPercentPerDoubling);
 
-            maxToolReductionPercent = builder
+            maxToolReductionPercent = new PresetValue.Number<>(builder
                     .comment("Most a fast tool takes off each block's time and hunger, in percent.")
-                    .defineInRange("maxToolReductionPercent", 40, 0, 90);
+                    .defineInRange("maxToolReductionPercent", 40, 0, 90), ServerConfig::currentPreset, preset -> preset.maxToolReductionPercent);
 
             builder.pop();
         }

@@ -31,8 +31,12 @@ class ConfigSpecTest {
         return ModConfigs.spec(ServerConfig.spec);
     }
 
+    private static ConfigSpec commonSpec() {
+        return ModConfigs.spec(CommonConfig.spec);
+    }
+
     private static <T> SimpleConfigValue<T> simple(ConfigValue<T> value) {
-        return (SimpleConfigValue<T>) value;
+        return (SimpleConfigValue<T>) (value instanceof sophisticated.building.config.PresetValue<T> governed ? governed.option() : value);
     }
 
     private static final class TestConfig {
@@ -259,10 +263,10 @@ class ConfigSpecTest {
     void serverConfigContainsSurvivalReplaceAndSyncRoundTrips() {
         try {
             JsonObject file = JsonParser.parseString(serverSpec().toFileJson()).getAsJsonObject();
-            assertFalse(file.getAsJsonObject("SurvivalReplace").get("enabled").getAsBoolean());
-            assertFalse(ServerConfig.survivalReplace.enabled.get());
+            assertTrue(file.getAsJsonObject("SurvivalReplace").get("enabled").getAsBoolean());
+            assertTrue(ServerConfig.survivalReplace.enabled.get());
 
-            simple(ServerConfig.survivalReplace.enabled).set(true);
+            simple(ServerConfig.survivalReplace.enabled).set(false);
             simple(ServerConfig.survivalBreaking.maxDelayTicks).set(99);
             String sync = serverSpec().toSyncJson();
             serverSpec().resetToDefaults();
@@ -270,9 +274,71 @@ class ConfigSpecTest {
             ConfigSpec.LoadResult result = serverSpec().loadSync(sync);
             assertTrue(result.parsed());
             assertFalse(result.missingKeys());
-            assertTrue(ServerConfig.survivalReplace.enabled.get());
+            assertFalse(simple(ServerConfig.survivalReplace.enabled).get());
             assertEquals(99, ServerConfig.survivalBreaking.maxDelayTicks.get());
             assertFalse(sync.contains("_comment"));
+        } finally {
+            serverSpec().resetToDefaults();
+        }
+    }
+
+    @Test
+    void anOldConfigGetsTheBalancedPresetAndKeepsItsOwnValuesForCustom() {
+        try {
+            // A 6.0 config: the old defaults of every option a preset governs, no Preset section
+            JsonObject server = JsonParser.parseString(serverSpec().toFileJson()).getAsJsonObject();
+            server.remove("Preset");
+            server.getAsJsonObject("SurvivalReplace").addProperty("enabled", false);
+            server.getAsJsonObject("BalancedBreaking2").addProperty("durabilityMultiplier", 2);
+            server.getAsJsonObject("BalancedBreaking2").addProperty("exhaustionPerBlock", 0.02);
+            server.getAsJsonObject("BalancedBreaking2").addProperty("minFoodLevel", 7);
+            JsonObject common = JsonParser.parseString(commonSpec().toFileJson()).getAsJsonObject();
+            common.getAsJsonObject("Reach").addProperty("reachLevel0", 0);
+            common.getAsJsonObject("MaxBlocksPlacedAtOnce").addProperty("maxBlocksPlacedAtOnceLevel0", 128);
+
+            ConfigSpec.LoadResult result = serverSpec().load(server.toString());
+            assertTrue(result.parsed());
+            assertTrue(result.missingKeys());
+            assertTrue(commonSpec().load(common.toString()).parsed());
+
+            // New defaults reach the old install through the preset
+            assertEquals("balanced", ServerConfig.preset.preset.get());
+            assertEquals(8, CommonConfig.reach.level0.get());
+            assertEquals(256, CommonConfig.maxBlocksPlacedAtOnce.level0.get());
+            assertEquals(1.5, ServerConfig.balancedBreaking.durabilityMultiplier.get());
+            assertEquals(0.01, ServerConfig.balancedBreaking.exhaustionPerBlock.get());
+            assertEquals(6, ServerConfig.balancedBreaking.minFoodLevel.get());
+            assertTrue(ServerConfig.survivalReplace.enabled.get());
+
+            // Custom reads the values of the file (an integer durability multiplier still loads)
+            simple(ServerConfig.preset.preset).set("custom");
+            assertEquals(0, CommonConfig.reach.level0.get());
+            assertEquals(128, CommonConfig.maxBlocksPlacedAtOnce.level0.get());
+            assertEquals(2.0, ServerConfig.balancedBreaking.durabilityMultiplier.get());
+            assertEquals(0.02, ServerConfig.balancedBreaking.exhaustionPerBlock.get());
+            assertEquals(7, ServerConfig.balancedBreaking.minFoodLevel.get());
+            assertFalse(ServerConfig.survivalReplace.enabled.get());
+        } finally {
+            serverSpec().resetToDefaults();
+            commonSpec().resetToDefaults();
+        }
+    }
+
+    @Test
+    void anUnknownPresetFallsBackToTheDefault() {
+        try {
+            JsonObject server = JsonParser.parseString(serverSpec().toFileJson()).getAsJsonObject();
+            server.getAsJsonObject("Preset").addProperty("preset", "nightmare");
+            ConfigSpec.LoadResult result = serverSpec().load(server.toString());
+            assertTrue(result.parsed());
+            assertFalse(result.warnings().isEmpty());
+            assertEquals("balanced", ServerConfig.preset.preset.get());
+
+            server.getAsJsonObject("Preset").addProperty("preset", "Hardcore");
+            serverSpec().load(server.toString());
+            assertEquals("hardcore", ServerConfig.preset.preset.get());
+            assertEquals(0, CommonConfig.reach.level0.get());
+            assertEquals(3.0, ServerConfig.balancedBreaking.durabilityMultiplier.get());
         } finally {
             serverSpec().resetToDefaults();
         }
@@ -299,7 +365,7 @@ class ConfigSpecTest {
 
             ConfigFile.load(serverSpec(), dir, LOGGER);
             assertTrue(ServerConfig.balancedBreaking.enabled.get());
-            assertEquals(2, ServerConfig.balancedBreaking.durabilityMultiplier.get());
+            assertEquals(1.5, ServerConfig.balancedBreaking.durabilityMultiplier.get());
             assertEquals(0.6, ServerConfig.breakPacing.ticksPerUnit.get(), 1e-9);
             assertEquals(40, ServerConfig.breakPacing.maxToolReductionPercent.get());
             JsonObject rewritten = JsonParser.parseString(Files.readString(file)).getAsJsonObject();

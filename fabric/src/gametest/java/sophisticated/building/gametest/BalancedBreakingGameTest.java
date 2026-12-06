@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.Blocks;
 import sophisticated.building.CommonEvents;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
+import sophisticated.building.utilities.ToolWear;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.attachment.PowerLevel;
 import sophisticated.building.network.message.BreakProgressPacket;
@@ -144,7 +145,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
         enable();
-        int multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
+        double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
         double exhaustion = ServerConfig.balancedBreaking.exhaustionPerBlock.get();
         List<BlockPos> row = stoneRow(helper, 1, 3);
 
@@ -154,7 +155,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                 .thenWaitUntil(() -> expectAll(helper, row, Blocks.AIR))
                 .thenExecute(() -> {
                     try {
-                        expectEquals(helper, "pickaxe damage (3 blocks x " + multiplier + ")", 3 * multiplier, pickaxeDamage(player));
+                        expectEquals(helper, "pickaxe damage (3 blocks x " + multiplier + ")", wear(3, multiplier), pickaxeDamage(player));
                         //stone weighs 1; the iron pickaxe takes its reduction off
                         expectExhaustion(helper, player, 3 * exhaustion * BalanceRules.hungerFactor(1.0, ironOnStoneReduction()));
                         expectEquals(helper, "cobblestone received", 3, count(player, Items.COBBLESTONE));
@@ -482,9 +483,9 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
         enable();
-        int multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
+        double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
         ItemStack pickaxe = player.getInventory().getItem(PICKAXE_SLOT);
-        pickaxe.setDamageValue(pickaxe.getMaxDamage() - (3 * multiplier + 1));
+        pickaxe.setDamageValue(pickaxe.getMaxDamage() - (wear(3, multiplier) + ToolWear.maxUses(multiplier)));
         List<BlockPos> row = stoneRow(helper, 1, 8);
 
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(row));
@@ -625,6 +626,39 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         helper.succeed();
     }
 
+    //With stopBeforeToolBreaks a tool must have more uses left than a block costs: multiplier + 1 uses left mine one block (multiplier uses)
+    //and the other block is skipped instead of breaking the pickaxe. Which of the two is mined first is not fixed: a
+    //BlockSet is a HashMap by absolute position, and the test structure's position changes from run to run.
+    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_stop_before_break", timeoutTicks = 200)
+    public void multiplierNeverBreaksTheTool(GameTestHelper helper) {
+        ServerPlayer player = miner(helper, GameType.SURVIVAL);
+        var config = ConfigScope.baseline();
+        enable();
+        double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
+        int maxUses = ToolWear.maxUses(multiplier);
+        ItemStack pickaxe = player.getInventory().getItem(PICKAXE_SLOT);
+        pickaxe.setDamageValue(pickaxe.getMaxDamage() - (maxUses + 1));
+        List<BlockPos> row = stoneRow(helper, 1, 2);
+
+        SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(row));
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(airCount(helper, row) > 0, "waiting for the first mined block"))
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    try {
+                        expectEquals(helper, "blocks mined (the other one needs more uses than are left)", 1, airCount(helper, row));
+                        ItemStack left = player.getInventory().getItem(PICKAXE_SLOT);
+                        helper.assertTrue(left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left);
+                        expectEquals(helper, "pickaxe uses left", maxUses + 1 - wear(1, multiplier), left.getMaxDamage() - left.getDamageValue());
+                    } finally {
+                        config.close();
+                        removePlayer(player);
+                    }
+                })
+                .thenSucceed();
+    }
+
     //Survival replace mining 2 blocks is a balanced operation too: it runs as a job, the mined blocks cost the multiplier
     @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_replace", timeoutTicks = 200)
     public void survivalReplaceMiningIsBalanced(GameTestHelper helper) {
@@ -634,7 +668,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         var config = ConfigScope.baseline();
         enable();
         fabricValue(ServerConfig.survivalReplace.enabled).set(true);
-        int multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
+        double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
         List<BlockPos> row = stoneRow(helper, 1, 2);
 
         SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(
@@ -646,7 +680,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                 .thenWaitUntil(() -> expectAll(helper, row, Blocks.DIRT))
                 .thenExecute(() -> {
                     try {
-                        expectEquals(helper, "pickaxe damage (2 mined blocks x " + multiplier + ")", 2 * multiplier, pickaxeDamage(player));
+                        expectEquals(helper, "pickaxe damage (2 mined blocks x " + multiplier + ")", wear(2, multiplier), pickaxeDamage(player));
                         expectEquals(helper, "dirt left", 0, count(player, Items.DIRT));
                         helper.assertTrue(hasUndo(player), "an undo entry");
                     } finally {
