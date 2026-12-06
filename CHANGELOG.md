@@ -10,8 +10,7 @@ release while it was built; it was never published, so everything since 4.2.1 is
 
 ## 7.1.0 — New build mode wheel, new art, build mode fixes
 
-Every jar of every Minecraft version and loader is now 7.1.0. No new network protocol: 7.1.0 clients and 7.0.0 servers
-(and the other way round) still connect.
+Every jar of every Minecraft version and loader is now 7.1.0.
 
 ### Changes
 
