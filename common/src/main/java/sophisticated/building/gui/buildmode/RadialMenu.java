@@ -7,22 +7,26 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import sophisticated.building.utilities.Color;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.CoreShaders;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import sophisticated.building.ClientConfig;
 import sophisticated.building.ClientEvents;
+import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.SophisticatedBuildingClient;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.buildmode.BuildModeEnum;
@@ -37,6 +41,7 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import static sophisticated.building.buildmode.ModeOptions.getBuildSpeed;
 import static sophisticated.building.buildmode.ModeOptions.getCircleStart;
@@ -54,26 +59,38 @@ public class RadialMenu extends Screen {
 
 	public static final RadialMenu instance = new RadialMenu();
 
-	private final Color radialButtonColor = new Color(0f, 0f, 0f, .5f);
-	private final Color sideButtonColor = new Color(.5f, .5f, .5f, .5f);
-	private final Color highlightColor = new Color(.6f, .8f, 1f, .6f);
-	private final Color selectedColor = new Color(0f, .5f, 1f, .5f);
-	private final Color highlightSelectedColor = new Color(0.2f, .7f, 1f, .7f);
-
 	private final int whiteTextColor = 0xffffffff;
 	private final int watermarkTextColor = 0x88888888;
 	private final int optionTextColor = 0xeeeeeeff;
 
-	private final double ringInnerEdge = 30;
-	private final double ringOuterEdge = 65;
-	private final double categoryLineWidth = 1;
-	private final double textDistance = 75;
-	private final double buttonDistance = 105;
+	/** Radians left free between two mode categories. */
+	private static final double CATEGORY_GAP = 0.05;
+	private static final double SEGMENT_INSET = 0.008;
+	/** Mode glyphs, one 16 x 16 cell per mode ordinal: row 0 main layer, row 1 shade layer (white, tinted when drawn). */
+	private static final ResourceLocation WHEEL_ICONS = SophisticatedBuilding.asResource("textures/gui/wheel_icons.png");
+	private static final List<RadialButtonLayout.Sector> SECTORS = sectors();
+
+	// Unit outlines of the button shapes (x, y pairs around the origin)
+	private static final float[] CIRCLE = circle(20, 1, 0);
+	private static final float[] HEXAGON = circle(6, 1.12, Math.PI / 6);
+	private static final float[] ROUNDED = roundedSquare(0.5);
+	private static final float[] SOFT = roundedSquare(0.2);
+
+	// The preset's ring size (WheelStyle.Ring), smaller on small screens (RadialButtonLayout.ringScale)
+	private double ringInnerEdge;
+	private double ringOuterEdge;
+	// How far each mode / side button is into its hover highlight (0-1), for a smooth fade
+	private final float[] modeHover = new float[BuildModeEnum.values().length];
+	private final float[] buttonHover = new float[ActionEnum.values().length];
 	private final float fadeSpeed = 0.3f;
 	private final int actionDescriptionWidth = 200;
 	// Space above an option row's first button for its label, and kept free at the bottom right for the power level text
 	private static final double OPTION_LABEL_HEADROOM = 14;
-	private static final double OPTION_BOTTOM_RESERVE = 24;
+	private static final double OPTION_BOTTOM_RESERVE = 14;
+
+	/** The centre of a mode's icon as last drawn (screen GUI coordinates), for tests. */
+	public record ModeSpot(BuildModeEnum mode, double x, double y) {
+	}
 
 	/** A side button as last drawn (screen GUI coordinates), for tests. */
 	public record SideButton(ActionEnum action, double left, double top, double right, double bottom) {
@@ -81,6 +98,7 @@ public class RadialMenu extends Screen {
 
 	private RadialButtonLayout.Result optionLayout;
 	private List<SideButton> sideButtons = List.of();
+	private List<ModeSpot> modeSpots = List.of();
 
 	public BuildModeEnum switchTo = null;
 	public ActionEnum doAction = null;
@@ -109,9 +127,46 @@ public class RadialMenu extends Screen {
 		return sideButtons;
 	}
 
-	/** Side buttons stay this far from the centre: clear of the ring and of the mode name drawn around it. */
+	/** Where the mode icons were last drawn. */
+	public List<ModeSpot> modeSpots() {
+		return modeSpots;
+	}
+
+	/** Side buttons stay this far from the centre (4 px clear of the ring). */
 	private double minSideButtonInner() {
-		return ringOuterEdge + 20;
+		return ringOuterEdge + 14;
+	}
+
+	private static List<RadialButtonLayout.Sector> sectors() {
+		BuildModeEnum[] modes = BuildModeEnum.values();
+		int[] groups = new int[modes.length];
+		for (int i = 0; i < modes.length; i++) groups[i] = modes[i].category.ordinal();
+		return RadialButtonLayout.sectors(groups, CATEGORY_GAP);
+	}
+
+	private static float[] circle(int points, double radius, double rotation) {
+		float[] unit = new float[points * 2];
+		for (int i = 0; i < points; i++) {
+			double angle = rotation + 2 * Math.PI * i / points;
+			unit[i * 2] = (float) (Math.cos(angle) * radius);
+			unit[i * 2 + 1] = (float) (Math.sin(angle) * radius);
+		}
+		return unit;
+	}
+
+	/** A square of half size 1 with rounded corners of this radius. */
+	private static float[] roundedSquare(double corner) {
+		float[] unit = new float[4 * 4 * 2];
+		for (int c = 0; c < 4; c++) {
+			double centerX = (c == 0 || c == 3 ? 1 : -1) * (1 - corner);
+			double centerY = (c < 2 ? 1 : -1) * (1 - corner);
+			for (int i = 0; i < 4; i++) {
+				double angle = (c + i / 3.0) * Math.PI / 2;
+				unit[(c * 4 + i) * 2] = (float) (centerX + Math.cos(angle) * corner);
+				unit[(c * 4 + i) * 2 + 1] = (float) (centerY + Math.sin(angle) * corner);
+			}
+		}
+		return unit;
 	}
 
 	private static int[] columns(int count) {
@@ -144,6 +199,9 @@ public class RadialMenu extends Screen {
 	public void tick() {
 		super.tick();
 
+		// No action bar text (e.g. the mode name after a mode change) behind the wheel; the wheel shows the mode itself
+		minecraft.gui.setOverlayMessage(Component.empty(), false);
+
 		if (!ClientEvents.isKeybindDown(0)) {
 			onClose();
 		}
@@ -152,6 +210,7 @@ public class RadialMenu extends Screen {
 	@Override
 	public void render(GuiGraphics guiGraphics, final int mouseX, final int mouseY, final float partialTicks) {
 		BuildModeEnum currentBuildMode = SophisticatedBuildingClient.BUILD_MODES.getBuildMode();
+		WheelStyle style = ClientConfig.wheel.style();
 
 		PoseStack ms = guiGraphics.pose();
 		ms.pushPose();
@@ -159,21 +218,14 @@ public class RadialMenu extends Screen {
 		visibility += fadeSpeed * partialTicks;
 		if (visibility > 1f) visibility = 1f;
 
-		final int startColor = (int) (visibility * 98) << 24;
-		final int endColor = (int) (visibility * 128) << 24;
-
-		guiGraphics.fillGradient(0, 0, width, height, startColor, endColor);
-		// The buttons below are drawn immediately: flush the batched background first so it stays underneath.
-		guiGraphics.flush();
-
-		RenderSystem.enableBlend();
-		RenderSystem.blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
-		RenderSystem.setShader(CoreShaders.POSITION_COLOR);
-		final Tesselator tesselator = Tesselator.getInstance();
-		final BufferBuilder buffer = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+		drawBackground(guiGraphics, style.background(), mouseX, mouseY, partialTicks);
 
 		final double middleX = width / 2.0;
 		final double middleY = height / 2.0;
+		WheelStyle.Ring ringStyle = style.ring();
+		double ringScale = RadialButtonLayout.ringScale(width, height, ringStyle.outer());
+		ringInnerEdge = ringStyle.inner() * ringScale;
+		ringOuterEdge = ringStyle.outer() * ringScale;
 
 		// On some platforms/configurations opening a Screen warps the OS cursor to
 		// the window center, making mouseHandler.xpos()/ypos() unreliable for
@@ -194,10 +246,7 @@ public class RadialMenu extends Screen {
 		final double mouseXCenter = accumulatedMouseX;
 		final double mouseYCenter = accumulatedMouseY;
 		double mouseRadians = Math.atan2(mouseYCenter, mouseXCenter);
-
-		final double quarterCircle = Math.PI / 2.0;
-
-		if (mouseRadians < -quarterCircle) {
+		if (mouseRadians < -Math.PI / 2.0) {
 			mouseRadians = mouseRadians + Math.PI * 2;
 		}
 
@@ -206,7 +255,7 @@ public class RadialMenu extends Screen {
 
 		//Add build modes
 		for (final BuildModeEnum mode : BuildModeEnum.values()) {
-			modes.add(new MenuRegion(mode));
+			modes.add(new MenuRegion(mode, SECTORS.get(mode.ordinal())));
 		}
 
 		//Add actions
@@ -225,8 +274,9 @@ public class RadialMenu extends Screen {
 		List<int[]> leftColumns = new ArrayList<>();
 		leftColumns.add(new int[]{2});
 		for (int r = 1; r < leftRows.size(); r++) leftColumns.add(columns(leftRows.get(r).size()));
+		double buttonDistance = ringOuterEdge + 26;
 		RadialButtonLayout.Result left = RadialButtonLayout.layout(false, leftColumns, width, height, buttonDistance, minSideButtonInner(),
-				-39, 26, 0, 0);
+				-36, RadialButtonLayout.PITCH, 0, 0);
 		int leftIndex = 0;
 		for (List<ActionEnum> row : leftRows) {
 			for (ActionEnum action : row) {
@@ -250,97 +300,216 @@ public class RadialMenu extends Screen {
 				.map(b -> new SideButton(b.action, middleX + b.x1, middleY + b.y1, middleX + b.x2, middleY + b.y2))
 				.toList();
 
+		//What the mouse is over
 		switchTo = null;
 		doAction = null;
+		final double mouseDistance = Math.hypot(mouseXCenter, mouseYCenter);
+		final float fade = Math.min(1f, partialTicks * 0.6f);
+		for (final MenuRegion region : modes) {
+			region.highlighted = mouseDistance >= ringInnerEdge && mouseDistance <= ringOuterEdge
+					&& mouseRadians >= region.sector.begin() - CATEGORY_GAP / 2 && mouseRadians < region.sector.end() + CATEGORY_GAP / 2;
+			if (region.highlighted) switchTo = region.mode;
+			int i = region.mode.ordinal();
+			modeHover[i] += ((region.highlighted ? 1f : 0f) - modeHover[i]) * fade;
 
-		//Draw buildmode backgrounds
-		drawRadialButtonBackgrounds(currentBuildMode, buffer, middleX, middleY, mouseXCenter, mouseYCenter, mouseRadians,
-				quarterCircle, modes);
+			// The icon sits in the middle of the ring's width; with the pop highlight it moves out while hovered
+			double radius = (ringInnerEdge + ringOuterEdge) / 2 + (style.highlight() == WheelStyle.Highlight.POP ? 3 * modeHover[i] : 0);
+			region.iconX = (int) Math.round(middleX + Math.cos(region.sector.middle()) * radius - 8);
+			region.iconY = (int) Math.round(middleY + Math.sin(region.sector.middle()) * radius - 8);
+		}
+		for (final MenuButton btn : buttons) {
+			btn.highlighted = btn.x1 <= mouseXCenter && btn.x2 >= mouseXCenter && btn.y1 <= mouseYCenter && btn.y2 >= mouseYCenter;
+			if (btn.highlighted) doAction = btn.action;
+			int i = btn.action.ordinal();
+			buttonHover[i] += ((btn.highlighted ? 1f : 0f) - buttonHover[i]) * fade;
+		}
+		modeSpots = modes.stream().map(r -> new ModeSpot(r.mode, r.iconX + 8, r.iconY + 8)).toList();
 
-		//Draw action backgrounds
-		drawSideButtonBackgrounds(buffer, middleX, middleY, mouseXCenter, mouseYCenter, buttons);
+		RenderSystem.enableBlend();
+		RenderSystem.blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
+		RenderSystem.disableCull();
+		RenderSystem.setShader(CoreShaders.POSITION_COLOR);
+		final Tesselator tesselator = Tesselator.getInstance();
+		final BufferBuilder buffer = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+
+		drawModeShapes(buffer, style, currentBuildMode, middleX, middleY, modes);
+		drawSideButtonShapes(buffer, style, middleX, middleY, buttons);
 
 		BufferUploader.drawWithShader(buffer.buildOrThrow());
+		RenderSystem.enableCull();
 		RenderSystem.disableBlend();
 
 		ms.translate(0, 0, 200);
-		
-		drawIcons(guiGraphics, middleX, middleY, modes, buttons);
 
-		drawTexts(guiGraphics, currentBuildMode, middleX, middleY, modes, buttons, options, mouseXX, mouseYY);
+		drawIcons(guiGraphics, style, middleX, middleY, modes, buttons);
+
+		drawTexts(guiGraphics, style, currentBuildMode, middleX, middleY, modes, buttons, options, mouseXX, mouseYY);
 
 		ms.popPose();
 	}
 
-	private void drawRadialButtonBackgrounds(BuildModeEnum currentBuildMode, BufferBuilder buffer, double middleX, double middleY,
-											 double mouseXCenter, double mouseYCenter, double mouseRadians, double quarterCircle, ArrayList<MenuRegion> modes) {
-		if (!modes.isEmpty()) {
-			final int totalModes = Math.max(3, modes.size());
-			final double fragment = Math.PI * 0.005;
-			final double fragment2 = Math.PI * 0.0025;
-			final double radiansPerObject = 2.0 * Math.PI / totalModes;
+	private void drawBackground(GuiGraphics guiGraphics, WheelStyle.Background background, int mouseX, int mouseY, float partialTicks) {
+		switch (background) {
+			case NONE -> {
+			}
+			case DIM -> guiGraphics.fillGradient(0, 0, width, height, (int) (visibility * 98) << 24, (int) (visibility * 128) << 24);
+			case GLASS -> {
+				renderBlurredBackground();
+				guiGraphics.fill(0, 0, width, height, argb(0x1C2434, visibility * 0.25f));
+			}
+			case SOLID -> guiGraphics.fill(0, 0, width, height, argb(0x0C0E12, visibility * 0.94f));
+			case VANILLA -> renderBackground(guiGraphics, mouseX, mouseY, partialTicks);
+		}
+		// The shapes below are drawn immediately: flush the batched background first so it stays underneath.
+		guiGraphics.flush();
+	}
 
-			for (int i = 0; i < modes.size(); i++) {
-				MenuRegion menuRegion = modes.get(i);
-				final double beginRadians = i * radiansPerObject - quarterCircle;
-				final double endRadians = (i + 1) * radiansPerObject - quarterCircle;
+	private static int argb(int rgb, float alpha) {
+		return (int) (Math.max(0f, Math.min(1f, alpha)) * 255) << 24 | rgb & 0xFFFFFF;
+	}
 
-				menuRegion.x1 = Math.cos(beginRadians);
-				menuRegion.x2 = Math.cos(endRadians);
-				menuRegion.y1 = Math.sin(beginRadians);
-				menuRegion.y2 = Math.sin(endRadians);
+	private static void quad(BufferBuilder buffer, double x1, double y1, double x2, double y2, double x3, double y3, double x4, double y4, int argb) {
+		buffer.addVertex((float) x1, (float) y1, 0).setColor(argb);
+		buffer.addVertex((float) x2, (float) y2, 0).setColor(argb);
+		buffer.addVertex((float) x3, (float) y3, 0).setColor(argb);
+		buffer.addVertex((float) x4, (float) y4, 0).setColor(argb);
+	}
 
-				final double x1m1 = Math.cos(beginRadians + fragment) * ringInnerEdge;
-				final double x2m1 = Math.cos(endRadians - fragment) * ringInnerEdge;
-				final double y1m1 = Math.sin(beginRadians + fragment) * ringInnerEdge;
-				final double y2m1 = Math.sin(endRadians - fragment) * ringInnerEdge;
+	/** Part of a ring around (x, y): between two angles and two radii. */
+	private static void ring(BufferBuilder buffer, double x, double y, double begin, double end, double inner, double outer, int argb) {
+		if (argb >>> 24 == 0) return;
+		final int steps = 6;
+		double cos1 = Math.cos(begin), sin1 = Math.sin(begin);
+		for (int i = 1; i <= steps; i++) {
+			double angle = begin + (end - begin) * i / steps;
+			double cos2 = Math.cos(angle), sin2 = Math.sin(angle);
+			quad(buffer, x + cos1 * inner, y + sin1 * inner, x + cos2 * inner, y + sin2 * inner,
+					x + cos2 * outer, y + sin2 * outer, x + cos1 * outer, y + sin1 * outer, argb);
+			cos1 = cos2;
+			sin1 = sin2;
+		}
+	}
 
-				final double x1m2 = Math.cos(beginRadians + fragment2) * ringOuterEdge;
-				final double x2m2 = Math.cos(endRadians - fragment2) * ringOuterEdge;
-				final double y1m2 = Math.sin(beginRadians + fragment2) * ringOuterEdge;
-				final double y2m2 = Math.sin(endRadians - fragment2) * ringOuterEdge;
+	/** A filled shape: the unit outline scaled to {@code size} around (x, y). */
+	private static void fill(BufferBuilder buffer, float[] unit, double x, double y, double size, int argb) {
+		outline(buffer, unit, x, y, 0, size, argb);
+	}
 
-				final boolean isSelected = currentBuildMode.ordinal() == i;
-				final boolean isMouseInQuad = inTriangle(x1m1, y1m1, x2m2, y2m2, x2m1, y2m1, mouseXCenter, mouseYCenter)
-						|| inTriangle(x1m1, y1m1, x1m2, y1m2, x2m2, y2m2, mouseXCenter, mouseYCenter);
-				final boolean isHighlighted = beginRadians <= mouseRadians && mouseRadians <= endRadians && isMouseInQuad;
+	/** The band between the unit outline scaled to {@code inner} and to {@code outer}. */
+	private static void outline(BufferBuilder buffer, float[] unit, double x, double y, double inner, double outer, int argb) {
+		if (argb >>> 24 == 0) return;
+		int last = unit.length - 2;
+		for (int i = 0; i < unit.length; i += 2) {
+			quad(buffer, x + unit[last] * inner, y + unit[last + 1] * inner, x + unit[i] * inner, y + unit[i + 1] * inner,
+					x + unit[i] * outer, y + unit[i + 1] * outer, x + unit[last] * outer, y + unit[last + 1] * outer, argb);
+			last = i;
+		}
+	}
 
-				Color color = radialButtonColor;
-				if (isSelected) color = selectedColor;
-				if (isHighlighted) color = highlightColor;
-				if (isSelected && isHighlighted) color = highlightSelectedColor;
+	private void drawModeShapes(BufferBuilder buffer, WheelStyle style, BuildModeEnum currentBuildMode, double middleX, double middleY, ArrayList<MenuRegion> modes) {
+		WheelStyle.Palette palette = style.palette();
+		WheelStyle.Ring ringStyle = style.ring();
+		boolean minimal = style.shape() == WheelStyle.Shape.MINIMAL;
+		boolean segments = style.shape() == WheelStyle.Shape.SEGMENTS;
 
-				if (isHighlighted) {
-					menuRegion.highlighted = true;
-					switchTo = menuRegion.mode;
+		// A hub behind the mode name in the middle
+		if (style.labels() == WheelStyle.Labels.CENTER && !minimal && ringStyle.hub()) {
+			fill(buffer, CIRCLE, middleX, middleY, ringInnerEdge - 5, palette.base());
+		}
+
+		for (final MenuRegion region : modes) {
+			double begin = region.sector.begin();
+			double end = region.sector.end();
+			float hover = modeHover[region.mode.ordinal()];
+			boolean selected = region.mode == currentBuildMode;
+			int category = region.mode.category.color.toRGB();
+
+			int accent = ringStyle.categoryAccent() ? mix(category, 0xFFFFFF, 0.2f) : palette.accent();
+			// With category accents the active mode is filled in its category colour
+			int selectedColor = ringStyle.categoryAccent() ? category : palette.selected();
+			int base = palette.base() & 0xFF000000 | mix(palette.base() & 0xFFFFFF, category, ringStyle.categoryTint());
+
+			// The category: a thin arc just inside the ring
+			if (ringStyle.categoryArc()) {
+				ring(buffer, middleX, middleY, begin, end, ringInnerEdge - (minimal ? 2 : 3), ringInnerEdge - 1, argb(category, 0.9f));
+			}
+			if (ringStyle.track() && !segments && !minimal) {
+				ring(buffer, middleX, middleY, begin, end, ringInnerEdge + 2, ringOuterEdge - 2, argb(palette.base(), 0.3f));
+			}
+
+			if (segments) {
+				double inner = ringInnerEdge;
+				double outer = ringOuterEdge;
+				// A hairline between neighbouring segments
+				begin += SEGMENT_INSET;
+				end -= SEGMENT_INSET;
+				ring(buffer, middleX, middleY, begin, end, inner, outer, base);
+				if (selected) ring(buffer, middleX, middleY, begin, end, inner, outer, argb(selectedColor, ringStyle.categoryAccent() ? 0.85f : 0.55f));
+				if (hover > 0.01f) {
+					switch (style.highlight()) {
+						case FILL -> ring(buffer, middleX, middleY, begin, end, inner, outer, argb(accent, 0.75f * hover));
+						case GLOW -> {
+							ring(buffer, middleX, middleY, begin, end, inner, outer, argb(accent, 0.4f * hover));
+							ring(buffer, middleX, middleY, begin, end, outer, outer + 1.5, argb(accent, 0.5f * hover));
+							ring(buffer, middleX, middleY, begin, end, outer + 1.5, outer + 3, argb(accent, 0.25f * hover));
+							ring(buffer, middleX, middleY, begin, end, outer + 3, outer + 4.5, argb(accent, 0.1f * hover));
+						}
+						case RING -> {
+							double edge = 1.5 / ((inner + outer) / 2);
+							ring(buffer, middleX, middleY, begin, end, outer - 1.5, outer, argb(accent, hover));
+							ring(buffer, middleX, middleY, begin, end, inner, inner + 1.5, argb(accent, hover));
+							ring(buffer, middleX, middleY, begin, begin + edge, inner + 1.5, outer - 1.5, argb(accent, hover));
+							ring(buffer, middleX, middleY, end - edge, end, inner + 1.5, outer - 1.5, argb(accent, hover));
+						}
+						case POP -> ring(buffer, middleX, middleY, begin, end, inner, outer + 5 * hover, argb(accent, 0.55f * hover));
+						case UNDERLINE -> ring(buffer, middleX, middleY, begin, end, outer - 2.5, outer, argb(accent, hover));
+					}
 				}
+			} else {
+				// As large as fits between the neighbours, at most a side button's size
+				double size = Math.min(RadialButtonLayout.HALF, (end - begin) * (ringInnerEdge + ringOuterEdge) / 4 - 0.5);
+				drawButtonShape(buffer, style, region.iconX + 8, region.iconY + 8, size, base, accent, selectedColor, selected, hover);
+			}
 
-				buffer.addVertex((float)(middleX + x1m1), (float)(middleY + y1m1), 20f).setColor(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
-				buffer.addVertex((float)(middleX + x2m1), (float)(middleY + y2m1), 20f).setColor(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
-				buffer.addVertex((float)(middleX + x2m2), (float)(middleY + y2m2), 20f).setColor(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
-				buffer.addVertex((float)(middleX + x1m2), (float)(middleY + y1m2), 20f).setColor(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
-
-				//Category line
-				color = menuRegion.mode.category.color;
-				final double categoryLineOuterEdge = ringInnerEdge + categoryLineWidth;
-
-				final double x1m3 = Math.cos(beginRadians + fragment) * categoryLineOuterEdge;
-				final double x2m3 = Math.cos(endRadians - fragment) * categoryLineOuterEdge;
-				final double y1m3 = Math.sin(beginRadians + fragment) * categoryLineOuterEdge;
-				final double y2m3 = Math.sin(endRadians - fragment) * categoryLineOuterEdge;
-
-				buffer.addVertex((float)(middleX + x1m1), (float)(middleY + y1m1), 200).setColor(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
-				buffer.addVertex((float)(middleX + x2m1), (float)(middleY + y2m1), 200).setColor(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
-				buffer.addVertex((float)(middleX + x2m3), (float)(middleY + y2m3), 200).setColor(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
-				buffer.addVertex((float)(middleX + x1m3), (float)(middleY + y1m3), 200).setColor(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
+			if (style.icons() == WheelStyle.Icons.FILLED) {
+				fill(buffer, CIRCLE, region.iconX + 8, region.iconY + 8, 8.5, argb(category, 1f));
 			}
 		}
 	}
 
-	private void drawSideButtonBackgrounds(BufferBuilder buffer, double middleX, double middleY, double mouseXCenter, double mouseYCenter, ArrayList<MenuButton> buttons) {
-		for (final MenuButton btn : buttons) {
+	/** A single button (a mode in any shape but segments, or a side button): fill, active mark and hover highlight. */
+	private void drawButtonShape(BufferBuilder buffer, WheelStyle style, double x, double y, double size, int base, int accent, int selectedColor, boolean selected, float hover) {
+		WheelStyle.Palette palette = style.palette();
+		boolean minimal = style.shape() == WheelStyle.Shape.MINIMAL;
+		float[] unit = switch (style.shape()) {
+			case SEGMENTS -> SOFT;
+			case ROUNDED -> ROUNDED;
+			case HEXAGONS -> HEXAGON;
+			case CIRCLES, MINIMAL -> CIRCLE;
+		};
 
-			final boolean isHighlighted = btn.x1 <= mouseXCenter && btn.x2 >= mouseXCenter && btn.y1 <= mouseYCenter && btn.y2 >= mouseYCenter;
+		if (!minimal) fill(buffer, unit, x, y, size, base);
+		if (selected) {
+			if (minimal) outline(buffer, unit, x, y, size - 1, size, argb(selectedColor, 1f));
+			else fill(buffer, unit, x, y, size, argb(selectedColor, 0.55f));
+		}
+		if (hover <= 0.01f) return;
+		switch (style.highlight()) {
+			case FILL -> fill(buffer, unit, x, y, size, argb(accent, 0.75f * hover));
+			case GLOW -> {
+				fill(buffer, unit, x, y, size, argb(accent, 0.4f * hover));
+				outline(buffer, unit, x, y, size, size + 1.5, argb(accent, 0.5f * hover));
+				outline(buffer, unit, x, y, size + 1.5, size + 3, argb(accent, 0.25f * hover));
+				outline(buffer, unit, x, y, size + 3, size + 4.5, argb(accent, 0.1f * hover));
+			}
+			case RING -> outline(buffer, unit, x, y, size - 1.5, size, argb(accent, hover));
+			case POP -> fill(buffer, unit, x, y, size * (1 + 0.25 * hover), argb(accent, 0.55f * hover));
+			case UNDERLINE -> quad(buffer, x - 6, y + size + 1, x + 6, y + size + 1, x + 6, y + size + 3, x - 6, y + size + 3, argb(accent, hover));
+		}
+	}
+
+	private void drawSideButtonShapes(BufferBuilder buffer, WheelStyle style, double middleX, double middleY, ArrayList<MenuButton> buttons) {
+		for (final MenuButton btn : buttons) {
 
 			boolean isSelected =
 					btn.action == getBuildSpeed() ||
@@ -355,50 +524,82 @@ public class RadialMenu extends Screen {
 					btn.action == ActionEnum.TOGGLE_PROTECT_TILE_ENTITIES && SophisticatedBuildingClient.BUILD_SETTINGS.shouldProtectTileEntities() ||
 					btn.action == ActionEnum.TOGGLE_MINI_PREVIEW && SophisticatedBuildingClient.BLOCK_PREVIEWS.isMiniBlockPreviewEnabled();
 
-			Color color = sideButtonColor;
-			if (isSelected) color = selectedColor;
-			if (isHighlighted) color = highlightColor;
-			if (isSelected && isHighlighted) color = highlightSelectedColor;
-
-			if (isHighlighted) {
-				btn.highlighted = true;
-				doAction = btn.action;
-			}
-
-			buffer.addVertex((float)(middleX + btn.x1), (float)(middleY + btn.y1), 200).setColor(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
-			buffer.addVertex((float)(middleX + btn.x1), (float)(middleY + btn.y2), 200).setColor(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
-			buffer.addVertex((float)(middleX + btn.x2), (float)(middleY + btn.y2), 200).setColor(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
-			buffer.addVertex((float)(middleX + btn.x2), (float)(middleY + btn.y1), 200).setColor(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
+			drawButtonShape(buffer, style, middleX + (btn.x1 + btn.x2) / 2, middleY + (btn.y1 + btn.y2) / 2, RadialButtonLayout.HALF,
+					style.palette().side(), style.palette().accent(), style.palette().selected(), isSelected, buttonHover[btn.action.ordinal()]);
 		}
 	}
 
-	private void drawIcons(GuiGraphics guiGraphics, double middleX, double middleY,
+	private void drawIcons(GuiGraphics guiGraphics, WheelStyle style, double middleX, double middleY,
 						   ArrayList<MenuRegion> modes, ArrayList<MenuButton> buttons) {
 		PoseStack ms = guiGraphics.pose();
 		ms.pushPose();
 
 		//Draw buildmode icons
 		for (final MenuRegion menuRegion : modes) {
-
-			final double x = (menuRegion.x1 + menuRegion.x2) * 0.5 * (ringOuterEdge * 0.55 + 0.45 * ringInnerEdge);
-			final double y = (menuRegion.y1 + menuRegion.y2) * 0.5 * (ringOuterEdge * 0.55 + 0.45 * ringInnerEdge);
-
-			menuRegion.mode.icon.render(guiGraphics, (int) (middleX + x - 8), (int) (middleY + y - 8));
+			drawModeIcon(guiGraphics, style, menuRegion.mode, menuRegion.iconX, menuRegion.iconY);
 		}
 
 		//Draw action icons
 		for (final MenuButton button : buttons) {
 
-			final double x = (button.x1 + button.x2) / 2 + 0.01;
-			final double y = (button.y1 + button.y2) / 2 + 0.01;
+			final double x = (button.x1 + button.x2) / 2;
+			final double y = (button.y1 + button.y2) / 2;
 
-			button.action.icon.render(guiGraphics, (int) (middleX + x - 8), (int) (middleY + y - 8));
+			button.action.icon.render(guiGraphics, (int) Math.round(middleX + x - 8), (int) Math.round(middleY + y - 8));
 		}
 
 		ms.popPose();
 	}
 
-	private void drawTexts(GuiGraphics guiGraphics, BuildModeEnum currentBuildMode, double middleX, double middleY, ArrayList<MenuRegion> modes, ArrayList<MenuButton> buttons, OptionEnum[] options, int mouseX, int mouseY) {
+	/** A mode's icon in the wheel's icon style, 16 x 16 at (x, y). */
+	private void drawModeIcon(GuiGraphics guiGraphics, WheelStyle style, BuildModeEnum mode, int x, int y) {
+		if (style.icons() == WheelStyle.Icons.CLASSIC) {
+			mode.icon.renderClassic(guiGraphics, x, y);
+			return;
+		}
+		String shaded = ClientConfig.wheel.modeIcons.get();
+		if (style.icons() == WheelStyle.Icons.FLAT && !shaded.equals("glyphs")) {
+			guiGraphics.blit(RenderType::guiTextured, SophisticatedBuilding.asResource("textures/gui/mode_icons/" + shaded + ".png"), x, y, mode.ordinal() * 16, 0, 16, 16, 512, 16);
+			return;
+		}
+		WheelStyle.Palette palette = style.palette();
+		int u = mode.ordinal() * 16;
+		int main = argb(palette.icon(), 1f);
+		int shade;
+		switch (style.icons()) {
+			case OUTLINED -> {
+				int outline = argb(palette.outline(), 0.9f);
+				for (int layer = 0; layer < 2; layer++) {
+					drawGlyphLayer(guiGraphics, x - 1, y, u, layer * 16, outline);
+					drawGlyphLayer(guiGraphics, x + 1, y, u, layer * 16, outline);
+					drawGlyphLayer(guiGraphics, x, y - 1, u, layer * 16, outline);
+					drawGlyphLayer(guiGraphics, x, y + 1, u, layer * 16, outline);
+				}
+				shade = argb(mix(palette.icon(), palette.outline(), 0.3f), 1f);
+			}
+			case FILLED -> {
+				main = 0xFFFFFFFF;
+				shade = argb(0x000000, 0.4f);
+			}
+			case MONOCHROME -> shade = argb(palette.icon(), 0.6f);
+			default -> shade = argb(mix(mode.category.color.toRGB(), 0xFFFFFF, 0.3f), 1f);
+		}
+		drawGlyphLayer(guiGraphics, x, y, u, 16, shade);
+		drawGlyphLayer(guiGraphics, x, y, u, 0, main);
+	}
+
+	private static void drawGlyphLayer(GuiGraphics guiGraphics, int x, int y, int u, int v, int argb) {
+		guiGraphics.blit(RenderType::guiTextured, WHEEL_ICONS, x, y, u, v, 16, 16, 512, 32, argb);
+	}
+
+	private static int mix(int rgb1, int rgb2, float ratio) {
+		int r = (int) ((rgb1 >> 16 & 0xFF) * (1 - ratio) + (rgb2 >> 16 & 0xFF) * ratio);
+		int g = (int) ((rgb1 >> 8 & 0xFF) * (1 - ratio) + (rgb2 >> 8 & 0xFF) * ratio);
+		int b = (int) ((rgb1 & 0xFF) * (1 - ratio) + (rgb2 & 0xFF) * ratio);
+		return r << 16 | g << 8 | b;
+	}
+
+	private void drawTexts(GuiGraphics guiGraphics, WheelStyle style, BuildModeEnum currentBuildMode, double middleX, double middleY, ArrayList<MenuRegion> modes, ArrayList<MenuButton> buttons, OptionEnum[] options, int mouseX, int mouseY) {
 		//Draw option strings
 		for (int i = 0; i < currentBuildMode.options.length; i++) {
 			OptionEnum option = options[i];
@@ -408,16 +609,13 @@ public class RadialMenu extends Screen {
 			guiGraphics.drawString(font, label, labelX, (int) (middleY + optionLayout.rowFirstY()[i] - 24), optionTextColor);
 		}
 
-		String credits = "Effortless Building Expanded";
-		guiGraphics.drawString(font, credits, width - font.width(credits) - 4, height - 10, watermarkTextColor);
-
 		//Draw power level info
 		String powerLevelValue = minecraft.player.isCreative() ? I18n.get("effortlessbuildingexpanded.gui.power_level.creative") : String.valueOf(AttachmentHandler.getPowerLevel(minecraft.player));
 		String powerLevelText = I18n.get("key.effortlessbuildingexpanded.power_level") + ": " + powerLevelValue;
-		guiGraphics.drawString(font, powerLevelText, width - font.width(powerLevelText) - 4, height - 22, minecraft.player.isCreative() ? watermarkTextColor : ChatFormatting.DARK_PURPLE.getColor());
+		guiGraphics.drawString(font, powerLevelText, width - font.width(powerLevelText) - 4, height - 12, minecraft.player.isCreative() ? watermarkTextColor : ChatFormatting.DARK_PURPLE.getColor());
 
 		//if hover over power level info (and not over a button or mode, whose tooltip wins), show tooltip
-		if (doAction == null && switchTo == null && mouseX >= width - font.width(powerLevelText) - 14 && mouseX <= width && mouseY >= height - 24 && mouseY <= height) {
+		if (doAction == null && switchTo == null && mouseX >= width - font.width(powerLevelText) - 14 && mouseX <= width && mouseY >= height - 14 && mouseY <= height) {
 			var tooltip = new ArrayList<Component>();
 			tooltip.add(Components.literal(powerLevelText).withStyle(ChatFormatting.DARK_PURPLE));
 			int placementReach = AttachmentHandler.getPlacementReach(minecraft.player, false);
@@ -441,23 +639,40 @@ public class RadialMenu extends Screen {
 		}
 
 		//Draw buildmode text
+		MenuRegion hovered = null;
 		for (final MenuRegion menuRegion : modes) {
+			if (menuRegion.highlighted) hovered = menuRegion;
+		}
+		switch (style.labels()) {
+			case CENTER -> drawCenter(guiGraphics, style, hovered != null ? hovered.mode : currentBuildMode, hovered != null, (int) middleX, (int) middleY);
+			case OUTSIDE -> {
+				if (hovered != null) {
+					final double x = Math.cos(hovered.sector.middle());
+					final double y = Math.sin(hovered.sector.middle());
+					// Clear of the ring and of its glow / pop highlight
+					final double textDistance = ringOuterEdge + 12;
 
-			if (menuRegion.highlighted) {
-				final double x = (menuRegion.x1 + menuRegion.x2) * 0.5;
-				final double y = (menuRegion.y1 + menuRegion.y2) * 0.5;
+					int fixed_x = (int) (x * textDistance);
+					int fixed_y = (int) (y * textDistance) - font.lineHeight / 2;
+					String text = I18n.get(hovered.mode.getNameKey());
 
-				int fixed_x = (int) (x * textDistance);
-				int fixed_y = (int) (y * textDistance) - font.lineHeight / 2;
-				String text = I18n.get(menuRegion.mode.getNameKey());
+					if (x <= -0.2) {
+						fixed_x -= font.width(text);
+					} else if (-0.2 <= x && x <= 0.2) {
+						fixed_x -= font.width(text) / 2;
+					}
 
-				if (x <= -0.2) {
-					fixed_x -= font.width(text);
-				} else if (-0.2 <= x && x <= 0.2) {
-					fixed_x -= font.width(text) / 2;
+					// Inside the screen, on a dark backing so it reads over the world and the HUD
+					int textX = Math.max(4, Math.min(width - 4 - font.width(text), (int) middleX + fixed_x));
+					int textY = Math.max(3, Math.min(height - 2 - font.lineHeight, (int) middleY + fixed_y));
+					guiGraphics.fill(textX - 3, textY - 2, textX + font.width(text) + 3, textY + font.lineHeight + 1, 0xC00C0E12);
+					guiGraphics.drawString(font, text, textX, textY, whiteTextColor);
 				}
-
-				guiGraphics.drawString(font, text, (int) middleX + fixed_x, (int) middleY + fixed_y, whiteTextColor);
+			}
+			case TOOLTIP -> {
+				if (hovered != null) guiGraphics.renderTooltip(font, Component.translatable(hovered.mode.getNameKey()), mouseX, mouseY);
+			}
+			case NONE -> {
 			}
 		}
 
@@ -485,6 +700,38 @@ public class RadialMenu extends Screen {
 		}
 	}
 
+	/** The middle of the wheel: the hovered mode (or the active one, dimmed) as a large icon with its name and category. */
+	private void drawCenter(GuiGraphics guiGraphics, WheelStyle style, BuildModeEnum mode, boolean hovered, int middleX, int middleY) {
+		WheelStyle.Palette palette = style.palette();
+		// Too small a ring only has room for the name
+		boolean roomy = ringInnerEdge >= 40;
+		int nameY = middleY - font.lineHeight / 2;
+		if (roomy) {
+			PoseStack ms = guiGraphics.pose();
+			ms.pushPose();
+			ms.translate(middleX - 16, middleY - 30, 0);
+			ms.scale(2, 2, 1);
+			drawModeIcon(guiGraphics, style, mode, 0, 0);
+			ms.popPose();
+			nameY = middleY + 7;
+		}
+		int color = 0xFF000000 | (hovered ? palette.text() : palette.dimText());
+		String name = I18n.get(mode.getNameKey());
+		int maxWidth = (int) (ringInnerEdge * 2) - 16;
+		if (font.width(name) <= maxWidth) {
+			guiGraphics.drawCenteredString(font, name, middleX, nameY, color);
+			if (roomy) {
+				String category = I18n.get("effortlessbuildingexpanded.wheel.category." + mode.category.name().toLowerCase(Locale.ROOT));
+				guiGraphics.drawCenteredString(font, category, middleX, nameY + 11, 0xFF000000 | mix(mode.category.color.toRGB(), 0xFFFFFF, 0.25f));
+			}
+		} else {
+			for (FormattedCharSequence line : font.split(Component.literal(name), maxWidth)) {
+				guiGraphics.drawCenteredString(font, line, middleX, nameY, color);
+				nameY += font.lineHeight + 1;
+			}
+		}
+	}
+
 	private MutableComponent findKeybind(MenuButton button) {
 
 		int keybindingIndex = -1;
@@ -500,18 +747,6 @@ public class RadialMenu extends Screen {
 			return Components.keybind(keyMap.getName());
 		}
 		return null;
-	}
-
-	private boolean inTriangle(final double x1, final double y1, final double x2, final double y2,
-							   final double x3, final double y3, final double x, final double y) {
-		final double ab = (x1 - x) * (y2 - y) - (x2 - x) * (y1 - y);
-		final double bc = (x2 - x) * (y3 - y) - (x3 - x) * (y2 - y);
-		final double ca = (x3 - x) * (y1 - y) - (x1 - x) * (y3 - y);
-		return sign(ab) == sign(bc) && sign(bc) == sign(ca);
-	}
-
-	private int sign(final double n) {
-		return n > 0 ? 1 : -1;
 	}
 
 	@Override
@@ -607,12 +842,14 @@ public class RadialMenu extends Screen {
 	static class MenuRegion {
 
 		public final BuildModeEnum mode;
-		public double x1, x2;
-		public double y1, y2;
+		public final RadialButtonLayout.Sector sector;
+		// Top left of the icon
+		public int iconX, iconY;
 		public boolean highlighted;
 
-		public MenuRegion(final BuildModeEnum mode) {
+		public MenuRegion(final BuildModeEnum mode, final RadialButtonLayout.Sector sector) {
 			this.mode = mode;
+			this.sector = sector;
 		}
 
 	}

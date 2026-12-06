@@ -71,7 +71,7 @@ public enum AllGuiTextures implements ScreenElement {
 	}
 
 	public void render(GuiGraphics graphics, int x, int y) {
-		graphics.blit(RenderType::guiTextured, location, x, y, startX, startY, width, height, 256, 256);
+		graphics.blit(RenderType::guiTextured, sophisticated.building.AllIcons.variant("widgets"), x, y, startX, startY, width, height, 256, 256);
 	}
 
 	public void render(GuiGraphics graphics, int x, int y, Color c) {
