@@ -65,7 +65,12 @@ public abstract class TwoClicksBuildMode extends BaseBuildMode {
 		if (anchors.size() < 2) return List.of(first);
 		//Limit amount of blocks we can place per row
 		BlockPos second = limitToAxis(first, anchors.get(1), axisLimit);
-		return getAllBlocks(options, axisLimit, first.getX(), first.getY(), first.getZ(), second.getX(), second.getY(), second.getZ());
+		return ShapeList.bounded(scansVolume(), first, List.of(second), () -> getAllBlocks(options, axisLimit, first.getX(), first.getY(), first.getZ(), second.getX(), second.getY(), second.getZ()));
+	}
+
+	//Whether the shape walks the whole box of the clicks (and is refused for a huge box, see ShapeList); false: its work follows its blocks
+	protected boolean scansVolume() {
+		return false;
 	}
 
 	//Finds the place of the second block pos based on criteria (floor must be on same height as first click, wall on same plane etc)
