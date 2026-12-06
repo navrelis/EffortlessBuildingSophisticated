@@ -1,0 +1,112 @@
+== symmetry (asymmetric cells; 0 = mirror symmetric in x / z)
+d= 2 | circleF n=4 sx=0 sz=0 | circleH n=4 sx=0 sz=0 | sphereF n=8 sx=0 sz=0 | sphereH n=8 sx=0 sz=0 | coneF n=5 sx=2 sz=2 | coneH n=5 sx=2 sz=2 | pyrF n=8 sx=0 sz=0 | pyrH n=8 sx=0 sz=0
+d= 3 | circleF n=5 sx=0 sz=0 | circleH n=4 sx=0 sz=0 | sphereF n=7 sx=0 sz=0 | sphereH n=6 sx=0 sz=0 | coneF n=7 sx=0 sz=0 | coneH n=7 sx=0 sz=0 | pyrF n=19 sx=0 sz=0 | pyrH n=18 sx=0 sz=0
+d= 4 | circleF n=12 sx=0 sz=0 | circleH n=8 sx=0 sz=0 | sphereF n=32 sx=0 sz=0 | sphereH n=24 sx=0 sz=0 | coneF n=21 sx=2 sz=2 | coneH n=21 sx=2 sz=2 | pyrF n=40 sx=0 sz=0 | pyrH n=36 sx=0 sz=0
+d= 5 | circleF n=21 sx=0 sz=0 | circleH n=16 sx=0 sz=0 | sphereF n=57 sx=0 sz=0 | sphereH n=50 sx=0 sz=0 | coneF n=37 sx=0 sz=0 | coneH n=35 sx=0 sz=0 | pyrF n=69 sx=0 sz=0 | pyrH n=58 sx=0 sz=0
+d= 6 | circleF n=24 sx=0 sz=0 | circleH n=12 sx=0 sz=0 | sphereF n=88 sx=0 sz=0 | sphereH n=56 sx=0 sz=0 | coneF n=58 sx=4 sz=4 | coneH n=50 sx=4 sz=4 | pyrF n=112 sx=0 sz=0 | pyrH n=88 sx=0 sz=0
+d= 9 | circleF n=61 sx=0 sz=0 | circleH n=24 sx=0 sz=0 | sphereF n=365 sx=0 sz=0 | sphereH n=194 sx=0 sz=0 | coneF n=205 sx=0 sz=0 | coneH n=143 sx=0 sz=0 | pyrF n=329 sx=0 sz=0 | pyrH n=210 sx=0 sz=0
+d=10 | circleF n=76 sx=0 sz=0 | circleH n=24 sx=0 sz=0 | sphereF n=480 sx=0 sz=0 | sphereH n=200 sx=0 sz=0 | coneF n=281 sx=2 sz=2 | coneH n=189 sx=2 sz=2 | pyrF n=440 sx=0 sz=0 | pyrH n=264 sx=0 sz=0
+d=16 | circleF n=192 sx=0 sz=0 | circleH n=44 sx=0 sz=0 | sphereF n=2008 sx=0 sz=0 | sphereH n=632 sx=0 sz=0 | coneF n=1114 sx=4 sz=4 | coneH n=510 sx=4 sz=4 | pyrF n=1632 sx=0 sz=0 | pyrH n=708 sx=0 sz=0
+d=17 | circleF n=221 sx=0 sz=0 | circleH n=44 sx=0 sz=0 | sphereF n=2517 sx=0 sz=0 | sphereH n=774 sx=0 sz=0 | coneF n=1345 sx=0 sz=0 | coneH n=591 sx=0 sz=0 | pyrF n=1937 sx=0 sz=0 | pyrH n=802 sx=0 sz=0
+d=32 | circleF n=804 sx=0 sz=0 | circleH n=112 sx=0 sz=0 | sphereF n=16944 sx=0 sz=0 | sphereH n=3168 sx=0 sz=0 | coneF n=8774 sx=4 sz=4 | coneH n=2226 sx=4 sz=4 | pyrF n=11968 sx=0 sz=0 | pyrH n=2948 sx=0 sz=0
+== direction dependence: clicks toward (+,+) vs (-,-), (+,-); and at negative world coords
+circle n=8: diff vs (+,+)@0 -> (-,-)@0 0, (+,-)@0 0, (+,+)@-1000 0, (-,-)@-1000 0
+circle n=9: diff vs (+,+)@0 -> (-,-)@0 0, (+,-)@0 0, (+,+)@-1000 0, (-,-)@-1000 0
+sphere n=8: diff vs (+,+)@0 -> (-,-)@0 0, (+,-)@0 0, (+,+)@-1000 0, (-,-)@-1000 0
+sphere n=9: diff vs (+,+)@0 -> (-,-)@0 0, (+,-)@0 0, (+,+)@-1000 0, (-,-)@-1000 0
+cone n=8: diff vs (+,+)@0 -> (-,-)@0 0, (+,-)@0 0, (+,+)@-1000 0, (-,-)@-1000 0
+cone n=9: diff vs (+,+)@0 -> (-,-)@0 2, (+,-)@0 2, (+,+)@-1000 2, (-,-)@-1000 2
+pyramid n=8: diff vs (+,+)@0 -> (-,-)@0 0, (+,-)@0 0, (+,+)@-1000 0, (-,-)@-1000 0
+pyramid n=9: diff vs (+,+)@0 -> (-,-)@0 0, (+,-)@0 0, (+,+)@-1000 0, (-,-)@-1000 0
+terrain n=8: diff vs (+,+)@0 -> (-,-)@0 7, (+,-)@0 2, (+,+)@-1000 7, (-,-)@-1000 5
+terrain n=9: diff vs (+,+)@0 -> (-,-)@0 11, (+,-)@0 12, (+,+)@-1000 11, (-,-)@-1000 12
+== hollow watertightness (interior cells reachable from outside; 0 = closed)
+base 5x5 height 13: cone leak 0, pyramid leak 0
+base 9x9 height 9: cone leak 0, pyramid leak 0
+base 9x9 height 5: cone leak 0, pyramid leak 0
+base 13x13 height 5: cone leak 67, pyramid leak 115
+base 17x17 height 6: cone leak 181, pyramid leak 308
+base 10x10 height 4: cone leak 20, pyramid leak 40
+base 21x21 height 7: cone leak 385, pyramid leak 597
+base 6x6 height 21: cone leak 0, pyramid leak 0
+sphere 9x9x9: leak 0
+sphere 16x16x16: leak 0
+sphere 17x17x17: leak 0
+sphere 17x7x17: leak 441
+sphere 21x9x21: leak 959
+sphere 32x32x32: leak 0
+== ellipsoid correctness: cells vs true ellipsoid ((dx/rx)^2+(dy/ry)^2+(dz/rz)^2 <= 1, r+0.4)
+sphere 17x17x17: ours 2517, true 2517, missing 0, extra 0
+sphere 17x9x17: ours 1025, true 1317, missing 292, extra 0
+sphere 21x7x21: ours 1055, true 1531, missing 476, extra 0
+sphere 9x21x9: ours 1077, true 833, missing 4, extra 248
+== terrain: surface (hollow) mode gaps, spikes
+mound    d=17 H=8 noise=0: cols 185, hole-columns 57 (30%), 1-wide pillars 1 (0%), cliffs>=4 0, max h 8
+mound    d=17 H=8 noise=1: cols 185, hole-columns 57 (30%), 1-wide pillars 1 (0%), cliffs>=4 0, max h 8
+mound    d=25 H=20 noise=0: cols 437, hole-columns 334 (76%), 1-wide pillars 1 (0%), cliffs>=4 0, max h 20
+mound    d=25 H=20 noise=1: cols 431, hole-columns 309 (71%), 1-wide pillars 9 (2%), cliffs>=4 114, max h 21
+mound    d=41 H=30 noise=0: cols 1229, hole-columns 888 (72%), 1-wide pillars 14 (1%), cliffs>=4 28, max h 30
+mound    d=41 H=30 noise=1: cols 1218, hole-columns 811 (66%), 1-wide pillars 55 (4%), cliffs>=4 346, max h 32
+slope    d=17 H=8 noise=0: cols 180, hole-columns 16 (8%), 1-wide pillars 0 (0%), cliffs>=4 3, max h 7
+slope    d=17 H=8 noise=1: cols 180, hole-columns 16 (8%), 1-wide pillars 0 (0%), cliffs>=4 3, max h 7
+slope    d=25 H=20 noise=0: cols 413, hole-columns 89 (21%), 1-wide pillars 2 (0%), cliffs>=4 22, max h 17
+slope    d=25 H=20 noise=1: cols 412, hole-columns 159 (38%), 1-wide pillars 23 (5%), cliffs>=4 33, max h 17
+slope    d=41 H=30 noise=0: cols 1151, hole-columns 204 (17%), 1-wide pillars 2 (0%), cliffs>=4 56, max h 27
+slope    d=41 H=30 noise=1: cols 1147, hole-columns 480 (41%), 1-wide pillars 48 (4%), cliffs>=4 100, max h 28
+flat     d=17 H=8 noise=0: cols 155, hole-columns 77 (49%), 1-wide pillars 6 (3%), cliffs>=4 40, max h 8
+flat     d=17 H=8 noise=1: cols 155, hole-columns 77 (49%), 1-wide pillars 6 (3%), cliffs>=4 40, max h 8
+flat     d=25 H=20 noise=0: cols 357, hole-columns 143 (40%), 1-wide pillars 24 (6%), cliffs>=4 214, max h 20
+flat     d=25 H=20 noise=1: cols 357, hole-columns 149 (41%), 1-wide pillars 31 (8%), cliffs>=4 214, max h 21
+flat     d=41 H=30 noise=0: cols 1000, hole-columns 361 (36%), 1-wide pillars 107 (10%), cliffs>=4 575, max h 30
+flat     d=41 H=30 noise=1: cols 1000, hole-columns 498 (49%), 1-wide pillars 168 (16%), cliffs>=4 575, max h 31
+mountain d=17 H=8 noise=0: cols 171, hole-columns 37 (21%), 1-wide pillars 12 (7%), cliffs>=4 0, max h 8
+mountain d=17 H=8 noise=1: cols 171, hole-columns 80 (46%), 1-wide pillars 24 (14%), cliffs>=4 50, max h 8
+mountain d=25 H=20 noise=0: cols 388, hole-columns 207 (53%), 1-wide pillars 80 (20%), cliffs>=4 168, max h 20
+mountain d=25 H=20 noise=1: cols 387, hole-columns 249 (64%), 1-wide pillars 69 (17%), cliffs>=4 305, max h 25
+mountain d=41 H=30 noise=0: cols 1081, hole-columns 602 (55%), 1-wide pillars 282 (26%), cliffs>=4 529, max h 30
+mountain d=41 H=30 noise=1: cols 1070, hole-columns 736 (68%), 1-wide pillars 219 (20%), cliffs>=4 989, max h 34
+wall     d=17 H=8 noise=0: cols 182, hole-columns 46 (25%), 1-wide pillars 0 (0%), cliffs>=4 13, max h 8
+wall     d=17 H=8 noise=1: cols 182, hole-columns 51 (28%), 1-wide pillars 2 (1%), cliffs>=4 15, max h 9
+wall     d=25 H=20 noise=0: cols 422, hole-columns 216 (51%), 1-wide pillars 0 (0%), cliffs>=4 68, max h 20
+wall     d=25 H=20 noise=1: cols 421, hole-columns 259 (61%), 1-wide pillars 24 (5%), cliffs>=4 114, max h 21
+wall     d=41 H=30 noise=0: cols 1188, hole-columns 525 (44%), 1-wide pillars 0 (0%), cliffs>=4 164, max h 30
+wall     d=41 H=30 noise=1: cols 1178, hole-columns 696 (59%), 1-wide pillars 48 (4%), cliffs>=4 321, max h 32
+proto symmetry / leaks
+2 cone 8 0 0 pyr 8 0 0 ell 8 0 vs current sphere diff 0 base==circle True
+3 cone 7 0 0 pyr 19 0 0 ell 7 0 vs current sphere diff 0 base==circle True
+4 cone 24 0 0 pyr 40 0 0 ell 32 0 vs current sphere diff 0 base==circle True
+5 cone 37 0 0 pyr 69 0 0 ell 57 0 vs current sphere diff 0 base==circle True
+6 cone 64 0 0 pyr 112 0 0 ell 88 0 vs current sphere diff 0 base==circle True
+9 cone 205 0 0 pyr 329 0 0 ell 365 0 vs current sphere diff 0 base==circle True
+10 cone 284 0 0 pyr 440 0 0 ell 480 0 vs current sphere diff 0 base==circle True
+16 cone 1120 0 0 pyr 1632 0 0 ell 2008 0 vs current sphere diff 0 base==circle True
+17 cone 1345 0 0 pyr 1937 0 0 ell 2517 0 vs current sphere diff 0 base==circle True
+32 cone 8780 0 0 pyr 11968 0 0 ell 16944 0 vs current sphere diff 0 base==circle True
+5 13 cone leak 0 pyr leak 0 cone blocks cur/new hollow 77 74 pyr 154 125
+9 9 cone leak 0 pyr leak 0 cone blocks cur/new hollow 143 139 pyr 210 210
+13 5 cone leak 0 pyr leak 0 cone blocks cur/new hollow 178 218 pyr 250 290
+17 6 cone leak 0 pyr leak 0 cone blocks cur/new hollow 322 366 pyr 434 514
+10 4 cone leak 0 pyr leak 0 cone blocks cur/new hollow 101 120 pyr 144 164
+21 7 cone leak 0 pyr leak 0 cone blocks cur/new hollow 502 582 pyr 658 802
+6 21 cone leak 0 pyr leak 0 cone blocks cur/new hollow 157 160 pyr 292 268
+ell leak 0
+ell leak 0
+pyramid step heights 9x9 h=21: current [9, 9, 9, 9, 9, 7, 7, 7, 7, 7, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 1]
+proposed [9, 9, 9, 9, 9, 7, 7, 7, 7, 5, 5, 5, 5, 3, 3, 3, 3, 1, 1, 1, 1]
+cone 7 h=20 widths current [7, 7, 7, 5, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1]
+proposed [7, 7, 7, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1]
+mound    d=17 H=8: cols 125 max 9 (limit 9) pillars>=2 0 cliffs>=4 0 blocks full 453 surface 167 leak 0
+mound    d=25 H=20: cols 320 max 21 (limit 21) pillars>=2 0 cliffs>=4 10 blocks full 2235 surface 595 leak 0
+mound    d=41 H=30: cols 913 max 31 (limit 31) pillars>=2 0 cliffs>=4 8 blocks full 9017 surface 1506 leak 0
+slope    d=17 H=8: cols 147 max 9 (limit 9) pillars>=2 0 cliffs>=4 25 blocks full 671 surface 252 leak 0
+slope    d=25 H=20: cols 365 max 21 (limit 21) pillars>=2 0 cliffs>=4 97 blocks full 3497 surface 811 leak 0
+slope    d=41 H=30: cols 1000 max 31 (limit 31) pillars>=2 0 cliffs>=4 228 blocks full 13777 surface 2043 leak 0
+flat     d=17 H=8: cols 147 max 9 (limit 9) pillars>=2 0 cliffs>=4 39 blocks full 940 surface 316 leak 0
+flat     d=25 H=20: cols 368 max 21 (limit 21) pillars>=2 0 cliffs>=4 206 blocks full 5152 surface 1112 leak 0
+flat     d=41 H=30: cols 1022 max 31 (limit 31) pillars>=2 0 cliffs>=4 471 blocks full 20681 surface 2805 leak 0
+mountain d=17 H=8: cols 144 max 9 (limit 9) pillars>=2 0 cliffs>=4 0 blocks full 485 surface 174 leak 0
+mountain d=25 H=20: cols 372 max 21 (limit 21) pillars>=2 0 cliffs>=4 17 blocks full 2442 surface 610 leak 0
+mountain d=41 H=30: cols 1022 max 31 (limit 31) pillars>=2 0 cliffs>=4 13 blocks full 9654 surface 1493 leak 0
+wall     d=17 H=8: cols 116 max 9 (limit 9) pillars>=2 0 cliffs>=4 47 blocks full 736 surface 263 leak 0
+wall     d=25 H=20: cols 288 max 21 (limit 21) pillars>=2 0 cliffs>=4 157 blocks full 3882 surface 933 leak 0
+wall     d=41 H=30: cols 789 max 31 (limit 31) pillars>=2 0 cliffs>=4 371 blocks full 15251 surface 2287 leak 0
