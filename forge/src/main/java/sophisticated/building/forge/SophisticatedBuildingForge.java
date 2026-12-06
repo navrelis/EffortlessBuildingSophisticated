@@ -6,7 +6,6 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -15,7 +14,6 @@ import sophisticated.building.CommonConfig;
 import sophisticated.building.LegacyIds;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
-import sophisticated.building.compatibility.CompatHelper;
 import sophisticated.building.forge.platform.ForgePlatformHelper;
 
 /**
@@ -31,7 +29,6 @@ public class SophisticatedBuildingForge {
         // Fills the deferred registers, which must happen before they are registered to the mod bus.
         SophisticatedBuilding.init();
 
-        modEventBus.addListener(SophisticatedBuildingForge::setup);
 
         ForgePlatformHelper.registerDeferredRegisters(modEventBus);
         ForgeNetworking.setupPackets();
@@ -48,13 +45,6 @@ public class SophisticatedBuildingForge {
         if (FMLEnvironment.dist.isClient()) {
             context.registerConfig(ModConfig.Type.CLIENT, (ForgeConfigSpec) ClientConfig.spec);
             SophisticatedBuildingForgeClient.onConstructorClient(modEventBus);
-        }
-    }
-
-    public static void setup(final FMLCommonSetupEvent event) {
-        if (CompatHelper.isSophisticatedBackpacksLoaded()) {
-            // Registers the upgrade containers through the integration, so SophisticatedCore is never loaded at class init time
-            event.enqueueWork(SophisticatedBuilding::registerBackpacksUpgradeContainers);
         }
     }
 }
