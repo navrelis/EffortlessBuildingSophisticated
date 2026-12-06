@@ -57,6 +57,8 @@ p.note { color: var(--muted); font-size: 15px; }
 .tile { --bd: var(--c5); --bw: 3px; --bg: var(--b2); }
 .tile > div { padding: 12px 8px 12px; display: flex; flex-direction: column; align-items: center; text-align: center; height: 100%; }
 .tile .r { height: var(--rh, 120px); display: flex; align-items: center; justify-content: center; }
+.tile > div { position: relative; }
+.tile .mi { position: absolute; left: 8px; top: 8px; width: 36px; height: 36px; image-rendering: pixelated; }
 .tile .n { margin-top: 8px; font: 700 16px/20px var(--caps); color: #fff; }
 .tile .s { margin-top: 4px; font: 600 13px/1.3 var(--sans); color: var(--hi); }
 .tile .d { margin-top: 6px; font-size: 14px; line-height: 1.35; color: var(--muted); }
