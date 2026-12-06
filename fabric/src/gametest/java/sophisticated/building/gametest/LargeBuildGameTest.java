@@ -28,7 +28,7 @@ public class LargeBuildGameTest {
 
     private static final int X = 46, Y = 46, Z = 47; //99,452 blocks, within the creative limit of 100,000
 
-    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 600, batch = "large_build")
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:large_build", maxTicks = 600)
     public void creativeBuildOf100kBlocks(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         player.getInventory().setItem(0, new ItemStack(Items.STONE, 64));

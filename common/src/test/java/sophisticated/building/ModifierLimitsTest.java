@@ -55,7 +55,7 @@ class ModifierLimitsTest {
 		CompoundTag[] many = new CompoundTag[1000];
 		for (int i = 0; i < many.length; i++) many[i] = mirror("Mirror", 5);
 		CompoundTag tag = ModifierLimits.sanitize(modifiers(many), 8, 16);
-		assertEquals(ModifierLimits.MAX_MODIFIERS, tag.getList(ModifierLimits.LIST_KEY, Tag.TAG_COMPOUND).size());
+		assertEquals(ModifierLimits.MAX_MODIFIERS, tag.getListOrEmpty(ModifierLimits.LIST_KEY).size());
 	}
 
 	@Test
@@ -66,10 +66,10 @@ class ModifierLimitsTest {
 		CompoundTag top = modifiers(unknown, mirror);
 		top.putString("extra", "y");
 		CompoundTag tag = ModifierLimits.sanitize(top, 8, 16);
-		ListTag list = tag.getList(ModifierLimits.LIST_KEY, Tag.TAG_COMPOUND);
+		ListTag list = tag.getListOrEmpty(ModifierLimits.LIST_KEY);
 		assertEquals(1, list.size());
-		assertEquals("Mirror", list.getCompound(0).getString("type"));
-		assertEquals(false, list.getCompound(0).contains("junk"));
+		assertEquals("Mirror", list.getCompoundOrEmpty(0).getStringOr("type", ""));
+		assertEquals(false, list.getCompoundOrEmpty(0).contains("junk"));
 		assertEquals(false, tag.contains("extra"));
 	}
 
@@ -78,7 +78,7 @@ class ModifierLimitsTest {
 		CompoundTag bad = array(1, 1000000, true);
 		bad.putIntArray("offset", new int[1000]);
 		CompoundTag tag = ModifierLimits.sanitize(modifiers(bad), 8, 16);
-		CompoundTag out = tag.getList(ModifierLimits.LIST_KEY, Tag.TAG_COMPOUND).getCompound(0);
+		CompoundTag out = tag.getListOrEmpty(ModifierLimits.LIST_KEY).getCompoundOrEmpty(0);
 		assertEquals(false, out.contains("offset"));
 		assertEquals(8, out.getInt("count"));
 	}

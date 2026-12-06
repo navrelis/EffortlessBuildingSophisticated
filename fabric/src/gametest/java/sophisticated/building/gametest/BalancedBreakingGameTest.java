@@ -2,6 +2,10 @@ package sophisticated.building.gametest;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -47,7 +51,7 @@ public class BalancedBreakingGameTest {
         ServerPlayer player = spawnPlayer(helper, gameType);
         player.getInventory().setItem(PICKAXE_SLOT, new ItemStack(Items.IRON_PICKAXE));
         player.getFoodData().setFoodLevel(20);
-        player.getFoodData().setExhaustion(0f);
+        setExhaustion(player, 0f);
         PowerLevel powerLevel = new PowerLevel();
         powerLevel.setPowerLevel(3);
         AttachmentHandler.setPowerLevel(player, powerLevel);
@@ -100,8 +104,23 @@ public class BalancedBreakingGameTest {
         return player.getInventory().getItem(PICKAXE_SLOT).getDamageValue();
     }
 
+    //FoodData has no exhaustion accessors since 1.21.2: read and write it through its save data
+    private static float exhaustion(ServerPlayer player) {
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, player.registryAccess());
+        player.getFoodData().addAdditionalSaveData(output);
+        return output.buildResult().getFloatOr("foodExhaustionLevel", 0f);
+    }
+
+    private static void setExhaustion(ServerPlayer player, float value) {
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, player.registryAccess());
+        player.getFoodData().addAdditionalSaveData(output);
+        CompoundTag tag = output.buildResult();
+        tag.putFloat("foodExhaustionLevel", value);
+        player.getFoodData().readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, player.registryAccess(), tag));
+    }
+
     private static void expectExhaustion(GameTestHelper helper, ServerPlayer player, double expected) {
-        float actual = player.getFoodData().getExhaustionLevel();
+        float actual = exhaustion(player);
         expectTrue(helper, Math.abs(actual - expected) < EPSILON, "exhaustion: expected " + expected + " but was " + actual);
     }
 
@@ -663,7 +682,7 @@ public class BalancedBreakingGameTest {
     public void survivalReplaceMiningIsBalanced(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         player.getInventory().setItem(1, new ItemStack(Items.DIRT, 2));
-        player.getInventory().selected = 1; //placed items must be held
+        player.getInventory().setSelectedSlot(1); //placed items must be held
         var config = ConfigScope.baseline();
         enable();
         fabricValue(ServerConfig.survivalReplace.enabled).set(true);

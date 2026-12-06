@@ -236,7 +236,7 @@ public class HostilePacketGameTest {
         } catch (DecoderException expected) {
             return;
         }
-        helper.fail(what + " should be refused while decoding");
+        helper.fail(net.minecraft.network.chat.Component.literal(what + " should be refused while decoding"));
     }
 
     //endregion
@@ -290,12 +290,12 @@ public class HostilePacketGameTest {
             tag.put(ModifierLimits.LIST_KEY, list);
             ModifierSettingsPacket.ServerHandler.handleServer(new ModifierSettingsPacket(tag), player);
 
-            CompoundTag stored = Services.PLATFORM.getPersistentData(player).getCompound(ModifierSettingsPacket.DATA_KEY);
-            ListTag storedList = stored.getList(ModifierLimits.LIST_KEY, Tag.TAG_COMPOUND);
+            CompoundTag stored = Services.PLATFORM.getPersistentData(player).getCompoundOrEmpty(ModifierSettingsPacket.DATA_KEY);
+            ListTag storedList = stored.getListOrEmpty(ModifierLimits.LIST_KEY);
             expectTrue(helper, storedList.size() <= ModifierLimits.MAX_MODIFIERS, "stored " + storedList.size() + " modifiers");
             for (int i = 0; i < storedList.size(); i++) {
-                expectFalse(helper, storedList.getCompound(i).contains("junk"), "unknown key kept");
-                expectFalse(helper, storedList.getCompound(i).contains("offset"), "malformed offset kept");
+                expectFalse(helper, storedList.getCompoundOrEmpty(i).contains("junk"), "unknown key kept");
+                expectFalse(helper, storedList.getCompoundOrEmpty(i).contains("offset"), "malformed offset kept");
             }
 
             //The reach of 2000 mirrors would have allowed this block; with the cap it is out of reach

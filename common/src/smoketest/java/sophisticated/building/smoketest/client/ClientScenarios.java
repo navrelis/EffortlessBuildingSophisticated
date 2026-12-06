@@ -47,6 +47,7 @@ import sophisticated.building.systems.BalancedBreaking;
 import sophisticated.building.systems.BuildSettings;
 import sophisticated.building.systems.BuilderChain;
 import sophisticated.building.utilities.BlockEntry;
+import sophisticated.building.ServerConfig;
 import sophisticated.building.utilities.ToolWear;
 
 import java.io.IOException;

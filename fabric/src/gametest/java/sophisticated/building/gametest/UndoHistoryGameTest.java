@@ -54,19 +54,19 @@ public class UndoHistoryGameTest {
         try (var config = ConfigScope.baseline()) {
             var undo = SophisticatedBuilding.UNDO_REDO;
             helper.setBlock(CHEST, Blocks.CHEST);
-            ((ChestBlockEntity) helper.getBlockEntity(CHEST)).setItem(3, new ItemStack(Items.DIAMOND, 5));
+            (helper.getBlockEntity(CHEST, ChestBlockEntity.class)).setItem(3, new ItemStack(Items.DIAMOND, 5));
 
             SophisticatedBuilding.SERVER_BLOCK_PLACER.applyBlockSet(player, set(breaking(helper.absolutePos(CHEST))));
             helper.assertBlockPresent(Blocks.AIR, CHEST);
 
             expectTrue(helper, undo.undo(player), "undo()");
             helper.assertBlockPresent(Blocks.CHEST, CHEST);
-            expectEquals(helper, "diamonds in the restored chest", 5, ((ChestBlockEntity) helper.getBlockEntity(CHEST)).getItem(3).getCount());
+            expectEquals(helper, "diamonds in the restored chest", 5, (helper.getBlockEntity(CHEST, ChestBlockEntity.class)).getItem(3).getCount());
 
             expectTrue(helper, undo.redo(player), "redo()");
             helper.assertBlockPresent(Blocks.AIR, CHEST);
             expectTrue(helper, undo.undo(player), "second undo()");
-            expectEquals(helper, "diamonds after redo and undo again", 5, ((ChestBlockEntity) helper.getBlockEntity(CHEST)).getItem(3).getCount());
+            expectEquals(helper, "diamonds after redo and undo again", 5, (helper.getBlockEntity(CHEST, ChestBlockEntity.class)).getItem(3).getCount());
         } finally {
             removePlayer(player);
         }
@@ -80,7 +80,7 @@ public class UndoHistoryGameTest {
         var config = ConfigScope.baseline();
         player.getInventory().setItem(4, new ItemStack(Items.IRON_AXE));
         helper.setBlock(CHEST, Blocks.CHEST);
-        ((ChestBlockEntity) helper.getBlockEntity(CHEST)).setItem(3, new ItemStack(Items.DIAMOND, 5));
+        (helper.getBlockEntity(CHEST, ChestBlockEntity.class)).setItem(3, new ItemStack(Items.DIAMOND, 5));
 
         SophisticatedBuilding.SERVER_BLOCK_PLACER.applyBlockSet(player, set(breaking(helper.absolutePos(CHEST))));
         helper.assertBlockPresent(Blocks.AIR, CHEST);
@@ -88,7 +88,7 @@ public class UndoHistoryGameTest {
 
         expectTrue(helper, SophisticatedBuilding.UNDO_REDO.undo(player), "undo()");
         helper.assertBlockPresent(Blocks.CHEST, CHEST);
-        var chest = (ChestBlockEntity) helper.getBlockEntity(CHEST);
+        var chest = helper.getBlockEntity(CHEST, ChestBlockEntity.class);
         for (int i = 0; i < chest.getContainerSize(); i++) {
             expectTrue(helper, chest.getItem(i).isEmpty(), "The restored survival chest must be empty (slot " + i + ")");
         }

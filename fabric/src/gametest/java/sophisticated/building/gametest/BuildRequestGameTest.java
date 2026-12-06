@@ -40,7 +40,7 @@ public class BuildRequestGameTest {
     private static ServerPlayer survivalWithStone(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         player.getInventory().setItem(0, new ItemStack(Items.STONE, 64));
-        player.getInventory().selected = 0;
+        player.getInventory().setSelectedSlot(0);
         HelloPacket.Handler.handle(new HelloPacket(HelloPacket.PROTOCOL), player);
         return player;
     }

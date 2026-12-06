@@ -34,7 +34,7 @@ public class BalancePresetGameTest {
         List<ItemStack> stacks = new ArrayList<>();
         for (Item item : grid) stacks.add(new ItemStack(item));
         CraftingInput input = CraftingInput.of(3, 3, stacks);
-        return helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
+        return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
                 .map(holder -> holder.value().assemble(input, helper.getLevel().registryAccess()).getItem())
                 .orElse(AIR);
     }

@@ -216,7 +216,7 @@ public final class GameTestSupport {
 
     /** {@link GameTestHelper#assertTrue} with a plain text message. */
     public static void expectTrue(GameTestHelper helper, boolean condition, String message) {
-        expectTrue(helper, condition, Component.literal(message));
+        helper.assertTrue(condition, Component.literal(message));
     }
 
     public static void expectFalse(GameTestHelper helper, boolean condition, String message) {
