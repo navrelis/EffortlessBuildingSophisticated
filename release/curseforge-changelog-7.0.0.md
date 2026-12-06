@@ -18,6 +18,20 @@ side and a cheaper preview. All files of every Minecraft version and loader are 
   - **Stairs** - a staircase between two corners up to the height you click.
   - **Spiral Staircase** - a turning staircase with an optional central pillar.
   - **Cylinder: Top and Bottom** option - a hollow cylinder can now have closed ends.
+- **Balance presets.** Server config `Preset.preset`: `casual`, `balanced` (default), `hardcore` or `custom` set the survival
+  limits per upgrade level, tool wear, hunger and break speed together. Survival replace is on by default; new recipes for
+  Reach Upgrade 1 and 3 and the Omega Randomizer Bag.
+- **Progressive breaking.** Survival breaking runs block by block, paced by hardness and tool, with a progress bar on the HUD;
+  it stops when the tool is nearly broken, when hungry, on logout, death or dimension change, and undo restores what was
+  broken. The breaking cooldown is gone. The break preview is also drawn dimly through terrain.
+- **Compact, server-checked build packet.** One small request (47 bytes for a 30,000 block build) instead of block lists;
+  the server computes and checks the positions itself. A handshake refuses mismatched clients and servers.
+- **In-game server config:** `/ebr config list|get|set|reset` (permission level 2 by default) and a Server Settings screen
+  in Player Settings.
+- **Creative builds up to 100,000 blocks** (config up to 1,000,000; old default configs are updated once). Large builds are
+  applied over several ticks (`Memory.maxBlocksPerTick`, default 2048) and undo memory is bounded
+  (`Memory.maxUndoBlocks`, default 300,000 blocks per player). Ghost blocks stop at 4,096 blocks, larger builds show the
+  outline of their bounding box.
 - **Terrain Mound rewritten.** Smooth, natural hills; Hollow is a closed skin without holes; the terrain never rises
   above the height you clicked; Slope and Wall take their direction from your clicks, not from the camera.
 - **Shape fixes.** Hollow Cone, Pyramid, Sphere and Circle no longer leak; Sphere is a real ellipsoid; the cone tip is
@@ -29,10 +43,6 @@ side and a cheaper preview. All files of every Minecraft version and loader are 
 - **Fixes.** The randomizer bag no longer charges twice; delayed builds no longer land in another dimension; breaking
   ice works; a new build clears the redo stack; creative undo keeps chest and sign contents.
 - **Faster preview.** The preview is recalculated only when something changes, about twice as cheap.
-
-## More to come in 7.0.0
-
-Still in progress and not in the first files: a compact, secure build packet and in-game server config (`/ebr config`).
 
 ## Good to know
 
