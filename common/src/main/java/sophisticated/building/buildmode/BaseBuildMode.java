@@ -28,7 +28,7 @@ public abstract class BaseBuildMode implements IBuildMode {
 	}
 
 	//The anchor moved to at most axisLimit blocks per axis from the first one
-	protected static BlockPos limitToAxis(BlockPos first, BlockPos anchor, int axisLimit) {
+	public static BlockPos limitToAxis(BlockPos first, BlockPos anchor, int axisLimit) {
 		return new BlockPos(limit(first.getX(), anchor.getX(), axisLimit), limit(first.getY(), anchor.getY(), axisLimit),
 				limit(first.getZ(), anchor.getZ(), axisLimit));
 	}
