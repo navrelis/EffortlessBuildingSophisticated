@@ -57,8 +57,8 @@ public class DiamondRandomizerBagScreen extends AbstractContainerScreen<DiamondR
 
 	@Override
 	protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-		BagTitle.draw(guiGraphics, this.font, this.title, imageWidth, 0x404040);
-		guiGraphics.drawString(this.font, this.playerInventoryTitle, 8, imageHeight - 96 + 2, 0x404040, false);
+		BagTitle.draw(guiGraphics, this.font, this.title, imageWidth, 0xF2F5FA);
+		guiGraphics.drawString(this.font, this.playerInventoryTitle, 8, imageHeight - 96 + 2, 0xAEB6C2, false);
 	}
 
 	@Override
