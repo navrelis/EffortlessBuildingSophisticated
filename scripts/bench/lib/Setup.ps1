@@ -68,8 +68,10 @@ function Initialize-Servers([string]$BenchDir) {
     New-Item -ItemType Directory -Force $fab | Out-Null
     Copy-Item -Force (Join-Path $BenchDir 'installers/fabric-server-launch.jar') $fab
     foreach ($dir in @($neo, $fab)) {
-        # The Minecraft EULA (https://aka.ms/MinecraftEULA) has to be accepted to run a dedicated server.
-        Set-Content -Encoding ascii (Join-Path $dir 'eula.txt') 'eula=true'
+        # The Minecraft EULA (https://aka.ms/MinecraftEULA) must be accepted by the user: eula=true in <server>/eula.txt
+        if (-not (Select-String -Quiet -Pattern "^eula=true" -Path (Join-Path $dir "eula.txt") -ErrorAction SilentlyContinue)) {
+            throw "Accept the Minecraft EULA for the bench server first: write eula=true into $(Join-Path $dir "eula.txt")"
+        }
         Set-ServerProperties $dir @{
             'online-mode' = 'false'; 'enforce-secure-profile' = 'false'; 'server-port' = '25599'
             'level-type' = 'minecraft\:flat'; 'generate-structures' = 'false'; 'spawn-protection' = '0'
