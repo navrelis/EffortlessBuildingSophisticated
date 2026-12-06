@@ -241,6 +241,12 @@ def main():
     pics['mod_radial'] = scene(radial(), 6, 3)
     pics.update({'replace_' + k: v for k, v in replace().items()})
     pics['hero'] = hero()
+    # 7.1.0 wheel mode icons (variant A, colour): one 16x16 cell per mode in BuildModeEnum order, scaled 3x
+    sheet = Image.open(os.path.join(HERE, '..', 'src', 'wheel_mode_icons_a.png')).convert('RGBA')
+    order = ('disable single line wall floor cube diagonal_line diagonal_wall slope_floor stairs spiral_staircase circle cylinder '
+             'dome torus sphere arch pyramid cone terrain_mound').split()
+    for i, k in enumerate(order):
+        pics['icon_' + k] = sheet.crop((i * 16, 0, i * 16 + 16, 16)).resize((48, 48), Image.NEAREST)
     for k in ('stone', 'gold', 'ghost', 'grass', 'plank', 'brick'):
         pics['block_' + k] = scene([(0, 0, 0, k)], 8, 3)
     for name, im in pics.items():

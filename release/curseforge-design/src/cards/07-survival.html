@@ -6,23 +6,24 @@
 </div></header>
 <div class="grid g4">
 <div class="stat px"><div><p class="v">1 : 1</p><p class="l">Every block costs its item</p></div></div>
-<div class="stat px"><div><p class="v">2x</p><p class="l">tool durability for mass breaking</p></div></div>
-<div class="stat px"><div><p class="v">2 - 90 s</p><p class="l">cooldown that grows with the mined blocks</p></div></div>
+<div class="stat px"><div><p class="v">x1.5</p><p class="l">tool wear for mass breaking (Balanced)</p></div></div>
+<div class="stat px"><div><p class="v">60 s</p><p class="l">longest a mass break takes (Balanced)</p></div></div>
 <div class="stat px"><div><p class="v">50</p><p class="l">undo and redo steps</p></div></div>
 </div>
 <ul class="rules">
   <li>Blocks you cannot pay for are <b>marked and skipped</b>, never faked.</li>
   <li><b>Failed placements are not charged:</b> you keep the item.</li>
   <li><b>Mass breaking</b> uses the first effective tool, with durability, drops and hunger.</li>
-  <li><b>Tools never break:</b> a tool with 1 use left is not used.</li>
+  <li><b>Tools never break:</b> breaking stops at the tool's last durability point.</li>
   <li>Named blocks and filled shulker boxes <b>keep their data</b>.</li>
   <li><b>Undo and redo</b> follow the same survival rules.</li>
 </ul>
-<h3>Balanced survival breaking, on by default</h3>
-<p>Mass breaking costs more, so it is no shortcut past mining. Breaking a single block, Creative players and placing are never affected.</p>
+<h3>Progressive breaking</h3>
+<p>Breaking is a job, not a shortcut: blocks are broken one after another, paced by their hardness and your tool, with a progress bar on the HUD. It stops when you are hungry, log out, die, change dimension or a protection mod denies a block, and undo restores what was broken.</p>
+<h3>Balance presets</h3>
 <div class="grid g3">
-<div class="stat px"><div><p class="v">2.4 s</p><p class="l">cooldown for 10 stone</p></div></div>
-<div class="stat px"><div><p class="v">4.7 s</p><p class="l">cooldown for 64 stone</p></div></div>
-<div class="stat px"><div><p class="v">87.5 s</p><p class="l">cooldown for 2048 stone</p></div></div>
+<div class="stat px"><div><p class="v">Casual</p><p class="l">Every level has the limits of level 3, vanilla hunger and tool wear</p></div></div>
+<div class="stat px"><div><p class="v">Balanced</p><p class="l">The default: reach 8 / 16 / 32 / 48, no breaking below 6 food</p></div></div>
+<div class="stat px"><div><p class="v">Hardcore</p><p class="l">The limits and prices of 6.0</p></div></div>
 </div>
-<p class="note">Examples with an iron pickaxe. Switch it off with one toggle in singleplayer, or one config switch on a server.</p>
+<p class="note">The server config <b>Preset.preset</b> (casual, balanced, hardcore or custom) sets limits, tool wear, hunger and break speed together.</p>
