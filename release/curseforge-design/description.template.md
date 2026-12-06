@@ -1,13 +1,17 @@
-<p align="center"><img src="IMAGE: title.png" alt="Effortless Building Remastered" width="832"></p>
+<p align="center"><img src="IMAGE: title.png" alt="Effortless Building Expanded" width="832"></p>
 <p align="center"><a href="https://discord.gg/VtxfC6mAq9"><img src="IMAGE: button-discord.png" alt="Discord" width="256"></a> <a href="https://github.com/navrelis/EffortlessBuildingSophisticated/wiki"><img src="IMAGE: button-wiki.png" alt="Wiki Page" width="256"></a></p>
 
 [![BisectHosting Game Server](https://media.forgecdn.net/attachments/2340/970/spec_nytheria_promobanner-png.png)](https://www.bisecthosting.com/OBCR)
 
-![Effortless Building Remastered 6.0.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.3](IMAGE: out/01-hero.png)
+![Effortless Building Expanded 7.0.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.3](IMAGE: out/01-hero.png)
 
 ![Why Expanded is better: measured against the original Effortless Building](IMAGE: out/13-why-expanded.png)
 
-**Effortless Building Remastered is a fork of [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building) by Requios, with Sophisticated Backpacks support and balanced survival breaking.** It was formerly called **Sophisticated Building** (renamed in 6.0.0; your worlds, items, player data and configs carry over automatically).
+**A building QoL mod that makes building faster and easier: 20 build modes, mirror, array and radial copies, undo/redo, survival mass breaking and Sophisticated Backpacks support.**
+
+Based on [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building) by Requios. Formerly Effortless Building Remastered and Sophisticated Building; mod id is now `effortlessbuildingexpanded` (from `effortlessbuildingremastered` and `sophisticatedbuilding`); worlds, items, player data and configs carry over automatically.
+
+**For pack makers and addon authors:** the mod id changed to `effortlessbuildingexpanded`. Update recipes, tags, loot tables, datapacks, quests, KubeJS scripts and commands that use `effortlessbuildingremastered:` (or the older `sophisticatedbuilding:`).
 
 Pick a build mode, click two or three points, check the live preview, and a whole line, wall, floor, cube, circle, sphere, pyramid, cone or natural-looking hill is placed at once. Mirror, radial-mirror and array your builds, swap blocks with replace modes, and undo anything with Ctrl+Z.
 

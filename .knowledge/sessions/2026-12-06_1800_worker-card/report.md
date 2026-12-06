@@ -13,3 +13,8 @@ Open points:
 - The link is an image placeholder `IMAGE: out/13-why-expanded.png` in both files: the user must upload the png and paste the CurseForge URL (curseforge-description.md otherwise holds real forgecdn URLs).
 - Card 13 is not "linked" to anything beyond being the image under the hero; no text link target exists.
 Commits: 4eb3b7a0 (card), description link commit follows it. No background tasks.
+
+## Corrections (lead message)
+- Template hero/title alt + intro now match curseforge-description.md (Expanded 7.0.0, 20 modes).
+- Old-id fix: "(from `effortlessbuildingremastered` and `sophisticatedbuilding`)" in curseforge-description.md and template; old ids confirmed by LegacyIds.java on mc/1.21.1 and the description's own line 15.
+- Card: "8 extra build modes" Pyramid, Cone, Terrain Mound, Dome, Arch, Torus, Stairs, Spiral Staircase (lang en_us.json on mc/1.21.1; differences.md 2.1: original has 12 modes, Dome etc. unregistered). Only Pyramid/Cone/Terrain Mound/thickness were checked in the in-game checklist; the other 5 rest on the code comparison. Re-rendered 880x848, viewed.
