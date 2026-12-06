@@ -21,8 +21,20 @@ public class ServerConfig {
     public static final BalancedBreaking balancedBreaking = new BalancedBreaking(builder);
     public static final BreakPacing breakPacing = new BreakPacing(builder);
     public static final Admin admin = new Admin(builder);
+    //Not an option: marks the files already migrated to the 7.0.0 defaults (ConfigMigration). A file without it is older.
+    public static final ConfigValue<Integer> configVersion = defineConfigVersion(builder);
     // The loader's spec object (Fabric ConfigSpec, NeoForge ModConfigSpec), registered by the loader project.
     public static final Object spec = builder.build();
+
+    private static ConfigValue<Integer> defineConfigVersion(IConfigBuilder builder) {
+        builder.push("Version");
+        ConfigValue<Integer> value = builder
+                .comment("Internal: the config format version. Do not change.")
+                .notSynced()
+                .defineInRange("configVersion", 0, 0, 1000);
+        builder.pop();
+        return value;
+    }
 
 
     /** The active preset; {@link BalancePreset#CUSTOM} lets every option count itself. */
@@ -78,7 +90,7 @@ public class ServerConfig {
 
             maxBlocksPlacedAtOnce = builder
                     .comment("Maximum number of blocks that can be placed at once. This is a last check. If you want the player to receive visual feedback instead of an error message, change values in the common config.")
-                    .defineInRange("maxBlocksPlacedAtOnce", 10000, 1, 100000);
+                    .defineInRange("maxBlocksPlacedAtOnce", 1000000, 1, 1000000);
 
             maxRequestsPerSecond = builder
                     .comment("Maximum number of build, break, undo and redo requests one player may send per second. More are dropped.",
@@ -107,6 +119,8 @@ public class ServerConfig {
 
     public static class Memory {
         public final ConfigValue<Integer> undoStackSize;
+        public final ConfigValue<Integer> maxBlocksPerTick;
+        public final ConfigValue<Integer> maxUndoBlocks;
 
         public Memory(IConfigBuilder builder) {
             builder.push("Memory");
@@ -115,6 +129,15 @@ public class ServerConfig {
                     .comment("How many sets of blocks are remembered for the undo functionality, per player.")
                     .worldRestart()
                     .defineInRange("undoStackSize", 50, 10, 200);
+
+            maxBlocksPerTick = builder
+                    .comment("Large placements and breaks are applied in chunks over several ticks. This many blocks are applied per tick on the whole server, shared equally between the running builds.",
+                            "A build of at most this many blocks is applied at once.")
+                    .defineInRange("maxBlocksPerTick", 2048, 64, 1000000);
+
+            maxUndoBlocks = builder
+                    .comment("How many blocks the undo and redo history of one player may hold together. The oldest entries are dropped beyond it (the newest is always kept).")
+                    .defineInRange("maxUndoBlocks", 300000, 1000, 10000000);
 
             builder.pop();
         }

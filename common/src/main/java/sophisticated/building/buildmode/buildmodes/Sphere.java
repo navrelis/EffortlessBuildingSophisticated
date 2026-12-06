@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.buildmode.ShapeMath;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
@@ -19,7 +20,7 @@ public class Sphere extends ThreeClicksBuildMode {
 
 	/** Pure version (no options). */
 	public static List<BlockPos> getSphereBlocks(boolean corner, boolean hollow, int x1, int y1, int z1, int x2, int z2, int y3) {
-		List<BlockPos> list = new ArrayList<>();
+		List<BlockPos> list = new ShapeList();
 
 		float centerX = x1;
 		float centerY = y1;

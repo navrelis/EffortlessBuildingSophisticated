@@ -3,6 +3,7 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.buildmode.ShapeMath;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
@@ -23,7 +24,7 @@ public class Arch extends ThreeClicksBuildMode {
 
 	/** Pure version (no options). Thickness is the depth in blocks, centred on the first click. */
 	public static List<BlockPos> getArchBlocks(boolean hollow, int thickness, int x1, int y1, int z1, int x2, int z2, int y3) {
-		List<BlockPos> list = new ArrayList<>();
+		List<BlockPos> list = new ShapeList();
 		boolean alongX = Math.abs(x2 - x1) >= Math.abs(z2 - z1);
 		int a1 = alongX ? x1 : z1;
 		int a2 = alongX ? x2 : z2;
