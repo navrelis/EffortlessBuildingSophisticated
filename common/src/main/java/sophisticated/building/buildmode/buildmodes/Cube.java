@@ -3,6 +3,7 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
 import java.util.ArrayList;
@@ -11,7 +12,7 @@ import java.util.List;
 public class Cube extends ThreeClicksBuildMode {
 
 	public static List<BlockPos> getFloorBlocksUsingCubeFill(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
-		List<BlockPos> list = new ArrayList<>();
+		List<BlockPos> list = new ShapeList();
 
 		if (options.cubeFill() == BuildParams.CubeFill.SKELETON)
 			Floor.addHollowFloorBlocks(list, x1, x2, y1, z1, z2);
@@ -22,7 +23,7 @@ public class Cube extends ThreeClicksBuildMode {
 	}
 
 	public static List<BlockPos> getCubeBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
-		List<BlockPos> list = new ArrayList<>();
+		List<BlockPos> list = new ShapeList();
 
 		switch (options.cubeFill()) {
 			case FULL:

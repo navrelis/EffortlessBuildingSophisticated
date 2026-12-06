@@ -92,10 +92,15 @@ public abstract class ThreeClicksBuildMode extends BaseBuildMode {
 		BlockPos second = limitToAxis(first, anchors.get(1), axisLimit);
 		int x1 = first.getX(), y1 = first.getY(), z1 = first.getZ();
 		if (anchors.size() == 2) {
-			return getIntermediateBlocks(options, axisLimit, x1, y1, z1, second.getX(), second.getY(), second.getZ());
+			return ShapeList.bounded(scansVolume(), first, List.of(second), () -> getIntermediateBlocks(options, axisLimit, x1, y1, z1, second.getX(), second.getY(), second.getZ()));
 		}
 		BlockPos third = limitToAxis(first, anchors.get(2), axisLimit);
-		return getFinalBlocks(options, axisLimit, x1, y1, z1, second.getX(), second.getY(), second.getZ(), third.getX(), third.getY(), third.getZ());
+		return ShapeList.bounded(scansVolume(), first, List.of(second, third), () -> getFinalBlocks(options, axisLimit, x1, y1, z1, second.getX(), second.getY(), second.getZ(), third.getX(), third.getY(), third.getZ()));
+	}
+
+	//Whether the shape walks the whole box of the clicks (and is refused for a huge box, see ShapeList); false: its work follows its blocks
+	protected boolean scansVolume() {
+		return true;
 	}
 
 	public static BlockPos findHeight(Player player, BlockPos secondPos, boolean skipRaytrace) {

@@ -3,6 +3,7 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.buildmode.ModeOptions;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
@@ -52,7 +53,7 @@ public class TerrainMound extends ThreeClicksBuildMode {
 	 */
 	public static List<BlockPos> getTerrainBlocks(int axisLimit, boolean corner, boolean filled, boolean noise,
 												  Type type, int x1, int y1, int z1, int x2, int z2, int y3, Integer seedOrNull) {
-		List<BlockPos> list = new ArrayList<>();
+		List<BlockPos> list = new ShapeList();
 
 		double cx = x1;
 		double cz = z1;
