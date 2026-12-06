@@ -33,7 +33,7 @@ sourceSets {
     // In-game smoke test harness (runSmokeClient / runSmokeServer, see TESTING.md): loader-neutral scenarios from
     // ../common/src/smoketest and the Fabric glue from src/smoketest. No Sophisticated Backpacks on Fabric 1.16.3, so no
     // backpack fixture (../common/src/smoketestBackpacks) and no Trinkets. Own fabric.mod.json (mod
-    // "effortlessbuildingremastered_smoketest"); only loaded by the smoke runs, never packaged into the mod jar.
+    // "effortlessbuildingexpanded_smoketest"); only loaded by the smoke runs, never packaged into the mod jar.
     smoketest {
         java.srcDir "${commonDir}/src/smoketest/java"
         resources.srcDir "${commonDir}/src/smoketest/resources"
@@ -83,7 +83,7 @@ loom {
         enableDependencyInterfaceInjection = false
     }
     // Opens what Minecraft 1.16.3 keeps private and common/ uses (see the file)
-    accessWidenerPath = file('src/main/resources/effortlessbuildingremastered.accesswidener')
+    accessWidenerPath = file('src/main/resources/effortlessbuildingexpanded.accesswidener')
     mixin {
         defaultRefmapName.set("${mod_id}.refmap.json")
     }
@@ -108,7 +108,7 @@ loom {
         gametest {
             server()
             configName = 'Game Test'
-            vmArg "-Deffortlessbuildingremastered.gametest.report=${gametestReport}"
+            vmArg "-Deffortlessbuildingexpanded.gametest.report=${gametestReport}"
             runDir 'build/gametest'
             source sourceSets.gametest
         }
@@ -119,8 +119,8 @@ loom {
             configName = 'Smoke Test Client'
             runDir 'build/smoketest/client-run'
             source sourceSets.smoketest
-            vmArg '-Deffortlessbuildingremastered.smoketest.mode=client'
-            vmArg "-Deffortlessbuildingremastered.smoketest.out=${smoketestOutDir('client')}"
+            vmArg '-Deffortlessbuildingexpanded.smoketest.mode=client'
+            vmArg "-Deffortlessbuildingexpanded.smoketest.out=${smoketestOutDir('client')}"
         }
         // Headless: a dedicated server on a fresh superflat world runs the server scenarios (fake survival players,
         // Minecraft 1.16.3 has no game test framework, see ServerTestRunner) and writes the same JSON.
@@ -130,8 +130,8 @@ loom {
             configName = 'Smoke Test Server'
             runDir 'build/smoketest/server-run'
             source sourceSets.smoketest
-            vmArg '-Deffortlessbuildingremastered.smoketest.mode=server'
-            vmArg "-Deffortlessbuildingremastered.smoketest.out=${smoketestOutDir('server')}"
+            vmArg '-Deffortlessbuildingexpanded.smoketest.mode=server'
+            vmArg "-Deffortlessbuildingexpanded.smoketest.out=${smoketestOutDir('server')}"
         }
     }
 }
@@ -207,7 +207,7 @@ processResources {
     }
     // The Building Upgrade recipes need Sophisticated Backpacks, which Fabric 1.16.3 does not have; Fabric API 0.25 has no
     // resource conditions to skip them (the other branches use fabric:load_conditions), so they are left out of the jar
-    exclude 'data/effortlessbuildingremastered/recipes/building_upgrade_*.json'
+    exclude 'data/effortlessbuildingexpanded/recipes/building_upgrade_*.json'
 }
 
 tasks.withType(JavaCompile).configureEach {

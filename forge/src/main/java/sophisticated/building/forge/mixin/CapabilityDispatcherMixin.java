@@ -17,7 +17,7 @@ abstract class CapabilityDispatcherMixin {
     // Name only (the descriptor holds a Minecraft class, named differently at runtime and in dev); the ordinal skips the
     // bridge deserializeNBT(Tag)
     @ModifyVariable(method = "deserializeNBT", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private CompoundTag effortlessbuildingremastered$renameLegacyKeys(CompoundTag nbt) {
+    private CompoundTag effortlessbuildingexpanded$renameLegacyKeys(CompoundTag nbt) {
         LegacyIds.renameKeys(nbt);
         return nbt;
     }

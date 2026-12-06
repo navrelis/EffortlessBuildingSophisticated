@@ -57,26 +57,6 @@ public class CompatHelper {
 		return item instanceof AbstractRandomizerBagItem;
 	}
 
-	// Preview selection cache per position.
-	public static ItemStack getItemBlockForPosition(ItemStack proxy, BlockPos pos, @Nullable Player player) {
-		Item proxyItem = proxy.getItem();
-
-		if (proxyItem instanceof BlockItem)
-			return proxy;
-
-		//Randomizer Bag
-		if (proxyItem instanceof AbstractRandomizerBagItem) {
-			AbstractRandomizerBagItem randomizerBagItem = (AbstractRandomizerBagItem) proxyItem;
-			IItemHandler bagInventory = randomizerBagItem.getBagInventory(proxy);
-			if (bagInventory == null) return ItemStack.EMPTY;
-			
-			// Per-position cached selection - only uses templates available in player inventory
-			return randomizerBagItem.pickRandomStackCachedForPosition(bagInventory, pos, player);
-		}
-
-		return ItemStack.EMPTY;
-	}
-
 	// Returns a fresh random placement candidate.
 	public static ItemStack getItemBlockFromStackFresh(ItemStack proxy, @Nullable Player player) {
 		Item proxyItem = proxy.getItem();
@@ -97,7 +77,7 @@ public class CompatHelper {
 		return ItemStack.EMPTY;
 	}
 
-	// Deprecated. Use getItemBlockForPosition.
+	// Deprecated. Builds use AbstractRandomizerBagItem.pickForPositions.
 	public static ItemStack getItemBlockFromStack(ItemStack proxy) {
 		return getItemBlockFromStackFresh(proxy, null);
 	}

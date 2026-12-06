@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "effortlessbuildingremastered-gametest",
+  "id": "effortlessbuildingexpanded-gametest",
   "version": "1.0.0",
-  "name": "Effortless Building Remastered Game Tests",
+  "name": "Effortless Building Expanded Game Tests",
   "description": "In-world tests of the server-side building rules. Only loaded by the runGametest task.",
   "license": "LGPL-3.0-only",
   "environment": "*",
@@ -10,7 +10,7 @@
     "main": [
       "sophisticated.building.gametest.FabricServerTests"
     ],
-    "effortlessbuildingremastered-servertest": [
+    "effortlessbuildingexpanded-servertest": [
       "sophisticated.building.gametest.LegacyIdsGameTest",
       "sophisticated.building.gametest.StorageDataGameTest",
       "sophisticated.building.gametest.SurvivalReplaceGameTest",
@@ -27,11 +27,18 @@
       "sophisticated.building.gametest.ArrayLimitGameTest",
       "sophisticated.building.gametest.OffhandBagFilterGameTest",
       "sophisticated.building.gametest.MaterialCostGameTest",
-      "sophisticated.building.gametest.BalancedBreakingGameTest"
+      "sophisticated.building.gametest.BalancedBreakingGameTest",
+      "sophisticated.building.gametest.UndoHistoryGameTest",
+      "sophisticated.building.gametest.ServerConfigEditGameTest",
+      "sophisticated.building.gametest.RequestChecksGameTest",
+      "sophisticated.building.gametest.LargeBuildGameTest",
+      "sophisticated.building.gametest.HostilePacketGameTest",
+      "sophisticated.building.gametest.BuildRequestGameTest",
+      "sophisticated.building.gametest.BalancePresetGameTest"
     ]
   },
   "depends": {
-    "effortlessbuildingremastered": "*",
+    "effortlessbuildingexpanded": "*",
     "fabric": "*"
   }
 }

@@ -1,0 +1,101 @@
+GameTestSupport.java:88 package net.minecraft.network.protocol.common.custom does not exist | public static List<net.minecraft.network.protocol.common.custom.CustomPacketPayload> sentPayloads(Se
+BalancePresetGameTest.java:11 cannot find symbol | import net.minecraft.world.item.crafting.CraftingInput; symbol:   class CraftingInput
+LegacyIdsGameTest.java:13 cannot find symbol | import net.minecraft.server.level.ClientInformation; symbol:   class ClientInformation
+ServerConfigEditGameTest.java:11 package net.minecraft.network.protocol.common.custom does not exist | import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ServerConfigEditGameTest.java:220 cannot find symbol | private static <T extends CustomPacketPayload> T last(List<CustomPacketPayload> payloads, Class<T> t symbol:   class CustomPacketPayload
+ServerConfigEditGameTest.java:220 cannot find symbol | private static <T extends CustomPacketPayload> T last(List<CustomPacketPayload> payloads, Class<T> t symbol:   class CustomPacketPayload
+GameTestSupport.java:89 package net.minecraft.network.protocol.common.custom does not exist | List<net.minecraft.network.protocol.common.custom.CustomPacketPayload> payloads = new ArrayList<>();
+GameTestSupport.java:93 package net.minecraft.network.protocol.common does not exist | if (message instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket packet) 
+BalancedBreakingGameTest.java:88 cannot find symbol | helper.assertTrue(helper.getLevel().getBlockState(pos).is(block), "Expected " + block + " at " + pos symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:179 cannot find symbol | helper.assertFalse(running(player), "no break job with balanced breaking off"); symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:205 cannot find symbol | helper.assertFalse(running(player), "no job for a too hungry player"); symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:237 cannot find symbol | helper.assertTrue(running(player), "the job runs"); symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:238 cannot find symbol | helper.assertTrue(sentPayloads(player).stream().anyMatch(p -> p instanceof BreakProgressPacket progr symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:246 cannot find symbol | helper.assertTrue(broken > 1 && broken < 64, "after 5 ticks part of the blocks is broken: " + broken symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:248 cannot find symbol | .thenWaitUntil(() -> helper.assertFalse(running(player), "the job still runs")) symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:252 cannot find symbol | helper.assertTrue(took >= duration - 2 && took <= duration + 3, "took " + took + " ticks, duration " symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:290 cannot find symbol | helper.assertFalse(running(player), "the job stopped"); symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:292 cannot find symbol | helper.assertTrue(brokenAtCancel[0] > 1 && brokenAtCancel[0] < 256, "part broken: " + brokenAtCancel symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:293 cannot find symbol | helper.assertTrue(hasUndo(player), "an undo entry"); symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:298 cannot find symbol | helper.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "undo"); symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:300 cannot find symbol | helper.assertFalse(SophisticatedBuilding.UNDO_REDO.undo(player), "the job was one undo entry"); symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:321 cannot find symbol | helper.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "first undo"); symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:322 cannot find symbol | helper.assertFalse(running(player), "the first undo stopped the job"); symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:323 cannot find symbol | helper.assertTrue(airCount(helper, blocks) > 1, "the broken part is still gone after the first undo" symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:324 cannot find symbol | helper.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "second undo"); symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:352 cannot find symbol | helper.assertTrue(running(player), "a paused job still runs"); symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:358 cannot find symbol | helper.assertTrue(airCount(helper, blocks) > brokenWhenPaused[0], "back in range the job goes on"); symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:381 cannot find symbol | helper.assertFalse(running(player), "the job stopped after 100 paused ticks"); symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:382 cannot find symbol | helper.assertTrue(hasUndo(player), "an undo entry"); symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:398 cannot find symbol | helper.assertTrue(running(leaving), "first job runs"); symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:401 cannot find symbol | helper.assertFalse(running(leaving), "logout stops the job"); symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:419 cannot find symbol | helper.assertFalse(running(dying), "death stops the job"); symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:420 cannot find symbol | helper.assertTrue(hasUndo(dying), "the dead player's undo entry is kept"); symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:429 cannot find symbol | helper.assertFalse(running(traveller[0]), "a dimension change stops the job"); symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:465 cannot find symbol | .thenWaitUntil(() -> helper.assertFalse(running(player), "the job still runs")) symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:469 cannot find symbol | helper.assertTrue(airCount(helper, blocks) <= brokenBefore[0] + 1, "blocks broken in adventure mode: symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:494 cannot find symbol | .thenWaitUntil(() -> helper.assertFalse(running(player), "the job still runs")) symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:500 cannot find symbol | helper.assertTrue(left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left); symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:531 cannot find symbol | helper.assertFalse(running(player), "the job stopped for hunger"); symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:564 cannot find symbol | helper.assertTrue(a + b <= 2 + 4 * (ticks + 1), "broken " + (a + b) + " in " + ticks + " ticks with  symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:565 cannot find symbol | helper.assertTrue(a > 1 && b > 1, "both jobs go on: " + a + " and " + b); symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:588 cannot find symbol | helper.assertFalse(running(player), "no job for one block"); symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:618 cannot find symbol | helper.assertFalse(running(player), "no job in creative"); symbol:   method assertFalse(boolean,String)
+BalancedBreakingGameTest.java:652 cannot find symbol | helper.assertTrue(left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left); symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:677 cannot find symbol | helper.assertTrue(running(player) || airCount(helper, row) == 0, "the replace runs as a job"); symbol:   method assertTrue(boolean,String)
+BalancedBreakingGameTest.java:685 cannot find symbol | helper.assertTrue(hasUndo(player), "an undo entry"); symbol:   method assertTrue(boolean,String)
+BalancePresetGameTest.java:37 cannot find symbol | CraftingInput input = CraftingInput.of(3, 3, stacks); symbol:   class CraftingInput
+BalancePresetGameTest.java:37 cannot find symbol | CraftingInput input = CraftingInput.of(3, 3, stacks); symbol:   variable CraftingInput
+BuildRequestGameTest.java:209 cannot find symbol | helper.assertTrue(now.readableBytes() < 64, "build request of " + now.readableBytes() + " bytes"); symbol:   method assertTrue(boolean,String)
+HostilePacketGameTest.java:143 cannot find symbol | helper.assertFalse(player.hasPermissions(2), "The test player must not be an operator"); symbol:   method assertFalse(boolean,String)
+HostilePacketGameTest.java:296 cannot find symbol | helper.assertTrue(storedList.size() <= ModifierLimits.MAX_MODIFIERS, "stored " + storedList.size() + symbol:   method assertTrue(boolean,String)
+HostilePacketGameTest.java:298 cannot find symbol | helper.assertFalse(storedList.getCompound(i).contains("junk"), "unknown key kept"); symbol:   method assertFalse(boolean,String)
+HostilePacketGameTest.java:299 cannot find symbol | helper.assertFalse(storedList.getCompound(i).contains("offset"), "malformed offset kept"); symbol:   method assertFalse(boolean,String)
+HostilePacketGameTest.java:364 cannot find symbol | helper.assertTrue(entry.placeTime() <= now + ServerBlockPlacer.MAX_APPLY_DELAY_TICKS, symbol:   method assertTrue(boolean,String)
+HostilePacketGameTest.java:383 cannot find symbol | helper.assertTrue(nether != null, "The test server has no nether"); symbol:   method assertTrue(boolean,String)
+HostilePacketGameTest.java:389 cannot find symbol | player.setServerLevel(nether); symbol:   method setServerLevel(ServerLevel)
+HostilePacketGameTest.java:392 cannot find symbol | helper.assertTrue(nether.getBlockState(pos).isAir(), "Nothing may be placed in the nether"); symbol:   method assertTrue(boolean,String)
+HostilePacketGameTest.java:394 cannot find symbol | player.setServerLevel(overworld); symbol:   method setServerLevel(ServerLevel)
+HostilePacketGameTest.java:417 cannot find symbol | helper.assertTrue(result.consumesAction(), "useOn result " + result); symbol:   method assertTrue(boolean,String)
+HostilePacketGameTest.java:439 cannot find symbol | helper.assertFalse(helper.getBlockState(REL.above()).is(Blocks.ICE), "The ice should be gone"); symbol:   method assertFalse(boolean,String)
+HostilePacketGameTest.java:441 cannot find symbol | helper.assertTrue(undo != null && !undo.isEmpty(), "The broken ice should be on the undo stack"); symbol:   method assertTrue(boolean,String)
+LargeBuildGameTest.java:70 cannot find symbol | helper.assertTrue(queued == 1, "the second large build was queued (" + queued + " entries)"); symbol:   method assertTrue(boolean,String)
+LargeBuildGameTest.java:77 cannot find symbol | helper.assertTrue(SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runningCount() == 1 symbol:   method assertTrue(boolean,String)
+LargeBuildGameTest.java:80 cannot find symbol | helper.assertTrue(helper.getLevel().getGameTime() > blocks.size() / 2048 + 3 symbol:   method assertTrue(boolean,String)
+LargeBuildGameTest.java:87 cannot find symbol | helper.assertTrue(SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runningCount() == 0, "one  symbol:   method assertTrue(boolean,String)
+LargeBuildGameTest.java:88 cannot find symbol | helper.assertTrue(undoStack != null && undoStack.elements().size() == 1, "one undo entry for the who symbol:   method assertTrue(boolean,String)
+LargeBuildGameTest.java:96 cannot find symbol | helper.assertTrue(max[0] / 1_000_000 < 250, "a server tick of " + max[0] / 1_000_000 + " ms during t symbol:   method assertTrue(boolean,String)
+LargeBuildGameTest.java:106 cannot find symbol | .thenWaitUntil(() -> helper.assertTrue(SophisticatedBuilding.SERVER_BLOCK_PLACER.largeBuilds().runni symbol:   method assertTrue(boolean,String)
+LegacyIdsGameTest.java:53 package BuiltInRegistries does not exist | String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+LegacyIdsGameTest.java:54 package BuiltInRegistries does not exist | expectEquals(helper, "item of the old id " + old + ":" + path, item, BuiltInRegistries.ITEM.get(new 
+LegacyIdsGameTest.java:55 package BuiltInRegistries does not exist | expectEquals(helper, "holder of the old id " + old + ":" + path, item, BuiltInRegistries.ITEM.getHol
+LegacyIdsGameTest.java:56 package BuiltInRegistries does not exist | helper.assertTrue(BuiltInRegistries.ITEM.containsKey(new ResourceLocation(old, path)), "the old id "
+LegacyIdsGameTest.java:110 cannot find symbol | writePlayerFile(helper, profile.getId(), saved); symbol:   method writePlayerFile(GameTestHelper,UUID,CompoundTag)
+LegacyIdsGameTest.java:112 cannot find symbol | ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL, profile); symbol:   variable GameType
+LegacyIdsGameTest.java:117 cannot find symbol | helper.assertFalse(persistent.contains(BalancedBreaking.LEGACY_DATA_KEY), "the old balance cooldown  symbol:   method assertFalse(boolean,String)
+LegacyIdsGameTest.java:118 cannot find symbol | helper.assertFalse(persistent.contains(old + ":balanceCooldown"), "the old balance cooldown key is s symbol:   method assertFalse(boolean,String)
+LegacyIdsGameTest.java:121 cannot find symbol | helper.assertTrue(resaved.contains(FabricPlayerData.TAG), "the player is not saved under the new key symbol:   method assertTrue(boolean,String)
+LegacyIdsGameTest.java:122 cannot find symbol | helper.assertFalse(resaved.contains(old), "the player is still saved under the old key"); symbol:   method assertFalse(boolean,String)
+ProtectionEventsGameTest.java:34 cannot find symbol | CommonProtection.register(new ResourceLocation("effortlessbuildingexpanded_gametest", "refuse_place" symbol:   class ResourceLocation
+ProtectionEventsGameTest.java:34 cannot find symbol | CommonProtection.register(new ResourceLocation("effortlessbuildingexpanded_gametest", "refuse_place" symbol:   class ProtectionProvider
+ProtectionEventsGameTest.java:36 cannot find symbol | public boolean isProtected(Level level, BlockPos pos) { symbol: class Level
+ProtectionEventsGameTest.java:41 cannot find symbol | public boolean isAreaProtected(Level level, AABB area) { symbol: class Level
+ProtectionEventsGameTest.java:41 cannot find symbol | public boolean isAreaProtected(Level level, AABB area) { symbol: class AABB
+ProtectionEventsGameTest.java:46 cannot find symbol | public boolean canPlaceBlock(Level level, BlockPos pos, GameProfile profile, Player player) { symbol: class Level
+ProtectionEventsGameTest.java:46 cannot find symbol | public boolean canPlaceBlock(Level level, BlockPos pos, GameProfile profile, Player player) { symbol: class GameProfile
+ProtectionEventsGameTest.java:46 cannot find symbol | public boolean canPlaceBlock(Level level, BlockPos pos, GameProfile profile, Player player) { symbol: class Player
+ProtectionEventsGameTest.java:35 method does not override or implement a method from a supertype | @Override
+ProtectionEventsGameTest.java:37 cannot find symbol | return REFUSE_PLACE.contains(pos); symbol: variable REFUSE_PLACE
+ProtectionEventsGameTest.java:40 method does not override or implement a method from a supertype | @Override
+ProtectionEventsGameTest.java:45 method does not override or implement a method from a supertype | @Override
+ProtectionEventsGameTest.java:47 cannot find symbol | return !REFUSE_PLACE.contains(pos); symbol: variable REFUSE_PLACE
+ProtectionEventsGameTest.java:34 cannot find symbol | CommonProtection.register(new ResourceLocation("effortlessbuildingexpanded_gametest", "refuse_place" symbol:   variable CommonProtection
+RequestChecksGameTest.java:34 cannot find symbol | expectAccepted(helper, player, Items.OAK_HANGING_SIGN, Blocks.OAK_WALL_HANGING_SIGN.defaultBlockStat symbol:   variable OAK_HANGING_SIGN
+RequestChecksGameTest.java:34 cannot find symbol | expectAccepted(helper, player, Items.OAK_HANGING_SIGN, Blocks.OAK_WALL_HANGING_SIGN.defaultBlockStat symbol:   variable OAK_WALL_HANGING_SIGN
+RequestChecksGameTest.java:72 cannot find symbol | helper.assertTrue(rejected == null, state.getBlock() + " with " + item + " should be accepted, got " symbol:   method assertTrue(boolean,String)
+RequestChecksGameTest.java:76 cannot find symbol | helper.assertTrue(check(helper, player, item, state) != null, state.getBlock() + " with " + item + " symbol:   method assertTrue(boolean,String)
+ServerConfigEditGameTest.java:188 cannot find symbol | List<CustomPacketPayload> sent = sentPayloads(player); symbol:   class CustomPacketPayload
+ServerConfigEditGameTest.java:191 cannot find symbol | helper.assertTrue(common != null && common.values().get(2) == 21, "the power level limits were sent  symbol:   method assertTrue(boolean,String)
+ServerConfigEditGameTest.java:193 cannot find symbol | helper.assertTrue(server != null && server.json().contains("\"maxRequestsPerSecond\":77"), "the serv symbol:   method assertTrue(boolean,String)
+ServerConfigEditGameTest.java:195 cannot find symbol | helper.assertTrue(settings != null, "the settings were sent"); symbol:   method assertTrue(boolean,String)
+GameTestSupport.java:88 package net.minecraft.network.protocol.common.custom does not exist | public static List<net.minecraft.network.protocol.common.custom.CustomPacketPayload> sentPayloads(Se

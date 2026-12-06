@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What a server test sees of the world (the subset of vanilla's {@code GameTestHelper} the tests use, same method
+ * What a server test sees of the world (the subset of vanilla's {@code ServerTestHelper} the tests use, same method
  * names): positions are relative to the test's origin, whose layer y = 0 and everything above it is air when the test
  * starts, with stone below it.
  */
@@ -22,6 +22,7 @@ public final class ServerTestHelper {
     private final BlockPos origin;
     private final List<ServerTestSequence> sequences = new ArrayList<>();
     private boolean succeeded;
+    private final List<Runnable> tickers = new ArrayList<>();
 
     ServerTestHelper(ServerLevel level, BlockPos origin) {
         this.level = level;
@@ -46,7 +47,7 @@ public final class ServerTestHelper {
     }
 
     public void setBlock(BlockPos relativePos, BlockState state) {
-        level.setBlock(absolutePos(relativePos), state, 3 /* Block.UPDATE_ALL */);
+        level.setBlock(absolutePos(relativePos), state, 3 /* 3 */);
     }
 
     public void setBlock(BlockPos relativePos, Block block) {
@@ -59,6 +60,11 @@ public final class ServerTestHelper {
             throw new ServerTestAssertException("Expected " + Registry.BLOCK.getKey(block) + ", got "
                     + Registry.BLOCK.getKey(state.getBlock()) + " at " + shortString(relativePos));
         }
+    }
+
+    /** Runs the action at the start of every tick of this test (the game test helper's onEachTick). */
+    public void onEachTick(Runnable action) {
+        tickers.add(action);
     }
 
     public ServerTestSequence startSequence() {
@@ -86,6 +92,7 @@ public final class ServerTestHelper {
 
     /** Runs the sequences of this tick; a waiting step's assertion is rethrown for the timeout message. */
     void tick(long tick) {
+        for (Runnable ticker : tickers) ticker.run();
         ServerTestAssertException waiting = null;
         for (ServerTestSequence sequence : new ArrayList<>(sequences)) {
             try {

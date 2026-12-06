@@ -4,6 +4,8 @@ import net.minecraft.core.BlockPos;
 import sophisticated.building.smoketest.servertest.ServerTest;
 import sophisticated.building.smoketest.servertest.ServerTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,6 +35,7 @@ public class ServerLimitsGameTest {
     @ServerTest
     public void legitRequestIsScheduled(ServerTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
+        player.inventory.setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
             List<BlockEntry> line = new ArrayList<>();
@@ -48,9 +51,10 @@ public class ServerLimitsGameTest {
     @ServerTest
     public void startOutOfReachIsRejected(ServerTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
+        player.inventory.setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos far = player.blockPosition().above(60);
-            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(far, far, Arrays.asList(place(far, STONE))), gameTime(helper));
+            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(far, far, java.util.Arrays.asList(place(far, STONE))), gameTime(helper));
             expectEquals(helper, "blocks scheduled for a start position 60 blocks away (reach " + CommonConfig.reach.level0.get() + ")",
                     0, scheduled(player));
         } finally {
@@ -62,11 +66,12 @@ public class ServerLimitsGameTest {
     @ServerTest
     public void extentOverTheAxisLimitIsRejected(ServerTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
+        player.inventory.setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
             //A line from the start 20 blocks along x (limit 8); only its near end is sent, like a trimmed crafted request
             BlockPos end = start.east(19);
-            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(start, end, Arrays.asList(place(start, STONE), place(start.east(1), STONE))),
+            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(start, end, java.util.Arrays.asList(place(start, STONE), place(start.east(1), STONE))),
                     gameTime(helper));
             expectEquals(helper, "blocks scheduled for a 20 block extent (limit " + CommonConfig.maxBlocksPerAxis.level0.get() + " per axis)",
                     0, scheduled(player));
@@ -79,11 +84,12 @@ public class ServerLimitsGameTest {
     @ServerTest
     public void blocksFarFromTheBuildAreRejected(ServerTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
+        player.inventory.setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
             //A legit start, plus a block no build mode or modifier of this player could reach
             BlockPos far = player.blockPosition().above(100);
-            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(start, start, Arrays.asList(place(start, STONE), place(far, STONE))),
+            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(start, start, java.util.Arrays.asList(place(start, STONE), place(far, STONE))),
                     gameTime(helper));
             expectEquals(helper, "blocks scheduled for a set with a block 100 blocks away", 0, scheduled(player));
         } finally {
@@ -95,14 +101,15 @@ public class ServerLimitsGameTest {
     @ServerTest
     public void tooManyBlocksAreCappedToTheLimit(ServerTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
+        player.inventory.setItem(0, new ItemStack(Items.STONE, 64)); //placed items must be held
         try (ConfigScope config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 2, 1));
             List<BlockEntry> floor = new ArrayList<>();
-            //A 200 block floor within the player's reach, sent as one set (limit 128 at once)
-            for (int x = 0; x < 8; x++) {
-                for (int z = 0; z < 8; z++) {
+            //A 300 block floor within the player's reach, sent as one set (limit 256 at once)
+            for (int x = 0; x < 10; x++) {
+                for (int z = 0; z < 10; z++) {
                     for (int y = 0; y < 4; y++) {
-                        if (floor.size() < 200) floor.add(place(start.offset(x, y, z), STONE));
+                        if (floor.size() < 300) floor.add(place(start.offset(x, y, z), STONE));
                     }
                 }
             }

@@ -1,6 +1,6 @@
-# Effortless Building Remastered - Minecraft 1.16.3
+# Effortless Building Expanded - Minecraft 1.16.3
 
-This branch (`mc/1.16.3`) holds Effortless Building Remastered for Minecraft 1.16.3 on Fabric and Forge. It is a port of the
+This branch (`mc/1.16.3`) holds Effortless Building Expanded for Minecraft 1.16.3 on Fabric and Forge. It is a port of the
 `mc/1.16.5` branch (itself a port of `mc/1.17.1` ... `mc/1.21.1`) with the same layout: loader-neutral code lives once
 in `common/`, and every loader folder is a standalone Gradle build that compiles `common/` together with its own sources
 into one mod jar. Sophisticated Backpacks exists for Forge 1.16.3 only (the unofficial Fabric port starts at 1.19.2),
@@ -90,7 +90,7 @@ wherever the game allows. What differs from 1.16.5/1.17.1 because of 1.16.3 is m
 * **(1.16.3) Fabric API 0.25.0** (the last one for 1.16.3) has only the networking v0 API and none of the connection,
   player, world change or world render events: payloads travel through `ServerSidePacketRegistry` /
   `ClientSidePacketRegistry` (one channel per payload id, as on the other branches); mixins
-  (`fabric/src/main/java/sophisticated/building/fabric/mixin`, `effortlessbuildingremastered.fabric.mixins.json`) call the
+  (`fabric/src/main/java/sophisticated/building/fabric/mixin`, `effortlessbuildingexpanded.fabric.mixins.json`) call the
   join/leave (`PlayerList.placeNewPlayer` / `remove`), respawn (`PlayerList.respawn`) and dimension change
   (`ServerPlayer.changeDimension` / cross-dimension `teleportTo`) handlers, and draw the previews, mirror/array lines,
   ghost blocks and outlines right after the level is rendered (`GameRenderer.renderLevel`, where Forge 1.16 posts
@@ -108,7 +108,7 @@ wherever the game allows. What differs from 1.16.5/1.17.1 because of 1.16.3 is m
   their inventory in the stack's `Items` tag, the Omega bag its weights in `SlotWeights`.
 * Payloads implement the mod's own `ModPayload` (`write(FriendlyByteBuf)`, a reading constructor and a
   `ResourceLocation` id; same ids and fields as on 1.21.1). Forge identifies the messages of a `SimpleChannel` by their
-  class, so all payloads travel on one channel, `effortlessbuildingremastered:main`, as one message that carries the payload
+  class, so all payloads travel on one channel, `effortlessbuildingexpanded:main`, as one message that carries the payload
   id before the body (`ForgeNetworking`); both sides need the mod.
 * Text components are `TextComponent` / `TranslatableComponent` / `KeybindComponent`; the screens, widgets and HUD
   draw through `sophisticated.building.client.gui.GuiGraphics`, a shim with the 1.20 `GuiGraphics` methods over
@@ -137,10 +137,10 @@ cd forge  && ./gradlew build          # reobfuscated jar in forge/build/libs, ru
 
 The Player Settings screen (`gui/buildmode/PlayerSettingsGui`) edits the client config (`ClientConfig`: Visuals and
 Performance). It opens from the radial menu (button above Modifier Settings, action `OPEN_PLAYER_SETTINGS`) and with
-the key "Open Player Settings" (unbound by default, category Effortless Building Remastered; `ClientEvents.PLAYER_SETTINGS_KEY`).
+the key "Open Player Settings" (unbound by default, category Effortless Building Expanded; `ClientEvents.PLAYER_SETTINGS_KEY`).
 Switches are ON/OFF buttons, numbers are sliders over the config ranges (`gui/SliderValues`); changes apply at once,
 "Reset to Defaults" restores them, Done/Escape/the key write the loader's file through `IConfigHelper#save`
-(`config/effortlessbuildingremastered-client.json` on Fabric, `config/effortlessbuildingremastered-client.toml` on Forge).
+(`config/effortlessbuildingexpanded-client.json` on Fabric, `config/effortlessbuildingexpanded-client.toml` on Forge).
 The radial menu's Mini Block Preview toggle writes the same `showMiniBlockPreview` setting. The mini block previews are
 the small ghosts of the new block (`previewScale`) that `BlockPreviews.renderBlockPreviews` draws inside the outline;
 `maxMiniBlockPreviews` caps how many (0 = no limit).

@@ -76,7 +76,7 @@ ext.disableEarlyWindow = { Task task, File gameDir, String key = 'earlyWindowCon
 // optional mods (every dependency of the localRuntime / modLocalRuntime / smoketestLocalRuntime /
 // modSmoketestLocalRuntime / modSmoketestRuntimeOnly configurations is dropped: Sophisticated Backpacks and Core, their
 // Fabric port libraries, Curios, Trinkets), the backpack fixture (every file under a smoketestBackpacks folder) is not
-// compiled into the smoke source set, and the smoke runs get -Deffortlessbuildingremastered.smoketest.noSb=true, which makes
+// compiled into the smoke source set, and the smoke runs get -Deffortlessbuildingexpanded.smoketest.noSb=true, which makes
 // the sb.* scenarios report "skipped" (or fail when the backpack integration is active anyway). The building
 // scenarios (server.place_line_survival, server.undo_redo, server.merge_undo_refund, server.refused_place_not_charged,
 // server.no_mod_errors) run as usual. See TESTING.md.
@@ -99,7 +99,7 @@ if (smokeNoSb) {
     }
     tasks.withType(JavaExec).configureEach { JavaExec task ->
         if (task.name.startsWith('runSmoke')) {
-            task.systemProperty 'effortlessbuildingremastered.smoketest.noSb', 'true'
+            task.systemProperty 'effortlessbuildingexpanded.smoketest.noSb', 'true'
         }
     }
 }

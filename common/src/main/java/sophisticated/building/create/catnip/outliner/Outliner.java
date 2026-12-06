@@ -66,7 +66,12 @@ public class Outliner {
 	}
 
 	public OutlineParams showCluster(Object slot, Iterable<BlockPos> selection) {
-		BlockClusterOutline outline = new BlockClusterOutline(selection);
+		//Same positions as the outline in this slot: reuse its cluster instead of building it again
+		OutlineEntry existing = outlines.get(slot);
+		BlockClusterOutline outline = existing != null && existing.outline instanceof BlockClusterOutline
+			? ((BlockClusterOutline) existing.outline).withSamePositions(selection) : null;
+		if (outline == null)
+			outline = new BlockClusterOutline(selection);
 		addOutline(slot, outline);
 		return outline.getParams();
 	}

@@ -35,7 +35,7 @@ import java.util.function.Consumer;
  */
 public final class ServerTestRunner {
 
-    private static final Logger LOGGER = LogManager.getLogger("effortlessbuildingremastered.smoketest.servertest");
+    private static final Logger LOGGER = LogManager.getLogger("effortlessbuildingexpanded.smoketest.servertest");
 
     /** Horizontal size of the test area and the air height above its origin. */
     private static final int AREA = 16;
