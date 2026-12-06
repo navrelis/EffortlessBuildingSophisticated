@@ -127,6 +127,7 @@ public class AllIcons implements ScreenElement {
         return new AllIcons(x = 0, ++y);
     }
 
+    public void render(GuiGraphicsExtractor guiGraphics, int x, int y) {
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, variant("icons"), x, y, iconX, iconY, 16, 16, 256, 256);
     }
 

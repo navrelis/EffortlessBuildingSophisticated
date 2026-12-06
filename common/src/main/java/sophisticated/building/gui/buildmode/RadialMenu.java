@@ -13,7 +13,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -62,7 +62,7 @@ public class RadialMenu extends Screen {
 	private static final double CATEGORY_GAP = 0.05;
 	private static final double SEGMENT_INSET = 0.008;
 	/** Mode glyphs, one 16 x 16 cell per mode ordinal: row 0 main layer, row 1 shade layer (white, tinted when drawn). */
-	private static final ResourceLocation WHEEL_ICONS = SophisticatedBuilding.asResource("textures/gui/wheel_icons.png");
+	private static final Identifier WHEEL_ICONS = SophisticatedBuilding.asResource("textures/gui/wheel_icons.png");
 	private static final List<RadialButtonLayout.Sector> SECTORS = sectors();
 
 	// Unit outlines of the button shapes (x, y pairs around the origin)

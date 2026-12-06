@@ -488,11 +488,11 @@ final class GuiScenarios {
 
     /** Resizes the game window (the OS may clamp it) and sets the GUI scale option, then waits for the new GUI size. */
     private void resizeWindow(int width, int height, int guiScale) {
-        d.clientRun(() -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(d.mc.getWindow().getWindow(), width, height));
+        d.clientRun(() -> org.lwjgl.glfw.GLFW.glfwSetWindowSize(d.mc.getWindow().handle(), width, height));
         d.waitTicks(10);
         d.clientRun(() -> {
             d.mc.options.guiScale().set(guiScale);
-            d.mc.resizeDisplay();
+            d.mc.resizeGui();
         });
         d.waitTicks(5);
     }
