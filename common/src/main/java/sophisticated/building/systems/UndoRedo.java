@@ -32,8 +32,12 @@ public class UndoRedo {
 		return true;
 	}
 
-	//Block entity data above this many bytes is not kept for undo/redo (memory bound: 200 undo sets of 10000 blocks)
-	public static final int MAX_BLOCK_ENTITY_BYTES = 16384;
+	//Bytes of block entity data left for the running operation (see BlockEntityBudget); reset per build/undo (server thread only)
+	private static BlockEntityBudget budget = new BlockEntityBudget();
+
+	public static void startOperation() {
+		budget = new BlockEntityBudget();
+	}
 
 	//True while a redo runs: its blocks go back on the undo stack without clearing the rest of the redo stack
 	private boolean redoing;
@@ -46,7 +50,8 @@ public class UndoRedo {
 		BlockEntity be = level.getBlockEntity(pos);
 		if (be == null) return null;
 		CompoundTag tag = be.saveWithFullMetadata(level.registryAccess());
-		return tag.sizeInBytes() > MAX_BLOCK_ENTITY_BYTES ? null : tag;
+		//Over the per-block limit or the operation budget: no data is kept, undo restores the empty block
+		return budget.tryTake(tag.sizeInBytes()) ? tag : null;
 	}
 
 	public static void restoreBlockEntity(Player player, BlockPos pos, @javax.annotation.Nullable CompoundTag tag) {

@@ -219,6 +219,7 @@ public class ServerBlockPlacer {
         if (!validateBlockSet(player, blocks)) return blocks;
 
         SophisticatedBuilding.ITEM_USAGE_TRACKER.initialize();
+        UndoRedo.startOperation();
         List<BreakToolHelper.ToolSlot> candidates = player.isCreative() ? null : BreakToolHelper.collectCandidates(player);
         var templates = new PlacementTemplates(player);
         //Only the blocks the mod itself changed (never the skipped first block, which vanilla handled)
@@ -268,6 +269,7 @@ public class ServerBlockPlacer {
         if (!SophisticatedBuilding.UNDO_REDO.isAllowedToUndo(player)) return blocks;
 
         SophisticatedBuilding.ITEM_USAGE_TRACKER.initialize();
+        UndoRedo.startOperation();
         List<BreakToolHelper.ToolSlot> candidates = player.isCreative() ? null : BreakToolHelper.collectCandidates(player);
         var templates = new PlacementTemplates(player);
         var redoSet = new BlockSet();
