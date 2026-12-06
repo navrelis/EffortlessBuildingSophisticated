@@ -1,1 +1,1 @@
-0483db68b436fd9da920dd899b590738c1bacb504b62cada458d0673a07110c8  effortlessbuildingremastered-fabric-1.20.4-6.0.0.jar
+f16d342d054aa232e60d269a918e2ed7187c9515f4006ee35a4842b69eb36718  effortlessbuildingexpanded-fabric-1.20.4-7.0.0.jar
