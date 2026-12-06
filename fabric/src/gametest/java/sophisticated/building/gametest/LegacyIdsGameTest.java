@@ -59,7 +59,6 @@ public class LegacyIdsGameTest {
         for (String old : LegacyIds.OLD_MODIDS) for (Supplier<? extends Item> supplier : ITEMS) {
             Item item = supplier.get();
             String path = BuiltInRegistries.ITEM.getKey(item).getPath();
-            expectEquals(helper, "item of the old id " + old + ":" + path, item, BuiltInRegistries.ITEM.get(Identifier.fromNamespaceAndPath(old, path)));
             expectEquals(helper, "holder of the old id " + old + ":" + path, item, BuiltInRegistries.ITEM.get(Identifier.fromNamespaceAndPath(old, path)).orElseThrow().value());
             helper.assertTrue(BuiltInRegistries.ITEM.containsKey(Identifier.fromNamespaceAndPath(old, path)), "the old id " + old + ":" + path + " is unknown");
         }
