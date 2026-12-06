@@ -19,8 +19,20 @@ public class CommonConfig {
     public static final MaxBlocksPlacedAtOnce maxBlocksPlacedAtOnce = new MaxBlocksPlacedAtOnce(builder);
     public static final MaxBlocksPerAxis maxBlocksPerAxis = new MaxBlocksPerAxis(builder);
     public static final MaxMirrorRadius maxMirrorRadius = new MaxMirrorRadius(builder);
+    //Not an option: marks the files already migrated to the 7.0.0 defaults (ConfigMigration). A file without it is older.
+    public static final ConfigValue<Integer> configVersion = defineConfigVersion(builder);
     // The loader's spec object (Fabric ConfigSpec, NeoForge ModConfigSpec), registered by the loader project.
     public static final Object spec = builder.build();
+
+    private static ConfigValue<Integer> defineConfigVersion(IConfigBuilder builder) {
+        builder.push("Version");
+        ConfigValue<Integer> value = builder
+                .comment("Internal: the config format version. Do not change.")
+                .notSynced()
+                .defineInRange("configVersion", 0, 0, 1000);
+        builder.pop();
+        return value;
+    }
 
     // The limits the client uses to build sets, in the order the server sends them (CommonConfigSyncPacket)
     private static final List<ConfigValue<Integer>> SYNCED = List.of(

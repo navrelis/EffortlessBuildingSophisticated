@@ -16,7 +16,7 @@ Commits: config 100k; tick-spread + bounded shapes; preview + undo bound; undo/r
 build-all.ps1 all four loaders OK; fabric `gradlew test` OK; `runGametest` 98/98 pass; runSmokeServer fabric and neoforge exit 0.
 ## Review fixes
 - One large build per player (running job or waiting entry): new place/break/redo refused with action bar message request_large_build_pending; undo key still cancels. Gametest checks the second 100k place is refused (waiting and running), one job.
-- config/ConfigMigration: creative blocks 10000, per-axis 1000, server cap 10000 equal to the old default are set to the new default once on first player login (log line, file saved); ConfigMigrationTest. A value set by hand to exactly the old default is migrated too.
+- config/ConfigMigration: creative blocks 10000, per-axis 1000, server cap 10000 equal to the old default are set to the new default once on first player login, only for files with Version.configVersion < 7 (missing key = 0); then 7 is written, so a later hand-set 10000 stays. ConfigMigrationTest covers both.
 - Notes: changelog/PATCH_NOTES_7.0.0.md (CHANGELOG.md exists only on main; entries ready to copy). Re-run: build-all, fabric test, runGametest 98/98, runSmokeServer fabric+neoforge all green. Max tick in the latest gametest run 99 ms includes the test building a second 100k set itself.
 
 ## Open points

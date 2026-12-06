@@ -5,8 +5,8 @@ Entries for the CHANGELOG.md section 7.0.0 ("Changes"):
 * **Creative builds up to 100,000 blocks.** The creative blocks-at-once limit is now 100,000 by default (config range up to
   1,000,000), the creative per-axis limit 100,000 (up to 1,000,000) and the server hard cap `Validation.maxBlocksPlacedAtOnce`
   1,000,000. Survival limits are unchanged. Config files that still hold the old defaults (10,000 blocks, 1,000 per axis,
-  server cap 10,000) are moved to the new defaults once, when the first player joins (one line in the log); values you
-  changed yourself are kept.
+  server cap 10,000) are moved to the new defaults once, when the first player joins (one line in the log), and the file gets
+  `Version.configVersion = 7`; from then on nothing is changed, so a value you set yourself stays.
 * **Large builds no longer lag the server.** A place, break, undo or redo of more blocks than `Memory.maxBlocksPerTick`
   (default 2048, server-wide, shared equally between running builds) is applied over several ticks, still as one undo entry.
   A player has one large build at a time; the undo key stops it and keeps what was done.

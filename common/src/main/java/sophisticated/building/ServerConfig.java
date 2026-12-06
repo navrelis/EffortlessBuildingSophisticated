@@ -21,8 +21,20 @@ public class ServerConfig {
     public static final BalancedBreaking balancedBreaking = new BalancedBreaking(builder);
     public static final BreakPacing breakPacing = new BreakPacing(builder);
     public static final Admin admin = new Admin(builder);
+    //Not an option: marks the files already migrated to the 7.0.0 defaults (ConfigMigration). A file without it is older.
+    public static final ConfigValue<Integer> configVersion = defineConfigVersion(builder);
     // The loader's spec object (Fabric ConfigSpec, NeoForge ModConfigSpec), registered by the loader project.
     public static final Object spec = builder.build();
+
+    private static ConfigValue<Integer> defineConfigVersion(IConfigBuilder builder) {
+        builder.push("Version");
+        ConfigValue<Integer> value = builder
+                .comment("Internal: the config format version. Do not change.")
+                .notSynced()
+                .defineInRange("configVersion", 0, 0, 1000);
+        builder.pop();
+        return value;
+    }
 
 
     /** The active preset; {@link BalancePreset#CUSTOM} lets every option count itself. */
