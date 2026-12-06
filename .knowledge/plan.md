@@ -233,8 +233,10 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | 26.1.2 | not started | port-j (blocked: slots) |
 | 26.2 | WIP claude/nifty-lederberg-d3aca0 | port-d2 running |
 | 26.3 | port-i running | - |
-| 1.20.4, 1.20.1 | port-e running | - |
+| 1.20.4 | WIP claude/frosty-morse-478701 99fa038c (all green except NeoForge smoke config_command; build-all not run as one) | port-e2 (blocked: slots) |
+| 1.20.1 | not started | port-e2 |
 | 1.19.4 | WIP b1454f6a claude/intelligent-chatterjee-e7af83 (Fabric green, 2/97 GameTests fail, Forge not run) | card port-f2 |
 | 1.19.2 | not started | (blocked: slots) |
 | 1.18.2, 1.18.1 | WIP claude/determined-maxwell-35d35e | port-g2 running |
-| 1.17.1, 1.16.5, 1.16.3 | port-h running | - |
+| 1.17.1 | WIP port-1.17.1 7b09b219 (main compiles) | card port-h2 |
+| 1.16.5, 1.16.3 | not started | blocked: slots |
