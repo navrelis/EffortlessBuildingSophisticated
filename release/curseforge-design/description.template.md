@@ -1,7 +1,5 @@
-<p align="center"><img src="IMAGE: title.png" alt="Effortless Building Expanded" width="832"></p>
-<p align="center"><a href="https://discord.gg/VtxfC6mAq9"><img src="IMAGE: button-discord.png" alt="Discord" width="256"></a> <a href="https://effortlessbuilding-expanded.pages.dev"><img src="IMAGE: button-wiki.png" alt="Wiki Page" width="256"></a></p>
-
-[![BisectHosting Game Server](https://media.forgecdn.net/attachments/2340/970/spec_nytheria_promobanner-png.png)](https://www.bisecthosting.com/OBCR)
+<p style="text-align: center;"><img src="IMAGE: title.png" alt="Effortless Building Expanded" width="832"></p>
+<p style="text-align: center;"><a href="https://discord.gg/VtxfC6mAq9"><img src="IMAGE: button-discord.png" alt="Discord" width="256"></a> <a href="https://effortlessbuilding-expanded.pages.dev"><img src="IMAGE: button-wiki.png" alt="Wiki Page" width="256"></a></p>
 
 ![Effortless Building Expanded 7.0.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.3](IMAGE: out/01-hero.png)
 
@@ -144,3 +142,5 @@ One jar per Minecraft version and loader: `effortlessbuildingexpanded-<loader>-<
 ![Credits: based on Effortless Building by Requios](IMAGE: out/12-credits.png)
 
 Original mod: <https://www.curseforge.com/minecraft/mc-mods/effortless-building> (CurseForge project ID 302113). Source code of this fork (LGPL-3.0-only): <https://github.com/navrelis/EffortlessBuildingSophisticated>
+
+[![BisectHosting Game Server](https://media.forgecdn.net/attachments/2340/970/spec_nytheria_promobanner-png.png)](https://www.bisecthosting.com/OBCR)
