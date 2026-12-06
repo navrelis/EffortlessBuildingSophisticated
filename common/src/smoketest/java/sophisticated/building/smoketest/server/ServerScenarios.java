@@ -245,20 +245,20 @@ public final class ServerScenarios {
         sophisticated.building.config.ConfigValue<Integer> value = sophisticated.building.ServerConfig.validation.maxRequestsPerSecond;
         int old = value.get();
         try {
-            expectEquals(helper, "set", 1, runCommand(dispatcher, console, "ebr config set Validation.maxRequestsPerSecond 77"));
+            expectEquals(helper, "set", 1, runCommand(dispatcher, console, "ebe config set Validation.maxRequestsPerSecond 77"));
             expectEquals(helper, "value after set", 77, value.get());
-            expectEquals(helper, "get", 1, runCommand(dispatcher, console, "ebr config get Validation.maxRequestsPerSecond"));
-            expectEquals(helper, "refused value", 0, runCommand(dispatcher, console, "ebr config set Validation.maxRequestsPerSecond 5000"));
+            expectEquals(helper, "get", 1, runCommand(dispatcher, console, "ebe config get Validation.maxRequestsPerSecond"));
+            expectEquals(helper, "refused value", 0, runCommand(dispatcher, console, "ebe config set Validation.maxRequestsPerSecond 5000"));
             expectEquals(helper, "value after a refused one", 77, value.get());
-            expectEquals(helper, "no permission", -1, runCommand(dispatcher, console.withPermission(1), "ebr config set Validation.maxRequestsPerSecond 5"));
+            expectEquals(helper, "no permission", -1, runCommand(dispatcher, console.withPermission(1), "ebe config set Validation.maxRequestsPerSecond 5"));
             expectEquals(helper, "value without permission", 77, value.get());
-            expectEquals(helper, "reset", 1, runCommand(dispatcher, console, "ebr config reset Validation.maxRequestsPerSecond"));
+            expectEquals(helper, "reset", 1, runCommand(dispatcher, console, "ebe config reset Validation.maxRequestsPerSecond"));
             expectEquals(helper, "value after reset", value.getDefault(), value.get());
         } finally {
             value.set(old);
             sophisticated.building.platform.Services.CONFIG.save(sophisticated.building.ServerConfig.spec);
         }
-        DETAILS.put(check, "/ebr config set, get and reset of Validation.maxRequestsPerSecond worked, a value out of range and a source with permission level 1 changed nothing");
+        DETAILS.put(check, "/ebe config set, get and reset of Validation.maxRequestsPerSecond worked, a value out of range and a source with permission level 1 changed nothing");
         helper.succeed();
     }
 
