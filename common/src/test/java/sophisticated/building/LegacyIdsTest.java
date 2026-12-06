@@ -55,7 +55,7 @@ class LegacyIdsTest {
 
             LegacyIds.renameKeys(data);
 
-            assertEquals(2, data.getLongArray(SophisticatedBuilding.MODID + ":balanceCooldown").length);
+            assertEquals(2, data.getLongArray(SophisticatedBuilding.MODID + ":balanceCooldown").orElseThrow().length);
             assertEquals("new", data.getString(SophisticatedBuilding.MODID + ":buildModifiers"));
             assertEquals("kept", data.getString("othermod:key"));
             assertFalse(data.contains(old + ":balanceCooldown"));

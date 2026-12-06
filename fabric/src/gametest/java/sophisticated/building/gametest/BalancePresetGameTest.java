@@ -1,8 +1,7 @@
 package sophisticated.building.gametest;
 
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -26,7 +25,7 @@ import static sophisticated.building.gametest.GameTestSupport.*;
  * The 7.0.0 balance: the recipes of the reach upgrades 1 and 3 and the omega bag, the weights of the diamond bag, the
  * limits of the default (balanced) preset and survival replace being on by default.
  */
-public class BalancePresetGameTest implements FabricGameTest {
+public class BalancePresetGameTest {
 
     private static final Item AIR = Items.AIR;
 
@@ -35,12 +34,12 @@ public class BalancePresetGameTest implements FabricGameTest {
         List<ItemStack> stacks = new ArrayList<>();
         for (Item item : grid) stacks.add(new ItemStack(item));
         CraftingInput input = CraftingInput.of(3, 3, stacks);
-        return helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
+        return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
                 .map(holder -> holder.value().assemble(input, helper.getLevel().registryAccess()).getItem())
                 .orElse(AIR);
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void reachUpgrade1NeedsASpyglassAndIron(GameTestHelper helper) {
         Item iron = Items.IRON_INGOT;
         expectEquals(helper, "spyglass in a plus of iron", SophisticatedBuilding.REACH_UPGRADE_1_ITEM.get(),
@@ -50,7 +49,7 @@ public class BalancePresetGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void reachUpgrade2IsUnchanged(GameTestHelper helper) {
         Item powder = Items.BLAZE_POWDER;
         expectEquals(helper, "ender pearl in a plus of blaze powder", SophisticatedBuilding.REACH_UPGRADE_2_ITEM.get(),
@@ -58,7 +57,7 @@ public class BalancePresetGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void reachUpgrade3NeedsAnEyeOfEnderDiamondsAndAmethyst(GameTestHelper helper) {
         Item diamond = Items.DIAMOND;
         Item amethyst = Items.AMETHYST_SHARD;
@@ -70,7 +69,7 @@ public class BalancePresetGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void omegaBagNeedsOneNetheriteIngotAndThreeDiamonds(GameTestHelper helper) {
         Item amethyst = Items.AMETHYST_SHARD;
         Item diamond = Items.DIAMOND;
@@ -82,7 +81,7 @@ public class BalancePresetGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void diamondBagHasSlotWeights(GameTestHelper helper) {
         WeightedRandomizerBagItem diamondBag = SophisticatedBuilding.DIAMOND_RANDOMIZER_BAG_ITEM.get();
         ItemStack bag = new ItemStack(diamondBag);
@@ -103,7 +102,7 @@ public class BalancePresetGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void defaultsAreTheBalancedPreset(GameTestHelper helper) {
         expectEquals(helper, "preset", "balanced", ServerConfig.preset.preset.getDefault());
         expectEquals(helper, "level 0 reach", 8, CommonConfig.reach.level0.getDefault());
@@ -118,7 +117,7 @@ public class BalancePresetGameTest implements FabricGameTest {
     }
 
     /** No config scope: the shipped defaults must let a survival player replace a block. */
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void survivalReplaceWorksWithoutAnyConfig(GameTestHelper helper) {
         BlockPos rel = new BlockPos(3, 1, 3);
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);

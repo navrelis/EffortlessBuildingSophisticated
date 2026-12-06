@@ -1,10 +1,9 @@
 package sophisticated.building.gametest;
 
 import io.netty.buffer.Unpooled;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,12 +35,12 @@ import static sophisticated.building.gametest.GameTestSupport.*;
  * count or hash differs from its own, whose clicks are out of reach, whose count is over the player's limit or whose
  * slot is not the selected one; a client without the matching hello is ignored.
  */
-public class BuildRequestGameTest implements FabricGameTest {
+public class BuildRequestGameTest {
 
     private static ServerPlayer survivalWithStone(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.SURVIVAL);
         player.getInventory().setItem(0, new ItemStack(Items.STONE, 64));
-        player.getInventory().selected = 0;
+        player.getInventory().setSelectedSlot(0);
         HelloPacket.Handler.handle(new HelloPacket(HelloPacket.PROTOCOL), player);
         return player;
     }
@@ -86,7 +85,7 @@ public class BuildRequestGameTest implements FabricGameTest {
         return new BuildRequestPacket(buf);
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void requestRoundTripsAndBuildsTheServersPositions(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -104,7 +103,7 @@ public class BuildRequestGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void otherPositionsThanThePreviewAreAMismatch(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -117,7 +116,7 @@ public class BuildRequestGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void clicksOutOfReachAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -132,7 +131,7 @@ public class BuildRequestGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void countsOverTheLimitAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -145,7 +144,7 @@ public class BuildRequestGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void forgedSlotDelayOrMissingHelloAreRefused(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -163,7 +162,7 @@ public class BuildRequestGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void anchorCountsAndHitPositionsMustFitTheMode(GameTestHelper helper) {
         ServerPlayer player = survivalWithStone(helper);
         try (var config = ConfigScope.baseline()) {
@@ -186,7 +185,7 @@ public class BuildRequestGameTest implements FabricGameTest {
     }
 
     //Logs the C2S bytes of a 30 000 block place: the build request against the old block list packet (BlockSet + place time)
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void requestSizeOfA30kPlace(GameTestHelper helper) {
         BlockPos start = helper.absolutePos(new BlockPos(1, 1, 1));
         BlockPos end = start.offset(29, 39, 24);
@@ -206,7 +205,7 @@ public class BuildRequestGameTest implements FabricGameTest {
 
         SophisticatedBuilding.logger.info("C2S bytes of a {} block place: build request {}, block list packet before {}",
                 blocks.size(), now.readableBytes(), before.readableBytes());
-        helper.assertTrue(now.readableBytes() < 64, "build request of " + now.readableBytes() + " bytes");
+        expectTrue(helper, now.readableBytes() < 64, "build request of " + now.readableBytes() + " bytes");
         helper.succeed();
     }
 }

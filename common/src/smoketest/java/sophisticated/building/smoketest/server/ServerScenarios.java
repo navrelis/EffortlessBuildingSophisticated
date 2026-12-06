@@ -136,7 +136,7 @@ public final class ServerScenarios {
         List<BlockEntry> entries = List.of(new BlockEntry(snowPos, snow2, Items.SNOW), new BlockEntry(candlePos, candle2, Items.CANDLE));
         //Placed items must be held: one request per held item
         sendPlace(player, new BlockSet(List.of(entries.get(0)), snowPos, snowPos, false));
-        player.getInventory().selected = 1;
+        player.getInventory().setSelectedSlot(1);
         sendPlace(player, new BlockSet(List.of(entries.get(1)), candlePos, candlePos, false));
 
         helper.startSequence()
@@ -299,7 +299,7 @@ public final class ServerScenarios {
                     sendBreak(player, breakSet(second));
                     ServerConfig.balancedBreaking.enabled.set(wasEnabled);
                 })
-                .thenWaitUntil(() -> helper.assertFalse(progressive.isRunning(player), "waiting for the break job to end"))
+                .thenWaitUntil(() -> helper.assertFalse(progressive.isRunning(player), Component.literal("waiting for the break job to end")))
                 .thenExecute(() -> {
                     expectAll(helper, first, Blocks.AIR);
                     expectAll(helper, second, Blocks.DIRT);
@@ -345,7 +345,9 @@ public final class ServerScenarios {
         powerLevel.setPowerLevel(2);
         AttachmentHandler.setPowerLevel(player, powerLevel);
         Services.PLATFORM.getPersistentData(player).putLongArray(BalancedBreaking.LEGACY_DATA_KEY, new long[]{1, 2});
-        CompoundTag saved = player.saveWithoutId(new CompoundTag());
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, player.registryAccess());
+        player.saveWithoutId(output);
+        CompoundTag saved = output.buildResult();
         saved.remove("UUID");
         for (String old : LegacyIds.OLD_MODIDS) {
             CompoundTag legacy = saved.copy();
@@ -357,7 +359,7 @@ public final class ServerScenarios {
             LegacyIds.renameKeys(Services.PLATFORM.getPersistentData(restored));
             CompoundTag data = Services.PLATFORM.getPersistentData(restored);
             expectEquals(helper, "balance cooldown saved under the old key of " + old, "[1, 2]", Arrays.toString(data.getLongArray(BalancedBreaking.LEGACY_DATA_KEY).orElse(new long[0])));
-            helper.assertFalse(data.contains(old + ":balanceCooldown"), "the old balance cooldown key is still there");
+            helper.assertFalse(data.contains(old + ":balanceCooldown"), Component.literal("the old balance cooldown key is still there"));
         data.remove(BalancedBreaking.LEGACY_DATA_KEY);
         }
 
@@ -603,7 +605,7 @@ public final class ServerScenarios {
         BuildParams params = new BuildParams(BuildModeEnum.LINE, BuildParams.Options.DEFAULT, List.of(line.getFirst(), line.getLast()),
                 Direction.NORTH, Direction.UP, new Vec3(0.5, 1, 0.5), BuildSettings.ReplaceMode.ONLY_AIR);
         BlockSet positions = BuildRequests.positions(player, params);
-        BuildRequestPacket packet = roundTrip(new BuildRequestPacket(false, false, true, params, player.getInventory().selected, 1L, 0,
+        BuildRequestPacket packet = roundTrip(new BuildRequestPacket(false, false, true, params, player.getInventory().getSelectedSlot(), 1L, 0,
                 positions.size(), BuildRequests.positionHash(positions.keySet())), BuildRequestPacket.CODEC);
         HelloPacket.Handler.handle(roundTrip(new HelloPacket(HelloPacket.PROTOCOL), HelloPacket.CODEC), player);
         BuildRequestPacket.Handler.handle(packet, player);

@@ -1,10 +1,13 @@
 package sophisticated.building.gametest;
 
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.util.ProblemReporter;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -48,7 +51,7 @@ public class BalancedBreakingGameTest {
         ServerPlayer player = spawnPlayer(helper, gameType);
         player.getInventory().setItem(PICKAXE_SLOT, new ItemStack(Items.IRON_PICKAXE));
         player.getFoodData().setFoodLevel(20);
-        player.getFoodData().setExhaustion(0f);
+        setExhaustion(player, 0f);
         PowerLevel powerLevel = new PowerLevel();
         powerLevel.setPowerLevel(3);
         AttachmentHandler.setPowerLevel(player, powerLevel);
@@ -85,7 +88,7 @@ public class BalancedBreakingGameTest {
 
     private static void expectAll(GameTestHelper helper, List<BlockPos> positions, Block block) {
         for (BlockPos pos : positions) {
-            helper.assertTrue(helper.getLevel().getBlockState(pos).is(block), "Expected " + block + " at " + pos + " of " + positions.size() + " positions");
+            expectTrue(helper, helper.getLevel().getBlockState(pos).is(block), "Expected " + block + " at " + pos + " of " + positions.size() + " positions");
         }
     }
 
@@ -191,7 +194,7 @@ public class BalancedBreakingGameTest {
         List<BlockPos> row = stoneRow(helper, 1, 3);
 
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(row));
-        helper.assertFalse(running(player), "no break job with balanced breaking off");
+        expectFalse(helper, running(player), "no break job with balanced breaking off");
         expectEquals(helper, "delayed operations (the 5.0.2 path)", 1, scheduled(player));
 
         helper.startSequence()
@@ -217,7 +220,7 @@ public class BalancedBreakingGameTest {
         List<BlockPos> row = stoneRow(helper, 1, 3);
 
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(row));
-        helper.assertFalse(running(player), "no job for a too hungry player");
+        expectFalse(helper, running(player), "no job for a too hungry player");
         expectEquals(helper, "operations scheduled for a too hungry player", 0, scheduled(player));
 
         helper.startSequence()
@@ -236,7 +239,7 @@ public class BalancedBreakingGameTest {
 
     //64 stone with an iron pickaxe: the first block at once, the rest over about 1.9 s (37 ticks), then a new job may
     //start at once (no lockout). The client is told the progress.
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_progress", timeoutTicks = 300)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_progress", maxTicks = 300)
     public void jobBreaksOverItsDurationAndLocksNothing(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -249,8 +252,8 @@ public class BalancedBreakingGameTest {
 
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(blocks));
         expectEquals(helper, "blocks broken in the tick of the request", 1, airCount(helper, blocks));
-        helper.assertTrue(running(player), "the job runs");
-        helper.assertTrue(sentPayloads(player).stream().anyMatch(p -> p instanceof BreakProgressPacket progress
+        expectTrue(helper, running(player), "the job runs");
+        expectTrue(helper, sentPayloads(player).stream().anyMatch(p -> p instanceof BreakProgressPacket progress
                 && progress.state() == BreakProgressPacket.RUNNING && progress.total() == 64 && progress.done() == 1), "the client is told the start");
         List<BlockPos> second = new ArrayList<>();
 
@@ -258,13 +261,13 @@ public class BalancedBreakingGameTest {
                 .thenIdle(5)
                 .thenExecute(() -> {
                     int broken = airCount(helper, blocks);
-                    helper.assertTrue(broken > 1 && broken < 64, "after 5 ticks part of the blocks is broken: " + broken);
+                    expectTrue(helper, broken > 1 && broken < 64, "after 5 ticks part of the blocks is broken: " + broken);
                 })
-                .thenWaitUntil(() -> helper.assertFalse(running(player), "the job still runs"))
+                .thenWaitUntil(() -> expectFalse(helper, running(player), "the job still runs"))
                 .thenExecute(() -> {
                     long took = helper.getLevel().getGameTime() - start;
                     expectAll(helper, blocks, Blocks.AIR);
-                    helper.assertTrue(took >= duration - 2 && took <= duration + 3, "took " + took + " ticks, duration " + duration);
+                    expectTrue(helper, took >= duration - 2 && took <= duration + 3, "took " + took + " ticks, duration " + duration);
 
                     second.addAll(stoneRow(helper, 1, 3));
                     second.replaceAll(pos -> pos.above(5));
@@ -282,7 +285,7 @@ public class BalancedBreakingGameTest {
 
     //While a job runs a second break is refused; the break key (cancel packet) stops the job, what is gone stays gone
     //as one undo entry, and undo puts it back
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_cancel", timeoutTicks = 300)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_cancel", maxTicks = 300)
     public void cancelKeepsThePartAsOneUndoEntry(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -302,17 +305,17 @@ public class BalancedBreakingGameTest {
                     SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(other));
                     expectAll(helper, other, Blocks.STONE);
                     SophisticatedBuilding.SERVER_BLOCK_PLACER.progressiveBreak().cancel(player);
-                    helper.assertFalse(running(player), "the job stopped");
+                    expectFalse(helper, running(player), "the job stopped");
                     brokenAtCancel[0] = airCount(helper, blocks);
-                    helper.assertTrue(brokenAtCancel[0] > 1 && brokenAtCancel[0] < 256, "part broken: " + brokenAtCancel[0]);
-                    helper.assertTrue(hasUndo(player), "an undo entry");
+                    expectTrue(helper, brokenAtCancel[0] > 1 && brokenAtCancel[0] < 256, "part broken: " + brokenAtCancel[0]);
+                    expectTrue(helper, hasUndo(player), "an undo entry");
                 })
                 .thenIdle(20)
                 .thenExecute(() -> {
                     expectEquals(helper, "nothing breaks after the cancel", brokenAtCancel[0], airCount(helper, blocks));
-                    helper.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "undo");
+                    expectTrue(helper, SophisticatedBuilding.UNDO_REDO.undo(player), "undo");
                     expectAll(helper, blocks, Blocks.DIRT);
-                    helper.assertFalse(SophisticatedBuilding.UNDO_REDO.undo(player), "the job was one undo entry");
+                    expectFalse(helper, SophisticatedBuilding.UNDO_REDO.undo(player), "the job was one undo entry");
                     config.close();
                     removePlayer(player);
                 })
@@ -320,7 +323,7 @@ public class BalancedBreakingGameTest {
     }
 
     //The undo key while a job runs first stops it; the next undo restores the broken part
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_undo_cancel", timeoutTicks = 300)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_undo_cancel", maxTicks = 300)
     public void undoStopsTheJobFirst(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -333,10 +336,10 @@ public class BalancedBreakingGameTest {
         helper.startSequence()
                 .thenIdle(20)
                 .thenExecute(() -> {
-                    helper.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "first undo");
-                    helper.assertFalse(running(player), "the first undo stopped the job");
-                    helper.assertTrue(airCount(helper, blocks) > 1, "the broken part is still gone after the first undo");
-                    helper.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "second undo");
+                    expectTrue(helper, SophisticatedBuilding.UNDO_REDO.undo(player), "first undo");
+                    expectFalse(helper, running(player), "the first undo stopped the job");
+                    expectTrue(helper, airCount(helper, blocks) > 1, "the broken part is still gone after the first undo");
+                    expectTrue(helper, SophisticatedBuilding.UNDO_REDO.undo(player), "second undo");
                     expectAll(helper, blocks, Blocks.DIRT);
                     config.close();
                     removePlayer(player);
@@ -345,7 +348,7 @@ public class BalancedBreakingGameTest {
     }
 
     //Farther from the next block than the request's reach + 8: the job pauses; back in range it goes on
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_pause", timeoutTicks = 300)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_pause", maxTicks = 300)
     public void tooFarPausesAndGoesOn(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -364,13 +367,13 @@ public class BalancedBreakingGameTest {
                 .thenExecute(() -> brokenWhenPaused[0] = airCount(helper, blocks))
                 .thenIdle(40)
                 .thenExecute(() -> {
-                    helper.assertTrue(running(player), "a paused job still runs");
+                    expectTrue(helper, running(player), "a paused job still runs");
                     expectEquals(helper, "nothing breaks while paused", brokenWhenPaused[0], airCount(helper, blocks));
                     player.setPos(x, y, z);
                 })
                 .thenIdle(20)
                 .thenExecute(() -> {
-                    helper.assertTrue(airCount(helper, blocks) > brokenWhenPaused[0], "back in range the job goes on");
+                    expectTrue(helper, airCount(helper, blocks) > brokenWhenPaused[0], "back in range the job goes on");
                     config.close();
                     removePlayer(player);
                 })
@@ -378,7 +381,7 @@ public class BalancedBreakingGameTest {
     }
 
     //Paused for more than 100 ticks: the job stops, the broken part stays undoable
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_pause_stop", timeoutTicks = 300)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_pause_stop", maxTicks = 300)
     public void tooFarTooLongStops(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -393,8 +396,8 @@ public class BalancedBreakingGameTest {
                 .thenExecute(() -> player.setPos(player.getX() + 500, player.getY(), player.getZ()))
                 .thenIdle(BreakPacing.MAX_PAUSED_TICKS + 5)
                 .thenExecute(() -> {
-                    helper.assertFalse(running(player), "the job stopped after 100 paused ticks");
-                    helper.assertTrue(hasUndo(player), "an undo entry");
+                    expectFalse(helper, running(player), "the job stopped after 100 paused ticks");
+                    expectTrue(helper, hasUndo(player), "an undo entry");
                     config.close();
                     removePlayer(player);
                 })
@@ -402,7 +405,7 @@ public class BalancedBreakingGameTest {
     }
 
     //Logout, death and dimension change stop the job at once; nothing breaks afterwards
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_stop_events", timeoutTicks = 300)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_stop_events", maxTicks = 300)
     public void logoutDeathAndDimensionChangeStopTheJob(GameTestHelper helper) {
         var config = ConfigScope.baseline();
         enable();
@@ -410,10 +413,10 @@ public class BalancedBreakingGameTest {
         ServerPlayer leaving = miner(helper, GameType.SURVIVAL);
         List<BlockPos> first = area(helper, 64, Blocks.DIRT, 0);
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(leaving, breakSet(first));
-        helper.assertTrue(running(leaving), "first job runs");
+        expectTrue(helper, running(leaving), "first job runs");
         CommonEvents.onPlayerLoggedOut(leaving);
         removePlayer(leaving);
-        helper.assertFalse(running(leaving), "logout stops the job");
+        expectFalse(helper, running(leaving), "logout stops the job");
         int brokenAtLogout = airCount(helper, first);
 
         ServerPlayer dying = miner(helper, GameType.SURVIVAL);
@@ -431,8 +434,8 @@ public class BalancedBreakingGameTest {
                 })
                 .thenIdle(2)
                 .thenExecute(() -> {
-                    helper.assertFalse(running(dying), "death stops the job");
-                    helper.assertTrue(hasUndo(dying), "the dead player's undo entry is kept");
+                    expectFalse(helper, running(dying), "death stops the job");
+                    expectTrue(helper, hasUndo(dying), "the dead player's undo entry is kept");
                     brokenAtDeath[0] = airCount(helper, second);
                     removePlayer(dying);
                     traveller[0] = miner(helper, GameType.SURVIVAL);
@@ -441,7 +444,7 @@ public class BalancedBreakingGameTest {
                 .thenIdle(5)
                 .thenExecute(() -> {
                     CommonEvents.onPlayerChangedDimension(traveller[0]);
-                    helper.assertFalse(running(traveller[0]), "a dimension change stops the job");
+                    expectFalse(helper, running(traveller[0]), "a dimension change stops the job");
                     brokenAtTravel[0] = airCount(helper, third);
                 })
                 .thenIdle(20)
@@ -460,7 +463,7 @@ public class BalancedBreakingGameTest {
     }
 
     //Protection is checked per block in its turn: a player put into adventure mode mid-job breaks nothing more
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_protection", timeoutTicks = 300)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_protection", maxTicks = 300)
     public void protectionIsCheckedPerBlock(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -477,11 +480,11 @@ public class BalancedBreakingGameTest {
                     brokenBefore[0] = airCount(helper, blocks);
                     player.setGameMode(GameType.ADVENTURE);
                 })
-                .thenWaitUntil(() -> helper.assertFalse(running(player), "the job still runs"))
+                .thenWaitUntil(() -> expectFalse(helper, running(player), "the job still runs"))
                 .thenExecute(() -> {
                     try {
                         //At most the blocks of the tick the game mode changed in
-                        helper.assertTrue(airCount(helper, blocks) <= brokenBefore[0] + 1, "blocks broken in adventure mode: "
+                        expectTrue(helper, airCount(helper, blocks) <= brokenBefore[0] + 1, "blocks broken in adventure mode: "
                                 + (airCount(helper, blocks) - brokenBefore[0]));
                     } finally {
                         config.close();
@@ -493,7 +496,7 @@ public class BalancedBreakingGameTest {
 
     //With stopBeforeToolBreaks a tool must have more uses left than a block costs: a pickaxe with uses for 3 blocks
     //mines 3, then the job stops (no usable tool) and the pickaxe is intact
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_stop_before_break", timeoutTicks = 200)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_stop_before_break", maxTicks = 200)
     public void noToolLeftStopsTheJob(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -506,13 +509,13 @@ public class BalancedBreakingGameTest {
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(row));
 
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertFalse(running(player), "the job still runs"))
+                .thenWaitUntil(() -> expectFalse(helper, running(player), "the job still runs"))
                 .thenIdle(2)
                 .thenExecute(() -> {
                     try {
                         expectEquals(helper, "blocks mined", 3, airCount(helper, row));
                         ItemStack left = player.getInventory().getItem(PICKAXE_SLOT);
-                        helper.assertTrue(left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left);
+                        expectTrue(helper, left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left);
                         expectEquals(helper, "pickaxe uses left", ToolWear.maxUses(multiplier), left.getMaxDamage() - left.getDamageValue());
                     } finally {
                         config.close();
@@ -523,7 +526,7 @@ public class BalancedBreakingGameTest {
     }
 
     //Food level 2 mid-job: the job stops
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_food_stop", timeoutTicks = 200)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_food_stop", maxTicks = 200)
     public void lowFoodStopsTheJob(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -543,7 +546,7 @@ public class BalancedBreakingGameTest {
                 .thenIdle(3)
                 .thenExecute(() -> {
                     try {
-                        helper.assertFalse(running(player), "the job stopped for hunger");
+                        expectFalse(helper, running(player), "the job stopped for hunger");
                         expectEquals(helper, "no block after the food fell", brokenBefore[0], airCount(helper, blocks));
                     } finally {
                         config.close();
@@ -554,7 +557,7 @@ public class BalancedBreakingGameTest {
     }
 
     //The server-wide limit is shared by two jobs in turn: with 4 per tick, both jobs go on, together at most 4 per tick
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_server_cap", timeoutTicks = 200)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_server_cap", maxTicks = 200)
     public void serverWideLimitIsShared(GameTestHelper helper) {
         var config = ConfigScope.baseline();
         enable();
@@ -576,8 +579,8 @@ public class BalancedBreakingGameTest {
                         long ticks = helper.getLevel().getGameTime() - start;
                         int a = airCount(helper, firstBlocks);
                         int b = airCount(helper, secondBlocks);
-                        helper.assertTrue(a + b <= 2 + 4 * (ticks + 1), "broken " + (a + b) + " in " + ticks + " ticks with a limit of 4");
-                        helper.assertTrue(a > 1 && b > 1, "both jobs go on: " + a + " and " + b);
+                        expectTrue(helper, a + b <= 2 + 4 * (ticks + 1), "broken " + (a + b) + " in " + ticks + " ticks with a limit of 4");
+                        expectTrue(helper, a > 1 && b > 1, "both jobs go on: " + a + " and " + b);
                     } finally {
                         config.close();
                         removePlayer(first);
@@ -588,7 +591,7 @@ public class BalancedBreakingGameTest {
     }
 
     //Two one-block breaks right after each other: both are vanilla-like (cost 1, normal exhaustion, no job)
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_one_block", timeoutTicks = 200)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_one_block", maxTicks = 200)
     public void oneBlockOperationsAreExempt(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
@@ -600,7 +603,7 @@ public class BalancedBreakingGameTest {
         //One break at a time per player: the second operation is sent once the first is done
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(first));
         expectEquals(helper, "one-block operations scheduled", 1, scheduled(player));
-        helper.assertFalse(running(player), "no job for one block");
+        expectFalse(helper, running(player), "no job for one block");
 
         helper.startSequence()
                 .thenWaitUntil(() -> expectAll(helper, first, Blocks.AIR))
@@ -622,7 +625,7 @@ public class BalancedBreakingGameTest {
     }
 
     //Creative breaking is applied at once, without a job
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_creative")
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_creative")
     public void creativeIsInstant(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.CREATIVE);
         try (var config = ConfigScope.baseline()) {
@@ -630,7 +633,7 @@ public class BalancedBreakingGameTest {
             List<BlockPos> first = area(helper, 256, Blocks.STONE, 0);
             SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(first));
             expectAll(helper, first, Blocks.AIR);
-            helper.assertFalse(running(player), "no job in creative");
+            expectFalse(helper, running(player), "no job in creative");
 
             List<BlockPos> second = stoneRow(helper, 1, 3);
             SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(second));
@@ -664,7 +667,7 @@ public class BalancedBreakingGameTest {
                     try {
                         expectEquals(helper, "blocks mined (the other one needs more uses than are left)", 1, airCount(helper, row));
                         ItemStack left = player.getInventory().getItem(PICKAXE_SLOT);
-                        helper.assertTrue(left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left);
+                        expectTrue(helper, left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left);
                         expectEquals(helper, "pickaxe uses left", maxUses + 1 - wear(1, multiplier), left.getMaxDamage() - left.getDamageValue());
                     } finally {
                         config.close();
@@ -675,11 +678,11 @@ public class BalancedBreakingGameTest {
     }
 
     //Survival replace mining 2 blocks is a balanced operation too: it runs as a job, the mined blocks cost the multiplier
-    @GameTest(template = EMPTY_STRUCTURE, batch = "balanced_replace", timeoutTicks = 200)
+    @GameTest(environment = "effortlessbuildingexpanded-gametest:balanced_replace", maxTicks = 200)
     public void survivalReplaceMiningIsBalanced(GameTestHelper helper) {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         player.getInventory().setItem(1, new ItemStack(Items.DIRT, 2));
-        player.getInventory().selected = 1; //placed items must be held
+        player.getInventory().setSelectedSlot(1); //placed items must be held
         var config = ConfigScope.baseline();
         enable();
         fabricValue(ServerConfig.survivalReplace.enabled).set(true);
@@ -689,7 +692,7 @@ public class BalancedBreakingGameTest {
         SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(
                 place(row.get(0), Blocks.DIRT.defaultBlockState()), place(row.get(1), Blocks.DIRT.defaultBlockState())),
                 helper.getLevel().getGameTime());
-        helper.assertTrue(running(player) || airCount(helper, row) == 0, "the replace runs as a job");
+        expectTrue(helper, running(player) || airCount(helper, row) == 0, "the replace runs as a job");
 
         helper.startSequence()
                 .thenWaitUntil(() -> expectAll(helper, row, Blocks.DIRT))
@@ -697,7 +700,7 @@ public class BalancedBreakingGameTest {
                     try {
                         expectEquals(helper, "pickaxe damage (2 mined blocks x " + multiplier + ")", wear(2, multiplier), pickaxeDamage(player));
                         expectEquals(helper, "dirt left", 0, count(player, Items.DIRT));
-                        helper.assertTrue(hasUndo(player), "an undo entry");
+                        expectTrue(helper, hasUndo(player), "an undo entry");
                     } finally {
                         config.close();
                         removePlayer(player);
