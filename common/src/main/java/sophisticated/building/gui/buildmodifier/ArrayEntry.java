@@ -1,0 +1,108 @@
+package sophisticated.building.gui.buildmodifier;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import sophisticated.building.AllGuiTextures;
+import sophisticated.building.attachment.AttachmentHandler;
+import sophisticated.building.buildmodifier.Array;
+import sophisticated.building.buildmodifier.BaseModifier;
+import sophisticated.building.create.foundation.gui.widget.ScrollInput;
+import sophisticated.building.gui.elements.LabeledScrollInput;
+import sophisticated.building.utilities.MathHelper;
+
+import java.util.Vector;
+
+public class ArrayEntry extends BaseModifierEntry<Array> {
+
+	protected Vector<ScrollInput> offsetInputs = new Vector<>(3);
+	protected ScrollInput countInput;
+
+	public ArrayEntry(ModifiersScreen screen, BaseModifier array) {
+		super(screen, (Array) array, Component.translatable("effortlessbuildingremastered.gui.modifier.array"), AllGuiTextures.ARRAY_ENTRY);
+
+		offsetInputs.clear();
+
+		for (int i = 0; i < 3; i++) {
+			final int index = i;
+			var scrollInput = new LabeledScrollInput(0, 0, 18, 18)
+				.titled(Component.translatable(i == 0 ? "effortlessbuildingremastered.gui.modifier.x_offset" : i == 1 ? "effortlessbuildingremastered.gui.modifier.y_offset" : "effortlessbuildingremastered.gui.modifier.z_offset"))
+				.calling(value -> {
+					modifier.offset = MathHelper.with(modifier.offset, index, value);
+					onValueChanged();
+				});
+			scrollInput.setState(MathHelper.get(modifier.offset, index));
+			offsetInputs.add(scrollInput);
+		}
+		listeners.addAll(offsetInputs);
+
+		countInput = new LabeledScrollInput(0, 0, 18, 18)
+			.withRange(1, 100)
+			.titled(Component.translatable("effortlessbuildingremastered.gui.modifier.count"))
+			.calling(value -> {
+				modifier.count = value;
+				onValueChanged();
+			});
+		countInput.setState(modifier.count);
+		listeners.add(countInput);
+		
+		for (int i = 0; i < 3; i++) {
+			offsetInputs.get(i).onChanged();
+		}
+		countInput.onChanged();
+		
+		onValueChanged();
+	}
+
+	@Override
+	public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+		super.extractContent(guiGraphics, mouseX, mouseY, hovering, partialTicks);
+
+		//draw offset inputs
+		for (int i = 0; i < 3; i++) {
+			offsetInputs.get(i).setX(left + 49 + 20 * i);
+			offsetInputs.get(i).setY(top + 19);
+			offsetInputs.get(i).extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		}
+		
+		//draw count input
+		countInput.setX(left + 49);
+		countInput.setY(top + 41);
+		countInput.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		
+		//draw reach label
+		reachLabel.setX(right - 8 - getFont().width(reachLabel.text));
+		reachLabel.setY(top + 24);
+		reachLabel.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+	}
+
+	@Override
+	public void onValueChanged() {
+		super.onValueChanged();
+		
+		int currentReach = Math.max(-1, getArrayReach());
+		int maxReach = AttachmentHandler.getMaxBlocksPerAxis(Minecraft.getInstance().player, false);
+		ChatFormatting reachColor = isCurrentReachValid(currentReach, maxReach) ? ChatFormatting.GRAY : ChatFormatting.RED;
+		var reachText = "" + reachColor + currentReach + ChatFormatting.GRAY + "/" + ChatFormatting.GRAY + maxReach;
+		reachLabel.text = Component.literal(reachText);
+	}
+
+	private int getArrayReach() {
+		try {
+			//find largest offset
+			double x = Math.abs(modifier.offset.getX());
+			double y = Math.abs(modifier.offset.getY());
+			double z = Math.abs(modifier.offset.getZ());
+			double largestOffset = Math.max(Math.max(x, y), z);
+			return (int) (largestOffset * modifier.count);
+		} catch (NumberFormatException | NullPointerException ex) {
+			return -1;
+		}
+	}
+
+	private boolean isCurrentReachValid(int currentReach, int maxReach) {
+		return currentReach <= maxReach && currentReach > -1;
+	}
+}
+

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "effortlessbuildingremastered_smoketest:server_place_line_survival",
+  "environment": "effortlessbuildingremastered:smoke_1",
+  "structure": "effortlessbuildingremastered:smoketest_empty",
+  "max_ticks": 400,
+  "required": true
+}

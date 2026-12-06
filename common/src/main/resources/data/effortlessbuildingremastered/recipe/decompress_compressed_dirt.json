@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "effortlessbuildingremastered:compressed_dirt"
+  ],
+  "result": {
+    "id": "minecraft:dirt",
+    "count": 9
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "effortlessbuildingremastered_smoketest:server_legacy_ids",
+  "environment": "effortlessbuildingremastered:smoke_legacy_ids",
+  "structure": "effortlessbuildingremastered:smoketest_empty",
+  "max_ticks": 400,
+  "required": true
+}
