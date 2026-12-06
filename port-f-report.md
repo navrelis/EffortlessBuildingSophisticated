@@ -1,21 +1,24 @@
 # port-f report (7.0.0 port, mc/1.21.1 -> mc/1.19.4 -> mc/1.19.2)
-Status: PARTIAL. 1.19.4 is ported and committed; 1.19.2 NOT started (out of context).
+Status: 1.19.4 DONE (port-f2, branch port-1.19.4b); 1.19.2 NOT started.
 
-## mc/1.19.4 (branch claude/intelligent-chatterjee-e7af83)
-- Method: `git merge` has 287 conflicts (merge base is 4.3.0), so instead the 7.0.0 range was applied as a 3-way patch:
+## mc/1.19.4 (branch port-1.19.4b, from claude/intelligent-chatterjee-e7af83)
+- Method: `git merge` has 287 conflicts (merge base is 4.3.0), so the 7.0.0 range was applied as a 3-way patch:
   `git diff --binary -M release-600-1.21.1 mc/1.21.1 | git apply --3way --index` (excluding neoforge/, forge-1.21/,
-  deleted packets, recipes, lang), then conflicts resolved by hand. This is the recommended way for 1.19.2 too.
-- Done: mod id/assets/data -> effortlessbuildingexpanded, mod_version 7.0.0, all new 7.0.0 sources, packets converted from
-  StreamCodec to ModPayload (FriendlyByteBuf ctor/write), HelloPacket protocol 2 (Forge channel version = "2", Fabric canSend check),
-  recipes (new 7.0.0 recipes in the 1.19.4 "recipes/" format), lang (merged), ServerSettingsGui ported to the 1.19.4 list/GuiGraphics shim,
-  WeightedRandomizerBagItem uses NBT, TerrainMound.typeOf switches by name (shape tests must not load ActionEnum/registry).
-- Adapted: `.level()`->`.level`, sendSuccess(Component), hurtAndBreak lambda, blockInteractionRange -> 5.0/4.5, BlockEntity save/load,
-  helper.assertFalse missing in 1.19.4 GameTestHelper (GameTestSupport.assertFalse), CraftingContainer in BalancePresetGameTest.
-- Verified: `fabric gradlew build` green (compile + unit tests, 275 tests). `fabric runGametest`: 97 tests, last run 2 failing:
-  buildrequestgametest.requestRoundTripsAndBuildsTheServersPositions (queued blocks 1, expected 4 - blocks at y=-59 are air,
-  cause not found: filter/limit in BuildRequests.resolve, check BuilderFilter/BlockSet limit) and
-  serverconfigeditgametest.changeIsSyncedToPlayers (fake player added to PlayerList in GameTestSupport.spawnPlayer; sentPayloads decodes
-  ClientboundCustomPayloadPacket; not yet re-checked after that change).
-- NOT verified: forge build (`./build-all.ps1` only ran fabric), runSmokeServer (fabric/forge), forge ForgeNetworking/mods.toml changes untested.
-- Skipped: ClientScenarios 5.1.0 scenarios (not present on this branch before either); ConfigMigration/largeBuilds (1.21.1-only).
+  deleted packets, recipes, lang), conflicts by hand. Same for 718928f7: `git diff --binary -M 29deba8b mc/1.21.1 -- . ':!neoforge' ':!forge-1.21' | git apply --3way --index`
+  (39 files, no conflicts; only `player.level()` -> `player.level` in LargeBuilds). Recommended for 1.19.2 too.
+- Done: all 7.0.0 features incl. 718928f7 (creative cap 100k, LargeBuilds chunking, one large build per player, preview cap,
+  bounded undo, ConfigMigration). Packets as ModPayload, HelloPacket protocol 2, recipes in 1.19.4 "recipes/" format.
+- Fixes in port-f2: GameTestSupport.sentPayloads also decodes Fabric-only ServerConfigSyncPacket (not in CLIENTBOUND);
+  BuildRequestGameTest picks the queue entry of its own player (the queue is global, leftovers broke it flakily);
+  ForgeLegacyIds used removed `LegacyIds.oldId` -> loops `oldIds`.
+- Feature check vs mc/1.21.1: no main source class or data file (20 recipes) missing. Not ported (1.21-only tests/helpers):
+  MaterialCostOverlayCacheTest, BlockClusterOutlineReuseTest, VanillaFakePlayers, smoketest_empty.nbt. ClientScenarios 5.1.0 skipped (absent before).
+## Evidence (HEAD, all run on this branch)
+- `pwsh ./build-all.ps1`: fabric + forge BUILD SUCCESSFUL, exit 0. Fabric unit tests: 283 tests, 0 failures.
+- `fabric gradlew runGametest`: All 98 required tests passed.
+- `fabric gradlew runSmokeServer`: PASSED (15 checks, 0 failed; 14 gametests passed).
+- `forge gradlew runSmokeServer`: PASSED (9 checks, 0 failed).
+## Open points
+- Forge networking/mods.toml verified only by smoke server (no Forge client run).
+- Forge has no GameTests.
 ## mc/1.19.2: not started.
