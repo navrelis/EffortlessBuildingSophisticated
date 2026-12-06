@@ -330,11 +330,11 @@ public final class ServerScenarios {
                 SophisticatedBuilding.REACH_UPGRADE_3_ITEM.get(), SophisticatedBuilding.COMPRESSED_DIRT.get(), SophisticatedBuilding.BUILDING_UPGRADE_1.get());
         for (String old : LegacyIds.OLD_MODIDS) {
             for (Item item : items) {
-                String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+                String path = Registry.ITEM.getKey(item).getPath();
                 CompoundTag saved = new CompoundTag();
                 saved.putString("id", old + ":" + path);
-                saved.putInt("count", 3);
-                ItemStack stack = ItemStack.parseOptional(helper.getLevel().registryAccess(), saved);
+                saved.putByte("Count", (byte) 3);
+                ItemStack stack = ItemStack.of(saved);
                 expectEquals(helper, "item of a stack saved as " + old + ":" + path, item, stack.getItem());
                 expectEquals(helper, "count of the old " + path + " stack", 3, stack.getCount());
             }

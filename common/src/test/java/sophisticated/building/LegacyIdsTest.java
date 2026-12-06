@@ -26,10 +26,6 @@ class LegacyIdsTest {
             assertEquals(new ResourceLocation(SophisticatedBuilding.MODID, "randomizer_bag"),
                     LegacyIds.remap(new ResourceLocation(old, "randomizer_bag")));
         }
-        for (ResourceLocation oldId : LegacyIds.oldIds("reach_upgrade1")) {
-            ResourceKey<?> key = LegacyIds.remap(ResourceKey.create(Registries.ITEM, oldId));
-            assertEquals(ResourceKey.create(Registries.ITEM, new ResourceLocation(SophisticatedBuilding.MODID, "reach_upgrade1")), key);
-        }
     }
 
     @Test

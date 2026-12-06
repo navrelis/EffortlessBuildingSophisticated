@@ -386,12 +386,12 @@ public class HostilePacketGameTest implements FabricGameTest {
             sendPlace(player, single(pos, place(pos, STONE)), 0);
             expectEquals(helper, "queued requests", 1, pending(player, false));
 
-            player.setServerLevel(nether);
+            player.setLevel(nether);
             SophisticatedBuilding.SERVER_BLOCK_PLACER.tick();
             expectEquals(helper, "queued requests after the player is in the nether", 0, pending(player, false));
             assertTrue(nether.getBlockState(pos).isAir(), "Nothing may be placed in the nether");
         } finally {
-            player.setServerLevel(overworld);
+            player.setLevel(overworld);
             removePlayer(player);
         }
         helper.succeed();

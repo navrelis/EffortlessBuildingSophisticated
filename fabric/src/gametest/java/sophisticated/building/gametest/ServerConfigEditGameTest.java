@@ -8,7 +8,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import sophisticated.building.network.ModPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
@@ -185,7 +185,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
             sentPayloads(player);
             run(helper, 4, "ebr config set Reach.reachLevel1 21");
             run(helper, 4, "ebr config set " + REQUESTS + " 77");
-            List<CustomPacketPayload> sent = sentPayloads(player);
+            List<ModPayload> sent = sentPayloads(player);
 
             CommonConfigSyncPacket common = last(sent, CommonConfigSyncPacket.class);
             assertTrue(common != null && common.values().get(2) == 21, "the power level limits were sent with the new reach: " + common);
@@ -217,9 +217,9 @@ public class ServerConfigEditGameTest implements FabricGameTest {
     }
 
     @SuppressWarnings("unchecked")
-    private static <T extends CustomPacketPayload> T last(List<CustomPacketPayload> payloads, Class<T> type) {
+    private static <T extends ModPayload> T last(List<ModPayload> payloads, Class<T> type) {
         T found = null;
-        for (CustomPacketPayload payload : payloads) {
+        for (ModPayload payload : payloads) {
             if (type.isInstance(payload)) found = (T) payload;
         }
         return found;
@@ -278,15 +278,15 @@ public class ServerConfigEditGameTest implements FabricGameTest {
             buffer.writeUtf(pair[1], Integer.MAX_VALUE >> 2);
             boolean refused = false;
             try {
-                SetServerConfigValuePacket::new.decode(buffer);
+                new SetServerConfigValuePacket(buffer);
             } catch (DecoderException e) {
                 refused = true;
             }
             assertTrue(refused, "a key of " + pair[0].length() + " and a value of " + pair[1].length() + " characters is refused while decoding");
         }
         FriendlyByteBuf honest = new FriendlyByteBuf(Unpooled.buffer());
-        SetServerConfigValuePacket::new.encode(honest, new SetServerConfigValuePacket(REQUESTS, "40"));
-        assertTrue(SetServerConfigValuePacket::new.decode(honest).equals(new SetServerConfigValuePacket(REQUESTS, "40")), "an honest packet decodes");
+        new SetServerConfigValuePacket(REQUESTS, "40").write(honest);
+        assertTrue(new SetServerConfigValuePacket(honest).equals(new SetServerConfigValuePacket(REQUESTS, "40")), "an honest packet decodes");
 
         // The settings packet: a list longer than the config is refused
         FriendlyByteBuf flood = new FriendlyByteBuf(Unpooled.buffer());
@@ -295,7 +295,7 @@ public class ServerConfigEditGameTest implements FabricGameTest {
         flood.writeVarInt(ServerSettingsPacket.MAX_VALUES + 1);
         boolean refused = false;
         try {
-            ServerSettingsPacket::new.decode(flood);
+            new ServerSettingsPacket(flood);
         } catch (DecoderException e) {
             refused = true;
         }

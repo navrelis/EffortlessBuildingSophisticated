@@ -31,7 +31,6 @@ public class RequestChecksGameTest implements FabricGameTest {
             expectAccepted(helper, player, Items.SOUL_TORCH, Blocks.SOUL_WALL_TORCH.defaultBlockState());
             expectAccepted(helper, player, Items.REDSTONE_TORCH, Blocks.REDSTONE_WALL_TORCH.defaultBlockState());
             expectAccepted(helper, player, Items.OAK_SIGN, Blocks.OAK_WALL_SIGN.defaultBlockState());
-            expectAccepted(helper, player, Items.OAK_HANGING_SIGN, Blocks.OAK_WALL_HANGING_SIGN.defaultBlockState());
             expectAccepted(helper, player, Items.WHITE_BANNER, Blocks.WHITE_WALL_BANNER.defaultBlockState());
             expectAccepted(helper, player, Items.SKELETON_SKULL, Blocks.SKELETON_WALL_SKULL.defaultBlockState());
             expectAccepted(helper, player, Items.BRAIN_CORAL_FAN, Blocks.BRAIN_CORAL_WALL_FAN.defaultBlockState());

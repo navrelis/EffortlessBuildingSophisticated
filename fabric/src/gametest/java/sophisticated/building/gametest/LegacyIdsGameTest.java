@@ -10,9 +10,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import sophisticated.building.LegacyIds;
@@ -50,10 +50,10 @@ public class LegacyIdsGameTest implements FabricGameTest {
     public void oldItemIdsResolveToTheNewItems(GameTestHelper helper) {
         for (String old : LegacyIds.OLD_MODIDS) for (Supplier<? extends Item> supplier : ITEMS) {
             Item item = supplier.get();
-            String path = BuiltInRegistries.ITEM.getKey(item).getPath();
-            expectEquals(helper, "item of the old id " + old + ":" + path, item, BuiltInRegistries.ITEM.get(new ResourceLocation(old, path)));
-            expectEquals(helper, "holder of the old id " + old + ":" + path, item, BuiltInRegistries.ITEM.getHolder(new ResourceLocation(old, path)).orElseThrow().value());
-            assertTrue(BuiltInRegistries.ITEM.containsKey(new ResourceLocation(old, path)), "the old id " + old + ":" + path + " is unknown");
+            String path = Registry.ITEM.getKey(item).getPath();
+            expectEquals(helper, "item of the old id " + old + ":" + path, item, Registry.ITEM.get(new ResourceLocation(old, path)));
+            expectEquals(helper, "holder of the old id " + old + ":" + path, item, Registry.ITEM.getHolder(net.minecraft.resources.ResourceKey.create(Registry.ITEM_REGISTRY, new ResourceLocation(old, path))).orElseThrow().value());
+            assertTrue(Registry.ITEM.containsKey(new ResourceLocation(old, path)), "the old id " + old + ":" + path + " is unknown");
         }
         helper.succeed();
     }
@@ -129,7 +129,11 @@ public class LegacyIdsGameTest implements FabricGameTest {
         CompoundTag stack = new CompoundTag();
         stack.putByte("Slot", (byte) slot);
         stack.putString("id", old + ":" + path);
-        stack.putInt("count", count);
+        stack.putByte("Count", (byte) count);
         return stack;
+    }
+
+    private static void writePlayerFile(GameTestHelper helper, UUID uuid, CompoundTag tag) {
+        GameTestSupport.SAVED_PLAYERS.put(uuid, tag);
     }
 }

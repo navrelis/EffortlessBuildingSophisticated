@@ -49,14 +49,25 @@ public final class GameTestSupport {
      * {@code PlayerList#placeNewPlayer} needs the profile cache, which the game test server does not have.
      */
     public static ServerPlayer spawnPlayer(GameTestHelper helper, GameType gameType) {
+        return spawnPlayer(helper, gameType, new GameProfile(UUID.randomUUID(), "sb-gametest"));
+    }
+
+    /** Saved player data by UUID, loaded by {@link #spawnPlayer(GameTestHelper, GameType, GameProfile)} (1.18.2 has no player file loading here). */
+    public static final java.util.Map<UUID, net.minecraft.nbt.CompoundTag> SAVED_PLAYERS = new java.util.HashMap<>();
+
+    /** {@link #spawnPlayer(GameTestHelper, GameType)} with the given profile: a saved player of that UUID is loaded. */
+    public static ServerPlayer spawnPlayer(GameTestHelper helper, GameType gameType, GameProfile profile) {
         ServerLevel level = helper.getLevel();
         MinecraftServer server = level.getServer();
-        GameProfile profile = new GameProfile(UUID.randomUUID(), "sb-gametest");
         ServerPlayer player = new ServerPlayer(server, level, profile);
         // As vanilla's makeMockServerPlayerInLevel (1.19+): the embedded channel activates the connection and swallows
         // what the server sends
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
+        CHANNELS.put(player.getUUID(), new EmbeddedChannel(connection));
+        net.minecraft.nbt.CompoundTag saved = SAVED_PLAYERS.remove(player.getUUID());
+        if (saved != null) {
+            player.load(saved);
+        }
         player.connection = new ServerGamePacketListenerImpl(server, connection, player);
         level.addNewPlayer(player);
         // At the test structure, like a player building there (the server checks the reach of build requests)
@@ -85,13 +96,17 @@ public final class GameTestSupport {
     }
 
     /** The payloads the server sent to this player since the last call (the fake connection keeps the packet objects). */
-    public static List<net.minecraft.network.protocol.common.custom.CustomPacketPayload> sentPayloads(ServerPlayer player) {
-        List<net.minecraft.network.protocol.common.custom.CustomPacketPayload> payloads = new ArrayList<>();
+    public static List<sophisticated.building.network.ModPayload> sentPayloads(ServerPlayer player) {
+        List<sophisticated.building.network.ModPayload> payloads = new ArrayList<>();
         EmbeddedChannel channel = CHANNELS.get(player.getUUID());
         Object message;
         while (channel != null && (message = channel.readOutbound()) != null) {
-            if (message instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket packet) {
-                payloads.add(packet.payload());
+            if (message instanceof net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket packet) {
+                for (var payload : sophisticated.building.network.PacketHandler.CLIENTBOUND) {
+                    if (payload.id().equals(packet.getIdentifier())) {
+                        payloads.add(payload.reader().apply(packet.getData()));
+                    }
+                }
             }
         }
         return payloads;
