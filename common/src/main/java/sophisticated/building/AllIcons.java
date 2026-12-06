@@ -18,7 +18,15 @@ import com.mojang.math.Matrix4f;
 public class AllIcons implements ScreenElement {
     
     public static final ResourceLocation ICON_ATLAS = new ResourceLocation(SophisticatedBuilding.MODID, "textures/gui/icons.png");
+    /** The 7.0.0 sheet (same layout): the wheel's "classic" icon style draws its mode icons from it. */
+    public static final ResourceLocation CLASSIC_ICON_ATLAS = new ResourceLocation(SophisticatedBuilding.MODID, "textures/gui/icons_classic.png");
     public static final int ICON_ATLAS_SIZE = 256;
+
+    /** The texture gui/<file>.png of the art variant chosen in the client config (wheel.buttonIcons). */
+    public static ResourceLocation variant(String file) {
+        return SophisticatedBuilding.asResource("textures/gui/variants/" + ClientConfig.wheel.buttonIcons.get() + "/" + file + ".png");
+    }
+
     private static int x = 0, y = -1;
     private int iconX;
     private int iconY;
@@ -119,11 +127,15 @@ public class AllIcons implements ScreenElement {
     }
 
     public void render(GuiGraphics guiGraphics, int x, int y) {
-        guiGraphics.blit(ICON_ATLAS, x, y, 0, iconX, iconY, 16, 16, 256, 256);
+        guiGraphics.blit(variant("icons"), x, y, 0, iconX, iconY, 16, 16, 256, 256);
+    }
+
+    public void renderClassic(GuiGraphics guiGraphics, int x, int y) {
+        guiGraphics.blit(CLASSIC_ICON_ATLAS, x, y, 0, iconX, iconY, 16, 16, 256, 256);
     }
 
     public void render(PoseStack ms, MultiBufferSource buffer, int color) {
-        VertexConsumer builder = buffer.getBuffer(RenderType.textSeeThrough(ICON_ATLAS));
+        VertexConsumer builder = buffer.getBuffer(RenderType.textSeeThrough(variant("icons")));
         Matrix4f matrix = ms.last().pose();
         Color rgb = new Color(color);
         int light = LightTexture.FULL_BRIGHT;
