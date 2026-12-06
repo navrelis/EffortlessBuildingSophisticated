@@ -7,8 +7,8 @@
     ],
     "key": {
         "O": "minecraft:leather",
-		"#": "minecraft:diamond",
-		"x": "minecraft:amethyst_shard"
+        "#": "minecraft:diamond",
+        "x": "minecraft:amethyst_shard"
     },
     "result": {
         "count": 1,

@@ -6,12 +6,12 @@
         "x#x"
     ],
     "key": {
-        "O": "minecraft:end_crystal",
-		"#": "minecraft:chorus_fruit",
-		"x": "minecraft:ghast_tear"
+        "O": "minecraft:ender_eye",
+        "#": "minecraft:diamond",
+        "x": "minecraft:amethyst_shard"
     },
     "result": {
-      "count": 1,
-      "id": "effortlessbuildingexpanded:reach_upgrade3"
+        "count": 1,
+        "id": "effortlessbuildingexpanded:reach_upgrade3"
     }
 }

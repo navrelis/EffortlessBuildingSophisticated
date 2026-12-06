@@ -7,7 +7,7 @@
     ],
     "key": {
         "O": "minecraft:ender_pearl",
-		"#": "minecraft:blaze_powder"
+        "#": "minecraft:blaze_powder"
     },
     "result": {
         "count": 1,

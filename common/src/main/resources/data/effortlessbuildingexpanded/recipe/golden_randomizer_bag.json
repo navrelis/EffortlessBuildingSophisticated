@@ -7,11 +7,11 @@
     ],
     "key": {
         "O": "minecraft:leather",
-		"#": "minecraft:gold_ingot",
-		"x": "minecraft:quartz"
+        "#": "minecraft:gold_ingot",
+        "x": "minecraft:quartz"
     },
     "result": {
-      "count": 1,
-      "id": "effortlessbuildingexpanded:golden_randomizer_bag"
+        "count": 1,
+        "id": "effortlessbuildingexpanded:golden_randomizer_bag"
     }
 }

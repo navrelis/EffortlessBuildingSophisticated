@@ -7,7 +7,7 @@
     ],
     "key": {
         "#": "minecraft:leather",
-		"O": "#minecraft:planks"
+        "O": "#minecraft:planks"
     },
     "result": {
         "count": 1,
