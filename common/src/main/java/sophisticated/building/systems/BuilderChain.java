@@ -370,7 +370,7 @@ public class BuilderChain {
             return;
         }
 
-        var previousCoordinates = new HashSet<>(blocks.getCoordinates());
+        var previousCoordinates = blocks.getCoordinates(); //already a copy
         blocks.clear();
         startPosForPlacing = null;
         startPosForBreaking = null;
@@ -423,7 +423,7 @@ public class BuilderChain {
         findNewBlockStates(player, heldItem); //includes filtering on new blockstates
 
         //Check if any changes are made
-        if (previousHeldItem != heldItem.getItem() || !previousCoordinates.equals(blocks.getCoordinates())) {
+        if (previousHeldItem != heldItem.getItem() || !previousCoordinates.equals(blocks.keySet())) {
             onBlocksChanged(player);
         }
 

@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
@@ -27,6 +28,10 @@ import net.minecraft.world.phys.Vec3;
 public class BlockClusterOutline extends Outline {
 
 	private final Cluster cluster;
+	//The positions the cluster was built from (own copy), so an equal selection can reuse the finished cluster;
+	//null when built from something other than a Set
+	@Nullable
+	private final Set<BlockPos> positions;
 
 	protected final Vector3f pos0Temp = new Vector3f();
 	protected final Vector3f pos1Temp = new Vector3f();
@@ -38,6 +43,23 @@ public class BlockClusterOutline extends Outline {
 	public BlockClusterOutline(Iterable<BlockPos> positions) {
 		cluster = new Cluster();
 		positions.forEach(cluster::include);
+		this.positions = positions instanceof Set<BlockPos> set ? new HashSet<>(set) : null;
+	}
+
+	private BlockClusterOutline(Cluster cluster, Set<BlockPos> positions) {
+		this.cluster = cluster;
+		this.positions = positions;
+	}
+
+	/**
+	 * A new outline (fresh params) that shares this outline's finished cluster, if {@code selection} holds exactly the
+	 * positions it was built from; otherwise null. The cluster is never changed after it is built.
+	 */
+	@Nullable
+	BlockClusterOutline withSamePositions(Iterable<BlockPos> selection) {
+		if (positions == null || !(selection instanceof Set<BlockPos> set) || !positions.equals(set))
+			return null;
+		return new BlockClusterOutline(cluster, positions);
 	}
 
 	@Override
