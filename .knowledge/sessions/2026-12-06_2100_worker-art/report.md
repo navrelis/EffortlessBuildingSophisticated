@@ -36,3 +36,10 @@
 - Thickness, raised-edge, cube-fill and alternate icons were checked in the sheet preview at scale 2, not in game.
 - Building upgrade tier 4 rim is emerald green (was near-black). Not run: forge loaders, GUI scale 3/4.
 - No background tasks left running. Not pushed.
+
+## Task 2: classic wheel icons keep the 7.0.0 mode art
+- gui/icons_classic.png = icons.png of mc/1.21.1 (16256818), AllIcons.CLASSIC_ICON_ATLAS + renderClassic; RadialMenu.drawModeIcon
+  uses it for icons = classic. Side/option buttons stay new in every style. This resolves the second open point above.
+- Evidence: fabric `gradlew test runSmokeClient` rc=0, "PASSED (30 checks, 0 failed)"; screenshots/new/wheel_icons-classic.png
+  re-taken and looked at (old mode art in the ring). NeoForge not rebuilt (common code only, one blit added).
+- Dark bag screens: unchanged, waiting for the user's decision. No background tasks running.

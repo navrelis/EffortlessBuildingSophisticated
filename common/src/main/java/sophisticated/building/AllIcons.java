@@ -18,6 +18,8 @@ import org.joml.Matrix4f;
 public class AllIcons implements ScreenElement {
     
     public static final ResourceLocation ICON_ATLAS = SophisticatedBuilding.asResource("textures/gui/icons.png");
+    /** The 7.0.0 sheet (same layout): the wheel's "classic" icon style draws its mode icons from it. */
+    public static final ResourceLocation CLASSIC_ICON_ATLAS = SophisticatedBuilding.asResource("textures/gui/icons_classic.png");
     public static final int ICON_ATLAS_SIZE = 256;
     private static int x = 0, y = -1;
     private int iconX;
@@ -120,6 +122,10 @@ public class AllIcons implements ScreenElement {
 
     public void render(GuiGraphics guiGraphics, int x, int y) {
         guiGraphics.blit(ICON_ATLAS, x, y, 0, iconX, iconY, 16, 16, 256, 256);
+    }
+
+    public void renderClassic(GuiGraphics guiGraphics, int x, int y) {
+        guiGraphics.blit(CLASSIC_ICON_ATLAS, x, y, 0, iconX, iconY, 16, 16, 256, 256);
     }
 
     public void render(PoseStack ms, MultiBufferSource buffer, int color) {
