@@ -93,3 +93,5 @@
 - Wiki site: static Python generator in `site/` (no Node, no new dependency), deployed with wrangler direct upload; reason: reuses the cf-design renders and CSS, wrangler is already logged in.
 - wiki-site worker on Sonnet: design system already exists, clear spec.
 - Pages project `effortlessbuilding` created with `wrangler pages project create --force` (wrangler 4.171 otherwise delegates new static projects to Workers, which gives no pages.dev address).
+- (2026-12-06) bench worker on Opus: driving two different mods' internals for a fair automated benchmark (MSPT, packet bytes) on two loaders is unclear, harness-heavy work. compare on Sonnet (clear read-only spec).
+- (2026-12-06) Comparison and benchmark results live on main in `docs/comparison/`; benchmark harness is dev-only, never in release jars or mc/* branches.

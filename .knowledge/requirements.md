@@ -98,3 +98,10 @@ for the version. Backpacks integration only where SB exists for that loader+vers
   (balance cooldown, reach/power level), old config files and keybinds carry over.
 - Picked textures + new logo/icon go in on all 18 branches together with the rename; in-game check; one release (6.0.0);
   all jars to CurseForge (approved); CurseForge title/logo/summary/description updated in the user's Chrome.
+
+## Session 2026-12-06: comparison vs original Effortless Building
+- Compare our source (mc/1.21.1) with upstream Requios/effortless-building-multi: what is better, what differs.
+- Measure in-game on 1.21.1 NeoForge AND Fabric, both mods: large-build speed/lag (MSPT), network bytes per operation,
+  startup time/memory/jar size, feature checklist verified in-game.
+- Render a new "why Remastered is better" card for the top of the CF description; repo only, user uploads.
+- Card shows only real (verified/measured) wins; losses are reported to the user, not shown.
