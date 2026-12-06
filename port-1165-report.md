@@ -11,3 +11,9 @@ Left (in order): 1. Java 8 syntax in ~60 files (mechanical but ~400 edits); 2. c
   3. forge + forge-1.16.4 build; 4. Fabric test (no gametest framework on 1.16.5: FabricServerTests/ServerTestRunner), smoke servers; 5. file-list check vs mc/1.17.1.
 Suggestion: split step 1 by package across 2-3 sessions (all files touched by 79b1bd74..mc/1.17.1 first: `git diff --name-only 79b1bd74 mc/1.17.1 -- '*.java'`).
 Evidence: none beyond the merge commit (no build run successfully).
+
+## Part A: Java 8 syntax (port-a2), common/.../building/{buildmode,buildmodifier,client,config,create,gui,item,render}, LegacyIds, ServerConfig
+- Done: records BuildParams (+Options), ServerConfigEditor.Entry/Outcome -> final classes (same accessors, equals/hashCode/toString); `var` -> explicit types; instanceof patterns -> cast; List.of/copyOf, Stream.toList -> Java 8 equivalents; ModeOptions switch arrows -> case/break (file now has mixed CRLF/LF line endings).
+- Check: `javac --release 8 -proc:none` over the part A files reports no syntax errors (only unresolved-symbol errors, which are expected before the 1.16 API step).
+- Unsure: LegacyIds.java had no `java.util.List` import in HEAD (added); WeightedRandomizerBagItem lacked a CompoundTag import (added; 1.16 name is CompoundNBT). `var` types use the 1.17+ class names (e.g. LocalPlayer, ClientLevel) - to be renamed in the API step. Strings.repeat (Guava) left as is.
+- Left for part B: network/, systems/, utilities/, tests, fabric/, forge/.
