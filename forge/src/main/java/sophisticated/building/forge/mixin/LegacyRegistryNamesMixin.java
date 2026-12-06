@@ -20,7 +20,7 @@ abstract class LegacyRegistryNamesMixin {
     // Names only: the descriptors hold Minecraft classes, named differently at runtime (SRG) and in dev (Mojang). The
     // ordinal skips getValue(int), which has no ResourceLocation
     @ModifyVariable(method = {"getValue", "getRaw", "containsKey"}, at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private ResourceLocation effortlessbuildingremastered$remapLegacyName(ResourceLocation name) {
+    private ResourceLocation effortlessbuildingexpanded$remapLegacyName(ResourceLocation name) {
         return LegacyIds.remap(name);
     }
 }

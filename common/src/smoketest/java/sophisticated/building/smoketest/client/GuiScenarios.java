@@ -508,13 +508,13 @@ final class GuiScenarios {
 
     /**
      * Waits until the client config file holds the two values (onlyShowBlockPreviewsWhenBuilding, appearAnimationLength):
-     * {@code config/effortlessbuildingremastered-client.json} on Fabric, {@code config/effortlessbuildingremastered-client.toml} on
+     * {@code config/effortlessbuildingexpanded-client.json} on Fabric, {@code config/effortlessbuildingexpanded-client.toml} on
      * NeoForge and Forge. Returns the file name.
      */
     private String expectOnDisk(String flag, String appear) {
         Path config = d.mc.gameDirectory.toPath().resolve("config");
-        Path json = config.resolve("effortlessbuildingremastered-client.json");
-        Path toml = config.resolve("effortlessbuildingremastered-client.toml");
+        Path json = config.resolve("effortlessbuildingexpanded-client.json");
+        Path toml = config.resolve("effortlessbuildingexpanded-client.toml");
         d.waitUntilRealtime("the client config file to hold onlyShowBlockPreviewsWhenBuilding=" + flag + " and appearAnimationLength=" + appear, 10,
                 () -> flag.equals(diskValue(json, toml, "onlyShowBlockPreviewsWhenBuilding")) && appear.equals(diskValue(json, toml, "appearAnimationLength")));
         return (Files.exists(json) ? json : toml).getFileName().toString();

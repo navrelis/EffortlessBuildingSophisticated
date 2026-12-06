@@ -1,6 +1,6 @@
-# Effortless Building Remastered - Minecraft 1.16.5 and 1.16.4
+# Effortless Building Expanded - Minecraft 1.16.5 and 1.16.4
 
-This branch (`mc/1.16.5`) holds Effortless Building Remastered for Minecraft 1.16.5 and 1.16.4 on Fabric and Forge: one Fabric
+This branch (`mc/1.16.5`) holds Effortless Building Expanded for Minecraft 1.16.5 and 1.16.4 on Fabric and Forge: one Fabric
 jar covers both, Forge has a jar per version (`forge/` for 1.16.5, `forge-1.16.4/` for 1.16.4). It is a port of the
 `mc/1.17.1` / `mc/1.18.x` / `mc/1.19.2` / `mc/1.20.1` / `mc/1.21.1` branches with the same layout: loader-neutral code
 lives once in `common/`, and every loader folder is a standalone Gradle build that compiles `common/` together with its
@@ -100,7 +100,7 @@ loader APIs; the port keeps the behaviour wherever the game allows:
 * Payloads implement the mod's own `ModPayload` (`write(FriendlyByteBuf)`, a reading constructor and a
   `ResourceLocation` id; same ids and fields as on 1.21.1). Fabric sends them on the channel named by the id. Forge
   identifies the messages of a `SimpleChannel` by their class, so all payloads travel on one channel,
-  `effortlessbuildingremastered:main`, as one message that carries the payload id before the body (`ForgeNetworking`); both
+  `effortlessbuildingexpanded:main`, as one message that carries the payload id before the body (`ForgeNetworking`); both
   sides need the mod (protocol version "1"). Forge 1.16.5 has no `consumerMainThread`: the handler queues itself on the
   main thread. A block set's nullable block state is written as a presence flag plus the state, a stack list as a
   var-int count plus the stacks (what `FriendlyByteBuf#writeNullable` / `writeCollection` write on newer versions).
@@ -165,7 +165,7 @@ fails at exactly these calls; not exercised at runtime). Minecraft 1.16.4 theref
 
 ### Forge 1.16.4
 
-`forge-1.16.4/` builds `effortlessbuildingremastered-forge-1.16.4-6.0.0.jar` (Minecraft `[1.16.4]`, Forge `[35.1.37,)`,
+`forge-1.16.4/` builds `effortlessbuildingexpanded-forge-1.16.4-6.0.0.jar` (Minecraft `[1.16.4]`, Forge `[35.1.37,)`,
 `loaderVersion` `[35,)`, optional Sophisticated Backpacks `[1.16.4-3.0.0.289,1.16.5)`) with the same toolchain as
 `forge/` (Architectury Loom 1.17.493, Gradle 9.5.1, official Mojang mappings, reobfuscated to SRG names). Dev runtime:
 Forge 35.1.37 (the latest Forge for 1.16.4), Sophisticated Backpacks 1.16.4-3.0.0.289 (CurseForge file 3399778, its
@@ -198,10 +198,10 @@ server needs a Java 8 older than 8u321 or modlauncher 8.1.3 in its `libraries/` 
 
 The Player Settings screen (`gui/buildmode/PlayerSettingsGui`) edits the client config (`ClientConfig`: Visuals and
 Performance). It opens from the radial menu (button above Modifier Settings, action `OPEN_PLAYER_SETTINGS`) and with
-the key "Open Player Settings" (unbound by default, category Effortless Building Remastered; `ClientEvents.PLAYER_SETTINGS_KEY`).
+the key "Open Player Settings" (unbound by default, category Effortless Building Expanded; `ClientEvents.PLAYER_SETTINGS_KEY`).
 Switches are ON/OFF buttons, numbers are sliders over the config ranges (`gui/SliderValues`); changes apply at once,
 "Reset to Defaults" restores them, Done/Escape/the key write the loader's file through `IConfigHelper#save`
-(`config/effortlessbuildingremastered-client.json` on Fabric, `config/effortlessbuildingremastered-client.toml` on Forge; Forge 35/36's
+(`config/effortlessbuildingexpanded-client.json` on Fabric, `config/effortlessbuildingexpanded-client.toml` on Forge; Forge 35/36's
 `ForgeConfigSpec.ConfigValue` has no `getDefault`, so the Forge adapter keeps the default it was defined with). The
 radial menu's Mini Block Preview toggle writes the same `showMiniBlockPreview` setting. The mini block previews are the
 small ghosts of the new block (`previewScale`) that `BlockPreviews.renderBlockPreviews` draws inside the outline;

@@ -142,15 +142,14 @@ public class BlockHelper {
 				droppedItemCallback.accept(itemStack);
 
 			if (state.getBlock() instanceof IceBlock && Services.BLOCK_EVENTS.doesBrokenIceTurnIntoWater(world, usedTool)) {
-				if (world.dimensionType().ultraWarm())
-					return false;
-
+				//Like vanilla: the ice is gone either way, it only turns into water above something solid or liquid
+				//(and never in the nether); the break succeeded, so it counts and can be undone
 				BlockState blockstate = world.getBlockState(pos.below());
-				if (blockstate.getMaterial().blocksMotion() || blockstate.getMaterial().isLiquid())
-					world.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
+				boolean water = !world.dimensionType().ultraWarm() && (blockstate.getMaterial().blocksMotion() || blockstate.getMaterial().isLiquid());
+				world.setBlockAndUpdate(pos, water ? Blocks.WATER.defaultBlockState() : fluidState.createLegacyBlock());
 				if (player != null)
 					Services.BLOCK_EVENTS.afterBlockBroken(world, pos, state, blockEntity, player);
-				return false;
+				return true;
 			}
 
 			state.spawnAfterBreak((ServerLevel) world, pos, Services.BLOCK_EVENTS.getSpawnAfterBreakTool(usedTool));

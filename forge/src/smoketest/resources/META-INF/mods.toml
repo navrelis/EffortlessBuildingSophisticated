@@ -4,13 +4,13 @@ loaderVersion="[36,)"
 license="LGPL-3.0-only"
 
 [[mods]]
-modId="effortlessbuildingremastered_smoketest"
+modId="effortlessbuildingexpanded_smoketest"
 version="1.0.0"
-displayName="Effortless Building Remastered Smoke Test"
-description='''In-game smoke test harness of Effortless Building Remastered.'''
+displayName="Effortless Building Expanded Smoke Test"
+description='''In-game smoke test harness of Effortless Building Expanded.'''
 
-[[dependencies.effortlessbuildingremastered_smoketest]]
-    modId="effortlessbuildingremastered"
+[[dependencies.effortlessbuildingexpanded_smoketest]]
+    modId="effortlessbuildingexpanded"
     mandatory=true
     versionRange="[0,)"
     ordering="AFTER"

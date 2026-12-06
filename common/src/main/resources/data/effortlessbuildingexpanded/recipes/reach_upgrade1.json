@@ -1,0 +1,20 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " # ",
+        "#O#",
+        " # "
+    ],
+    "key": {
+        "O": {
+            "item": "minecraft:glass_pane"
+        },
+		"#": {
+            "item": "minecraft:iron_ingot"
+        }
+    },
+    "result": {
+        "count": 1,
+        "item": "effortlessbuildingexpanded:reach_upgrade1"
+    }
+}

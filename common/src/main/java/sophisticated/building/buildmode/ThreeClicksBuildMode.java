@@ -1,8 +1,7 @@
 package sophisticated.building.buildmode;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import sophisticated.building.SophisticatedBuildingClient;
@@ -44,8 +43,8 @@ public abstract class ThreeClicksBuildMode extends BaseBuildMode {
 				return false;
 			}
 
-			LocalPlayer player = Minecraft.getInstance().player;
-			BlockPos secondPos = findSecondPos(player, firstBlockEntry.blockPos, true);
+			Player player = SophisticatedBuildingClient.clientPlayer();
+			var secondPos = findSecondPos(player, firstBlockEntry.blockPos, true);
 			secondBlockEntry = new BlockEntry(secondPos);
 		} else {
 			//Third click, place blocks
@@ -57,76 +56,52 @@ public abstract class ThreeClicksBuildMode extends BaseBuildMode {
 
 	@Override
 	public void findCoordinates(BlockSet blocks) {
+		anchors = List.of();
 		if (clicks == 0) return;
 
+		Player player = SophisticatedBuildingClient.clientPlayer();
+		if (firstBlockEntry == null || firstBlockEntry.blockPos == null) return;
+		BlockPos firstPos = firstBlockEntry.blockPos;
+		BlockPos lastPos;
 		if (clicks == 1) {
-			LocalPlayer player = Minecraft.getInstance().player;
-			if (firstBlockEntry == null || firstBlockEntry.blockPos == null) return;
-			BlockPos firstPos = firstBlockEntry.blockPos;
-			BlockPos secondPos = findSecondPos(player, firstBlockEntry.blockPos, true);
-			if (secondPos == null) return;
-
-			//Limit amount of blocks we can place per row
-			int axisLimit = AttachmentHandler.getMaxBlocksPerAxis(player, false);
-
-			int x1 = firstPos.getX(), x2 = secondPos.getX();
-			int y1 = firstPos.getY(), y2 = secondPos.getY();
-			int z1 = firstPos.getZ(), z2 = secondPos.getZ();
-
-			//limit axis
-			if (x2 - x1 >= axisLimit) x2 = x1 + axisLimit - 1;
-			if (x1 - x2 >= axisLimit) x2 = x1 - axisLimit + 1;
-			if (y2 - y1 >= axisLimit) y2 = y1 + axisLimit - 1;
-			if (y1 - y2 >= axisLimit) y2 = y1 - axisLimit + 1;
-			if (z2 - z1 >= axisLimit) z2 = z1 + axisLimit - 1;
-			if (z1 - z2 >= axisLimit) z2 = z1 - axisLimit + 1;
-
-			blocks.clear();
-			for (BlockPos pos : getIntermediateBlocks(player, x1, y1, z1, x2, y2, z2)) {
-				if (blocks.containsKey(pos)) continue;
-				blocks.add(new BlockEntry(pos));
-			}
-			blocks.firstPos = firstPos;
-			blocks.lastPos = secondPos;
+			lastPos = findSecondPos(player, firstPos, true);
+			if (lastPos == null) return;
+			anchors = List.of(firstPos, lastPos);
 		} else {
-			LocalPlayer player = Minecraft.getInstance().player;
-			if (firstBlockEntry == null || firstBlockEntry.blockPos == null) return;
 			if (secondBlockEntry == null || secondBlockEntry.blockPos == null) return;
-			BlockPos firstPos = firstBlockEntry.blockPos;
 			BlockPos secondPos = secondBlockEntry.blockPos;
-			BlockPos thirdPos = findThirdPos(player, firstPos, secondPos, true);
-			if (thirdPos == null) return;
-
-			//Limit amount of blocks you can place per row
-			int axisLimit = AttachmentHandler.getMaxBlocksPerAxis(player, false);
-
-			int x1 = firstPos.getX(), x2 = secondPos.getX(), x3 = thirdPos.getX();
-			int y1 = firstPos.getY(), y2 = secondPos.getY(), y3 = thirdPos.getY();
-			int z1 = firstPos.getZ(), z2 = secondPos.getZ(), z3 = thirdPos.getZ();
-
-			//limit axis
-			if (x2 - x1 >= axisLimit) x2 = x1 + axisLimit - 1;
-			if (x1 - x2 >= axisLimit) x2 = x1 - axisLimit + 1;
-			if (y2 - y1 >= axisLimit) y2 = y1 + axisLimit - 1;
-			if (y1 - y2 >= axisLimit) y2 = y1 - axisLimit + 1;
-			if (z2 - z1 >= axisLimit) z2 = z1 + axisLimit - 1;
-			if (z1 - z2 >= axisLimit) z2 = z1 - axisLimit + 1;
-
-			if (x3 - x1 >= axisLimit) x3 = x1 + axisLimit - 1;
-			if (x1 - x3 >= axisLimit) x3 = x1 - axisLimit + 1;
-			if (y3 - y1 >= axisLimit) y3 = y1 + axisLimit - 1;
-			if (y1 - y3 >= axisLimit) y3 = y1 - axisLimit + 1;
-			if (z3 - z1 >= axisLimit) z3 = z1 + axisLimit - 1;
-			if (z1 - z3 >= axisLimit) z3 = z1 - axisLimit + 1;
-
-			blocks.clear();
-			for (BlockPos pos : getFinalBlocks(player, x1, y1, z1, x2, y2, z2, x3, y3, z3)) {
-				if (blocks.containsKey(pos)) continue;
-				blocks.add(new BlockEntry(pos));
-			}
-			blocks.firstPos = firstPos;
-			blocks.lastPos = thirdPos;
+			lastPos = findThirdPos(player, firstPos, secondPos, true);
+			if (lastPos == null) return;
+			anchors = List.of(firstPos, secondPos, lastPos);
 		}
+
+		blocks.clear();
+		for (BlockPos pos : getBlocks(ModeOptions.current(), anchors, AttachmentHandler.getMaxBlocksPerAxis(player, false))) {
+			if (blocks.containsKey(pos)) continue;
+			blocks.add(new BlockEntry(pos));
+		}
+		blocks.firstPos = firstPos;
+		blocks.lastPos = lastPos;
+	}
+
+	//Two anchors: the intermediate blocks (after the second click), three: the final blocks
+	@Override
+	public List<BlockPos> getBlocks(BuildParams.Options options, List<BlockPos> anchors, int axisLimit) {
+		BlockPos first = anchors.get(0);
+		if (anchors.size() < 2) return List.of(first);
+		//Limit amount of blocks you can place per row
+		BlockPos second = limitToAxis(first, anchors.get(1), axisLimit);
+		int x1 = first.getX(), y1 = first.getY(), z1 = first.getZ();
+		if (anchors.size() == 2) {
+			return ShapeList.bounded(scansVolume(), first, List.of(second), () -> getIntermediateBlocks(options, axisLimit, x1, y1, z1, second.getX(), second.getY(), second.getZ()));
+		}
+		BlockPos third = limitToAxis(first, anchors.get(2), axisLimit);
+		return ShapeList.bounded(scansVolume(), first, List.of(second, third), () -> getFinalBlocks(options, axisLimit, x1, y1, z1, second.getX(), second.getY(), second.getZ(), third.getX(), third.getY(), third.getZ()));
+	}
+
+	//Whether the shape walks the whole box of the clicks (and is refused for a huge box, see ShapeList); false: its work follows its blocks
+	protected boolean scansVolume() {
+		return true;
 	}
 
 	public static BlockPos findHeight(Player player, BlockPos secondPos, boolean skipRaytrace) {
@@ -182,10 +157,10 @@ public abstract class ThreeClicksBuildMode extends BaseBuildMode {
 	protected abstract BlockPos findThirdPos(Player player, BlockPos firstPos, BlockPos secondPos, boolean skipRaytrace);
 
 	//After first and second pos are known, we want to visualize the blocks in a way (like floor for cube)
-	protected abstract List<BlockPos> getIntermediateBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2);
+	protected abstract List<BlockPos> getIntermediateBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2);
 
 	//After first, second and third pos are known, we want all the blocks
-	protected abstract List<BlockPos> getFinalBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3);
+	protected abstract List<BlockPos> getFinalBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3);
 
 	static class HeightCriteria {
 		Vec3 planeBound;

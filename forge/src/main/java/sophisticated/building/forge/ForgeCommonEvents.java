@@ -89,19 +89,18 @@ public class ForgeCommonEvents {
 		Player original = event.getOriginal();
 		Player clone = event.getPlayer();
 
-		// Copy the power level from the original player to the clone, on both death and return from the End (Forge 1.16.5
-		// keeps the original's capabilities valid during the event, no revive needed)
+		// Copy the power level from the original player to the clone, on both death (whose capabilities
+		// Forge has invalidated already) and return from the End
+		original.reviveCaps();
 		if (PowerLevelCapability.has(original)) {
 			PowerLevelCapability.set(clone, PowerLevelCapability.get(original));
 		}
-		// The persistent data is only copied in part (its "PlayerPersisted" tag): copy what must survive
-		CommonEvents.onPlayerCloned(original, clone);
+		original.invalidateCaps();
 	}
 
 	@SubscribeEvent
 	public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
-		if (!(event.getEntity() instanceof ServerPlayer)) return;
-		ServerPlayer player = (ServerPlayer) event.getEntity();
+		if (!(event.getEntity() instanceof ServerPlayer player)) return;
 		if (event.getSlot() != EquipmentSlot.MAINHAND) return;
 
 		CommonEvents.onMainHandChanged(player, event.getTo());

@@ -27,7 +27,7 @@ import static sophisticated.building.gametest.GameTestSupport.*;
  */
 public class ArrayLimitGameTest {
 
-    private static final String MODIFIERS_KEY = "effortlessbuildingremastered:buildModifiers";
+    private static final String MODIFIERS_KEY = "effortlessbuildingexpanded:buildModifiers";
 
     @ServerTest(batch = "array_limit")
     public void arrayCopiesStopAtTheAxisLimit(ServerTestHelper helper) {
@@ -38,7 +38,7 @@ public class ArrayLimitGameTest {
             Array array = new Array();
             array.offset = new Vec3i(1, 0, 0);
             array.count = 20;
-            array.findCoordinates(blocks, player);
+            array.findCoordinates(blocks, sophisticated.building.attachment.AttachmentHandler.getMaxBlocksPerAxis(player, false));
 
             int limit = CommonConfig.maxBlocksPerAxis.level0.get();
             expectEquals(helper, "blocks of a 20x array from one block (axis limit " + limit + ")", 1 + limit, blocks.size());

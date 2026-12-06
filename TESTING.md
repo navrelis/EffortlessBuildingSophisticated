@@ -1,4 +1,4 @@
-# Testing Effortless Building Remastered 1.16.5 (Fabric also 1.16.4; Forge 1.16.4 in forge-1.16.4/)
+# Testing Effortless Building Expanded 1.16.5 (Fabric also 1.16.4; Forge 1.16.4 in forge-1.16.4/)
 
 Three layers, from fast to real:
 
@@ -35,7 +35,7 @@ Both server runs use a plain dedicated dev server on a fresh superflat world: th
 `generator-settings` from `server.properties` (it logs `ERROR ... Not a registry ops`, a vanilla bug, not the mod's) and
 uses the default superflat layers.
 
-`runGametest` (Fabric) runs every `@ServerTest` of the classes listed under the `effortlessbuildingremastered-servertest`
+`runGametest` (Fabric) runs every `@ServerTest` of the classes listed under the `effortlessbuildingexpanded-servertest`
 entrypoint of `fabric/src/gametest/resources/fabric.mod.json` (`FabricServerTests`), writes
 `fabric/build/gametest/junit.xml`, logs `All 37 required tests passed :)` and stops the server; the task prints every
 test and fails unless all passed. The test names are `<class>.<method>` in lower case, as vanilla names game tests.
@@ -72,7 +72,7 @@ Same for `forge` and `forge-1.16.4`. Without `-PsmoketestOut` the result goes to
 
 The game exits by itself in every case: after the scenarios, on a failure screen, on a crash (a JVM shutdown hook
 writes a failing `harness.completed` check), and after the internal watchdog (5 min,
-`-Deffortlessbuildingremastered.smoketest.timeoutSeconds=<s>` to change; writes a failing `harness.watchdog` check). The
+`-Deffortlessbuildingexpanded.smoketest.timeoutSeconds=<s>` to change; writes a failing `harness.watchdog` check). The
 Gradle task additionally has a 15 minute timeout for a game that hangs before the harness even starts.
 
 The task passes only if the result file was written, every check passed and the game exited normally
@@ -122,8 +122,8 @@ server world.
 | `client.place_line_survival` | Survival (power level 3 via `/powerlevel`): a 5 block line consumes exactly 5 planks |
 | `client.undo_redo` | Undo removes the 5 blocks and gives the planks back (mined with the axe), redo restores them and charges them again |
 | `client.randomizer_bag_screens` | For each of the 4 bags (randomizer, golden, diamond, omega): sneak + use (looking at the sky) opens its screen class; mouse clicks pick up the stone, drop one into bag slot 0 and put the rest back; Escape closes it (the server closes the menu too); the server's bag holds 1 stone and the player 63; reopening shows the stone in slot 0. Omega: the mouse wheel over slot 0 raises its weight 1 -> 2 and the Reset button sets it back to 1, both checked in the server's bag data. Screenshots `randomizer_bag`, `golden_randomizer_bag`, `diamond_randomizer_bag`, `omega_randomizer_bag`, `omega_randomizer_bag_weights`. Every bag title fits its texture (`BagTitle`/`TitleFit`: scaled, at most to 0.6, then cut with "..."); a bag renamed in an anvil to a 59 character name shows that name, cut, and the full name as tooltip on hover. Screenshot `renamed_bag_title` |
-| `client.player_settings_gui` | The radial menu's player settings button (above Modifier Settings) opens `PlayerSettingsGui`; a click flips `onlyShowBlockPreviewsWhenBuilding`, a drag sets the Appear Animation slider 5 -> 20 ticks, Done closes it; the loader's client config holds both values in memory and in its file (`config/effortlessbuildingremastered-client.json` on Fabric, `.toml` on Forge). The "Open Player Settings" key (unbound by default, bound to F7 for the test) reopens it showing the saved value, Reset to Defaults and the key again restore and save the defaults. Screenshots `radial_player_settings`, `player_settings` |
-| `client.modifier_entry_widgets` | In the modifier screen "Add Array" adds an array, a click on the entry's enable checkbox switches it off, the mouse wheel on its Count input raises 5 -> 6, the close button closes the screen, and the server stores the array with these values (`ModifierSettingsPacket`, player data `effortlessbuildingremastered:buildModifiers`). Screenshot `modifier_widgets` |
+| `client.player_settings_gui` | The radial menu's player settings button (above Modifier Settings) opens `PlayerSettingsGui`; a click flips `onlyShowBlockPreviewsWhenBuilding`, a drag sets the Appear Animation slider 5 -> 20 ticks, Done closes it; the loader's client config holds both values in memory and in its file (`config/effortlessbuildingexpanded-client.json` on Fabric, `.toml` on Forge). The "Open Player Settings" key (unbound by default, bound to F7 for the test) reopens it showing the saved value, Reset to Defaults and the key again restore and save the defaults. Screenshots `radial_player_settings`, `player_settings` |
+| `client.modifier_entry_widgets` | In the modifier screen "Add Array" adds an array, a click on the entry's enable checkbox switches it off, the mouse wheel on its Count input raises 5 -> 6, the close button closes the screen, and the server stores the array with these values (`ModifierSettingsPacket`, player data `effortlessbuildingexpanded:buildModifiers`). Screenshot `modifier_widgets` |
 | `client.radial_option_icons` | Every icon the radial menu draws (build modes, actions and options) has pixels in `textures/gui/icons.png` (read from the resource manager, cell position from `AllIcons`); Terrain Mound selected in the radial menu shows its Natural Variation and Terrain Shape option buttons (all 7 hovered, the active ones highlighted), the active shape is clicked again and the previous build mode restored. With the menu open every build mode is switched to and all side buttons (`RadialMenu#sideButtons()`) must lie fully inside the window, clear of the ring and without overlapping each other. Screenshots `radial_terrain_options`, `radial_terrain_mountain` |
 | `sb.hud_count_synced` | Forge: the client caches (`ClientBuildingUpgradeState`, `ClientBackpackItemCache` via `BuildingUpgradeStatePacket` / `BackpackItemCountPacket`) show tier 1 / 32 blocks and the backpack's 64 stone |
 | `sb.upgrade_supplies_blocks` | Forge: holding 1 stone with a tier 1 Building Upgrade backpack: a 5 block line is placed from the backpack (64 -> 59), the held stone stays, the HUD count follows |
@@ -178,9 +178,9 @@ fabric/src/gametest                    the 17 server tests of the building rules
 forge-1.16.4/src                       overrides of ../forge/src and ../common/src/smoketestBackpacks for Forge 35 and SB 1.16.4
 ```
 
-The harness is enabled only by the system properties the smoke tasks set (`effortlessbuildingremastered.smoketest.out`,
-`effortlessbuildingremastered.smoketest.mode`); its classes do nothing in any other run. The Fabric server tests start only
-with `effortlessbuildingremastered.gametest.report` (set by `runGametest`).
+The harness is enabled only by the system properties the smoke tasks set (`effortlessbuildingexpanded.smoketest.out`,
+`effortlessbuildingexpanded.smoketest.mode`); its classes do nothing in any other run. The Fabric server tests start only
+with `effortlessbuildingexpanded.gametest.report` (set by `runGametest`).
 
 Loader glue per build:
 
@@ -337,7 +337,7 @@ replaced `libraries/cpw/mods/modlauncher/8.0.9/modlauncher-8.0.9.jar` with modla
 
 ### Forge 1.16.4 (`forge-1.16.4/`)
 
-`forge-1.16.4/` builds `effortlessbuildingremastered-forge-1.16.4-6.0.0.jar` (Minecraft `[1.16.4]`, Forge `[35.1.37,)`,
+`forge-1.16.4/` builds `effortlessbuildingexpanded-forge-1.16.4-6.0.0.jar` (Minecraft `[1.16.4]`, Forge `[35.1.37,)`,
 optional Sophisticated Backpacks `[1.16.4-3.0.0.289,1.16.5)`) from `../forge` with the classes Sophisticated Backpacks
 1.16.4 and Forge 35 need replaced (README.md, "Forge 1.16.4"). Its smoke runs use the same scenarios and check names as
 `forge/`, including every `sb.*` check (Forge 35.1.37, SB 1.16.4-3.0.0.289, Curios 1.16.5-4.1.0.0):
@@ -356,7 +356,7 @@ proves the mod works without Sophisticated Backpacks and Sophisticated Core: `gr
 dependency of the `localRuntime`, `modLocalRuntime`, `smoketestLocalRuntime`, `modSmoketestLocalRuntime` and
 `modSmoketestRuntimeOnly` configurations (Sophisticated Backpacks and Core, their Fabric port libraries, Curios,
 Trinkets), leaves the backpack fixture (every file under a `smoketestBackpacks` folder) out of the smoke source set
-and passes `-Deffortlessbuildingremastered.smoketest.noSb=true` to the run.
+and passes `-Deffortlessbuildingexpanded.smoketest.noSb=true` to the run.
 The `sb.*` scenarios do not run: `SmokeServer` registers them only when the backpack fixture is present (a registered one would report "skipped", or fail if the backpack integration were active anyway).
 `server.place_line_survival`, `server.undo_redo`, `server.merge_undo_refund`, `server.refused_place_not_charged`
 (skipped on Fabric: no place event there), `server.balanced_breaking` and `server.no_mod_errors` must pass. The main code still compiles against

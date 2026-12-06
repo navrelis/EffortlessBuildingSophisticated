@@ -34,6 +34,8 @@ import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Collection;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -46,25 +48,8 @@ import java.util.concurrent.ThreadLocalRandom;
 @ParametersAreNonnullByDefault
 public abstract class AbstractRandomizerBagItem extends Item {
 
-	// Per-position cache: maps position hash to selected slot index
-	private static final Map<Long, CachedPositionSelection> positionCache = new HashMap<>();
-	private static long lastCacheTime = 0;
-	private static final int CACHE_DURATION_TICKS = 40; // Cache selection for 40 ticks (2 seconds)
-	
 	// High-quality random generator for fresh picks - better distribution than Random
 	private static final SplittableRandom HIGH_QUALITY_RANDOM = new SplittableRandom();
-	// Epoch counter that changes each cache cycle for better position-based randomness
-	private static long randomEpoch = System.nanoTime();
-
-	private static class CachedPositionSelection {
-		int slotIndex; // Which slot was selected for this position
-		long tickTime;
-
-		CachedPositionSelection(int slot, long time) {
-			this.slotIndex = slot;
-			this.tickTime = time;
-		}
-	}
 
 	public AbstractRandomizerBagItem() {
 		super(new Item.Properties().stacksTo(1).tab(SophisticatedBuilding.CREATIVE_TAB));
@@ -104,7 +89,7 @@ public abstract class AbstractRandomizerBagItem extends Item {
 
 	/**
 	 * Pick a random template from the bag (equal weight for each slot).
-	 * Returns a fresh random template; uses weighted selection for Omega bags.
+	 * Returns a fresh random template; uses weighted selection for bags with slot weights.
 	 */
 	public ItemStack pickRandomTemplateFresh(IItemHandler bagInventory, @Nullable Player player) {
 		if (bagInventory == null) return ItemStack.EMPTY;
@@ -124,11 +109,10 @@ public abstract class AbstractRandomizerBagItem extends Item {
 
 		if (slots.isEmpty()) return ItemStack.EMPTY;
 
-		// Use weighted selection for Omega bags
-		if (this instanceof OmegaRandomizerBagItem && player != null) {
+		// Use weighted selection for bags with slot weights
+		if (this instanceof WeightedRandomizerBagItem && player != null) {
 			ItemStack bagStack = player.getItemInHand(InteractionHand.MAIN_HAND);
-			if (bagStack.getItem() instanceof OmegaRandomizerBagItem) {
-				OmegaRandomizerBagItem omegaBag = (OmegaRandomizerBagItem) bagStack.getItem();
+			if (bagStack.getItem() instanceof WeightedRandomizerBagItem omegaBag) {
 				int selectedSlot = pickWeightedSlot(slots, omegaBag, bagStack);
 				return bagInventory.getStackInSlot(selectedSlot).copy();
 			}
@@ -140,92 +124,36 @@ public abstract class AbstractRandomizerBagItem extends Item {
 	}
 
 	/**
-	 * Pick a random template from the bag with per-position caching for preview.
-	 * Returns position-stable preview selection (cached, weighted for Omega).
+	 * The template each position gets for a build with this bag ({@link BagPicks}): the bag's non-empty slots with their
+	 * weights, limited to what the player has (all in creative). Positions left without a template are absent.
 	 */
-	public ItemStack pickRandomTemplateForPosition(IItemHandler bagInventory, BlockPos pos, @Nullable Player player) {
-		if (bagInventory == null) return ItemStack.EMPTY;
+	public Map<BlockPos, ItemStack> pickForPositions(ItemStack bag, Collection<BlockPos> positions, long seed, Player player) {
+		IItemHandler bagInventory = getBagInventory(bag);
+		Map<BlockPos, ItemStack> result = new HashMap<>();
+		if (bagInventory == null) return result;
 
-		// Build list of available slots (templates that player has in inventory)
-		List<Integer> availableSlots = new ArrayList<>();
+		List<Integer> slots = new ArrayList<>();
+		List<Item> keys = new ArrayList<>();
 		for (int i = 0; i < bagInventory.getSlots(); i++) {
 			ItemStack stack = bagInventory.getStackInSlot(i);
-			if (!stack.isEmpty()) {
-				// Only include if player has this item (or player is null/creative)
-				if (player == null || player.isCreative() || 
-					InventoryHelper.findTotalItemsInInventory(player, stack.getItem()) > 0) {
-					availableSlots.add(i);
-				}
-			}
+			if (stack.isEmpty()) continue;
+			slots.add(i);
+			keys.add(stack.getItem());
+		}
+		int[] weights = new int[slots.size()];
+		for (int i = 0; i < slots.size(); i++) {
+			weights[i] = this instanceof WeightedRandomizerBagItem weighted ? weighted.getSlotWeight(bag, slots.get(i)) : 1;
+		}
+		Map<Item, Integer> remaining = null;
+		if (!player.isCreative()) {
+			remaining = new HashMap<>();
+			for (Item item : keys) remaining.put(item, InventoryHelper.findTotalItemsInInventory(player, item));
 		}
 
-		if (availableSlots.isEmpty()) return ItemStack.EMPTY;
-
-		long currentTime = System.currentTimeMillis() / 50; // Convert to tick-like time
-		
-		// Clear cache if time period changed and regenerate epoch for new randomness
-		if (currentTime - lastCacheTime >= CACHE_DURATION_TICKS) {
-			positionCache.clear();
-			lastCacheTime = currentTime;
-			// Use high-quality random to generate new epoch for next cycle
-			randomEpoch = HIGH_QUALITY_RANDOM.nextLong();
+		for (var pick : BagPicks.pick(keys, weights, remaining, positions, seed).entrySet()) {
+			result.put(pick.getKey(), bagInventory.getStackInSlot(slots.get(pick.getValue())).copy());
 		}
-
-		// Use position as cache key
-		long posKey = pos.asLong();
-		CachedPositionSelection cached = positionCache.get(posKey);
-		
-		if (cached != null) {
-			// Check if cached slot is still valid (available in inventory)
-			if (availableSlots.contains(cached.slotIndex)) {
-				return bagInventory.getStackInSlot(cached.slotIndex).copy();
-			}
-			// Cached slot no longer available, need to pick new one
-		}
-
-		// Pick new random slot using position-based seed with proper mixing
-		// Use SplittableRandom for better distribution with position-based seeding
-		int selectedSlot;
-		
-		// Better seed mixing: combine position with epoch using murmur-like mixing
-		long seed = mixSeed(posKey, randomEpoch);
-		SplittableRandom posRandom = new SplittableRandom(seed);
-		
-		// Use weighted selection for Omega bags
-		if (this instanceof OmegaRandomizerBagItem && player != null) {
-			ItemStack bagStack = player.getItemInHand(InteractionHand.MAIN_HAND);
-			if (bagStack.getItem() instanceof OmegaRandomizerBagItem) {
-				OmegaRandomizerBagItem omegaBag = (OmegaRandomizerBagItem) bagStack.getItem();
-				selectedSlot = pickWeightedSlotWithSplittableRandom(availableSlots, omegaBag, bagStack, posRandom);
-			} else {
-				// Fallback to equal weight
-				int randomIndex = posRandom.nextInt(availableSlots.size());
-				selectedSlot = availableSlots.get(randomIndex);
-			}
-		} else {
-			// Default: equal weight with position seed
-			int randomIndex = posRandom.nextInt(availableSlots.size());
-			selectedSlot = availableSlots.get(randomIndex);
-		}
-		
-		// Cache the selection
-		positionCache.put(posKey, new CachedPositionSelection(selectedSlot, currentTime));
-		
-		return bagInventory.getStackInSlot(selectedSlot).copy();
-	}
-	
-	/**
-	 * Mix two long values together for better seed quality.
-	 * Based on MurmurHash3 finalization mixing.
-	 */
-	private static long mixSeed(long a, long b) {
-		long h = a ^ b;
-		h ^= h >>> 33;
-		h *= 0xff51afd7ed558ccdL;
-		h ^= h >>> 33;
-		h *= 0xc4ceb9fe1a85ec53L;
-		h ^= h >>> 33;
-		return h;
+		return result;
 	}
 
 	/**
@@ -238,15 +166,7 @@ public abstract class AbstractRandomizerBagItem extends Item {
 	}
 
 	/**
-	 * Pick a random template with per-position caching for preview (exposed for CompatHelper).
-	 * Each position gets a different but stable random selection.
-	 */
-	public ItemStack pickRandomStackCachedForPosition(IItemHandler bagInventory, BlockPos pos, @Nullable Player player) {
-		return pickRandomTemplateForPosition(bagInventory, pos, player);
-	}
-
-	/**
-	 * Legacy method - picks random without position context. Use pickRandomStackCachedForPosition for preview.
+	 * Legacy method - picks random without position context. Builds use pickForPositions.
 	 */
 	public ItemStack pickRandomStackCached(IItemHandler bagInventory, ItemStack bagItem, @Nullable Player player) {
 		// Without position context, just pick fresh
@@ -254,10 +174,10 @@ public abstract class AbstractRandomizerBagItem extends Item {
 	}
 
 	/**
-	 * Pick a random template and consume one matching item from player's inventory.
-	 * Returns the item that was consumed, or empty if not available.
+	 * Pick a random template the player has in the inventory. Nothing is consumed here: the placement charges the item.
+	 * Returns the picked template, or empty if none is available.
 	 */
-	public ItemStack pickAndConsumeFromInventory(IItemHandler bagInventory, Player player) {
+	public ItemStack pickFromInventory(IItemHandler bagInventory, Player player) {
 		if (bagInventory == null) return ItemStack.EMPTY;
 
 		// Build list of available templates that the player has in inventory
@@ -276,7 +196,7 @@ public abstract class AbstractRandomizerBagItem extends Item {
 			// No available blocks - notify player
 			if (!player.level.isClientSide) {
 				player.displayClientMessage(
-					new TranslatableComponent("effortlessbuildingremastered.message.randomizer_bag_missing_blocks").withStyle(ChatFormatting.RED),
+					new TranslatableComponent("effortlessbuildingexpanded.message.randomizer_bag_missing_blocks").withStyle(ChatFormatting.RED),
 					true
 				);
 			}
@@ -286,11 +206,6 @@ public abstract class AbstractRandomizerBagItem extends Item {
 		// Pick random available template
 		int randomIndex = ThreadLocalRandom.current().nextInt(availableTemplates.size());
 		ItemStack template = availableTemplates.get(randomIndex);
-
-		// Consume from player inventory (unless creative)
-		if (!player.isCreative()) {
-			InventoryHelper.removeFromInventory(player, template.getItem(), 1);
-		}
 
 		return template.copy();
 	}
@@ -353,8 +268,8 @@ public abstract class AbstractRandomizerBagItem extends Item {
 			if (bagInventory == null)
 				return InteractionResult.FAIL;
 
-			// Pick random template and consume from player inventory
-			ItemStack toPlace = pickAndConsumeFromInventory(bagInventory, player);
+			// Pick a random template the player has; the placement below charges it
+			ItemStack toPlace = pickFromInventory(bagInventory, player);
 			if (toPlace.isEmpty()) return InteractionResult.FAIL;
 
 			BlockPlaceContext blockItemUseContext = new BlockPlaceContext(new UseOnContext(player, ctx.getHand(), new BlockHitResult(hitVec, facing, pos, false)));
@@ -362,7 +277,9 @@ public abstract class AbstractRandomizerBagItem extends Item {
 				pos = pos.relative(facing);
 			}
 
+			//No placeable state (pointed dripstone without support...): nothing is placed or charged
 			BlockState blockState = Block.byItem(toPlace.getItem()).getStateForPlacement(blockItemUseContext);
+			if (blockState == null) return InteractionResult.FAIL;
 
 			BlockEntry blockEntry = new BlockEntry(pos, blockState, toPlace.getItem());
 			BlockSet blockSet = new BlockSet(Collections.singletonList(blockEntry), pos, pos, false);
@@ -406,16 +323,16 @@ public abstract class AbstractRandomizerBagItem extends Item {
 
 	@Override
 	public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag tooltipFlag) {
-		tooltip.add(new TranslatableComponent("item.effortlessbuildingremastered.randomizer_bag.tooltip.templates"));
-		tooltip.add(new TranslatableComponent("item.effortlessbuildingremastered.randomizer_bag.tooltip.consumed"));
+		tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.randomizer_bag.tooltip.templates"));
+		tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.randomizer_bag.tooltip.consumed"));
 		tooltip.add(TextComponent.EMPTY);
-		tooltip.add(new TranslatableComponent("item.effortlessbuildingremastered.randomizer_bag.tooltip.place"));
-		tooltip.add(new TranslatableComponent("item.effortlessbuildingremastered.randomizer_bag.tooltip.open"));
+		tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.randomizer_bag.tooltip.place"));
+		tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.randomizer_bag.tooltip.open"));
 		
-		// Add special tooltip for Omega bag
-		if (this instanceof OmegaRandomizerBagItem) {
+		// Add the tooltip for weighted bags
+		if (this instanceof WeightedRandomizerBagItem) {
 			tooltip.add(TextComponent.EMPTY);
-			tooltip.add(new TranslatableComponent("item.effortlessbuildingremastered.randomizer_bag.tooltip.weights"));
+			tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.randomizer_bag.tooltip.weights"));
 		}
 	}
 	
@@ -423,7 +340,7 @@ public abstract class AbstractRandomizerBagItem extends Item {
 	 * Pick a weighted random slot from available slots using slot weights.
 	 * Uses SplittableRandom for fresh randomization with better distribution.
 	 */
-	private int pickWeightedSlot(List<Integer> availableSlots, OmegaRandomizerBagItem omegaBag, ItemStack bagStack) {
+	private int pickWeightedSlot(List<Integer> availableSlots, WeightedRandomizerBagItem omegaBag, ItemStack bagStack) {
 		return pickWeightedSlotWithSplittableRandom(availableSlots, omegaBag, bagStack, HIGH_QUALITY_RANDOM);
 	}
 	
@@ -433,7 +350,7 @@ public abstract class AbstractRandomizerBagItem extends Item {
 	 * @deprecated Use pickWeightedSlotWithSplittableRandom for better distribution
 	 */
 	@Deprecated
-	private int pickWeightedSlotWithRandom(List<Integer> availableSlots, OmegaRandomizerBagItem omegaBag, ItemStack bagStack, Random random) {
+	private int pickWeightedSlotWithRandom(List<Integer> availableSlots, WeightedRandomizerBagItem omegaBag, ItemStack bagStack, Random random) {
 		// Calculate total weight
 		int totalWeight = 0;
 		for (int slot : availableSlots) {
@@ -465,7 +382,7 @@ public abstract class AbstractRandomizerBagItem extends Item {
 	 * Pick a weighted random slot from available slots using slot weights.
 	 * Uses SplittableRandom for better distribution.
 	 */
-	private int pickWeightedSlotWithSplittableRandom(List<Integer> availableSlots, OmegaRandomizerBagItem omegaBag, ItemStack bagStack, SplittableRandom random) {
+	private int pickWeightedSlotWithSplittableRandom(List<Integer> availableSlots, WeightedRandomizerBagItem omegaBag, ItemStack bagStack, SplittableRandom random) {
 		// Calculate total weight
 		int totalWeight = 0;
 		for (int slot : availableSlots) {
