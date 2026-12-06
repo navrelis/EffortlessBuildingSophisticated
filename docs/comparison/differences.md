@@ -110,7 +110,7 @@ Both LGPLv3 forks of the same project (`U:LICENSE`; ours `versions/1.21.1/LICENS
 
 ## 3. Benchmark candidates
 
-Triggers: original radial menu Alt, modifiers `+` (keypad), undo `Z` / redo (`U:utilities/KeyBindings.java:17-40`); ours Alt radial, `+` HUD, Ctrl-less Z/Y with ctrl flag `true` (`O:ClientEvents.java:41-47`). Build mode via radial menu; Creative needs no items. Server limits: set original `creativeMaxBlocksPlaced` via its server config screen, ours `maxBlocksPlacedAtOnce`/`...Creative` in common/server config.
+Triggers: original radial menu Alt, modifiers `+` (keypad), undo `Z` / redo (`U:utilities/KeyBindings.java:17-40`); ours Alt radial, `+` HUD, Z/Y (third arg `true`, probably Ctrl-modified, not verified) (`O:ClientEvents.java:41-47`). Build mode via radial menu; Creative needs no items. Server limits: set original `creativeMaxBlocksPlaced` via its server config screen, ours `maxBlocksPlacedAtOnce`/`...Creative` in common/server config.
 
 1. **Large cube fill, creative (10-50k blocks)**: Cube mode, two clicks on opposite corners, server `/tick` or timings around the packet handler (`PacketHandler.handlePlaceBuildMode` / `ServerBlockPlacer.applyBlockSet`). Compare tick time, packet bytes (original constant vs ours linear). Expected: original smaller packet; place time comparable.
 2. **Packet size scaling**: 100 / 1000 / 10000 blocks; log payload size (netty / `read_network_requests` equivalent). Expected: original flat, ours linear.
