@@ -25,3 +25,36 @@ Copy `candidates/<set>/*.png` (or `src/bag_305/*.png` for set 4) over `common/..
 - Set 3's die can read as a small window at 1x; set 1's leather and gold tiers are the closest pair of all sets.
 - Sets 1-3 use the pure ink outline (#0B0E14) like the shaded icons; set 4 uses a dark-leather outline.
 - Not checked in game (previews only, as briefed). No background tasks started.
+
+# Task 2: bag set 4 applied + Building Upgrade settings tab removed (2026-12-06)
+
+## Done
+- Bag set 4 (Modern v1) applied: the 4 `textures/item/*randomizerbag.png` taken from 305c2baf, commit 7412bc4a
+  (`git diff 305c2baf HEAD -- <4 files>` is empty). Not checked in game.
+- Settings tab removed, commit 22080dc6 (fabric + neoforge; the forge modules on this branch have no SB integration):
+  - deleted `client/gui/BuildingUpgradeSettingsTab.java`, `integration/SophisticatedBackpacksClientIntegration.java` and
+    `gui/BuildingUpgradeContainer.java` in both loaders;
+  - removed `IBackpackIntegration#registerUpgradeTab` and `#registerUpgradeContainers`, their implementations, the callers
+    (`SophisticatedBuilding.registerBackpacksUpgradeContainers`, FabricBootstrap CLIENT_STARTED/SERVER_STARTED hooks,
+    `FabricClientEvents.registerOptionalIntegrations`, NeoForge `setup` / `onClientSetup` listeners);
+  - lang keys `gui.building_upgrade.tab/info` and `gui.upgrade.enabled/disabled` (only the tab used them);
+  - smoke test: `sb.upgrade_settings_tab` replaced by `sb.backpack_upgrade_switch` (GuiScenarios, ClientScenarios,
+    SmokeBackpackScreens, SophisticatedBackpacksScreens, TESTING.md).
+- Why the upgrade container went too: Sophisticated Core builds one settings tab per registered upgrade container
+  (`UpgradeSettingsTabControl` -> `UpgradeGuiManager.getTab`, no null check, checked with javap on core 1.5.1.2341), so a
+  container without a tab factory would crash the backpack screen. Without a container SB shows no tab, like its own
+  tab-less upgrades. The on/off switch next to the upgrade slot goes through the menu (`setUpgradeEnabled`), not the container.
+
+## Evidence
+- `cd neoforge; ./gradlew build -q` -> exit 0. `cd fabric; ./gradlew build -q` -> exit 0.
+- `cd fabric; ./gradlew runSmokeClient -q` -> "Smoke test finished: PASSED (32 checks, 0 failed)", incl.
+  "PASS sb.backpack_upgrade_switch: Using the backpack opened BackpackScreen with no upgrade settings tab, the backpack's
+  upgrade switch disabled the upgrade on the server ... and the client's upgrade state followed" and the other sb.* checks.
+
+## Open points
+- The new smoke check calls the menu's `setUpgradeEnabled(0, false)` (what SB's switch calls) instead of clicking the switch
+  widget; it also asserts 0 upgrade containers rather than inspecting the screenshot (`sb_backpack_upgrade_switch.png` not viewed).
+- NeoForge: build only, no smoke client run (not asked). Unverified there at runtime.
+- `BuildingUpgradeWrapper#hideSettingsTab()` still returns false; unused by core 1.5.1 on NeoForge, left untouched.
+- changelog/PATCH_NOTES_4.1.0.md still mentions the tab (history, left). No changelog entry added for the removal.
+- Not synced with a base branch before this task (no branch named, no sync tool). Both background builds finished; none running.
