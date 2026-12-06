@@ -105,11 +105,11 @@ public class ServerLimitsGameTest implements FabricGameTest {
         try (var config = ConfigScope.baseline()) {
             BlockPos start = helper.absolutePos(new BlockPos(1, 2, 1));
             List<BlockEntry> floor = new ArrayList<>();
-            //A 200 block floor within the player's reach, sent as one set (limit 128 at once)
-            for (int x = 0; x < 8; x++) {
-                for (int z = 0; z < 8; z++) {
+            //A 300 block floor within the player's reach, sent as one set (limit 256 at once)
+            for (int x = 0; x < 10; x++) {
+                for (int z = 0; z < 10; z++) {
                     for (int y = 0; y < 4; y++) {
-                        if (floor.size() < 200) floor.add(place(start.offset(x, y, z), STONE));
+                        if (floor.size() < 300) floor.add(place(start.offset(x, y, z), STONE));
                     }
                 }
             }

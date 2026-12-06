@@ -54,6 +54,7 @@ import sophisticated.building.systems.BalancedBreaking;
 import sophisticated.building.systems.BuildSettings;
 import sophisticated.building.systems.BuilderChain;
 import sophisticated.building.utilities.BlockEntry;
+import sophisticated.building.utilities.ToolWear;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -678,7 +679,7 @@ final class ClientScenarios {
         int levelBefore = d.server(server -> AttachmentHandler.getPowerLevel(ClientDriver.serverPlayer(server)));
         Vec3 positionBefore = d.server(server -> ClientDriver.serverPlayer(server).position());
         boolean settingBefore = d.client(() -> ClientConfig.gameplay.balancedBreaking.get());
-        int multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
+        double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
         //A long cooldown, so the second break surely falls into it (the default for a short line is a few seconds)
         int baseBefore = ServerConfig.balancedBreaking.cooldownBaseSeconds.get();
         BlockPos start = lane(0);
@@ -697,6 +698,10 @@ final class ClientScenarios {
             d.waitUntilServer("BalancedBreaking.isEnabled to follow the client setting", 40, BalancedBreaking::isEnabled);
             d.waitUntil("the client to learn that balanced breaking is active", 60, ClientBalanceState::isActive);
 
+            d.server(server -> {
+                ToolWear.reset(ClientDriver.serverPlayer(server).getUUID());
+                return null;
+            });
             // First mass break: not refused, costs durability
             placeDirectly(line, Blocks.STONE);
             firstBreakClick(start);
@@ -707,7 +712,7 @@ final class ClientScenarios {
             d.waitTicks(5);
             int damage = d.server(server -> ClientDriver.serverPlayer(server).getInventory().getItem(0).getDamageValue());
             expectEquals("iron pickaxe damage after breaking " + LINE_LENGTH + " blocks (durabilityMultiplier " + multiplier + ")",
-                    LINE_LENGTH * multiplier, damage);
+                    ToolWear.total(LINE_LENGTH, multiplier), damage);
 
             d.waitUntil("the client to learn the cooldown (BalanceStatePacket)", 40, () -> ClientBalanceState.remainingMillis() > 0);
             boolean active = d.client(ClientBalanceState::isActive);
@@ -961,6 +966,7 @@ final class ClientScenarios {
         d.selectHotbarSlot(0);
         d.waitUntil("the client to learn the pickaxe in the backpack's Tool Swapper", 100,
                 () -> ClientBackpackToolCache.snapshot().stream().anyMatch(stack -> stack.is(Items.DIAMOND_PICKAXE)));
+d.server(server -> {            ToolWear.reset(ClientDriver.serverPlayer(server).getUUID());            return null;        });
 
         firstBreakClick(start);
         Preview preview = aimSecond(groundTop(start.east(LINE_LENGTH - 1)), LINE_LENGTH);
@@ -972,7 +978,7 @@ final class ClientScenarios {
         int damage = d.server(server -> backpacks.find(ClientDriver.serverPlayer(server).getInventory().getItem(1), Items.DIAMOND_PICKAXE).getDamageValue());
         int cobblestone = serverCount(Items.COBBLESTONE);
         //Balanced breaking is on by default: each block costs the durability multiplier
-        expectEquals("damage of the pickaxe in the backpack", LINE_LENGTH * BalancedBreaking.usesPerBlock(true), damage);
+        expectEquals("damage of the pickaxe in the backpack", ToolWear.total(LINE_LENGTH, ServerConfig.balancedBreaking.durabilityMultiplier.get()), damage);
         expectEquals("cobblestone dropped into the inventory", LINE_LENGTH, cobblestone);
         return "Survival mass break of " + LINE_LENGTH + " stone with only a stick in hand used the diamond pickaxe from the Tool Swapper backpack (damage "
                 + damage + "), drops in the inventory (" + cobblestone + " cobblestone)";

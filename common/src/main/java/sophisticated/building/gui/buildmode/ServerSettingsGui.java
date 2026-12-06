@@ -16,6 +16,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPosition
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
+import sophisticated.building.config.ChoiceConfigValue;
 import sophisticated.building.config.ConfigEditing;
 import sophisticated.building.config.ServerConfigEditor;
 import sophisticated.building.create.catnip.gui.UIRenderHelper;
@@ -69,7 +70,8 @@ public class ServerSettingsGui extends Screen {
 				section = entrySection;
 				list.addEntry(new HeaderRow(Component.translatable(LANG + "section." + section)));
 			}
-			OptionRow row = entry.value().getDefault() instanceof Boolean ? new BooleanRow(entry) : new NumberRow(entry);
+			OptionRow row = entry.value().getDefault() instanceof Boolean ? new BooleanRow(entry)
+					: entry.value() instanceof ChoiceConfigValue ? new ChoiceRow(entry) : new NumberRow(entry);
 			options.add(row);
 			list.addEntry(row);
 		}
@@ -240,6 +242,33 @@ public class ServerSettingsGui extends Screen {
 		@Override
 		void refresh() {
 			button.setMessage(CommonComponents.optionStatus(current()));
+		}
+	}
+
+	/** A text option with a fixed list of values (the balance preset): the button cycles through them. */
+	private class ChoiceRow extends OptionRow {
+		private final Button button;
+		private final List<String> choices;
+
+		ChoiceRow(ServerConfigEditor.Entry entry) {
+			super(entry);
+			choices = ((ChoiceConfigValue) entry.value()).getChoices();
+			button = Button.builder(Component.empty(), b -> send(entry.path(), choices.get((choices.indexOf(current()) + 1) % choices.size()))).bounds(0, 0, 120, 20).build();
+			refresh();
+		}
+
+		private String current() {
+			return ServerSettingsState.value(entry.path());
+		}
+
+		@Override
+		AbstractWidget widget() {
+			return button;
+		}
+
+		@Override
+		void refresh() {
+			button.setMessage(Component.translatable(LANG + "preset." + current()));
 		}
 	}
 

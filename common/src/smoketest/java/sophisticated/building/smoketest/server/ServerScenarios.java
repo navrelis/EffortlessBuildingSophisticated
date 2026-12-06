@@ -35,6 +35,7 @@ import sophisticated.building.systems.BalancedBreaking;
 import sophisticated.building.systems.ServerBuildState;
 import sophisticated.building.utilities.BlockEntry;
 import sophisticated.building.utilities.BlockSet;
+import sophisticated.building.utilities.ToolWear;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -274,8 +275,9 @@ public final class ServerScenarios {
         //A long cooldown, so the second break surely falls into it (the default for 3 stone is about 2 s)
         int baseBefore = ServerConfig.balancedBreaking.cooldownBaseSeconds.get();
         ServerConfig.balancedBreaking.cooldownBaseSeconds.set(60);
-        int multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
+        double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
         ServerPlayer player = player(helper);
+        ToolWear.reset(player.getUUID());
         player.getInventory().setItem(0, new ItemStack(Items.IRON_PICKAXE));
         player.getFoodData().setFoodLevel(20);
         List<BlockPos> first = row(helper, 3);
@@ -286,7 +288,7 @@ public final class ServerScenarios {
         helper.startSequence()
                 .thenWaitUntil(() -> expectAll(helper, first, Blocks.AIR))
                 .thenExecute(() -> {
-                    expectEquals(helper, "pickaxe damage (3 blocks x " + multiplier + ")", 3 * multiplier,
+                    expectEquals(helper, "pickaxe damage (3 blocks x " + multiplier + ")", ToolWear.total(3, multiplier),
                             player.getInventory().getItem(0).getDamageValue());
                     if (BalancedBreaking.remainingMillis(player) <= 0) helper.fail("The balanced break started no cooldown");
                     setAll(helper, second, Blocks.STONE);
@@ -314,7 +316,7 @@ public final class ServerScenarios {
                     for (ServerPlayer copy : List.of(restored, respawned)) {
                         Services.PLATFORM.getPersistentData(copy).remove(BalancedBreaking.DATA_KEY);
                     }
-                    DETAILS.put(check, "Balanced breaking on: 3 stone cost the pickaxe " + (3 * multiplier) + " durability, a second break "
+                    DETAILS.put(check, "Balanced breaking on: 3 stone cost the pickaxe " + ToolWear.total(3, multiplier) + " durability, a second break "
                             + "during the cooldown was refused, the cooldown " + Arrays.toString(stored) + " came back after a save/load "
                             + "and after restoreFrom (respawn)");
                 })
@@ -479,6 +481,7 @@ public final class ServerScenarios {
         if (standalone(helper, "sb.tool_swapper_tools")) return;
         SmokeBackpacks backpacks = backpacks(helper);
         ServerPlayer player = player(helper);
+        ToolWear.reset(player.getUUID());
         player.getInventory().setItem(0, new ItemStack(Items.STICK));
         ItemStack backpack = backpacks.createBackpack(0, false, true, List.of(new ItemStack(Items.DIAMOND_PICKAXE)));
         player.getInventory().setItem(1, backpack);
@@ -491,7 +494,7 @@ public final class ServerScenarios {
                 .thenIdle(5)
                 .thenExecute(() -> {
                     //Balanced breaking is on by default: each block costs the durability multiplier
-                    int uses = LINE * BalancedBreaking.usesPerBlock(true);
+                    int uses = ToolWear.total(LINE, ServerConfig.balancedBreaking.durabilityMultiplier.get());
                     expectEquals(helper, "damage of the pickaxe in the backpack", uses, backpacks.find(backpack, Items.DIAMOND_PICKAXE).getDamageValue());
                     expectEquals(helper, "cobblestone in the inventory", LINE, count(player.getInventory(), Items.COBBLESTONE));
                     DETAILS.put("sb.tool_swapper_tools", "Survival break of " + LINE + " stone (stick in hand) used the Tool Swapper backpack's diamond pickaxe (damage "

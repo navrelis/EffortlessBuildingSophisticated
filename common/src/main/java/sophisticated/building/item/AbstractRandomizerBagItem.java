@@ -104,7 +104,7 @@ public abstract class AbstractRandomizerBagItem extends Item {
 
 	/**
 	 * Pick a random template from the bag (equal weight for each slot).
-	 * Returns a fresh random template; uses weighted selection for Omega bags.
+	 * Returns a fresh random template; uses weighted selection for bags with slot weights.
 	 */
 	public ItemStack pickRandomTemplateFresh(IItemHandler bagInventory, @Nullable Player player) {
 		if (bagInventory == null) return ItemStack.EMPTY;
@@ -124,10 +124,10 @@ public abstract class AbstractRandomizerBagItem extends Item {
 
 		if (slots.isEmpty()) return ItemStack.EMPTY;
 
-		// Use weighted selection for Omega bags
-		if (this instanceof OmegaRandomizerBagItem && player != null) {
+		// Use weighted selection for bags with slot weights
+		if (this instanceof WeightedRandomizerBagItem && player != null) {
 			ItemStack bagStack = player.getItemInHand(InteractionHand.MAIN_HAND);
-			if (bagStack.getItem() instanceof OmegaRandomizerBagItem omegaBag) {
+			if (bagStack.getItem() instanceof WeightedRandomizerBagItem omegaBag) {
 				int selectedSlot = pickWeightedSlot(slots, omegaBag, bagStack);
 				return bagInventory.getStackInSlot(selectedSlot).copy();
 			}
@@ -190,10 +190,10 @@ public abstract class AbstractRandomizerBagItem extends Item {
 		long seed = mixSeed(posKey, randomEpoch);
 		SplittableRandom posRandom = new SplittableRandom(seed);
 		
-		// Use weighted selection for Omega bags
-		if (this instanceof OmegaRandomizerBagItem && player != null) {
+		// Use weighted selection for bags with slot weights
+		if (this instanceof WeightedRandomizerBagItem && player != null) {
 			ItemStack bagStack = player.getItemInHand(InteractionHand.MAIN_HAND);
-			if (bagStack.getItem() instanceof OmegaRandomizerBagItem omegaBag) {
+			if (bagStack.getItem() instanceof WeightedRandomizerBagItem omegaBag) {
 				selectedSlot = pickWeightedSlotWithSplittableRandom(availableSlots, omegaBag, bagStack, posRandom);
 			} else {
 				// Fallback to equal weight
@@ -407,8 +407,8 @@ public abstract class AbstractRandomizerBagItem extends Item {
 		tooltip.add(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.place"));
 		tooltip.add(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.open"));
 		
-		// Add special tooltip for Omega bag
-		if (this instanceof OmegaRandomizerBagItem) {
+		// Add the tooltip for weighted bags
+		if (this instanceof WeightedRandomizerBagItem) {
 			tooltip.add(Component.empty());
 			tooltip.add(Component.translatable("item.effortlessbuildingexpanded.randomizer_bag.tooltip.weights"));
 		}
@@ -418,7 +418,7 @@ public abstract class AbstractRandomizerBagItem extends Item {
 	 * Pick a weighted random slot from available slots using slot weights.
 	 * Uses SplittableRandom for fresh randomization with better distribution.
 	 */
-	private int pickWeightedSlot(List<Integer> availableSlots, OmegaRandomizerBagItem omegaBag, ItemStack bagStack) {
+	private int pickWeightedSlot(List<Integer> availableSlots, WeightedRandomizerBagItem omegaBag, ItemStack bagStack) {
 		return pickWeightedSlotWithSplittableRandom(availableSlots, omegaBag, bagStack, HIGH_QUALITY_RANDOM);
 	}
 	
@@ -428,7 +428,7 @@ public abstract class AbstractRandomizerBagItem extends Item {
 	 * @deprecated Use pickWeightedSlotWithSplittableRandom for better distribution
 	 */
 	@Deprecated
-	private int pickWeightedSlotWithRandom(List<Integer> availableSlots, OmegaRandomizerBagItem omegaBag, ItemStack bagStack, Random random) {
+	private int pickWeightedSlotWithRandom(List<Integer> availableSlots, WeightedRandomizerBagItem omegaBag, ItemStack bagStack, Random random) {
 		// Calculate total weight
 		int totalWeight = 0;
 		for (int slot : availableSlots) {
@@ -460,7 +460,7 @@ public abstract class AbstractRandomizerBagItem extends Item {
 	 * Pick a weighted random slot from available slots using slot weights.
 	 * Uses SplittableRandom for better distribution.
 	 */
-	private int pickWeightedSlotWithSplittableRandom(List<Integer> availableSlots, OmegaRandomizerBagItem omegaBag, ItemStack bagStack, SplittableRandom random) {
+	private int pickWeightedSlotWithSplittableRandom(List<Integer> availableSlots, WeightedRandomizerBagItem omegaBag, ItemStack bagStack, SplittableRandom random) {
 		// Calculate total weight
 		int totalWeight = 0;
 		for (int slot : availableSlots) {

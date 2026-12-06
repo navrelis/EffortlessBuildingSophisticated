@@ -3,7 +3,6 @@ package sophisticated.building;
 import org.junit.jupiter.api.Test;
 import sophisticated.building.config.ConfigEditing;
 import sophisticated.building.config.ServerConfigEditor;
-import sophisticated.building.config.SimpleConfigValue;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -22,7 +21,7 @@ class ServerConfigEditorTest {
         for (ServerConfigEditor.Entry entry : ServerConfigEditor.entries()) {
             assertTrue(paths.add(entry.path()), "duplicate " + entry.path());
             assertTrue(entry.path().length() <= ConfigEditing.MAX_KEY_LENGTH, entry.path());
-            assertEquals(((SimpleConfigValue<?>) entry.value()).getPath(), entry.path());
+            assertEquals(entry.value().getPath(), entry.path());
         }
         assertNotNull(ServerConfigEditor.find("Validation.maxRequestsPerSecond"));
         assertNotNull(ServerConfigEditor.find("Admin.configPermissionLevel"));
@@ -30,7 +29,7 @@ class ServerConfigEditorTest {
         assertNotNull(ServerConfigEditor.find("BalancedBreaking2.exhaustionPerBlock"));
         assertNotNull(ServerConfigEditor.find("SurvivalBreaking.exhaustionPerBlock"));
         assertNull(ServerConfigEditor.find("Visuals.showBlockPreviews"));
-        assertEquals(20 + 24, ServerConfigEditor.entries().size());
+        assertEquals(20 + 25, ServerConfigEditor.entries().size());
     }
 
     @Test

@@ -2,13 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "x#x",
-    "#O#",
-    "x#x"
+    "xnx",
+    "dOd",
+    "xdx"
   ],
   "key": {
     "O": { "item": "minecraft:leather" },
-    "#": { "item": "minecraft:netherite_ingot" },
+    "n": { "item": "minecraft:netherite_ingot" },
+    "d": { "item": "minecraft:diamond" },
     "x": { "item": "minecraft:amethyst_shard" }
   },
   "result": {

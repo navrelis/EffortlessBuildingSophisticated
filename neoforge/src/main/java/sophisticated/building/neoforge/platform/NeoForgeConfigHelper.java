@@ -1,6 +1,7 @@
 package sophisticated.building.neoforge.platform;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
+import sophisticated.building.config.ChoiceConfigValue;
 import sophisticated.building.config.ConfigType;
 import sophisticated.building.config.ConfigValue;
 import sophisticated.building.config.IConfigBuilder;
@@ -91,6 +92,11 @@ public final class NeoForgeConfigHelper implements IConfigHelper {
         }
 
         @Override
+        public ChoiceConfigValue defineChoice(String key, String defaultValue, List<String> choices) {
+            return new ChoiceValue(builder.defineInList(key, defaultValue, choices), List.copyOf(choices));
+        }
+
+        @Override
         public NumberConfigValue<Integer> defineInRange(String key, int defaultValue, int min, int max) {
             return new NumberValue<>(builder.defineInRange(key, defaultValue, min, max), min, max);
         }
@@ -132,6 +138,20 @@ public final class NeoForgeConfigHelper implements IConfigHelper {
         @Override
         public String getPath() {
             return String.join(".", value.getPath());
+        }
+    }
+
+    private static final class ChoiceValue extends Value<String> implements ChoiceConfigValue {
+        private final List<String> choices;
+
+        ChoiceValue(ModConfigSpec.ConfigValue<String> value, List<String> choices) {
+            super(value);
+            this.choices = choices;
+        }
+
+        @Override
+        public List<String> getChoices() {
+            return choices;
         }
     }
 

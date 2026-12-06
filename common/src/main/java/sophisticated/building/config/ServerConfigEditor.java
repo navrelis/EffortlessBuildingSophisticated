@@ -8,6 +8,7 @@ import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.network.message.CommonConfigSyncPacket;
 import sophisticated.building.network.message.ServerSettingsPacket;
 import sophisticated.building.platform.Services;
+import sophisticated.building.utilities.BalancePreset;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -110,8 +111,24 @@ public final class ServerConfigEditor {
         return apply(server, entry, entry.value().getDefault());
     }
 
+    /**
+     * Changing an option a preset governs makes the preset custom first, with every option set to the value the preset
+     * gave it, so nothing else changes.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void leavePreset(Entry changed) {
+        if (!(changed.value() instanceof PresetValue) || ServerConfig.currentPreset().isCustom()) return;
+        for (Entry entry : entries()) {
+            if (entry.value() instanceof PresetValue governed) governed.set(governed.get());
+        }
+        ServerConfig.preset.preset.set(BalancePreset.CUSTOM.id());
+        Services.CONFIG.save(CommonConfig.spec);
+        Services.CONFIG.save(ServerConfig.spec);
+    }
+
     private static Outcome apply(MinecraftServer server, Entry entry, Object parsed) {
         try {
+            leavePreset(entry);
             ConfigEditing.apply(entry.value(), parsed);
             Services.CONFIG.save(entry.spec());
         } catch (IllegalStateException e) {

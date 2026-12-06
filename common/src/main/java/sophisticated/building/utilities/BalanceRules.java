@@ -33,9 +33,9 @@ public final class BalanceRules {
 		return enabled && !creative && minedBlocks >= MIN_BLOCKS;
 	}
 
-	/** Durability uses one mined block costs a tool: the multiplier when balanced (at least 1), else 1. */
-	public static int usesPerBlock(boolean balanced, int durabilityMultiplier) {
-		return balanced ? Math.max(1, durabilityMultiplier) : 1;
+	/** Durability uses one mined block costs a tool at most (selection): the multiplier rounded up when balanced, else 1; see {@link ToolWear} for the uses actually charged. */
+	public static int usesPerBlock(boolean balanced, double durabilityMultiplier) {
+		return balanced ? ToolWear.maxUses(durabilityMultiplier) : 1;
 	}
 
 	/** A balanced operation needs at least {@code minFoodLevel} food (0..20, two per shank). */

@@ -20,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.config.ConfigValue;
+import sophisticated.building.config.PresetValue;
 import sophisticated.building.config.SimpleConfigValue;
 import sophisticated.building.systems.ServerBuildState;
 import sophisticated.building.utilities.BlockEntry;
@@ -102,9 +103,15 @@ public final class GameTestSupport {
      * and resets them to their defaults, so every test starts from the same rules; {@link #close()} restores the
      * saved values.
      */
+    /** The durability {@code blocks} balanced blocks cost a fresh player: the whole uses of the multiplier (the rest is carried on). */
+    public static int wear(int blocks, double multiplier) {
+        return (int) Math.floor(blocks * multiplier + 1e-9);
+    }
+
     /** The Fabric config value behind a loader-neutral one, to set it in a test. */
     public static <T> SimpleConfigValue<T> fabricValue(ConfigValue<T> value) {
-        return (SimpleConfigValue<T>) value;
+        //The options a preset governs: the option itself, not the effective value
+        return (SimpleConfigValue<T>) (value instanceof PresetValue<T> governed ? governed.option() : value);
     }
 
     public static final class ConfigScope implements AutoCloseable {
@@ -113,6 +120,9 @@ public final class GameTestSupport {
 
         public static ConfigScope baseline() {
             ConfigScope scope = new ConfigScope();
+            //The single options only count with the custom preset (their defaults are the balanced preset's values)
+            scope.reset(ServerConfig.preset.preset);
+            fabricValue(ServerConfig.preset.preset).set("custom");
             scope.reset(ServerConfig.validation.allowInSurvival);
             scope.reset(ServerConfig.validation.useWhitelist);
             scope.reset(ServerConfig.validation.maxBlocksPlacedAtOnce);
