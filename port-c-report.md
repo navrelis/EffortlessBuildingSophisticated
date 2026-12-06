@@ -9,9 +9,11 @@ Then `git merge mc/1.21.1` (718928f7: creative cap, LargeBuilds, ConfigMigration
 - Forge and NeoForge compile (main, test, smoketest) with no further changes.
 - Gametests are run in parallel on 1.21.11 (batches per environment). BuildRequestGameTest + ServerConfigEditGameTest: one environment per test (isolated_req_N / isolated_cfg_N). GameTestSupport.ConfigScope: only the outermost scope saves/restores (parallel baseline() leaked preset "custom" into the saved config).
 
+- MaterialCostOverlay cache + BlockClusterOutline/Outliner reuse (6.0.0 perf) ported from mc/26.2 with 1.21.11 GuiGraphics names.
+
 ## Verification (all green)
 - `./build-all.ps1`: All loader builds succeeded (fabric, forge, neoforge).
-- Unit tests: fabric 283, neoforge 261, forge 261, 0 failures (`gradlew test`).
+- Unit tests: fabric 290 (incl. MaterialCostOverlayCacheTest, BlockClusterOutlineReuseTest), neoforge 261, forge 261, 0 failures (`gradlew test`).
 - Fabric `gradlew runGametest`: 99 game tests, all required passed (run twice, exit 0).
 - Fabric `runSmokeServer`: PASSED 9 checks, 0 failed, 1 skipped (refused_place_not_charged: Fabric has no place event; ChargeGameTest covers it).
 - NeoForge `runSmokeServer`: PASSED 18 checks, 0 failed, 1 skipped (sb.worn_backpack: no Curios slot).

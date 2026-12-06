@@ -18,6 +18,11 @@ import java.util.Map;
  */
 public class MaterialCostOverlay {
 
+    //The last tally, reused until the block set changes (see BlockSet#markChanged)
+    private BlockSet cachedBlocks;
+    private int cachedChangeCount;
+    private Map<Item, Integer> cachedCosts;
+
     public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
@@ -29,7 +34,7 @@ public class MaterialCostOverlay {
         if (blocks == null || blocks.isEmpty()) return;
 
         // Calculate material costs (what the server charges: all items of a state, a merge only the added one)
-        Map<Item, Integer> costs = MaterialCost.tally(blocks);
+        Map<Item, Integer> costs = costs(blocks);
         if (costs.isEmpty()) return;
 
         // Render HUD
@@ -49,5 +54,15 @@ public class MaterialCostOverlay {
 
             y += 20;
         }
+    }
+
+    //The entries change at most once per tick (or on a click), the HUD is drawn every frame
+    Map<Item, Integer> costs(BlockSet blocks) {
+        if (cachedCosts == null || blocks != cachedBlocks || blocks.getChangeCount() != cachedChangeCount) {
+            cachedCosts = MaterialCost.tally(blocks);
+            cachedBlocks = blocks;
+            cachedChangeCount = blocks.getChangeCount();
+        }
+        return cachedCosts;
     }
 }
