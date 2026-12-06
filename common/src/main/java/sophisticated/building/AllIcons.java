@@ -17,9 +17,9 @@ import com.mojang.math.Matrix4f;
  */
 public class AllIcons implements ScreenElement {
     
-    public static final ResourceLocation ICON_ATLAS = SophisticatedBuilding.asResource("textures/gui/icons.png");
+    public static final ResourceLocation ICON_ATLAS = new ResourceLocation(SophisticatedBuilding.MODID, "textures/gui/icons.png");
     /** The 7.0.0 sheet (same layout): the wheel's "classic" icon style draws its mode icons from it. */
-    public static final ResourceLocation CLASSIC_ICON_ATLAS = SophisticatedBuilding.asResource("textures/gui/icons_classic.png");
+    public static final ResourceLocation CLASSIC_ICON_ATLAS = new ResourceLocation(SophisticatedBuilding.MODID, "textures/gui/icons_classic.png");
     public static final int ICON_ATLAS_SIZE = 256;
 
     /** The texture gui/<file>.png of the art variant chosen in the client config (wheel.buttonIcons). */
