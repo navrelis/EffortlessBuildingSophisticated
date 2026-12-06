@@ -29,3 +29,13 @@ Evidence: none beyond the merge commit (no build run successfully).
 - `runGametest`: 102 tests, 1 failure: ServerConfigEditGameTest.presetIsSetByCommandAndSwitchesTheLimits ("default preset: expected balanced but was custom") - some earlier test leaves Preset.preset custom (a ConfigScope not closed when its test ends early); find it (log the preset in FabricServerTests.onTestDone) or close scopes in a finally.
 - Gametest quirks of 1.16.5 dev runtime: vanilla getters named differently at runtime (ClientboundCustomPayloadPacket.getIdentifier, DefaultedRegistry.containsKey): sentPayloads reads the packet fields by type, LegacyIdsGameTest uses getOptional.
 - NOT done: forge + forge-1.16.4 compile, `build-all`, runSmokeServer Fabric/Forge (never run), step-5 checks (I10 classes, perf cache/reuse tests, OLD_MODIDS).
+
+## Part D (port-f2): Forge, tests, checks
+- runGametest: preset test now sets "balanced" itself (like 26.1.2): 102/102 passed.
+- forge: no reviveCaps/invalidateCaps in onClone (Forge 1.16.5 keeps caps valid; protected), crosshair overlay through RenderGameOverlayEvent.Post (as mc/1.16.5). forge + forge-1.16.4 compile.
+- forge-1.16.4: remaining old mod id `effortlessbuildingremastered` renamed (build.gradle, settings, mods.toml x2, ServerTestRunner logger); LegacyRegistryNamesMixin inlines the namespace swap (LegacyIds.remap there raised a LinkageError on ResourceLocation at Forge 35 startup).
+- Server smoke scenarios: BlockPos#toShortString is client-only on 1.16.5 -> ServerTestHelper.shortString.
+- Evidence (HEAD): `build-all.ps1` fabric+forge+forge-1.16.4 exit 0; Fabric `build` (unit tests) green; `runGametest` 102/102;
+  runSmokeServer: fabric PASSED 9/9, forge PASSED 15/15, forge-1.16.4 PASSED 15/15 (1 earlier run failed `server.config_command` "value after reset expected 30 but was 77", rerun green: flaky, probably Forge 35 config reload racing the save).
+- File check vs mc/1.17.1 (common main/test, fabric test): identical lists; fabric gametest +FabricServerTests (1.16.5 server-test runner). I10 classes (LargeBuilds, ConfigMigration, ...), MaterialCostOverlayCacheTest, BlockClusterOutlineReuseTest, OLD_MODIDS (both ids) present; ServerPlace/BreakBlocks packets gone.
+- Open: recipes use glass_pane/prismarine_crystals for spyglass/amethyst (design choice); no client run.

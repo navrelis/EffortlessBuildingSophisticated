@@ -56,7 +56,7 @@ sourceSets {
     // In-game smoke test harness (runSmokeClient / runSmokeServer, see TESTING.md): loader-neutral scenarios from
     // ../common/src/smoketest, the Sophisticated Backpacks fixture from ../common/src/smoketestBackpacks and the
     // Forge glue from ../forge/src/smoketest, each with this folder's overrides. Its own mod
-    // ("effortlessbuildingremastered_smoketest", META-INF/mods.toml), loaded only by the smoke runs, never packaged.
+    // ("effortlessbuildingexpanded_smoketest", META-INF/mods.toml), loaded only by the smoke runs, never packaged.
     smoketest {
         java.srcDir "${commonDir}/src/smoketest/java"
         java.srcDir sharedSources(commonDir, 'smoketestBackpacks', 'java')
@@ -148,13 +148,13 @@ loom {
             configName = 'Smoke Test Client'
             runDir 'build/smoketest/client-run'
             source sourceSets.smoketest
-            vmArg '-Deffortlessbuildingremastered.smoketest.mode=client'
+            vmArg '-Deffortlessbuildingexpanded.smoketest.mode=client'
             // The harness mixin (SmokeWindowMixin) creates the window without taking the focus; FML's early progress
             // window (created before any mod code, with the focus) is turned off so the game creates its window itself
-            programArgs '--mixin.config', 'effortlessbuildingremastered_smoketest.mixins.json'
+            programArgs '--mixin.config', 'effortlessbuildingexpanded_smoketest.mixins.json'
             vmArg '-Dfml.earlyprogresswindow=false'
-            environmentVariable 'MOD_CLASSES', modClasses([(mod_id): sourceSets.main, effortlessbuildingremastered_smoketest: sourceSets.smoketest])
-            vmArg "-Deffortlessbuildingremastered.smoketest.out=${smoketestOutDir('client')}"
+            environmentVariable 'MOD_CLASSES', modClasses([(mod_id): sourceSets.main, effortlessbuildingexpanded_smoketest: sourceSets.smoketest])
+            vmArg "-Deffortlessbuildingexpanded.smoketest.out=${smoketestOutDir('client')}"
         }
         // Headless: a dedicated server on a fresh superflat world runs the server scenarios (Minecraft 1.16.4 has no
         // game test framework, see ServerTestRunner) and writes the same JSON. gradlew runSmokeServer -PsmoketestOut=<dir>
@@ -164,9 +164,9 @@ loom {
             runDir 'build/smoketest/server-run'
             programArg '--nogui'
             source sourceSets.smoketest
-            vmArg '-Deffortlessbuildingremastered.smoketest.mode=server'
-            environmentVariable 'MOD_CLASSES', modClasses([(mod_id): sourceSets.main, effortlessbuildingremastered_smoketest: sourceSets.smoketest])
-            vmArg "-Deffortlessbuildingremastered.smoketest.out=${smoketestOutDir('server')}"
+            vmArg '-Deffortlessbuildingexpanded.smoketest.mode=server'
+            environmentVariable 'MOD_CLASSES', modClasses([(mod_id): sourceSets.main, effortlessbuildingexpanded_smoketest: sourceSets.smoketest])
+            vmArg "-Deffortlessbuildingexpanded.smoketest.out=${smoketestOutDir('server')}"
         }
     }
 }

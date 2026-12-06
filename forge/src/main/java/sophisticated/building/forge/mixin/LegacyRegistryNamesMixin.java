@@ -5,7 +5,6 @@ import net.minecraftforge.registries.ForgeRegistry;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import sophisticated.building.LegacyIds;
 
 /**
  * Registry lookups by name resolve the mod's old ids ({@code sophisticatedbuilding:*}, up to 5.2.0) to the new ones, so
@@ -21,6 +20,10 @@ abstract class LegacyRegistryNamesMixin {
     // ordinal skips getValue(int), which has no ResourceLocation
     @ModifyVariable(method = {"getValue", "getRaw", "containsKey"}, at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private ResourceLocation effortlessbuildingexpanded$remapLegacyName(ResourceLocation name) {
-        return LegacyIds.remap(name);
+        // Not LegacyIds.remap: this runs while Minecraft's classes load, before the mod classes are available to the registry
+        if (name == null) return null;
+        String namespace = name.getNamespace();
+        return "sophisticatedbuilding".equals(namespace) || "effortlessbuildingremastered".equals(namespace)
+                ? new ResourceLocation("effortlessbuildingexpanded", name.getPath()) : name;
     }
 }

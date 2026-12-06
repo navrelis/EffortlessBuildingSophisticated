@@ -637,7 +637,7 @@ public final class ServerScenarios {
         for (Map.Entry<BlockPos, BlockState> expected : java.util.Arrays.asList(new java.util.AbstractMap.SimpleEntry<>(posA, stateA), new java.util.AbstractMap.SimpleEntry<>(posB, stateB))) {
             BlockState state = helper.getLevel().getBlockState(expected.getKey());
             if (state != expected.getValue()) {
-                helper.fail("Expected " + expected.getValue() + " at " + expected.getKey().toShortString() + " but was " + state);
+                helper.fail("Expected " + expected.getValue() + " at " + ServerTestHelper.shortString(expected.getKey()) + " but was " + state);
             }
         }
     }
@@ -652,7 +652,7 @@ public final class ServerScenarios {
         for (BlockPos pos : positions) {
             BlockState state = helper.getLevel().getBlockState(pos);
             if (!state.is(block)) {
-                helper.fail("Expected " + block + " at " + pos.toShortString() + " but was " + state);
+                helper.fail("Expected " + block + " at " + ServerTestHelper.shortString(pos) + " but was " + state);
             }
         }
     }
