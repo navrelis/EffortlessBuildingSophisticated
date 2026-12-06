@@ -239,7 +239,7 @@ public final class BenchClient {
         });
     }
 
-    private interface ThrowingSupplier<T> {
+    interface ThrowingSupplier<T> {
         T get() throws Exception;
     }
 
