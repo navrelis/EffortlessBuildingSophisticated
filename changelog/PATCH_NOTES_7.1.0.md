@@ -20,3 +20,4 @@ Entries for the CHANGELOG.md section 7.1.0 ("Changes"):
 * **Spiral Staircase.** The treads are rasterised per wedge, reach the centre post in one piece at every size and no longer
   leave floating blocks.
 * **Sophisticated Backpacks.** The Building Upgrade no longer adds its own settings tab to the backpack screen.
+* Fixed a crash on NeoForge and Forge when starting with a config file from an older version (new wheel and icon options were missing).
