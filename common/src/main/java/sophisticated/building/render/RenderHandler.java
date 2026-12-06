@@ -21,13 +21,12 @@ import sophisticated.building.create.catnip.animation.AnimationTickHolder;
 import sophisticated.building.create.catnip.outliner.Outliner;
 import sophisticated.building.create.catnip.render.DefaultSuperRenderTypeBuffer;
 import sophisticated.building.create.catnip.render.SuperRenderTypeBuffer;
-import sophisticated.building.buildmode.BuildModeEnum;
-import sophisticated.building.client.ClientBalanceState;
 import sophisticated.building.client.ClientBreakCountdown;
+import sophisticated.building.client.ClientBreakProgress;
 import sophisticated.building.inventory.IItemHandler;
 import sophisticated.building.item.AbstractRandomizerBagItem;
 import sophisticated.building.systems.BuilderChain;
-import sophisticated.building.utilities.BalanceRules;
+import sophisticated.building.utilities.BreakPacing;
 import sophisticated.building.utilities.InventoryHelper;
 
 import java.util.LinkedHashMap;
@@ -96,7 +95,7 @@ public class RenderHandler {
 
 		drawBreakCountdown(guiGraphics);
 
-		drawBalanceCooldown(guiGraphics);
+		drawBreakProgress(guiGraphics);
 
 		drawRandomizerBagHUD(guiGraphics);
 	}
@@ -249,27 +248,39 @@ public class RenderHandler {
 	}
 
 	/**
-	 * Draws the remaining balanced breaking cooldown (ClientBalanceState, sent by the server) for a survival player with
-	 * a build mode or Quick Replace active: below the break countdown, or in its place when none is running.
+	 * Draws the running break job (ClientBreakProgress, sent by the server) above the hotbar: "Breaking 312 / 2048 · 41 s"
+	 * and a bar filled with the broken share; "paused, too far" while the player is out of range.
 	 */
-	private static void drawBalanceCooldown(GuiGraphics guiGraphics) {
-		long remaining = ClientBalanceState.remainingMillis();
-		if (remaining <= 0) return;
+	private static void drawBreakProgress(GuiGraphics guiGraphics) {
+		if (!ClientBreakProgress.isRunning()) return;
 
 		Minecraft mc = Minecraft.getInstance();
-		var player = mc.player;
-		if (player == null || player.isCreative() || player.isSpectator()) return;
-		if (SophisticatedBuildingClient.BUILD_MODES.getBuildMode() == BuildModeEnum.DISABLED
-				&& !SophisticatedBuildingClient.BUILD_SETTINGS.isQuickReplacing()) return;
-
+		int screenWidth = mc.getWindow().getGuiScaledWidth();
+		int screenHeight = mc.getWindow().getGuiScaledHeight();
 		Font font = mc.font;
-		String text = I18n.get("effortlessbuildingexpanded.hud.balanced_cooldown", BalanceRules.displaySeconds(remaining));
-		int textY = mc.getWindow().getGuiScaledHeight() / 2 + 24;
-		if (ClientBreakCountdown.hasActive()) {
-			//Below the countdown's text and progress bar
-			textY += font.lineHeight + 10;
+
+		int total = ClientBreakProgress.total();
+		int done = ClientBreakProgress.done();
+		String text;
+		if (ClientBreakProgress.isPaused()) {
+			text = I18n.get("effortlessbuildingexpanded.hud.break_paused", done, total);
+		} else {
+			String key = ClientBreakProgress.isPlacing() ? "effortlessbuildingexpanded.hud.replace_progress" : "effortlessbuildingexpanded.hud.break_progress";
+			text = I18n.get(key, done, total, BreakPacing.displaySeconds(ClientBreakProgress.ticksLeft()));
 		}
-		guiGraphics.drawCenteredString(font, text, mc.getWindow().getGuiScaledWidth() / 2, textY, 0xFFFFAA55);
+
+		int textY = screenHeight - 92;
+		guiGraphics.drawCenteredString(font, text, screenWidth / 2, textY, ClientBreakProgress.isPaused() ? 0xFFFFAA55 : 0xFFFFFFFF);
+
+		int barWidth = 100;
+		int barHeight = 4;
+		int barX = screenWidth / 2 - barWidth / 2;
+		int barY = textY + font.lineHeight + 2;
+		int filledWidth = total > 0 ? Math.round(barWidth * Math.min(1f, done / (float) total)) : 0;
+		guiGraphics.fill(barX, barY, barX + barWidth, barY + barHeight, 0xAA000000);
+		if (filledWidth > 0) {
+			guiGraphics.fill(barX, barY, barX + filledWidth, barY + barHeight, 0xFFDD3333);
+		}
 	}
 
 	private static void drawItemStack(GuiGraphics guiGraphics, ItemStack stack, int x, int y, boolean missing) {

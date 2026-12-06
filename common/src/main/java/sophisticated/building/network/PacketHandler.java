@@ -8,6 +8,8 @@ import sophisticated.building.network.message.BackpackItemCountPacket;
 import sophisticated.building.network.message.BackpackToolsPacket;
 import sophisticated.building.network.message.BalanceStatePacket;
 import sophisticated.building.network.message.BreakCountdownPacket;
+import sophisticated.building.network.message.BreakProgressPacket;
+import sophisticated.building.network.message.CancelBreakPacket;
 import sophisticated.building.network.message.BuildingUpgradeStatePacket;
 import sophisticated.building.network.message.CommonConfigSyncPacket;
 import sophisticated.building.network.message.IsQuickReplacingPacket;
@@ -42,6 +44,7 @@ public final class PacketHandler {
 			new Payload<>(PerformUndoPacket.ID, PerformUndoPacket.CODEC, PerformUndoPacket.Handler::handle, "perform_undo"),
 			// Shares the undo failure key, as in 4.2.1
 			new Payload<>(PerformRedoPacket.ID, PerformRedoPacket.CODEC, PerformRedoPacket.Handler::handle, "perform_undo"),
+			new Payload<>(CancelBreakPacket.ID, CancelBreakPacket.CODEC, CancelBreakPacket.Handler::handle, "cancel_break"),
 			new Payload<>(OmegaBagWeightPacket.ID, OmegaBagWeightPacket.CODEC, OmegaBagWeightPacket.Handler::handle, null),
 			new Payload<>(ModifierSettingsPacket.ID, ModifierSettingsPacket.CODEC, ModifierSettingsPacket.ServerHandler::handleServer, "modifier_settings"),
 			new Payload<>(SetServerConfigValuePacket.ID, SetServerConfigValuePacket.CODEC, SetServerConfigValuePacket.Handler::handle, "set_server_config_value")
@@ -55,6 +58,7 @@ public final class PacketHandler {
 			new Payload<>(BuildingUpgradeStatePacket.ID, BuildingUpgradeStatePacket.CODEC, BuildingUpgradeStatePacket.Handler::handle, "building_upgrade_state"),
 			new Payload<>(BackpackToolsPacket.ID, BackpackToolsPacket.CODEC, BackpackToolsPacket.Handler::handle, "backpack_tools"),
 			new Payload<>(BreakCountdownPacket.ID, BreakCountdownPacket.CODEC, BreakCountdownPacket.Handler::handle, "break_countdown"),
+			new Payload<>(BreakProgressPacket.ID, BreakProgressPacket.CODEC, BreakProgressPacket.Handler::handle, "break_progress"),
 			new Payload<>(CommonConfigSyncPacket.ID, CommonConfigSyncPacket.CODEC, CommonConfigSyncPacket.Handler::handle, "common_config_sync"),
 			new Payload<>(BalanceStatePacket.ID, BalanceStatePacket.CODEC, BalanceStatePacket.Handler::handle, "balance_state"),
 			new Payload<>(ServerSettingsPacket.ID, ServerSettingsPacket.CODEC, ServerSettingsPacket.Handler::handle, "server_settings")

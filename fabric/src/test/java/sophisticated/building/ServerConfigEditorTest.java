@@ -30,7 +30,7 @@ class ServerConfigEditorTest {
         assertNotNull(ServerConfigEditor.find("BalancedBreaking2.exhaustionPerBlock"));
         assertNotNull(ServerConfigEditor.find("SurvivalBreaking.exhaustionPerBlock"));
         assertNull(ServerConfigEditor.find("Visuals.showBlockPreviews"));
-        assertEquals(20 + 24, ServerConfigEditor.entries().size());
+        assertEquals(20 + 23, ServerConfigEditor.entries().size());
     }
 
     @Test

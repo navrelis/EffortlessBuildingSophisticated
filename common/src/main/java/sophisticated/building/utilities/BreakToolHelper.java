@@ -285,7 +285,7 @@ public class BreakToolHelper {
 		return ToolSelector.estimateBreakTicks(hardness, toolSpeed, correct);
 	}
 
-	/** Balanced breaking: what mining this block with this tool (empty = hand) adds to the operation's cooldown cost. */
+	/** Balanced breaking: the work of mining this block with this tool (empty = hand), see {@link BreakPacing}. */
 	public static double balanceCost(Level level, BlockPos pos, BlockState state, ItemStack tool) {
 		return BalanceRules.blockCost(BalanceRules.blockWeight(state.getDestroySpeed(level, pos)), balanceToolReduction(level, state, tool));
 	}
@@ -300,6 +300,7 @@ public class BreakToolHelper {
 		int efficiency = tool.isEmpty() ? 0 : EnchantmentHelper.getItemEnchantmentLevel(
 				level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY), tool);
 		return BalanceRules.toolReduction(BalanceRules.toolSpeed(speed, efficiency),
+				ServerConfig.balancedBreaking.toolReductionPercentPerDoubling.get() / 100.0,
 				ServerConfig.balancedBreaking.maxToolReductionPercent.get() / 100.0);
 	}
 

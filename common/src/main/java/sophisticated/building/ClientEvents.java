@@ -15,6 +15,7 @@ import sophisticated.building.client.ClientBackpackItemCache;
 import sophisticated.building.client.ClientBackpackToolCache;
 import sophisticated.building.client.ClientBalanceState;
 import sophisticated.building.client.ClientBreakCountdown;
+import sophisticated.building.client.ClientBreakProgress;
 import sophisticated.building.client.ClientBuildingUpgradeState;
 import sophisticated.building.gui.buildmode.PlayerSettingsGui;
 import sophisticated.building.gui.buildmode.RadialMenu;
@@ -61,6 +62,7 @@ public class ClientEvents {
         SophisticatedBuildingClient.BLOCK_PREVIEWS.onTick();
 
         ClientBreakCountdown.tick();
+        ClientBreakProgress.tick();
     }
 
     public static void onClientTickPost() {
@@ -204,6 +206,7 @@ public class ClientEvents {
         ClientBuildingUpgradeState.clear();
         ClientBackpackToolCache.clear();
         ClientBreakCountdown.clear();
+        ClientBreakProgress.clear();
         ClientBalanceState.clear();
     }
 

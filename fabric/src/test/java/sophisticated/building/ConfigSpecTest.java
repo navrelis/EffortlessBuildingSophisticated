@@ -300,8 +300,8 @@ class ConfigSpecTest {
             ConfigFile.load(serverSpec(), dir, LOGGER);
             assertTrue(ServerConfig.balancedBreaking.enabled.get());
             assertEquals(2, ServerConfig.balancedBreaking.durabilityMultiplier.get());
-            assertEquals(2, ServerConfig.balancedBreaking.cooldownBaseSeconds.get());
-            assertEquals(43, ServerConfig.balancedBreaking.cooldownMillisPerBlock.get());
+            assertEquals(0.6, ServerConfig.balancedBreaking.ticksPerUnit.get(), 1e-9);
+            assertEquals(40, ServerConfig.balancedBreaking.maxToolReductionPercent.get());
             JsonObject rewritten = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
             assertTrue(rewritten.getAsJsonObject("BalancedBreaking2").get("enabled").getAsBoolean());
             assertFalse(rewritten.has("BalancedBreaking"));

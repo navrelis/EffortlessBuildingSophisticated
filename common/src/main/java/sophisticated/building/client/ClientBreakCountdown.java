@@ -90,8 +90,20 @@ public class ClientBreakCountdown {
 		ACTIVE.add(new Countdown(delayTicks, delayTicks, blockCount, placing, pending, animationLead));
 	}
 
+	/** A break job started for the oldest pending request of that kind: its outline goes to {@link ClientBreakProgress}. */
+	public static Set<BlockPos> takePending(boolean placing) {
+		for (var iterator = PENDING.iterator(); iterator.hasNext(); ) {
+			PendingSet pending = iterator.next();
+			if (pending.placing == placing) {
+				iterator.remove();
+				return new HashSet<>(pending.outline);
+			}
+		}
+		return new HashSet<>();
+	}
+
 	/**
-	 * The server refused the oldest pending request of that kind (balanced breaking cooldown or hunger, see
+	 * The server refused the oldest pending request of that kind (balanced breaking hunger, see
 	 * {@code BalanceStatePacket}): drop its outline now instead of after {@link #PENDING_TIMEOUT_TICKS}.
 	 */
 	public static void dropPending(boolean placing) {
@@ -199,6 +211,7 @@ public class ClientBreakCountdown {
 			if (countdown.pending == null || countdown.animated) continue;
 			coordinates.addAll(countdown.pending.outline);
 		}
+		coordinates.addAll(ClientBreakProgress.remainingOutline());
 		return coordinates;
 	}
 }

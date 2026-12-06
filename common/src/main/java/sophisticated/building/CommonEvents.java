@@ -68,6 +68,7 @@ public final class CommonEvents {
         LAST_UPGRADE_STATE.clear();
         LAST_BACKPACK_TOOLS.clear();
         BalancedBreaking.onServerStopped();
+        SophisticatedBuilding.SERVER_BLOCK_PLACER.progressiveBreak().clear();
     }
 
     /**
@@ -109,6 +110,7 @@ public final class CommonEvents {
     public static void onPlayerLoggedIn(ServerPlayer player) {
         // Persistent data saved up to 5.2.0 has keys in the old namespace (modifier settings, balance cooldown, ...)
         LegacyIds.renameKeys(Services.PLATFORM.getPersistentData(player));
+        BalancedBreaking.dropLegacyData(player);
         ServerBuildState.handleNewPlayer(player);
         Services.NETWORK.sendToPlayer(player, CommonConfigSyncPacket.fromCurrent());
         Services.NETWORK.sendToPlayer(player, new ModifierSettingsPacket(player));
@@ -146,16 +148,9 @@ public final class CommonEvents {
         ServerConfigEditor.sendSettings(player);
     }
 
-    /**
-     * Death, respawn or leaving the End built a new player object from {@code original}: for the loaders whose
-     * persistent data is not copied as a whole (Forge, NeoForge), the mod's data that must survive it is copied here.
-     */
-    public static void onPlayerCloned(Player original, Player clone) {
-        BalancedBreaking.copyData(original, clone);
-    }
-
     public static void onPlayerChangedDimension(ServerPlayer player) {
-        //Undo redo has no dimension data, so clear it
+        //Undo redo has no dimension data, so clear it (after a running break job stopped and added its entry)
+        SophisticatedBuilding.SERVER_BLOCK_PLACER.progressiveBreak().stop(player);
         SophisticatedBuilding.UNDO_REDO.clear(player);
 
         PowerLevel powerLevel = AttachmentHandler.getOrCreatePowerLevel(player);
