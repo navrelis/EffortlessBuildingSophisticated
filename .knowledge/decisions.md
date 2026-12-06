@@ -90,3 +90,5 @@
 - 2026-12-06 Logo recolour (lime/amber variants) via worker logo-fable: user asked for Fable 5.2; app ran it on Opus 5.5 (Fable not available to start). Reason: user request, art task.
 - 2026-12-06 Gallery screenshots redone on 1.21.1 (worker gallery, Sonnet) for the rename. Reason: user request, old shots show old name.
 - 2026-12-06 CurseForge description redesign (image cards + renders) via worker cf-design on Opus 5.5: design-heavy art direction across 3 reference projects. Reason: user request, design task.
+- Wiki site: static Python generator in `site/` (no Node, no new dependency), deployed with wrangler direct upload; reason: reuses the cf-design renders and CSS, wrangler is already logged in.
+- wiki-site worker on Sonnet: design system already exists, clear spec.
