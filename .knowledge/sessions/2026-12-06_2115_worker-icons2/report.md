@@ -38,3 +38,11 @@
 - Icons not shown in the smoke shots (replace modes, thickness, raised edge, speed, X/Y/Z off, alternate, mini preview,
   sliders) were reviewed on the sheets only, not in game. GUI scale 3/4, forge loaders: not run.
 - lang: only en_us got the new key. No background tasks running. Not pushed.
+
+# Task 2: shaded wheel mode icons (20 glyphs), variants a-d
+## Status: IN PROGRESS (pass 1 done and committed; smoke run 5 = b8cjv6ihf running in the background, not yet read)
+- Done: make_mode_icons.py (3-face / curved shading, ink outline, 4 colour schemes), gui/mode_icons/<v>.png, selector
+  client config wheel.modeIcons = glyphs|a|b|c|d (applies while wheel icons = flat; also in player settings), smoke
+  check client.mode_icon_variants (modes_<v>_{hover,scale4,small}). Smoke 4 PASSED (32 checks); pass 1 on its shots:
+  diagonal line cubes too small, spiral unreadable, mound read as a peak, stairs read as a wedge -> redrawn.
+- Left: pass 2 on smoke 5 (incl. scale 4 and small window), neoforge build, contact-sheet-mode-icons.png, recommendation.
