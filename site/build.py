@@ -43,7 +43,8 @@ def _i(*names): return [('i', n, ITEM_LABELS[n]) for n in names]
 STRIPS = {
     ('Build-Modes', 'Basic modes'): _r('mode_disable', 'mode_single', 'mode_line', 'mode_wall', 'mode_floor', 'mode_cube'),
     ('Build-Modes', 'Diagonal modes'): _r('mode_diagonal_line', 'mode_diagonal_wall', 'mode_slope_floor'),
-    ('Build-Modes', 'Circular modes'): _r('mode_circle', 'mode_cylinder', 'mode_sphere'),
+    ('Build-Modes', 'Circular modes'): _r('mode_circle', 'mode_cylinder', 'mode_sphere', 'mode_dome', 'mode_torus'),
+    ('Build-Modes', 'Arch, stairs and spiral'): _r('mode_arch', 'mode_stairs', 'mode_spiral_staircase'),
     ('Build-Modes', 'Roof modes'): _r('mode_pyramid', 'mode_cone'),
     ('Build-Modes', 'Terrain Mound'): _r('terrain_mound', 'terrain_slope', 'terrain_flat', 'terrain_mountain', 'terrain_wall'),
     ('Modifiers', 'Mirror'): _r('mod_mirror'), ('Modifiers', 'Array'): _r('mod_array'), ('Modifiers', 'Radial Mirror'): _r('mod_radial'),
