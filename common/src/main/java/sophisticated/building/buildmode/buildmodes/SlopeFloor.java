@@ -13,9 +13,13 @@ public class SlopeFloor extends ThreeClicksBuildMode {
 
 	//Add slope floor from first to second
 	public static List<BlockPos> getSlopeFloorBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
-		List<BlockPos> list = new ArrayList<>();
+		return getSlopeFloorBlocks(AttachmentHandler.getMaxBlocksPerAxis(player, false),
+				ModeOptions.getRaisedEdge() == ModeOptions.ActionEnum.SHORT_EDGE, x1, y1, z1, x2, z2, y3);
+	}
 
-		int axisLimit = AttachmentHandler.getMaxBlocksPerAxis(player, false);
+	/** Pure version (no player, no options). The slope is always 1 block thick: the Line thickness option does not apply. */
+	public static List<BlockPos> getSlopeFloorBlocks(int axisLimit, boolean shortEdge, int x1, int y1, int z1, int x2, int z2, int y3) {
+		List<BlockPos> list = new ArrayList<>();
 
 		//Determine whether to use x or z axis to slope up
 		boolean onXAxis = true;
@@ -23,7 +27,7 @@ public class SlopeFloor extends ThreeClicksBuildMode {
 		int xLength = Math.abs(x2 - x1);
 		int zLength = Math.abs(z2 - z1);
 
-		if (ModeOptions.getRaisedEdge() == ModeOptions.ActionEnum.SHORT_EDGE) {
+		if (shortEdge) {
 			//Slope along short edge
 			if (zLength > xLength) onXAxis = false;
 		} else {
@@ -35,7 +39,7 @@ public class SlopeFloor extends ThreeClicksBuildMode {
 			//Along X goes up
 
 			//Get diagonal line blocks
-			List<BlockPos> diagonalLineBlocks = DiagonalLine.getDiagonalLineBlocks(player, x1, y1, z1, x2, y3, z1, 1f);
+			List<BlockPos> diagonalLineBlocks = DiagonalLine.getDiagonalLineBlocks(x1, y1, z1, x2, y3, z1, 1f, 1);
 
 			//Limit amount of blocks we can place
 			int lowest = Math.min(z1, z2);
@@ -54,7 +58,7 @@ public class SlopeFloor extends ThreeClicksBuildMode {
 			//Along Z goes up
 
 			//Get diagonal line blocks
-			List<BlockPos> diagonalLineBlocks = DiagonalLine.getDiagonalLineBlocks(player, x1, y1, z1, x1, y3, z2, 1f);
+			List<BlockPos> diagonalLineBlocks = DiagonalLine.getDiagonalLineBlocks(x1, y1, z1, x1, y3, z2, 1f, 1);
 
 			//Limit amount of blocks we can place
 			int lowest = Math.min(x1, x2);
