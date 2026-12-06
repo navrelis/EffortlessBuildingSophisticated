@@ -38,7 +38,7 @@ Mirrored blocks are flipped too, so stairs and other directional blocks face the
 
 The panel shows the array's length (largest offset x count) against your max blocks per axis, for example `0/32`; it turns red when the array is longer. The server caps the count to fit the limit, so only the copies that fit are built (the *max blocks placed at once* limit still applies on top of that).
 
-![Array settings](https://media.forgecdn.net/attachments/2343/781/06-array-settings-png.png)
+![Modifier Settings with Array, Mirror and Radial Mirror panels](https://media.forgecdn.net/attachments/2343/781/06-array-settings-png.png)
 
 ### Radial Mirror
 

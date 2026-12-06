@@ -20,6 +20,8 @@ On Minecraft 1.16.x (no amethyst) the Diamond and Omega bags use prismarine crys
 
 **Omega weights:** in the Omega bag, **scroll the mouse wheel over a slot** to change its weight (1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 40, 50, 65, 80, 90; default 1). A badge shows each weight; pointing at a slot shows *Weight* and the resulting *Chance* in percent. **Reset** sets all weights back to 1. The weights are stored on the bag.
 
+![The mod's items in the inventory](shots/11-items.png)
+
 ![Omega Randomizer Bag with slot weights](https://media.forgecdn.net/attachments/2343/783/08-omega-bag-weights-png.png)
 
 ### Reach Upgrades
