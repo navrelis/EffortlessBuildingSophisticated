@@ -22,7 +22,18 @@ public final class ForgeSmokeServerPlatform implements SmokeServerPlatform {
 
     @Override
     public ServerPlayer createPlayer(ServerLevel level, GameType gameType) {
-        FakePlayer player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "sb-smoketest"));
+        // Forge 1.18's FakePlayer reports its position as the origin; the mod's reach checks read it
+        FakePlayer player = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "sb-smoketest")) {
+            @Override
+            public net.minecraft.world.phys.Vec3 position() {
+                return new net.minecraft.world.phys.Vec3(getX(), getY(), getZ());
+            }
+
+            @Override
+            public BlockPos blockPosition() {
+                return new BlockPos(getX(), getY(), getZ());
+            }
+        };
         player.setGameMode(gameType);
         player.getInventory().clearContent();
         player.getInventory().selected = 0;

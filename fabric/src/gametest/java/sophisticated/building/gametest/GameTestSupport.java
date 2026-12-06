@@ -70,6 +70,10 @@ public final class GameTestSupport {
         }
         player.connection = new ServerGamePacketListenerImpl(server, connection, player);
         level.addNewPlayer(player);
+        server.getPlayerList().getPlayers().add(player);
+        if (saved != null) {
+            sophisticated.building.CommonEvents.onPlayerLoggedIn(player);
+        }
         // At the test structure, like a player building there (the server checks the reach of build requests)
         Vec3 standAt = helper.absoluteVec(new Vec3(3.5, 1, 3.5));
         player.moveTo(standAt.x, standAt.y, standAt.z);
@@ -88,11 +92,10 @@ public final class GameTestSupport {
         SophisticatedBuilding.UNDO_REDO.clear(player);
         CHANNELS.remove(player.getUUID());
         MinecraftServer server = player.getServer();
-        if (server != null && server.getPlayerList().getPlayer(player.getUUID()) != null) {
-            server.getPlayerList().remove(player);
-        } else {
-            player.getLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
+        if (server != null) {
+            server.getPlayerList().getPlayers().remove(player);
         }
+        player.getLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
     }
 
     /** The payloads the server sent to this player since the last call (the fake connection keeps the packet objects). */
@@ -102,6 +105,9 @@ public final class GameTestSupport {
         Object message;
         while (channel != null && (message = channel.readOutbound()) != null) {
             if (message instanceof net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket packet) {
+                if (packet.getIdentifier().equals(sophisticated.building.network.message.ServerConfigSyncPacket.ID)) {
+                    payloads.add(new sophisticated.building.network.message.ServerConfigSyncPacket(packet.getData()));
+                }
                 for (var payload : sophisticated.building.network.PacketHandler.CLIENTBOUND) {
                     if (payload.id().equals(packet.getIdentifier())) {
                         payloads.add(payload.reader().apply(packet.getData()));

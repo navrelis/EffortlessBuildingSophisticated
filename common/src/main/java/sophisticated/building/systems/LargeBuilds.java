@@ -46,7 +46,7 @@ public class LargeBuilds {
         Job(Player player, BlockSet blocks, Kind kind) {
             this.kind = kind;
             this.player = player;
-            this.dimension = player.level().dimension();
+            this.dimension = player.getLevel().dimension();
             this.blocks = blocks;
             this.iterator = blocks.iterator();
         }
@@ -75,7 +75,7 @@ public class LargeBuilds {
         int share = Math.max(1, budget / order.size());
         int extra = Math.max(0, budget - share * order.size());
         for (Job job : order) {
-            if (job.player.isRemoved() || !job.player.isAlive() || job.player.level().dimension() != job.dimension) {
+            if (job.player.isRemoved() || !job.player.isAlive() || job.player.getLevel().dimension() != job.dimension) {
                 end(job);
                 continue;
             }

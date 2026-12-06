@@ -13,11 +13,7 @@
     "x": { "item": "minecraft:amethyst_shard" }
   },
   "result": {
-<<<<<<<< HEAD:common/src/main/resources/data/effortlessbuildingexpanded/recipes/omega_randomizer_bag.json
     "item": "effortlessbuildingexpanded:omega_randomizer_bag",
-========
-    "id": "effortlessbuildingexpanded:omega_randomizer_bag",
->>>>>>>> mc/1.21.1:common/src/main/resources/data/effortlessbuildingexpanded/recipe/omega_randomizer_bag.json
     "count": 1
   }
 }

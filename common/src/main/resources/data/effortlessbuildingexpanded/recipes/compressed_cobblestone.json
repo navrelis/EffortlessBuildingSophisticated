@@ -10,11 +10,7 @@
     "C": { "item": "minecraft:cobblestone" }
   },
   "result": {
-<<<<<<<< HEAD:common/src/main/resources/data/effortlessbuildingexpanded/recipes/compressed_cobblestone.json
     "item": "effortlessbuildingexpanded:compressed_cobblestone",
-========
-    "id": "effortlessbuildingexpanded:compressed_cobblestone",
->>>>>>>> mc/1.21.1:common/src/main/resources/data/effortlessbuildingexpanded/recipe/compressed_cobblestone.json
     "count": 1
   }
 }

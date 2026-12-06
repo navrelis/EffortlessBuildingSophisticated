@@ -17,7 +17,7 @@ import com.mojang.math.Matrix4f;
  */
 public class AllIcons implements ScreenElement {
     
-    public static final ResourceLocation ICON_ATLAS = SophisticatedBuilding.asResource("textures/gui/icons.png");
+    public static final ResourceLocation ICON_ATLAS = new ResourceLocation(SophisticatedBuilding.MODID, "textures/gui/icons.png");
     public static final int ICON_ATLAS_SIZE = 256;
     private static int x = 0, y = -1;
     private int iconX;

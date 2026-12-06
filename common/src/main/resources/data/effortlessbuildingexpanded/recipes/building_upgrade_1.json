@@ -25,11 +25,7 @@
     "B": { "item": "sophisticatedbackpacks:upgrade_base" }
   },
   "result": {
-<<<<<<<< HEAD:common/src/main/resources/data/effortlessbuildingexpanded/recipes/building_upgrade_1.json
     "item": "effortlessbuildingexpanded:building_upgrade_1",
-========
-    "id": "effortlessbuildingexpanded:building_upgrade_1",
->>>>>>>> mc/1.21.1:common/src/main/resources/data/effortlessbuildingexpanded/recipe/building_upgrade_1.json
     "count": 1
   }
 }
