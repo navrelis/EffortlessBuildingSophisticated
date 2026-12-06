@@ -1,7 +1,7 @@
 # Final art for Effortless Building Remastered
 
 Preview: [preview.png](preview.png) (items at 8x, then logo_400, icon_128, icon_64).
-Items go to `assets/<modid>/textures/item/<name>.png` in the mod (all 16x16 RGBA, byte copies of the sources):
+Item textures are the current ones of mc/1.21.1 (7.1.0: new reach upgrade, building upgrade and randomizer bag art). Items go to `assets/<modid>/textures/item/<name>.png` in the mod (all 16x16 RGBA, byte copies of the sources):
 
 - `item/reachupgrade{1,2,3}.png` <- `../art-fable/items/reachupgrade{1,2,3}_v2.png` (divider)
 - `item/compressed_{cobblestone,cobbled_deepslate,dirt,sand}.png` <- `../art-fable/items/*_v1.png` (2x2 tiles)

@@ -13,4 +13,5 @@
 - [Configuration](Configuration)
 - [Controls and commands](Controls-and-Commands)
 - [Supported versions and compatibility](Supported-Versions)
+- [What's new in 7.1.0](Whats-New-in-7.1.0)
 - [FAQ and troubleshooting](FAQ)

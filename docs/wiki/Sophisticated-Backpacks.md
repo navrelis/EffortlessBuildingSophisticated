@@ -8,11 +8,9 @@ Put a **Building Upgrade** into a backpack's upgrade slot. While it is **enabled
 - **Several backpacks:** all backpacks you carry with an enabled upgrade supply blocks; the limit is the highest tier among them.
 - **Where backpacks count:** main inventory, offhand, the chest slot, and worn backpacks in **Curios** (Forge, NeoForge), **Trinkets** or **Accessories** slots, as far as Sophisticated Backpacks itself supports them.
 - **Matching:** a backpack stack must be the same item with the same data as the block you build with.
-- **Settings tab:** the upgrade has a tab in the backpack window with an **Enabled / Disabled** button and *"Tier N - up to M blocks"*. A disabled upgrade supplies nothing.
+- **No settings tab:** since 7.1.0 the Building Upgrade adds no tab of its own to the backpack window. Only enabled upgrades supply blocks (Sophisticated Backpacks' own switch for upgrades); a disabled upgrade supplies nothing.
 - **HUD:** the block counts on screen include the blocks in your backpacks ([Player Settings and HUD](Player-Settings-and-HUD)).
 - **Tooltip:** *"Place up to N blocks at once from backpack inventory"*.
-
-![Building Upgrade tab in a backpack](https://media.forgecdn.net/attachments/2343/785/10-building-upgrade-tab-png.png)
 
 ### Tool Swapper
 

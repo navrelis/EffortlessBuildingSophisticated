@@ -10,5 +10,6 @@
 - **Randomizer Bags** (5, 9, 27 and 54 slots) that place a random block from your templates; the Omega bag has a weight per slot.
 - **Power levels:** Reach Upgrades 1 to 3 raise your reach and your build limits in Survival. They are permanent: once used they stay with you through death, relog and restart.
 - **Sophisticated Backpacks integration:** Building Upgrade tiers 1 to 4 and Omega let a build take blocks from your backpacks (worn ones too), and mass breaking uses tools from Tool Swapper backpacks.
-- **Player Settings screen** for all preview, performance and gameplay settings, no config file editing needed.
+- **Player Settings screen** for all preview, performance, gameplay and build mode wheel settings, no config file editing needed.
+- **Build mode wheel in the Modern style (7.1.0):** a new default look with category colours, Modern variants, further themes and the old Classic look; every part (background, button shape, icons, name, highlight) can be set on its own ([Player Settings and HUD](Player-Settings-and-HUD#the-build-mode-wheel)).
 - **Works without Sophisticated Backpacks:** everything except the backpack features works on its own; the Building Upgrade items then stay as inert placeholders without recipes.

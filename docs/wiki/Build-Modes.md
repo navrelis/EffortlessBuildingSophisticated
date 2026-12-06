@@ -36,16 +36,16 @@ Right-clicks place, left-clicks break the same shape. Options are shared between
 ### Diagonal modes
 
 - **Diagonal Line** (3 clicks) - a straight line in any direction, from click 1 to the point set by clicks 2 and 3. Line Thickness 1, 3 or 5.
-- **Diagonal Wall** (3 clicks) - a diagonal line on the floor (clicks 1 and 2) raised to the height of click 3. *Filled*, or *Hollow* (bottom and top line plus both end columns). Always one block thick.
-- **Slope Floor** (3 clicks) - a ramp: clicks 1 and 2 set the rectangle, click 3 the height of the raised side. *Raised Edge*: slope along the *Short Edge* or the *Long Edge*. Line Thickness does not affect it.
+- **Diagonal Wall** (3 clicks) - a diagonal line on the floor (clicks 1 and 2) raised to the height of click 3. *Filled*, or *Hollow* (bottom and top line plus both end columns). Always one block thick; it always reaches the last click.
+- **Slope Floor** (3 clicks) - a ramp: clicks 1 and 2 set the rectangle, click 3 the height of the raised side. *Raised Edge*: slope along the *Short Edge* or the *Long Edge*. Line Thickness does not affect it. The ramp always reaches the last click.
 
 ### Circular modes
 
-- **Circle** (2 clicks) - a flat circle or ellipse. Start Point; *Filled* disc or *Hollow* ring (closed, no gaps).
+- **Circle** (2 clicks) - a flat circle or ellipse. Start Point; *Filled* disc or *Hollow* ring (closed, no gaps). One block wide, it is a line.
 - **Cylinder** (3 clicks) - a circle extruded to a height. Start Point; filled or hollow tube. *Top and Bottom* (hollow only): **Open** leaves the tube open, **Closed** adds a floor and a ceiling.
 - **Sphere** (3 clicks) - size on the floor, then height: spheres and real ellipsoids. Start Point; *Filled* ball or *Hollow* shell (closed, no gaps).
 - **Dome** (3 clicks) - the upper half of an ellipsoid standing on the base ellipse (clicks 1 and 2), as high as click 3 (below the base if click 3 is lower). Start Point; *Filled*, or *Hollow*: a shell that is closed on the sides and top and open at the bottom.
-- **Torus** (3 clicks) - a ring lying flat. Clicks 1 and 2 give the outer ellipse, click 3 the thickness of the tube. Start Point; *Filled* or *Hollow* (a pipe).
+- **Torus** (3 clicks) - a ring lying flat. Clicks 1 and 2 give the outer ellipse, click 3 the thickness of the tube. Start Point; *Filled* or *Hollow* (a pipe; closed even when the tube is thicker than the ring). A 1x1 torus is one block.
 
 ### Roof modes
 
@@ -55,8 +55,8 @@ Right-clicks place, left-clicks break the same shape. Options are shared between
 ### Arch, stairs and spiral
 
 - **Arch** (3 clicks) - a half ellipse standing upright. Clicks 1 and 2 give the span (along the longer horizontal side), click 3 the height at the crown. *Line Thickness* (1, 3 or 5) sets the depth of the arch, centred on the first click. *Filled* is the whole half ellipse (a gate wall), *Hollow* only the curve.
-- **Stairs** (3 clicks) - a staircase over the rectangle of clicks 1 and 2, rising along its longer side from the first click up to the height of click 3 (going down if click 3 is lower). Every column is one tread. *Filled* also fills the support below, *Hollow* places only the tread and the riser up to it.
-- **Spiral Staircase** (3 clicks) - clicks 1 and 2 give the centre and the radius, click 3 the height. One step per layer, turning counter-clockwise, with a full turn every few steps (always enough for headroom). Start Point; *Filled* adds a central pillar, *Hollow* leaves only the steps.
+- **Stairs** (3 clicks) - a staircase over the rectangle of clicks 1 and 2, rising along its longer side from the first click up to the height of click 3 (going down if click 3 is lower). Every column is one tread. *Filled* also fills the support below, *Hollow* places only the tread and the riser up to it; steeper than 1:1 it starts on the ground.
+- **Spiral Staircase** (3 clicks) - clicks 1 and 2 give the centre and the radius, click 3 the height. One step per layer, turning counter-clockwise, with a full turn every few steps (always enough for headroom). Since 7.1.0 each tread is a wedge that reaches the centre post in one piece at every size, with no floating blocks. Start Point; *Filled* adds a central pillar, *Hollow* leaves only the steps.
 
 ### Terrain Mound
 
