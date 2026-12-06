@@ -1,6 +1,6 @@
-# Effortless Building Remastered - Minecraft 1.18.2
+# Effortless Building Expanded - Minecraft 1.18.2
 
-This branch (`mc/1.18.2`) holds Effortless Building Remastered for Minecraft 1.18.2 on Fabric and Forge. It is a port of the
+This branch (`mc/1.18.2`) holds Effortless Building Expanded for Minecraft 1.18.2 on Fabric and Forge. It is a port of the
 `mc/1.19.2` / `mc/1.20.1` / `mc/1.21.1` branches with the same layout: loader-neutral code lives once in `common/`, and
 every loader folder is a standalone Gradle build that compiles `common/` together with its own sources into one mod
 jar. Sophisticated Backpacks exists for Forge 1.18.2 only (the unofficial Fabric port starts at 1.19.2), so the Forge
@@ -61,7 +61,7 @@ Minecraft 1.18.2 has no data components, no `StreamCodec`, no vanilla `CustomPac
 * Payloads implement the mod's own `ModPayload` (`write(FriendlyByteBuf)`, a reading constructor and a
   `ResourceLocation` id; same ids and fields as on 1.21.1). Fabric sends them on the channel named by the id. Forge
   identifies the messages of a `SimpleChannel` by their class, so all payloads travel on one channel,
-  `effortlessbuildingremastered:main`, as one message that carries the payload id before the body (`ForgeNetworking`); both
+  `effortlessbuildingexpanded:main`, as one message that carries the payload id before the body (`ForgeNetworking`); both
   sides need the mod (protocol version "1"). Forge 1.18.2 has no `consumerMainThread`: the handler queues itself on the
   main thread. A block set's nullable block state is written as a presence flag plus the state (the bytes
   `FriendlyByteBuf#writeNullable` writes on newer versions, which 1.18.2 lacks).
@@ -74,7 +74,7 @@ Minecraft 1.18.2 has no data components, no `StreamCodec`, no vanilla `CustomPac
   and registry code use the static `Registry` and `Item.Properties#tab`. The radial menu click sound uses the 1.18.2
   `SimpleSoundInstance` constructor (no random source).
 * Rendering: Minecraft 1.18.2 keeps the composite `RenderType` factory private (public from 1.19); the Fabric build
-  opens it with an access widener (`fabric/src/main/resources/effortlessbuildingremastered.accesswidener`), Forge's own access
+  opens it with an access widener (`fabric/src/main/resources/effortlessbuildingexpanded.accesswidener`), Forge's own access
   transformer already opens it. Model quads use a `java.util.Random` (no `RandomSource`). Fabric draws the ghost block
   quads with its own copy of vanilla's `putBulkData` loop so the preview alpha is kept.
 * Block breaking: vanilla 1.18.2's `spawnAfterBreak` has no "drop experience" flag and always drops it (what 1.19+ is
@@ -120,10 +120,10 @@ cd forge  && ./gradlew build          # reobfuscated jar in forge/build/libs, ru
 
 The Player Settings screen (`gui/buildmode/PlayerSettingsGui`) edits the client config (`ClientConfig`: Visuals and
 Performance). It opens from the radial menu (button above Modifier Settings, action `OPEN_PLAYER_SETTINGS`) and with
-the key "Open Player Settings" (unbound by default, category Effortless Building Remastered; `ClientEvents.PLAYER_SETTINGS_KEY`).
+the key "Open Player Settings" (unbound by default, category Effortless Building Expanded; `ClientEvents.PLAYER_SETTINGS_KEY`).
 Switches are ON/OFF buttons, numbers are sliders over the config ranges (`gui/SliderValues`); changes apply at once,
 "Reset to Defaults" restores them, Done/Escape/the key write the loader's file through `IConfigHelper#save`
-(`config/effortlessbuildingremastered-client.json` on Fabric, `config/effortlessbuildingremastered-client.toml` on Forge).
+(`config/effortlessbuildingexpanded-client.json` on Fabric, `config/effortlessbuildingexpanded-client.toml` on Forge).
 The radial menu's Mini Block Preview toggle writes the same `showMiniBlockPreview` setting. The mini block previews are
 the small ghosts of the new block (`previewScale`) that `BlockPreviews.renderBlockPreviews` draws inside the outline;
 `maxMiniBlockPreviews` caps how many (0 = no limit).

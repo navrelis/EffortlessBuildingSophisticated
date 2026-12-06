@@ -3,8 +3,6 @@ package sophisticated.building.buildmodifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.player.Player;
-import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.utilities.BlockEntry;
 import sophisticated.building.utilities.BlockSet;
 import sophisticated.building.utilities.BuildLimits;
@@ -15,12 +13,12 @@ public class Array extends BaseModifier {
 	public int count = 5;
 
 	@Override
-	public void findCoordinates(BlockSet blocks, Player player) {
+	public void findCoordinates(BlockSet blocks, int axisLimit) {
 		if (!enabled || offset.getX() == 0 && offset.getY() == 0 && offset.getZ() == 0) return;
 
 		//The array's extent (largest offset times count) stays within the blocks-per-axis limit of the power level
 		int largestOffset = Math.max(Math.max(Math.abs(offset.getX()), Math.abs(offset.getY())), Math.abs(offset.getZ()));
-		int copies = BuildLimits.arrayCount(count, largestOffset, AttachmentHandler.getMaxBlocksPerAxis(player, false));
+		int copies = BuildLimits.arrayCount(count, largestOffset, axisLimit);
 		var originalBlocks = new BlockSet(blocks);
 		for (BlockEntry blockEntry : originalBlocks) {
 			var pos = blockEntry.blockPos;

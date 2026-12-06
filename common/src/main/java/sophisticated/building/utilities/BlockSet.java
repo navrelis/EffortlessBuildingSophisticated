@@ -1,15 +1,16 @@
 package sophisticated.building.utilities;
 
 import com.mojang.datafixers.util.Pair;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockState;
+import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.attachment.AttachmentHandler;
-import sophisticated.building.platform.Services;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -27,6 +28,12 @@ public class BlockSet extends HashMap<BlockPos, BlockEntry> implements Iterable<
     public BlockPos firstPos;
     public BlockPos lastPos;
     public boolean skipFirst;
+    //Raised by the owner whenever it may change the set or its entries, so readers can cache values derived from them
+    private int changeCount;
+    //Only the client's own working set (BuilderChain) is cut to the local player's limit; sets the server builds never are
+    private boolean clientLimited;
+    //Any set can be cut to a fixed count (the server's copy of a request, like the client's working set)
+    private int limit = Integer.MAX_VALUE;
 
     public BlockSet() {
         super();
@@ -49,6 +56,18 @@ public class BlockSet extends HashMap<BlockPos, BlockEntry> implements Iterable<
         this.skipFirst = skipFirst;
     }
 
+    /** Marks this as the client's working set: {@link #add} stops at the local player's blocks-at-once limit. */
+    public BlockSet limitedToClientMax() {
+        clientLimited = true;
+        return this;
+    }
+
+    /** {@link #add} stops at {@code limit} entries, as the client's working set stops at the player's limit. */
+    public BlockSet limitedTo(int limit) {
+        this.limit = limit;
+        return this;
+    }
+
     public void setStartPos(BlockEntry startPos) {
         clear();
         add(startPos);
@@ -58,16 +77,20 @@ public class BlockSet extends HashMap<BlockPos, BlockEntry> implements Iterable<
 
     public void add(BlockEntry blockEntry) {
         if (!containsKey(blockEntry.blockPos)) {
-            //check if we are clientside
-            if (Services.PLATFORM.isPhysicalClient()) {
-                if (!ClientSide.isFull(this))
-                    put(blockEntry.blockPos, blockEntry);
-            } else {
+            if ((!clientLimited || !ClientSide.isFull(this)) && size() < limit) {
                 put(blockEntry.blockPos, blockEntry);
             }
         } else {
             if (logging) SophisticatedBuilding.log("BlockSet already contains block at " + blockEntry.blockPos);
         }
+    }
+
+    public int getChangeCount() {
+        return changeCount;
+    }
+
+    public void markChanged() {
+        changeCount++;
     }
 
     public HashSet<BlockPos> getCoordinates() {
@@ -148,10 +171,21 @@ public class BlockSet extends HashMap<BlockPos, BlockEntry> implements Iterable<
         buf.writeBoolean(block.skipFirst);
     }
 
+    /** Most distinct (state, item) pairs a request may carry: a plain block has a handful, a bag one per bag slot and state. */
+    public static final int MAX_PALETTE = 1024;
+
     public static BlockSet decode(FriendlyByteBuf buf) {
+        return decode(buf, ServerConfig.validation.maxBlocksPlacedAtOnce.get(), MAX_PALETTE);
+    }
+
+    /** Decodes a client request; counts above the limits are refused before anything is allocated for them. */
+    public static BlockSet decode(FriendlyByteBuf buf, int maxBlocks, int maxPalette) {
         // 1. Read Palette
         int paletteSize = buf.readVarInt();
-        List<Pair<BlockState, Item>> palette = new ArrayList<>(paletteSize);
+        if (paletteSize < 0 || paletteSize > maxPalette) {
+            throw new DecoderException("Block set palette of " + paletteSize + " entries (max " + maxPalette + ")");
+        }
+        List<Pair<BlockState, Item>> palette = new ArrayList<>(Math.min(paletteSize, 1024));
         for (int i = 0; i < paletteSize; i++) {
             BlockState state = null;
             if (buf.readBoolean()) {
@@ -164,7 +198,10 @@ public class BlockSet extends HashMap<BlockPos, BlockEntry> implements Iterable<
 
         // 2. Read Blocks
         int blockSize = buf.readVarInt();
-        List<BlockEntry> entries = new ArrayList<>(blockSize);
+        if (blockSize < 0 || blockSize > maxBlocks) {
+            throw new DecoderException("Block set of " + blockSize + " blocks (max " + maxBlocks + ")");
+        }
+        List<BlockEntry> entries = new ArrayList<>(Math.min(blockSize, 1024));
         BlockPos lastPos = BlockPos.ZERO;
 
         for (int i = 0; i < blockSize; i++) {
@@ -175,6 +212,9 @@ public class BlockSet extends HashMap<BlockPos, BlockEntry> implements Iterable<
             lastPos = pos;
 
             int paletteIndex = buf.readVarInt();
+            if (paletteIndex < 0 || paletteIndex >= palette.size()) {
+                throw new DecoderException("Block set palette index " + paletteIndex + " out of " + palette.size());
+            }
             Pair<BlockState, Item> pair = palette.get(paletteIndex);
 
             BlockEntry entry = new BlockEntry(pos);

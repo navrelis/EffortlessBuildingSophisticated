@@ -20,7 +20,7 @@ import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.attachment.PowerLevel;
 
 /**
- * The player's {@code effortlessbuildingremastered:power_level} capability, saved with the player: Forge's
+ * The player's {@code effortlessbuildingexpanded:power_level} capability, saved with the player: Forge's
  * counterpart of the NeoForge attachment, with the same content. Like the attachment, the power level
  * only exists once it was read or set, and a set stores the given instance.
  */
