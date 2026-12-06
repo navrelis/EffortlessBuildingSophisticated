@@ -226,17 +226,17 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | Branch | State | Next |
 |---|---|---|
 | 1.21.4 | DONE: merged 14b9cd28 into mc/1.21.4 (98 GameTests, smoke F/N/Forge) | - |
-| 1.21.5 | WIP port-1.21.5b (local_0cda0267, paused) | resume |
+| 1.21.5 | WIP port-1.21.5b (local_0cda0267, resumed) | review |
 | 1.21.8 | DONE: 7e2b8dc7 + follow-up 362fd31e merged (41b34c35) | - |
 | 1.21.10 | DONE: 27736771 merged into mc/1.21.10 (file list = 1.21.8) | - |
 | 1.21.11 | DONE: merged into mc/1.21.11 (290 unit, GameTests, smoke F/N) | - |
 | 26.1.2 | WIP port-26.1.2 0fa96b9c (local_1d6b1770): perf restore unbuilt, smoke not run | build-all + tests + smoke |
 | 26.2 | DONE: merged ec1f9f15 into mc/26.2 (99 GameTests, smoke F/N) | - |
-| 26.3 | port-i: ae91d80e sent back, all I10 files dropped | merge after fix |
+| 26.3 | DONE: b696e44b merged (fb51abfb), I10 + perf restore | - |
 | 1.20.4 | DONE: merged 9f34a2ee | - |
 | 1.20.1 | DONE: e4d59fac merged (965231d1), dead packets removed | - |
 | 1.19.4 | DONE: merged db2d8e9b into mc/1.19.4 (290 unit, 98 GameTests, smoke F/Forge) | - |
 | 1.19.2 | not started | (blocked: slots) |
 | 1.18.2, 1.18.1 | WIP port-1.18.1 (local_4efe9525, paused) | resume |
-| 1.17.1 | WIP port-1.17.1b (local_1bb00a02, running) | review |
+| 1.17.1 | port-1.17.1b 950a8cae green, sent back: perf restore missing (port cbf0314a) | merge after fix |
 | 1.16.5, 1.16.3 | not started | blocked: slots |
