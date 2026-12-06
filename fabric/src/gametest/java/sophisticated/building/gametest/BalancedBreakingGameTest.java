@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
+import sophisticated.building.utilities.ToolWear;
 import sophisticated.building.attachment.AttachmentHandler;
 import sophisticated.building.attachment.PowerLevel;
 import sophisticated.building.platform.Services;
@@ -138,7 +139,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
         enable();
-        int multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
+        double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
         double exhaustion = ServerConfig.balancedBreaking.exhaustionPerBlock.get();
         List<BlockPos> row = stoneRow(helper, 1, 3);
 
@@ -148,7 +149,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                 .thenWaitUntil(() -> expectAll(helper, row, Blocks.AIR))
                 .thenExecute(() -> {
                     try {
-                        expectEquals(helper, "pickaxe damage (3 blocks x " + multiplier + ")", 3 * multiplier, pickaxeDamage(player));
+                        expectEquals(helper, "pickaxe damage (3 blocks x " + multiplier + ")", wear(3, multiplier), pickaxeDamage(player));
                         //stone weighs 1; the iron pickaxe takes its reduction off
                         expectExhaustion(helper, player, 3 * exhaustion * BalanceRules.hungerFactor(1.0, ironOnStoneReduction()));
                         expectEquals(helper, "cobblestone received", 3, count(player, Items.COBBLESTONE));
@@ -220,7 +221,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
         enable();
-        int multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
+        double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
         List<BlockPos> first = stoneRow(helper, 1, 2);
         List<BlockPos> second = new ArrayList<>();
 
@@ -240,7 +241,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                 .thenExecute(() -> {
                     try {
                         expectAll(helper, second, Blocks.STONE);
-                        expectEquals(helper, "pickaxe damage (only the first operation)", 2 * multiplier, pickaxeDamage(player));
+                        expectEquals(helper, "pickaxe damage (only the first operation)", wear(2, multiplier), pickaxeDamage(player));
                     } finally {
                         config.close();
                         removePlayer(player);
@@ -358,9 +359,10 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         ServerPlayer player = miner(helper, GameType.SURVIVAL);
         var config = ConfigScope.baseline();
         enable();
-        int multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
+        double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
+        int maxUses = ToolWear.maxUses(multiplier);
         ItemStack pickaxe = player.getInventory().getItem(PICKAXE_SLOT);
-        pickaxe.setDamageValue(pickaxe.getMaxDamage() - (multiplier + 1));
+        pickaxe.setDamageValue(pickaxe.getMaxDamage() - (maxUses + 1));
         List<BlockPos> row = stoneRow(helper, 1, 2);
 
         SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, breakSet(row));
@@ -373,7 +375,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                         expectEquals(helper, "blocks mined (the other one needs more uses than are left)", 1, airCount(helper, row));
                         ItemStack left = player.getInventory().getItem(PICKAXE_SLOT);
                         helper.assertTrue(left.is(Items.IRON_PICKAXE), "the pickaxe must not break, found " + left);
-                        expectEquals(helper, "pickaxe uses left", 1, left.getMaxDamage() - left.getDamageValue());
+                        expectEquals(helper, "pickaxe uses left", maxUses + 1 - wear(1, multiplier), left.getMaxDamage() - left.getDamageValue());
                     } finally {
                         config.close();
                         removePlayer(player);
@@ -391,7 +393,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
         var config = ConfigScope.baseline();
         enable();
         fabricValue(ServerConfig.survivalReplace.enabled).set(true);
-        int multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
+        double multiplier = ServerConfig.balancedBreaking.durabilityMultiplier.get();
         List<BlockPos> row = stoneRow(helper, 1, 2);
 
         SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, set(
@@ -402,7 +404,7 @@ public class BalancedBreakingGameTest implements FabricGameTest {
                 .thenWaitUntil(() -> expectAll(helper, row, Blocks.DIRT))
                 .thenExecute(() -> {
                     try {
-                        expectEquals(helper, "pickaxe damage (2 mined blocks x " + multiplier + ")", 2 * multiplier, pickaxeDamage(player));
+                        expectEquals(helper, "pickaxe damage (2 mined blocks x " + multiplier + ")", wear(2, multiplier), pickaxeDamage(player));
                         expectEquals(helper, "dirt left", 0, count(player, Items.DIRT));
                         expectEquals(helper, "cooldown of the 2 mined stone", stoneCooldown(2), storedCooldown(player));
                     } finally {

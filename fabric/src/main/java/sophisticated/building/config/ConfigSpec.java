@@ -238,6 +238,11 @@ public final class ConfigSpec {
         }
 
         @Override
+        public SimpleConfigValue.ChoiceValue defineChoice(String key, String defaultValue, List<String> choices) {
+            return add(new SimpleConfigValue.ChoiceValue(key, takeComment(), defaultValue, choices));
+        }
+
+        @Override
         public SimpleConfigValue.IntValue defineInRange(String key, int defaultValue, int min, int max) {
             return add(new SimpleConfigValue.IntValue(key, takeComment(), defaultValue, min, max));
         }

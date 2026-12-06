@@ -7,10 +7,10 @@
     ],
     "key": {
         "O": {
-            "item": "minecraft:ender_pearl"
+            "item": "minecraft:spyglass"
         },
 		"#": {
-            "item": "minecraft:slime_ball"
+            "item": "minecraft:iron_ingot"
         }
     },
     "result": {

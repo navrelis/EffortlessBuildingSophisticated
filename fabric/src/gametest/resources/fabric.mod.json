@@ -26,7 +26,8 @@
       "sophisticated.building.gametest.MaterialCostGameTest",
       "sophisticated.building.gametest.BalancedBreakingGameTest",
       "sophisticated.building.gametest.HostilePacketGameTest",
-      "sophisticated.building.gametest.ServerConfigEditGameTest"
+      "sophisticated.building.gametest.ServerConfigEditGameTest",
+      "sophisticated.building.gametest.BalancePresetGameTest"
     ]
   },
   "depends": {
