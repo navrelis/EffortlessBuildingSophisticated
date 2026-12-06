@@ -107,3 +107,4 @@ for the version. Backpacks integration only where SB exists for that loader+vers
 - Card shows only real (verified/measured) wins; losses are reported to the user, not shown.
 - (2026-12-06) User: CurseForge images/description update and wiki deploy wait until 7.0.0 is released; then lead updates CF in the user's browser after the user uploads the renders (release/curseforge-design/out, release/curseforge-header).
 - (2026-12-06) User: "i allow all just finisht the job and upload it": finish all 18 ports, then push main + mc/* to GitHub and upload all 7.0.0 jars to CurseForge (approved). CF description/images and wiki deploy stay as in the line above.
+- (2026-12-06) User: rename command /ebr to /ebe (mod is Effortless Building Expanded); /ebr was never released, so no alias. Then update CurseForge and deploy the wiki.
