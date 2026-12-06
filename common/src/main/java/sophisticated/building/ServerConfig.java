@@ -51,7 +51,7 @@ public class ServerConfig {
             preset = builder
                     .comment("Balance preset: casual, balanced, hardcore or custom. A preset sets the power level limits of the common config",
                             "(reach, blocks per operation, blocks per axis, mirror radius) and the survival values: tool wear, hunger, minimum food and",
-                            "survival replace. With custom every single option counts instead; changing one of them with /ebr config or the",
+                            "survival replace. With custom every single option counts instead; changing one of them with /ebe config or the",
                             "Server Settings screen switches to custom and keeps the values you saw.",
                             "casual: every level has the limits of level 3, light wear and hunger. balanced: the defaults, level 0 builds a 16 x 16 wall.",
                             "hardcore: the limits of 6.0 (level 0 has vanilla reach and 8 blocks per axis), heavy wear and hunger, no survival replace.")
@@ -108,7 +108,7 @@ public class ServerConfig {
             builder.push("Admin");
 
             configPermissionLevel = builder
-                    .comment("Permission level (0-4, 2 = operators) a player needs to change the server config in game: with /ebr config and the Server Settings screen.",
+                    .comment("Permission level (0-4, 2 = operators) a player needs to change the server config in game: with /ebe config and the Server Settings screen.",
                             "This option itself can only be changed by level 4 or from the server console.")
                     .notSynced()
                     .defineInRange("configPermissionLevel", 2, 0, 4);
