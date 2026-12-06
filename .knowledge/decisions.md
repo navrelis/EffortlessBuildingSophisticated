@@ -134,4 +134,5 @@
 - 2026-12-06: Compressed block textures revert to old art (user). Spiral audit 'ok' was wrong: in-game gaps/floating blocks; HF8 on Fable.
 - 2026-12-06: User asked to re-render all CF description images with the new art, then fix the CF description, then the wiki (HF13, HF14).
 - 2026-12-07: Benchmark re-run on 7.1.0 vs original 4.2 for card 13 (user request), worker bench (Sonnet).
-- 2026-12-07: 7.1.0 crashes on NeoForge/Forge when an old client config lacks new defineInList choice keys (immutable List.contains(null) NPE); fix in the config helpers on all mc/* (worker cfgfix, Sonnet), released as 7.1.1. GitHub releases only for 7.1.1.
+- 2026-12-07: 7.1.0 crashes on NeoForge/Forge when an old client config lacks new defineInList choice keys (immutable List.contains(null) NPE); fix in the config helpers on all mc/* (worker cfgfix, Sonnet), re-released as 7.1.0 (user: archive old CF files, re-upload).
+- 2026-12-07: All 51 CurseForge 7.1.0 files archived (user request) before the fixed 7.1.0 re-upload; CF description replaced with the 7.1.0 template (saved).

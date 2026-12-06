@@ -263,6 +263,6 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | HF13 | CurseForge cards re-rendered with 7.1.0 art + new screenshots, description template 7.1.0 | out/*.png show new art, user uploads, lead fixes CF description | HF4 | Sonnet (cards) | M | `release/curseforge-design/**`, `docs/art-final/item/*`, `release/curseforge-images-7.1.0/*` | 6 | done (caa43f53), user uploads images |
 | HF14 | Wiki updated to 7.1.0 (wheel, config, SB tab, images) and redeployed | build.py link check green, lead deploys | HF4 | Sonnet (wiki) | M | `site/**` | 6 | done (2b1cfd2c, deployed) |
 | HF15 | Config-upgrade crash fix (null-safe defineChoice) on all mc/* | repro crash gone on 1.21.1 NeoForge, all branches build green | - | Sonnet (cfgfix) | M | `*ConfigHelper.java` | 7 | in progress |
-| HF16 | Release 7.1.1: bump, changelog, release.ps1, push, CF upload, GitHub releases v7.1.1+<mc> | jars on CF + GitHub | HF15 | lead + worker | M | jars, gradle.properties, changelogs | 8 | open |
+| HF16 | Re-release 7.1.0 with fix: release.ps1, push, archive old CF files, CF re-upload, GitHub releases v7.1.0+<mc> | jars on CF + GitHub | HF15 | lead + worker | M | jars, gradle.properties, changelogs | 8 | open |
 | HF17 | Benchmark 7.1 vs 4.2, card 13 + benchmark.md | summary.md from a clean run, card rebuilt, user re-uploads | - | Sonnet (bench) | S | `docs/comparison/**`, `release/curseforge-design/**` | 7 | in progress |
-| HF18 | CF description page from template with image URLs | live page matches template | HF13 | lead (Chrome) | S | - | 7 | open |
+| HF18 | CF description page from template with image URLs | live page matches template | HF13 | lead (Chrome) | S | - | 7 | done 2026-12-07 (card 13 URL swap after re-upload) |
