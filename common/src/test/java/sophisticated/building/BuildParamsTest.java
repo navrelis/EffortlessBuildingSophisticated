@@ -42,7 +42,8 @@ class BuildParamsTest {
 			{"DIAGONAL_WALL", new DiagonalWall(), "FILL", 2759133958912657061L},
 			{"SLOPE_FLOOR", new SlopeFloor(), "EDGE", 2932138060576016104L},
 			{"STAIRS", new Stairs(), "FILL", 8473522239964129869L},
-			{"SPIRAL_STAIRCASE", new SpiralStaircase(), "CIRCLE FILL", 7650300502147782016L},
+			// 2026-12-06: treads now reach the centre in one piece at every size, hollow leaves the centre open
+			{"SPIRAL_STAIRCASE", new SpiralStaircase(), "CIRCLE FILL", 8050278355476492894L},
 			{"CIRCLE", new Circle(), "CIRCLE FILL", -5075695188317882942L},
 			{"CYLINDER", new Cylinder(), "CIRCLE FILL CAPS", 7517800584153868979L},
 			{"DOME", new Dome(), "CIRCLE FILL", 7603633164315854093L},
