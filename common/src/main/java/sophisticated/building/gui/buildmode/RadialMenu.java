@@ -551,7 +551,7 @@ public class RadialMenu extends Screen {
 	/** A mode's icon in the wheel's icon style, 16 x 16 at (x, y). */
 	private void drawModeIcon(GuiGraphics guiGraphics, WheelStyle style, BuildModeEnum mode, int x, int y) {
 		if (style.icons() == WheelStyle.Icons.CLASSIC) {
-			mode.icon.render(guiGraphics, x, y);
+			mode.icon.renderClassic(guiGraphics, x, y);
 			return;
 		}
 		WheelStyle.Palette palette = style.palette();

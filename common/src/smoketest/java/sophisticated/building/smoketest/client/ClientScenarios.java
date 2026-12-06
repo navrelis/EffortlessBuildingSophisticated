@@ -127,6 +127,7 @@ final class ClientScenarios {
         check("client.radial_option_icons", gui::radialOptionIcons);
         check("client.wheel_styles", gui::wheelStyles);
         check("client.wheel_modern_variants", gui::wheelModernVariants);
+        check("client.art_showcase", gui::artShowcase);
 
         runBackpackScenarios();
     }
