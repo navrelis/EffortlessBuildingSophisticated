@@ -15,37 +15,37 @@ import sophisticated.building.fabric.FabricPlayerData;
 abstract class PlayerDataMixin implements FabricPlayerData.Holder {
 
     @Unique
-    private PowerLevel effortlessbuildingremastered$powerLevel;
+    private PowerLevel effortlessbuildingexpanded$powerLevel;
     @Unique
-    private CompoundTag effortlessbuildingremastered$data = new CompoundTag();
+    private CompoundTag effortlessbuildingexpanded$data = new CompoundTag();
 
     @Override
-    public PowerLevel effortlessbuildingremastered$getPowerLevel() {
-        return effortlessbuildingremastered$powerLevel;
+    public PowerLevel effortlessbuildingexpanded$getPowerLevel() {
+        return effortlessbuildingexpanded$powerLevel;
     }
 
     @Override
-    public void effortlessbuildingremastered$setPowerLevel(PowerLevel powerLevel) {
-        effortlessbuildingremastered$powerLevel = powerLevel;
+    public void effortlessbuildingexpanded$setPowerLevel(PowerLevel powerLevel) {
+        effortlessbuildingexpanded$powerLevel = powerLevel;
     }
 
     @Override
-    public CompoundTag effortlessbuildingremastered$getData() {
-        return effortlessbuildingremastered$data;
+    public CompoundTag effortlessbuildingexpanded$getData() {
+        return effortlessbuildingexpanded$data;
     }
 
     @Override
-    public void effortlessbuildingremastered$setData(CompoundTag data) {
-        effortlessbuildingremastered$data = data;
+    public void effortlessbuildingexpanded$setData(CompoundTag data) {
+        effortlessbuildingexpanded$data = data;
     }
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
-    private void effortlessbuildingremastered$save(CompoundTag tag, CallbackInfo ci) {
+    private void effortlessbuildingexpanded$save(CompoundTag tag, CallbackInfo ci) {
         FabricPlayerData.save((Player) (Object) this, tag);
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-    private void effortlessbuildingremastered$load(CompoundTag tag, CallbackInfo ci) {
+    private void effortlessbuildingexpanded$load(CompoundTag tag, CallbackInfo ci) {
         FabricPlayerData.load((Player) (Object) this, tag);
     }
 }

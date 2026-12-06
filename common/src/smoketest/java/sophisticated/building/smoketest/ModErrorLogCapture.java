@@ -68,10 +68,10 @@ public final class ModErrorLogCapture {
 
     static boolean isModProblem(LogEvent event) {
         String loggerName = event.getLoggerName() == null ? "" : event.getLoggerName();
-        if (loggerName.startsWith("effortlessbuildingremastered.smoketest") || loggerName.startsWith(HARNESS_PACKAGE)) {
+        if (loggerName.startsWith("effortlessbuildingexpanded.smoketest") || loggerName.startsWith(HARNESS_PACKAGE)) {
             return false;
         }
-        boolean modLogger = loggerName.startsWith(MOD_PACKAGE) || loggerName.startsWith("effortlessbuildingremastered");
+        boolean modLogger = loggerName.startsWith(MOD_PACKAGE) || loggerName.startsWith("effortlessbuildingexpanded");
         if (modLogger && event.getLevel().isMoreSpecificThan(Level.ERROR)) {
             return true;
         }

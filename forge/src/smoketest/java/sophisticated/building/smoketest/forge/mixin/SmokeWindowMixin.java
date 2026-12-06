@@ -24,7 +24,7 @@ import java.util.function.Supplier;
 abstract class SmokeWindowMixin {
 
     @Redirect(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fml/loading/progress/EarlyProgressVisualization;handOffWindow(Ljava/util/function/IntSupplier;Ljava/util/function/IntSupplier;Ljava/util/function/Supplier;Ljava/util/function/LongSupplier;)J", remap = false))
-    private long effortlessbuildingremastered_smoketest$createWithoutFocus(EarlyProgressVisualization visualization, IntSupplier width, IntSupplier height, Supplier<String> title, LongSupplier monitor) {
+    private long effortlessbuildingexpanded_smoketest$createWithoutFocus(EarlyProgressVisualization visualization, IntSupplier width, IntSupplier height, Supplier<String> title, LongSupplier monitor) {
         SmokeWindowHints.beforeWindowCreation();
         return visualization.handOffWindow(width, height, title, monitor);
     }

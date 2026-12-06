@@ -7,8 +7,8 @@
   "authors": [
     "${mod_authors}"
   ],
-  "icon": "effortlessbuildingremastered_logo.png",
   "license": "${mod_license}",
+  "icon": "effortlessbuildingexpanded_logo.png",
   "environment": "*",
   "entrypoints": {
     "main": [
@@ -19,10 +19,10 @@
     ]
   },
   "mixins": [
-    "effortlessbuildingremastered.mixins.json",
-    "effortlessbuildingremastered.fabric.mixins.json"
+    "effortlessbuildingexpanded.mixins.json",
+    "effortlessbuildingexpanded.fabric.mixins.json"
   ],
-  "accessWidener": "effortlessbuildingremastered.accesswidener",
+  "accessWidener": "effortlessbuildingexpanded.accesswidener",
   "depends": {
     "fabricloader": ">=${fabric_loader_version_min}",
     "minecraft": "${minecraft_dependency}",

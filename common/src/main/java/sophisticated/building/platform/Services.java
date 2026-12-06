@@ -21,7 +21,7 @@ import java.util.ServiceLoader;
 public final class Services {
 
     // Own logger: SophisticatedBuilding registers its content through these services during its static initialisation.
-    private static final Logger LOGGER = LogManager.getLogger("effortlessbuildingremastered");
+    private static final Logger LOGGER = LogManager.getLogger("effortlessbuildingexpanded");
 
     public static final IPlatformHelper PLATFORM = load(IPlatformHelper.class);
     public static final IBlockEventHelper BLOCK_EVENTS = load(IBlockEventHelper.class);

@@ -67,6 +67,7 @@ public class SkipFirstGameTest implements FabricGameTest {
         //Quick Replace needs canReplaceBlocks: creative always, survival only with survival replace enabled
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         var config = ConfigScope.baseline();
+        player.getInventory().setItem(0, new ItemStack(Items.STONE, 3));
         ServerBuildState.setIsQuickReplacing(player, true);
         helper.assertTrue(!ServerBuildState.isLikeVanilla(player), "Quick replacing player should not be like vanilla");
 
