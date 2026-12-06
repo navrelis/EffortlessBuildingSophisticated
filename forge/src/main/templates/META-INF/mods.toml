@@ -27,7 +27,7 @@ displayName="${mod_name}" #mandatory
 authors="${mod_authors}" #optional
 
 # A file name (in the root of the mod JAR) containing a logo for display
-logoFile="effortlessbuildingremastered_logo.png" #optional
+logoFile="effortlessbuildingexpanded_logo.png" #optional
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''${mod_description}'''

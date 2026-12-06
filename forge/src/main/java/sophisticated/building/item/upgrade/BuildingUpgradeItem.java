@@ -63,13 +63,13 @@ public class BuildingUpgradeItem extends UpgradeItemBase<BuildingUpgradeWrapper>
     
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flagIn) {
-        tooltip.add(new TranslatableComponent("item.effortlessbuildingremastered.building_upgrade.tooltip", maxBlocks)
+        tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.building_upgrade.tooltip", maxBlocks)
                 .withStyle(ChatFormatting.GRAY));
         if (tier == 5) { // Omega tier
-            tooltip.add(new TranslatableComponent("item.effortlessbuildingremastered.building_upgrade.omega_tooltip")
+            tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.building_upgrade.omega_tooltip")
                     .withStyle(ChatFormatting.GOLD));
         }
-        tooltip.add(new TranslatableComponent("item.effortlessbuildingremastered.building_upgrade.backpack_tooltip")
+        tooltip.add(new TranslatableComponent("item.effortlessbuildingexpanded.building_upgrade.backpack_tooltip")
                 .withStyle(ChatFormatting.DARK_GRAY));
     }
     

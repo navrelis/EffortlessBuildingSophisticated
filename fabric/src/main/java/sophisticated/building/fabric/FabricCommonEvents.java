@@ -66,6 +66,12 @@ public final class FabricCommonEvents {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayer player = handler.getPlayer();
             Services.NETWORK.sendToPlayer(player, ServerConfigSyncPacket.fromCurrent());
+            //Fabric does not refuse an old client at login: it cannot receive the build result, so it is told to update
+            if (!net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, sophisticated.building.network.message.BuildResultPacket.ID)) {
+                player.sendMessage(sophisticated.building.network.message.HelloPacket.outdatedMessage(net.fabricmc.loader.api.FabricLoader.getInstance()
+                        .getModContainer(sophisticated.building.SophisticatedBuilding.MODID)
+                        .map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse(null)), net.minecraft.Util.NIL_UUID);
+            }
             CommonEvents.onPlayerLoggedIn(player);
         });
 

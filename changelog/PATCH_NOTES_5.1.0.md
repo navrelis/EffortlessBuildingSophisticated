@@ -1,12 +1,11 @@
-# Sophisticated Building Update – 5.1.0 - Minecraft 1.18.1 and 1.18
+# Sophisticated Building Update – 5.1.0 - Minecraft 1.18.2
 
-A feature release for 1.18.1 and 1.18: optional balanced survival breaking and a fix for reach upgrades after respawn. It follows 5.0.1 directly (5.0.2 only fixed a NeoForge crash on Minecraft 1.21.1 and newer). Nothing to migrate: worlds and configs of 5.0.1 load unchanged.
+A feature release for 1.18.2: optional balanced survival breaking and a fix for reach upgrades after respawn. It follows 5.0.1 directly (5.0.2 only fixed a NeoForge crash on Minecraft 1.21.1 and newer). Nothing to migrate: worlds and configs of 5.0.1 load unchanged.
 
 ## Artifacts
 
-* `sophisticatedbuilding-fabric-1.18.1-5.1.0.jar` — Fabric, Minecraft 1.18 and 1.18.1
-* `sophisticatedbuilding-forge-1.18.1-5.1.0.jar` — Forge, Minecraft 1.18.1
-* `sophisticatedbuilding-forge-1.18-5.1.0.jar` — Forge, Minecraft 1.18
+* `sophisticatedbuilding-fabric-1.18.2-5.1.0.jar` — Fabric, Minecraft 1.18.2
+* `sophisticatedbuilding-forge-1.18.2-5.1.0.jar` — Forge, Minecraft 1.18.2
 
 ## New: balanced survival breaking (optional, off by default)
 
