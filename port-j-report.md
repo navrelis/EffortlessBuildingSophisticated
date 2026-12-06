@@ -15,7 +15,8 @@
 ## Verification (JAVA_HOME = jdk 25)
 - `build-all.ps1`: fabric, forge, neoforge, neoforge-26.1 all BUILD SUCCESSFUL (Fabric unit tests included).
 - Fabric `gradlew test runGametest`: BUILD SUCCESSFUL, "All 99 required tests passed".
-- NOT VERIFIED: `runSmokeServer` Fabric and NeoForge (my run was interrupted by the user, a re-run was denied by the auto-mode classifier). Run them next.
+- Smoke runs (Fabric, NeoForge runSmokeServer): NOT VERIFIED, runs denied by auto mode.
 
 ## Open points
 - Release jars still 6.0.0. Forge-side `LevelRendererMixin` (26.2-only) not applied. Client smoke not run.
+- Later: perf features restored (0fa96b9c); BuildRequestGameTest picks own player's entry; ServerConfigEditGameTest sets preset balanced itself (flaky: ConfigScope.baseline leaves custom). Re-run: build-all green, Fabric test + runGametest 99 passed.
