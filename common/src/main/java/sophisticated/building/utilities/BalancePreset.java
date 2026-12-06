@@ -29,6 +29,13 @@ public enum BalancePreset {
     public final double exhaustionPerBlock;
     public final int minFoodLevel;
     public final boolean survivalReplace;
+    /** Progressive breaking (BreakPacing): ticks per work unit and the longest an operation takes, in seconds; the rest is the same in every preset. */
+    public final double ticksPerUnit;
+    public final int maxSeconds;
+    public final int maxBlocksPerTickPerJob = 32;
+    public final int maxBlocksPerTickServer = 256;
+    public final int toolReductionPercentPerDoubling = 10;
+    public final int maxToolReductionPercent = 40;
 
     BalancePreset(Limits level0, Limits level1, Limits level2, Limits level3, double durabilityMultiplier, double exhaustionPerBlock, int minFoodLevel, boolean survivalReplace, double ticksPerUnit, int maxSeconds) {
         this.levels = level0 == null ? null : new Limits[]{level0, level1, level2, level3};
@@ -36,6 +43,8 @@ public enum BalancePreset {
         this.exhaustionPerBlock = exhaustionPerBlock;
         this.minFoodLevel = minFoodLevel;
         this.survivalReplace = survivalReplace;
+        this.ticksPerUnit = ticksPerUnit;
+        this.maxSeconds = maxSeconds;
     }
 
     private static Limits limits(int reach, int blocks, int axis, int mirror) {
