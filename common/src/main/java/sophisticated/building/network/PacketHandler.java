@@ -7,6 +7,9 @@ import net.minecraft.world.entity.player.Player;
 import sophisticated.building.network.message.BackpackItemCountPacket;
 import sophisticated.building.network.message.BackpackToolsPacket;
 import sophisticated.building.network.message.BalanceStatePacket;
+import sophisticated.building.network.message.BuildRequestPacket;
+import sophisticated.building.network.message.BuildResultPacket;
+import sophisticated.building.network.message.HelloPacket;
 import sophisticated.building.network.message.BreakCountdownPacket;
 import sophisticated.building.network.message.BreakProgressPacket;
 import sophisticated.building.network.message.CancelBreakPacket;
@@ -19,8 +22,6 @@ import sophisticated.building.network.message.OmegaBagWeightPacket;
 import sophisticated.building.network.message.PerformRedoPacket;
 import sophisticated.building.network.message.PerformUndoPacket;
 import sophisticated.building.network.message.PowerLevelPacket;
-import sophisticated.building.network.message.ServerBreakBlocksPacket;
-import sophisticated.building.network.message.ServerPlaceBlocksPacket;
 import sophisticated.building.network.message.ServerSettingsPacket;
 import sophisticated.building.network.message.SetServerConfigValuePacket;
 import sophisticated.building.network.message.TranslatedLogPacket;
@@ -37,10 +38,10 @@ import java.util.function.BiConsumer;
 public final class PacketHandler {
 
 	public static final List<Payload<?>> SERVERBOUND = List.of(
+			new Payload<>(HelloPacket.ID, HelloPacket.CODEC, HelloPacket.Handler::handle, "hello"),
 			new Payload<>(IsUsingBuildModePacket.ID, IsUsingBuildModePacket.CODEC, IsUsingBuildModePacket.Handler::handle, "is_using_build_mode"),
 			new Payload<>(IsQuickReplacingPacket.ID, IsQuickReplacingPacket.CODEC, IsQuickReplacingPacket.Handler::handle, "is_quick_replacing"),
-			new Payload<>(ServerPlaceBlocksPacket.ID, ServerPlaceBlocksPacket.CODEC, ServerPlaceBlocksPacket.Handler::handle, "server_place_blocks"),
-			new Payload<>(ServerBreakBlocksPacket.ID, ServerBreakBlocksPacket.CODEC, ServerBreakBlocksPacket.Handler::handle, "server_break_blocks"),
+			new Payload<>(BuildRequestPacket.ID, BuildRequestPacket.CODEC, BuildRequestPacket.Handler::handle, "build_request"),
 			new Payload<>(PerformUndoPacket.ID, PerformUndoPacket.CODEC, PerformUndoPacket.Handler::handle, "perform_undo"),
 			// Shares the undo failure key, as in 4.2.1
 			new Payload<>(PerformRedoPacket.ID, PerformRedoPacket.CODEC, PerformRedoPacket.Handler::handle, "perform_undo"),
@@ -61,7 +62,8 @@ public final class PacketHandler {
 			new Payload<>(BreakProgressPacket.ID, BreakProgressPacket.CODEC, BreakProgressPacket.Handler::handle, "break_progress"),
 			new Payload<>(CommonConfigSyncPacket.ID, CommonConfigSyncPacket.CODEC, CommonConfigSyncPacket.Handler::handle, "common_config_sync"),
 			new Payload<>(BalanceStatePacket.ID, BalanceStatePacket.CODEC, BalanceStatePacket.Handler::handle, "balance_state"),
-			new Payload<>(ServerSettingsPacket.ID, ServerSettingsPacket.CODEC, ServerSettingsPacket.Handler::handle, "server_settings")
+			new Payload<>(ServerSettingsPacket.ID, ServerSettingsPacket.CODEC, ServerSettingsPacket.Handler::handle, "server_settings"),
+			new Payload<>(BuildResultPacket.ID, BuildResultPacket.CODEC, BuildResultPacket.Handler::handle, "build_result")
 	);
 
 	private PacketHandler() {

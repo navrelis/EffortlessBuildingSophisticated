@@ -3,7 +3,7 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import sophisticated.building.buildmode.ModeOptions;
+import sophisticated.building.buildmode.BuildParams;
 import sophisticated.building.buildmode.ShapeMath;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
@@ -12,9 +12,9 @@ import java.util.List;
 
 public class Sphere extends ThreeClicksBuildMode {
 
-	public static List<BlockPos> getSphereBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
-		return getSphereBlocks(ModeOptions.getCircleStart() == ModeOptions.ActionEnum.CIRCLE_START_CORNER,
-				ModeOptions.getFill() != ModeOptions.ActionEnum.FULL, x1, y1, z1, x2, z2, y3);
+	public static List<BlockPos> getSphereBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
+		return getSphereBlocks(options.circleCorner(),
+				options.hollow(), x1, y1, z1, x2, z2, y3);
 	}
 
 	/** Pure version (no options). */
@@ -84,12 +84,12 @@ public class Sphere extends ThreeClicksBuildMode {
 	}
 
 	@Override
-	public List<BlockPos> getIntermediateBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return Circle.getCircleBlocks(player, x1, y1, z1, x2, y2, z2);
+	public List<BlockPos> getIntermediateBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
+		return Circle.getCircleBlocks(options, axisLimit, x1, y1, z1, x2, y2, z2);
 	}
 
 	@Override
-	public List<BlockPos> getFinalBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
-		return getSphereBlocks(player, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+	public List<BlockPos> getFinalBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
+		return getSphereBlocks(options, axisLimit, x1, y1, z1, x2, y2, z2, x3, y3, z3);
 	}
 }

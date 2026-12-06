@@ -2,8 +2,7 @@ package sophisticated.building.buildmode.buildmodes;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
-import sophisticated.building.attachment.AttachmentHandler;
-import sophisticated.building.buildmode.ModeOptions;
+import sophisticated.building.buildmode.BuildParams;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
 import java.util.ArrayList;
@@ -12,9 +11,9 @@ import java.util.List;
 public class SlopeFloor extends ThreeClicksBuildMode {
 
 	//Add slope floor from first to second
-	public static List<BlockPos> getSlopeFloorBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
-		return getSlopeFloorBlocks(AttachmentHandler.getMaxBlocksPerAxis(player, false),
-				ModeOptions.getRaisedEdge() == ModeOptions.ActionEnum.SHORT_EDGE, x1, y1, z1, x2, z2, y3);
+	public static List<BlockPos> getSlopeFloorBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
+		return getSlopeFloorBlocks(axisLimit,
+				options.shortEdge(), x1, y1, z1, x2, z2, y3);
 	}
 
 	/** Pure version (no player, no options). The slope is always 1 block thick: the Line thickness option does not apply. */
@@ -88,12 +87,12 @@ public class SlopeFloor extends ThreeClicksBuildMode {
 	}
 
 	@Override
-	protected List<BlockPos> getIntermediateBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2) {
-		return Floor.getFloorBlocks(player, x1, y1, z1, x2, y2, z2);
+	protected List<BlockPos> getIntermediateBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
+		return Floor.getFloorBlocks(options, axisLimit, x1, y1, z1, x2, y2, z2);
 	}
 
 	@Override
-	protected List<BlockPos> getFinalBlocks(Player player, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
-		return getSlopeFloorBlocks(player, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+	protected List<BlockPos> getFinalBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2, int x3, int y3, int z3) {
+		return getSlopeFloorBlocks(options, axisLimit, x1, y1, z1, x2, y2, z2, x3, y3, z3);
 	}
 }

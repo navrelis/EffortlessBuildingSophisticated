@@ -2,6 +2,8 @@ package sophisticated.building.smoketest.server;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -27,11 +29,15 @@ import sophisticated.building.attachment.PowerLevel;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.network.message.PerformRedoPacket;
 import sophisticated.building.network.message.PerformUndoPacket;
-import sophisticated.building.network.message.ServerBreakBlocksPacket;
-import sophisticated.building.network.message.ServerPlaceBlocksPacket;
+import sophisticated.building.network.message.BuildRequestPacket;
+import sophisticated.building.network.message.HelloPacket;
 import sophisticated.building.smoketest.backpack.SmokeAccessorySlots;
 import sophisticated.building.smoketest.backpack.SmokeBackpacks;
+import sophisticated.building.buildmode.BuildModeEnum;
+import sophisticated.building.buildmode.BuildParams;
 import sophisticated.building.systems.BalancedBreaking;
+import sophisticated.building.systems.BuildRequests;
+import sophisticated.building.systems.BuildSettings;
 import sophisticated.building.systems.ServerBuildState;
 import sophisticated.building.utilities.BlockEntry;
 import sophisticated.building.utilities.BlockSet;
@@ -71,14 +77,14 @@ public final class ServerScenarios {
         ServerPlayer player = player(helper);
         player.getInventory().setItem(0, new ItemStack(Items.OAK_PLANKS, 64));
         List<BlockPos> line = row(helper, LINE);
-        sendPlace(player, placeSet(line, Blocks.OAK_PLANKS.defaultBlockState()));
+        sendLineRequest(player, line);
 
         helper.startSequence()
                 .thenWaitUntil(() -> expectAll(helper, line, Blocks.OAK_PLANKS))
                 .thenIdle(5)
                 .thenExecute(() -> {
                     expectEquals(helper, "oak planks left", 64 - LINE, count(player.getInventory(), Items.OAK_PLANKS));
-                    DETAILS.put("server.place_line_survival", "Survival player placed a " + LINE + " block line through ServerPlaceBlocksPacket, "
+                    DETAILS.put("server.place_line_survival", "Survival player placed a " + LINE + " block line through a BuildRequestPacket, "
                             + LINE + " planks consumed");
                 })
                 .thenExecute(() -> cleanup(player))
@@ -588,15 +594,28 @@ public final class ServerScenarios {
         return new BlockSet(entries, positions.getFirst(), positions.getLast(), false);
     }
 
-    /** What the client's second click sends, through the packet's codec and server handler. */
+    /** What the client's second click of a Line sends, through the packet's codec and server handler. */
+    private static void sendLineRequest(ServerPlayer player, List<BlockPos> line) {
+        BuildParams params = new BuildParams(BuildModeEnum.LINE, BuildParams.Options.DEFAULT, List.of(line.getFirst(), line.getLast()),
+                Direction.NORTH, Direction.UP, new Vec3(0.5, 1, 0.5), BuildSettings.ReplaceMode.ONLY_AIR);
+        BlockSet positions = BuildRequests.positions(player, params);
+        BuildRequestPacket packet = roundTrip(new BuildRequestPacket(false, false, true, params, player.getInventory().selected, 1L, 0,
+                positions.size(), BuildRequests.positionHash(positions.keySet())), BuildRequestPacket.CODEC);
+        HelloPacket.Handler.handle(roundTrip(new HelloPacket(HelloPacket.PROTOCOL), HelloPacket.CODEC), player);
+        BuildRequestPacket.Handler.handle(packet, player);
+    }
+
+    /** The blocks a build request hands to the server's placing (after its own checks), as any block set. */
     private static void sendPlace(ServerPlayer player, BlockSet blocks) {
-        ServerPlaceBlocksPacket packet = roundTrip(new ServerPlaceBlocksPacket(blocks, player.level().getGameTime()), ServerPlaceBlocksPacket.CODEC);
-        ServerPlaceBlocksPacket.Handler.handle(packet, player);
+        if (SophisticatedBuilding.SERVER_BLOCK_PLACER.acquireRequest(player)) {
+            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, blocks, player.level().getGameTime());
+        }
     }
 
     private static void sendBreak(ServerPlayer player, BlockSet blocks) {
-        ServerBreakBlocksPacket packet = roundTrip(new ServerBreakBlocksPacket(blocks), ServerBreakBlocksPacket.CODEC);
-        ServerBreakBlocksPacket.Handler.handle(packet, player);
+        if (SophisticatedBuilding.SERVER_BLOCK_PLACER.acquireRequest(player)) {
+            SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, blocks);
+        }
     }
 
     private static <T> T roundTrip(T packet, net.minecraft.network.codec.StreamCodec<FriendlyByteBuf, T> codec) {

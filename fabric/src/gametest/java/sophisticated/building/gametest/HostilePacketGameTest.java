@@ -28,8 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import sophisticated.building.ServerConfig;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.network.message.ModifierSettingsPacket;
-import sophisticated.building.network.message.ServerBreakBlocksPacket;
-import sophisticated.building.network.message.ServerPlaceBlocksPacket;
+import sophisticated.building.network.message.BuildRequestPacket;
 import sophisticated.building.platform.Services;
 import sophisticated.building.systems.ServerBlockPlacer;
 import sophisticated.building.utilities.BlockEntry;
@@ -42,7 +41,7 @@ import java.util.List;
 import static sophisticated.building.gametest.GameTestSupport.*;
 
 /**
- * What a modified client can send, through the packet handlers the network calls (audit-core S1 to S4, B2, B3): block
+ * What a modified client can send, through the server checks behind a build request ({@link sophisticated.building.systems.BuildRequests}) (audit-core S1 to S4, B2, B3): block
  * states that do not belong to the charged item, states without an item, operator blocks, items that are not held,
  * far and overflowing positions, huge counts, many modifiers, parallel breaks and request floods. None of it may place,
  * break or queue anything; the positive controls show that the same request with honest values is accepted.
@@ -52,12 +51,17 @@ public class HostilePacketGameTest implements FabricGameTest {
     private static final BlockPos REL = new BlockPos(1, 1, 1);
     private static final BlockState STONE = Blocks.STONE.defaultBlockState();
 
+    //The server's own checks behind a build request (BuildRequests hands its blocks to these), with any block set
     private static void sendPlace(ServerPlayer player, BlockSet blocks, long placeTime) {
-        ServerPlaceBlocksPacket.Handler.handle(new ServerPlaceBlocksPacket(blocks, placeTime), player);
+        if (SophisticatedBuilding.SERVER_BLOCK_PLACER.acquireRequest(player)) {
+            SophisticatedBuilding.SERVER_BLOCK_PLACER.placeBlocksDelayed(player, blocks, placeTime);
+        }
     }
 
     private static void sendBreak(ServerPlayer player, BlockSet blocks) {
-        ServerBreakBlocksPacket.Handler.handle(new ServerBreakBlocksPacket(blocks), player);
+        if (SophisticatedBuilding.SERVER_BLOCK_PLACER.acquireRequest(player)) {
+            SophisticatedBuilding.SERVER_BLOCK_PLACER.breakBlocks(player, blocks);
+        }
     }
 
     private static BlockSet single(BlockPos pos, BlockEntry entry) {
@@ -208,44 +212,32 @@ public class HostilePacketGameTest implements FabricGameTest {
 
     //region S2
 
+    //A request has no counts to inflate; its few fields are checked while decoding
     @GameTest(template = EMPTY_STRUCTURE)
-    public void hugeCountsAreRefusedWhileDecoding(GameTestHelper helper) {
-        FriendlyByteBuf blocks = new FriendlyByteBuf(Unpooled.buffer());
-        blocks.writeVarInt(0).writeVarInt(Integer.MAX_VALUE);
-        expectDecoderException(helper, "2^31 blocks", blocks);
-
-        FriendlyByteBuf palette = new FriendlyByteBuf(Unpooled.buffer());
-        palette.writeVarInt(Integer.MAX_VALUE);
-        expectDecoderException(helper, "2^31 palette entries", palette);
-
-        FriendlyByteBuf aboveMax = new FriendlyByteBuf(Unpooled.buffer());
-        aboveMax.writeVarInt(0).writeVarInt(ServerConfig.validation.maxBlocksPlacedAtOnce.get() + 1);
-        expectDecoderException(helper, "one block more than the server maximum", aboveMax);
+    public void malformedRequestsAreRefusedWhileDecoding(GameTestHelper helper) {
+        expectDecoderException(helper, "an unknown build mode", request(255, 0, 1));
+        expectDecoderException(helper, "unknown option bits", request(0, 1 << 20, 1));
+        expectDecoderException(helper, "no anchor", request(0, 0, 0));
+        expectDecoderException(helper, "four anchors", request(0, 0, 4));
         helper.succeed();
+    }
+
+    private static FriendlyByteBuf request(int mode, int options, int anchors) {
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        buf.writeByte(0).writeByte(mode);
+        buf.writeVarInt(options);
+        buf.writeByte(0).writeByte(anchors);
+        buf.writeLong(0);
+        return buf;
     }
 
     private static void expectDecoderException(GameTestHelper helper, String what, FriendlyByteBuf buf) {
         try {
-            new ServerPlaceBlocksPacket(buf);
+            new BuildRequestPacket(buf);
         } catch (DecoderException expected) {
             return;
         }
         helper.fail(what + " should be refused while decoding");
-    }
-
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void honestPacketRoundTrips(GameTestHelper helper) {
-        BlockPos a = helper.absolutePos(REL);
-        BlockPos b = helper.absolutePos(new BlockPos(2, 1, 1));
-        BlockSet blocks = new BlockSet(List.of(place(a, STONE), place(b, Blocks.DIRT.defaultBlockState())), a, b, true);
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        new ServerPlaceBlocksPacket(blocks, 77).write(buf);
-        ServerPlaceBlocksPacket decoded = new ServerPlaceBlocksPacket(buf);
-        expectEquals(helper, "blocks", 2, decoded.blocks().size());
-        expectEquals(helper, "state at a", STONE, decoded.blocks().get(a).newBlockState);
-        expectEquals(helper, "item at b", Items.DIRT, decoded.blocks().get(b).item);
-        expectEquals(helper, "place time", 77L, decoded.placeTime());
-        helper.succeed();
     }
 
     //endregion

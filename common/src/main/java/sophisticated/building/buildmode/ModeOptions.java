@@ -5,6 +5,8 @@ import sophisticated.building.AllIcons;
 import sophisticated.building.ClientEvents;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.SophisticatedBuildingClient;
+import sophisticated.building.buildmode.buildmodes.Line;
+import sophisticated.building.buildmode.buildmodes.TerrainMound;
 import sophisticated.building.network.message.PerformRedoPacket;
 import sophisticated.building.network.message.PerformUndoPacket;
 import sophisticated.building.systems.BuildSettings;
@@ -45,6 +47,14 @@ public class ModeOptions {
 			default:
 				return null;
 		}
+	}
+
+	/** The current options as the plain values the shape code reads (see {@link BuildParams.Options}). */
+	public static BuildParams.Options current() {
+		return new BuildParams.Options(fill == ActionEnum.HOLLOW,
+				cubeFill == ActionEnum.CUBE_SKELETON ? BuildParams.CubeFill.SKELETON : cubeFill == ActionEnum.CUBE_HOLLOW ? BuildParams.CubeFill.HOLLOW : BuildParams.CubeFill.FULL,
+				raisedEdge == ActionEnum.SHORT_EDGE, Line.thicknessOf(lineThickness), circleStart == ActionEnum.CIRCLE_START_CORNER,
+				terrainNoise == ActionEnum.TERRAIN_NOISE_ON, TerrainMound.typeOf(terrainType), cylinderCaps == ActionEnum.CYLINDER_CAPS_CLOSED);
 	}
 
 	public static ActionEnum getBuildSpeed() {

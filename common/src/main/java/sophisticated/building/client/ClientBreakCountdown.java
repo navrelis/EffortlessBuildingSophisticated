@@ -15,7 +15,7 @@ import java.util.Set;
 
 /**
  * Tracks pending survival break sets between the click (when the client sends
- * {@code ServerBreakBlocksPacket}) and the server's {@code BreakCountdownPacket} response, then
+ * {@code BuildRequestPacket}) and the server's {@code BreakCountdownPacket} response, then
  * counts down until the blocks actually break, so the HUD can show an on-screen countdown (T-S10).
  * Survival placements that replace blocks are delayed by their mining the same way.
  * No loader imports - callable from common client code on either loader.

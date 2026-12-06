@@ -32,6 +32,8 @@ public class BlockSet extends HashMap<BlockPos, BlockEntry> implements Iterable<
     private int changeCount;
     //Only the client's own working set (BuilderChain) is cut to the local player's limit; sets the server builds never are
     private boolean clientLimited;
+    //Any set can be cut to a fixed count (the server's copy of a request, like the client's working set)
+    private int limit = Integer.MAX_VALUE;
 
     public BlockSet() {
         super();
@@ -60,6 +62,12 @@ public class BlockSet extends HashMap<BlockPos, BlockEntry> implements Iterable<
         return this;
     }
 
+    /** {@link #add} stops at {@code limit} entries, as the client's working set stops at the player's limit. */
+    public BlockSet limitedTo(int limit) {
+        this.limit = limit;
+        return this;
+    }
+
     public void setStartPos(BlockEntry startPos) {
         clear();
         add(startPos);
@@ -69,7 +77,7 @@ public class BlockSet extends HashMap<BlockPos, BlockEntry> implements Iterable<
 
     public void add(BlockEntry blockEntry) {
         if (!containsKey(blockEntry.blockPos)) {
-            if (!clientLimited || !ClientSide.isFull(this)) {
+            if ((!clientLimited || !ClientSide.isFull(this)) && size() < limit) {
                 put(blockEntry.blockPos, blockEntry);
             }
         } else {
