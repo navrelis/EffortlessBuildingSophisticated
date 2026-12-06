@@ -11,10 +11,9 @@ Status: 1.19.4 DONE (port-f2, branch port-1.19.4b); 1.19.2 NOT started.
 - Fixes in port-f2: GameTestSupport.sentPayloads also decodes Fabric-only ServerConfigSyncPacket (not in CLIENTBOUND);
   BuildRequestGameTest picks the queue entry of its own player (the queue is global, leftovers broke it flakily);
   ForgeLegacyIds used removed `LegacyIds.oldId` -> loops `oldIds`.
-- Feature check vs mc/1.21.1: no main source class or data file (20 recipes) missing. Not ported (1.21-only tests/helpers):
-  MaterialCostOverlayCacheTest, BlockClusterOutlineReuseTest, VanillaFakePlayers, smoketest_empty.nbt. ClientScenarios 5.1.0 skipped (absent before).
+- Feature check vs mc/1.21.1: perf commits c81ef8ba (outline reuse) and 21f5d4fc (material cost cache) were missing, now ported. Not ported: VanillaFakePlayers, smoketest_empty.nbt (1.21-only). Open: Forge not rebuilt after this (common-only change; build-all green).
 ## Evidence (HEAD, all run on this branch)
-- `pwsh ./build-all.ps1`: fabric + forge BUILD SUCCESSFUL, exit 0. Fabric unit tests: 283 tests, 0 failures.
+- `pwsh ./build-all.ps1`: fabric + forge BUILD SUCCESSFUL, exit 0. Fabric unit tests: 290 tests, 0 failures (incl. MaterialCostOverlayCacheTest, BlockClusterOutlineReuseTest, ported from mc/1.21.1 c81ef8ba + 21f5d4fc).
 - `fabric gradlew runGametest`: All 98 required tests passed.
 - `fabric gradlew runSmokeServer`: PASSED (15 checks, 0 failed; 14 gametests passed).
 - `forge gradlew runSmokeServer`: PASSED (9 checks, 0 failed).
