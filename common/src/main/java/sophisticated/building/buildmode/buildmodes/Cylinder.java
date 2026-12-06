@@ -3,6 +3,7 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
 import java.util.ArrayList;
@@ -18,7 +19,7 @@ public class Cylinder extends ThreeClicksBuildMode {
 
 	/** Pure version (no options). Closed caps only matter when hollow: the top and bottom layer are then filled discs. */
 	public static List<BlockPos> getCylinderBlocks(boolean corner, boolean hollow, boolean capped, int x1, int y1, int z1, int x2, int z2, int y3) {
-		List<BlockPos> list = new ArrayList<>();
+		List<BlockPos> list = new ShapeList();
 
 		List<BlockPos> circleBlocks = Circle.getCircleBlocks(corner, hollow, x1, y1, z1, x2, y1, z2);
 		List<BlockPos> disc = hollow && capped ? Circle.getCircleBlocks(corner, false, x1, y1, z1, x2, y1, z2) : circleBlocks;
