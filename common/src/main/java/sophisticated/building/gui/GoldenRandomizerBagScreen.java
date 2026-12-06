@@ -39,8 +39,8 @@ public class GoldenRandomizerBagScreen extends AbstractContainerScreen<GoldenRan
 
 	@Override
 	protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-		BagTitle.draw(guiGraphics, this.font, this.title, imageWidth, 0xFF404040);
-		guiGraphics.text(this.font, this.playerInventoryTitle, 8, imageHeight - 96 + 2, 0xFF404040, false);
+		BagTitle.draw(guiGraphics, this.font, this.title, imageWidth, 0xFFF2F5FA);
+		guiGraphics.text(this.font, this.playerInventoryTitle, 8, imageHeight - 96 + 2, 0xFFAEB6C2, false);
 	}
 
 	@Override

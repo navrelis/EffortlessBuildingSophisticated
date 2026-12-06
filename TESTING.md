@@ -105,7 +105,7 @@ server world.
 | `sb.tool_swapper_tools` | Survival mass break of 5 stone with a stick in hand uses the diamond pickaxe from a Tool Swapper backpack (damage 5 x the balanced `durabilityMultiplier`, balanced breaking being on by default; cobblestone in the inventory); the client first learns the tool through `BackpackToolsPacket` |
 | `sb.worn_backpack_chest` | The backpack worn in the chest armor slot supplies a line |
 | `sb.worn_backpack` | The backpack worn in the Curios `back` slot supplies a line. Skipped with the reason if no accessory mod is in the runtime |
-| `sb.upgrade_settings_tab` | Using a backpack with an enabled tier 1 Building Upgrade (looking at the sky) opens the SB backpack screen; a click on the upgrade's tab icon opens `BuildingUpgradeSettingsTab`, a click on its toggle disables the upgrade on the server (stored on the upgrade), and after Escape the client's `ClientBuildingUpgradeState` follows. Screenshot `sb_upgrade_settings_tab` |
+| `sb.backpack_upgrade_switch` | Using a backpack with an enabled tier 1 Building Upgrade (looking at the sky) opens the SB backpack screen; the upgrade adds no settings tab (no upgrade container), the backpack's own on/off switch for the upgrade (`setUpgradeEnabled`, called directly) disables it on the server (stored on the upgrade), and after Escape the client's `ClientBuildingUpgradeState` follows. Screenshot `sb_backpack_upgrade_switch` |
 | `client.no_mod_errors` | No ERROR line from the mod's loggers and no WARN/ERROR carrying an exception thrown from the mod's code during the whole run |
 
 The `sb.*` rows run on NeoForge only.

@@ -45,7 +45,8 @@ public class Stairs extends ThreeClicksBuildMode {
 		for (int i = 0; i < length; i++) {
 			int tread = treadOf(i, length, height);
 			int from = 0;
-			if (!filled) from = i == 0 ? tread : Math.min(tread, treadOf(i - 1, length, height) + 1);
+			//The first riser starts on the ground
+			if (!filled) from = i == 0 ? 0 : Math.min(tread, treadOf(i - 1, length, height) + 1);
 			for (int w = widthFrom; w <= widthTo; w++) {
 				int x = alongX ? x1 + i * stepAlong : w;
 				int z = alongX ? w : z1 + i * stepAlong;
