@@ -14,8 +14,12 @@ Commits: config 100k; tick-spread + bounded shapes; preview + undo bound; undo/r
 - Tick time includes the test harness and parallel gametests, so it is an upper bound; ~12 us per block is setBlock itself. Lower maxBlocksPerTick to trade speed for smoother ticks.
 ## Verified
 build-all.ps1 all four loaders OK; fabric `gradlew test` OK; `runGametest` 98/98 pass; runSmokeServer fabric and neoforge exit 0.
+## Review fixes
+- One large build per player (running job or waiting entry): new place/break/redo refused with action bar message request_large_build_pending; undo key still cancels. Gametest checks the second 100k place is refused (waiting and running), one job.
+- config/ConfigMigration: creative blocks 10000, per-axis 1000, server cap 10000 equal to the old default are set to the new default once on first player login (log line, file saved); ConfigMigrationTest. A value set by hand to exactly the old default is migrated too.
+- Notes: changelog/PATCH_NOTES_7.0.0.md (CHANGELOG.md exists only on main; entries ready to copy). Re-run: build-all, fabric test, runGametest 98/98, runSmokeServer fabric+neoforge all green. Max tick in the latest gametest run 99 ms includes the test building a second 100k set itself.
+
 ## Open points
-- Old config files keep the old creative limit (10,000): defaults only apply to new files.
 - The request itself (BuildRequests.positions/BlockSet of 100k) is still built in one tick on the server; not measured separately (first-tick part of the 48-69 ms).
 - Client preview recompute of a huge shape is bounded at 1.2M list entries, not by the player's limit.
 - Batch.finish/startOperation run per tick: the block-entity undo budget is per tick, not per operation, for chunked builds.
