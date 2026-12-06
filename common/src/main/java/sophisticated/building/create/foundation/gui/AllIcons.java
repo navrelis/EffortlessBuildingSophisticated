@@ -158,12 +158,12 @@ public class AllIcons implements ScreenElement {
 
 	@Override
 	public void render(GuiGraphicsExtractor graphics, int x, int y) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, ICON_ATLAS, x, y, iconX, iconY, 16, 16, 256, 256);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, sophisticated.building.AllIcons.variant("create_icons"), x, y, iconX, iconY, 16, 16, 256, 256);
 	}
 
 	public sophisticated.building.create.catnip.gui.element.DelegatedStencilElement asStencil() {
 		return new sophisticated.building.create.catnip.gui.element.DelegatedStencilElement()
-				.withStencil(new UIRenderHelper.TextureRegion(ICON_ATLAS, 0, 0, 16, 16, iconX, iconY, 256, 256))
+				.withStencil(new UIRenderHelper.TextureRegion(sophisticated.building.AllIcons.variant("create_icons"), 0, 0, 16, 16, iconX, iconY, 256, 256))
 				.withBounds(16, 16);
 	}
 
