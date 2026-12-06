@@ -41,9 +41,14 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ServerBlockPlacer {
     private boolean isPlacingOrBreakingBlocks = false;
     private final ProgressiveBreak progressiveBreak = new ProgressiveBreak(this);
+    private final LargeBuilds largeBuilds = new LargeBuilds(this);
 
     public ProgressiveBreak progressiveBreak() {
         return progressiveBreak;
+    }
+
+    public LargeBuilds largeBuilds() {
+        return largeBuilds;
     }
 
 //region Delays
@@ -70,7 +75,19 @@ public class ServerBlockPlacer {
         requestBudget.forget(player.getUUID());
         BuildRequests.forget(player);
         progressiveBreak.stop(player);
+        largeBuilds.stop(player);
         delayedEntries.removeIf(entry -> entry.player.getUUID().equals(player.getUUID()));
+    }
+
+    //A player has one large build at a time (running, or waiting to start): more would hold millions of entries
+    private boolean refuseWhileLargeBuild(Player player) {
+        boolean large = largeBuilds.isRunning(player);
+        int budget = ServerConfig.memory.maxBlocksPerTick.get();
+        for (DelayedEntry entry : delayedEntries) {
+            if (entry.player == player && entry.blocks.size() > budget) large = true;
+        }
+        if (large) SophisticatedBuilding.message(player, true, "effortlessbuildingexpanded.message.request_large_build_pending");
+        return large;
     }
 
     //Pending survival breaks: a running break job counts as one
@@ -84,6 +101,7 @@ public class ServerBlockPlacer {
 
     public void placeBlocksDelayed(Player player, BlockSet blocks, long placeTime) {
 
+        if (refuseWhileLargeBuild(player)) return;
         resolveSkipFirst(player, blocks);
         if (!checkAndNotifyAllowedToUseMod(player)) return;
         if (!validateBlockSet(player, blocks)) return;
@@ -184,6 +202,7 @@ public class ServerBlockPlacer {
                 iterator.remove();
             }
         }
+        largeBuilds.tick();
         progressiveBreak.tick();
     }
 
@@ -208,6 +227,7 @@ public class ServerBlockPlacer {
 //endregion
 
     public void breakBlocks(Player player, BlockSet blocks) {
+        if (refuseWhileLargeBuild(player)) return;
         resolveSkipFirst(player, blocks);
         //A break request has no blocks to place: whatever states the client sent with it are dropped, so it cannot place
         for (BlockEntry block : blocks) {
@@ -315,6 +335,14 @@ public class ServerBlockPlacer {
             return applyBlockEntry(player, block, candidates, templates, false, balanced);
         }
 
+        boolean undo(BlockEntry block) {
+            return undoBlockEntry(player, block, candidates, templates);
+        }
+
+        boolean redo(BlockEntry block) {
+            return applyBlockEntry(player, block, candidates, templates, true, false);
+        }
+
         void finish() {
             SophisticatedBuilding.ITEM_USAGE_TRACKER.calculateMissingItems(player);
             if (!player.isCreative()) {
@@ -335,6 +363,11 @@ public class ServerBlockPlacer {
 
         if (!checkAndNotifyAllowedToUseMod(player)) return blocks;
         if (!validateBlockSet(player, blocks)) return blocks;
+        //A large build is applied in chunks over several ticks (LargeBuilds), as one undo entry
+        if (blocks.size() > ServerConfig.memory.maxBlocksPerTick.get()) {
+            largeBuilds.start(player, blocks, restoring ? LargeBuilds.Kind.REDO : LargeBuilds.Kind.PLACE);
+            return new BlockSet();
+        }
 
         SophisticatedBuilding.ITEM_USAGE_TRACKER.initialize();
         UndoRedo.startOperation();
@@ -385,6 +418,10 @@ public class ServerBlockPlacer {
     public BlockSet undoBlockSet(Player player, BlockSet blocks) {
 
         if (!SophisticatedBuilding.UNDO_REDO.isAllowedToUndo(player)) return blocks;
+        if (blocks.size() > ServerConfig.memory.maxBlocksPerTick.get()) {
+            largeBuilds.start(player, blocks, LargeBuilds.Kind.UNDO);
+            return new BlockSet();
+        }
 
         SophisticatedBuilding.ITEM_USAGE_TRACKER.initialize();
         UndoRedo.startOperation();

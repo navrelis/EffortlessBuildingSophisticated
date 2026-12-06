@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
 import java.util.ArrayList;
@@ -12,6 +13,11 @@ import java.util.List;
 import java.util.Set;
 
 public class DiagonalLine extends ThreeClicksBuildMode {
+
+	@Override
+	protected boolean scansVolume() {
+		return false;
+	}
 
 	//Add diagonal line from first to second
 	public static List<BlockPos> getDiagonalLineBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2, float sampleMultiplier) {
@@ -25,7 +31,7 @@ public class DiagonalLine extends ThreeClicksBuildMode {
 	 * key their preview/placement map by BlockPos.
 	 */
 	public static List<BlockPos> getDiagonalLineBlocks(int x1, int y1, int z1, int x2, int y2, int z2, float sampleMultiplier, int thickness) {
-		List<BlockPos> centerLine = new ArrayList<>();
+		List<BlockPos> centerLine = new ShapeList();
 
 		Vec3 first = new Vec3(x1, y1, z1).add(0.5, 0.5, 0.5);
 		Vec3 second = new Vec3(x2, y2, z2).add(0.5, 0.5, 0.5);

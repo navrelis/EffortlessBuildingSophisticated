@@ -3,6 +3,7 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.buildmode.ShapeMath;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
@@ -17,7 +18,7 @@ public class Pyramid extends ThreeClicksBuildMode {
 
 	/** Pure version (no options). Hollow = outer layer of the solid pyramid, always closed. */
 	public static List<BlockPos> getPyramidBlocks(boolean hollow, int x1, int y1, int z1, int x2, int z2, int y3) {
-		List<BlockPos> list = new ArrayList<>();
+		List<BlockPos> list = new ShapeList();
 
 		int minX = Math.min(x1, x2);
 		int maxX = Math.max(x1, x2);
@@ -62,7 +63,7 @@ public class Pyramid extends ThreeClicksBuildMode {
 
 	@Override
 	protected List<BlockPos> getIntermediateBlocks(BuildParams.Options options, int axisLimit, int x1, int y1, int z1, int x2, int y2, int z2) {
-		List<BlockPos> base = new ArrayList<>();
+		List<BlockPos> base = new ShapeList();
 		Floor.addFloorBlocks(base, x1, x2, y1, z1, z2);
 		return base;
 	}
