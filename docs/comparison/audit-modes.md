@@ -2,7 +2,7 @@
 
 Audited 2026-12-06 on `mc/1.21.1`. Paths are relative to `versions/1.21.1/common/src/main/java/sophisticated/building/buildmode/` (`M:` = `buildmodes/`).
 
-**Method.** The shape code was ported 1:1 to Python (Java rounding, `Mth.sin` table and hash bit operations kept), run for many sizes, checked by script (symmetry, direction dependence, hollow watertightness, pillars) and rendered. Nothing was run in the game. The prototypes labelled PROPOSED are Python only; nothing in the mod was changed. The harness is in `.knowledge/sessions/2026-12-06_1137_worker-audit-modes/harness/` (`py run.py <outdir>`, `py checks.py`, `py checks2.py`; raw numbers in `checks.txt`).
+**Method.** The shape code was ported 1:1 to Python (Java rounding, `Mth.sin` table and hash bit operations kept), run for many sizes, checked by script (symmetry, direction dependence, hollow watertightness, pillars) and rendered. Nothing was run in the game. The prototypes labelled PROPOSED are Python only; nothing in the mod was changed. The harness is in `docs/comparison/harness/` (`py run.py <outdir>`, `py checks.py`, `py checks2.py`; raw numbers in `checks.txt`).
 
 **Branch drift.** All 13 shape classes are identical on all 18 branches after stripping imports. The only difference is `player.yRot` (1.16.3, 1.16.5) against `player.getYRot()` in `TerrainMound`. A fix can be written once and copied.
 
