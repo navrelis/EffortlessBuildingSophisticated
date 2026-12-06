@@ -3,6 +3,7 @@ package sophisticated.building.buildmode.buildmodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import sophisticated.building.buildmode.BuildParams;
+import sophisticated.building.buildmode.ShapeList;
 import sophisticated.building.buildmode.ShapeMath;
 import sophisticated.building.buildmode.ThreeClicksBuildMode;
 
@@ -22,7 +23,7 @@ public class Dome extends ThreeClicksBuildMode {
 
 	/** Pure version (no options). */
 	public static List<BlockPos> getDomeBlocks(boolean corner, boolean hollow, int x1, int y1, int z1, int x2, int z2, int y3) {
-		List<BlockPos> list = new ArrayList<>();
+		List<BlockPos> list = new ShapeList();
 		double cx = corner ? (x1 + x2) / 2.0 : x1;
 		double cz = corner ? (z1 + z2) / 2.0 : z1;
 		double bx = Math.abs(x2 - cx);
