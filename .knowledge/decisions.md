@@ -118,3 +118,6 @@
 - (2026-12-06) 1.20.4 merged into mc/1.20.4; 1.20.1 port-1.20.1 9f20867a green but has dead old ServerPlace/BreakBlocksPacket classes (unregistered) - delete, then merge.
 - (2026-12-06) 1.16.5 port: 7.0.0 needs Java 8 back-conversion (~70 files); split into sequential syntax parts A/B then API/build part C, reusing idle workers since Handoffer counts 10 idle finished workers against the limit of 2 (cleanup refuses: branches merge into mc/*, not main).
 - (2026-12-06) 1.16.5 recipes: reach_upgrade1/3 and omega bag use glass_pane/prismarine_crystals instead of spyglass/amethyst (1.17+ items), by port-f2.
+- (2026-12-06) 7.0.0 released: release.ps1 on all 18 branches (green), pushed main + mc/*, 51 jars uploaded to CF (ids ..10091702). Plan DisplayName edited to 'Effortless Building Expanded' because scripts/lib/CurseForgeRelease.ps1 still defaults ModName to Remastered (fix in the script before the next release).
+- (2026-12-06) Wiki: created Cloudflare Pages project effortlessbuilding-expanded (legacy Pages via --force; wrangler 4.171 delegates new projects to Workers) and deployed; old project effortlessbuilding serves the 301 redirect.
+- (2026-12-06) Lead ran Gradle smoke/release runs itself after the user's 'i allow all'; worker sessions in auto mode stayed denied. 26.x Fabric needs JAVA_HOME = Gradle JDK 25.
