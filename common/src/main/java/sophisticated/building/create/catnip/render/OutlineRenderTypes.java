@@ -1,5 +1,6 @@
 package sophisticated.building.create.catnip.render;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.Util;
@@ -9,6 +10,8 @@ import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.create.AllSpecialTextures;
 
 import java.util.function.BiFunction;
+
+import org.lwjgl.opengl.GL11;
 
 /**
  * Render types of the outliner. Adapted from Catnip ({@code sophisticated.building.create.catnip.render.PonderRenderTypes},
@@ -36,6 +39,11 @@ public abstract class OutlineRenderTypes extends RenderType {
 			.setWriteMaskState(COLOR_WRITE)
 			.createCompositeState(false)));
 
+	//NO_DEPTH_TEST does nothing in world rendering (its setup skips GL_ALWAYS, depth test stays on), so force GL_ALWAYS here
+	private static final LayeringStateShard XRAY_DEPTH = new LayeringStateShard("sb_xray_depth",
+		() -> { RenderSystem.enableDepthTest(); RenderSystem.depthFunc(GL11.GL_ALWAYS); },
+		() -> RenderSystem.depthFunc(GL11.GL_LEQUAL));
+
 	//Translucent, no depth test and no depth write: draws through terrain (break preview, occluded part)
 	private static final RenderType OUTLINE_XRAY =
 		RenderType.create(createLayerName("outline_xray"), DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, CompositeState.builder()
@@ -43,7 +51,7 @@ public abstract class OutlineRenderTypes extends RenderType {
 			.setTextureState(new TextureStateShard(AllSpecialTextures.BLANK.getLocation(), false, false))
 			.setTransparencyState(TRANSLUCENT_TRANSPARENCY)
 			.setCullState(NO_CULL)
-			.setDepthTestState(NO_DEPTH_TEST)
+			.setLayeringState(XRAY_DEPTH)
 			.setLightmapState(LIGHTMAP)
 			.setOverlayState(OVERLAY)
 			.setWriteMaskState(COLOR_WRITE)
@@ -55,7 +63,7 @@ public abstract class OutlineRenderTypes extends RenderType {
 			.setTextureState(new TextureStateShard(texture, false, false))
 			.setTransparencyState(TRANSLUCENT_TRANSPARENCY)
 			.setCullState(CULL)
-			.setDepthTestState(NO_DEPTH_TEST)
+			.setLayeringState(XRAY_DEPTH)
 			.setLightmapState(LIGHTMAP)
 			.setOverlayState(OVERLAY)
 			.setWriteMaskState(COLOR_WRITE)
