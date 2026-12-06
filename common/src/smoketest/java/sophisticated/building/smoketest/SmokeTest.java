@@ -12,20 +12,20 @@ import java.nio.file.Paths;
  * its classes happen to be on the classpath.
  *
  * <ul>
- *     <li>{@code effortlessbuildingremastered.smoketest.out}: absolute directory for {@code smoketest-result.json} and the
+ *     <li>{@code effortlessbuildingexpanded.smoketest.out}: absolute directory for {@code smoketest-result.json} and the
  *     screenshots. Its presence enables the harness.</li>
- *     <li>{@code effortlessbuildingremastered.smoketest.mode}: {@code client} or {@code server}.</li>
- *     <li>{@code effortlessbuildingremastered.smoketest.timeoutSeconds}: internal watchdog (default 300).</li>
+ *     <li>{@code effortlessbuildingexpanded.smoketest.mode}: {@code client} or {@code server}.</li>
+ *     <li>{@code effortlessbuildingexpanded.smoketest.timeoutSeconds}: internal watchdog (default 300).</li>
  * </ul>
  */
 public final class SmokeTest {
 
-    public static final String MOD_ID = "effortlessbuildingremastered_smoketest";
-    public static final Logger LOGGER = LogManager.getLogger("effortlessbuildingremastered.smoketest");
+    public static final String MOD_ID = "effortlessbuildingexpanded_smoketest";
+    public static final Logger LOGGER = LogManager.getLogger("effortlessbuildingexpanded.smoketest");
 
-    public static final String PROP_OUT = "effortlessbuildingremastered.smoketest.out";
-    public static final String PROP_MODE = "effortlessbuildingremastered.smoketest.mode";
-    public static final String PROP_TIMEOUT = "effortlessbuildingremastered.smoketest.timeoutSeconds";
+    public static final String PROP_OUT = "effortlessbuildingexpanded.smoketest.out";
+    public static final String PROP_MODE = "effortlessbuildingexpanded.smoketest.mode";
+    public static final String PROP_TIMEOUT = "effortlessbuildingexpanded.smoketest.timeoutSeconds";
 
     public static final String RESULT_FILE = "smoketest-result.json";
 

@@ -1,6 +1,7 @@
 package sophisticated.building.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -26,15 +27,31 @@ public class DiamondRandomizerBagScreen extends AbstractContainerScreen<DiamondR
 	// Red overlay color (semi-transparent red)
 	private static final int MISSING_ITEM_COLOR = 0x80FF0000;
 
+	private Button resetWeightsButton;
+
 	public DiamondRandomizerBagScreen(DiamondRandomizerBagContainer randomizerBagContainer, Inventory playerInventory, Component title) {
 		super(randomizerBagContainer, playerInventory, title, 176, 167);
 		this.inventory = playerInventory;
 	}
 
 	@Override
+	protected void init() {
+		super.init();
+		resetWeightsButton = BagWeights.resetButton(leftPos, topPos, imageWidth, menu, DiamondRandomizerBagItem.INV_SIZE);
+		this.addRenderableWidget(resetWeightsButton);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		return BagWeights.scroll(menu, DiamondRandomizerBagItem.INV_SIZE, leftPos, topPos, mouseX, mouseY, scrollY)
+				|| super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+	}
+
+	@Override
 	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
 		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
 		BagTitle.renderTooltip(guiGraphics, this.font, this.title, leftPos, topPos, imageWidth, mouseX, mouseY);
+		BagWeights.renderBadges(menu, DiamondRandomizerBagItem.INV_SIZE, leftPos, topPos, guiGraphics, mouseX, mouseY);
 	}
 
 	@Override

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "effortlessbuildingexpanded_smoketest:server_config_command",
+  "environment": "effortlessbuildingexpanded:smoke_config",
+  "structure": "effortlessbuildingexpanded:smoketest_empty",
+  "max_ticks": 400,
+  "required": true
+}

@@ -1,4 +1,4 @@
-# Testing Effortless Building Remastered 26.3
+# Testing Effortless Building Expanded 26.3
 
 Three layers, from fast to real:
 
@@ -42,7 +42,7 @@ Same for `neoforge` and `forge`. Without `-PsmoketestOut` the result goes to `<l
 
 The game exits by itself in every case: after the scenarios, on a failure screen, on a crash (a JVM shutdown hook
 writes a failing `harness.completed` check), and after the internal watchdog (5 min,
-`-Deffortlessbuildingremastered.smoketest.timeoutSeconds=<s>` to change; writes a failing `harness.watchdog` check). The
+`-Deffortlessbuildingexpanded.smoketest.timeoutSeconds=<s>` to change; writes a failing `harness.watchdog` check). The
 Gradle task additionally has a 15 minute timeout for a game that hangs before the harness even starts.
 
 The task passes only if the result file was written, every check passed and the game exited normally
@@ -91,9 +91,12 @@ server world.
 | `client.disable_quick_replace_preview` | Disable mode, looking at a stone block with planks in hand: no outline of the mod without Quick Replace (vanilla places the block), with Quick Replace the preview of the replaced block and its outline are shown. Screenshots `disable_plain`, `disable_quick_replace_preview` |
 | `client.place_line_survival` | Survival (power level 3 via `/powerlevel`): a 5 block line consumes exactly 5 planks |
 | `client.undo_redo` | Undo removes the 5 blocks and gives the planks back (mined with the axe), redo restores them and charges them again |
+| `client.respawn_power_level` | Survival player with power level 2 (1 if it already was 2), keep inventory on: killed through the damage path (generic kill hit), the death screen shows, its respawn makes a new client player object; that player shows the power level again without a relog (the server re-sends it on respawn, 5.1.0 fix) and the server player kept it. Mode, level, position and the game rule are restored afterwards |
+| `client.balanced_breaking` | Balanced survival breaking switched on through the client setting (`ClientConfig` Gameplay `balancedBreakingEnabled`; `BalancedBreaking.isEnabled` on the server and `ClientBalanceState.isActive` follow): breaking a 5 block stone line with an iron pickaxe costs 5 x `durabilityMultiplier` durability and runs as one progressive job; the client gets `BreakProgressPacket` FINISHED (5 of 5 blocks done, not running). Screenshot `balanced_hud` |
+| `client.balanced_settings_toggle` | Player settings (radial menu button), Gameplay section: the balanced breaking row is scrolled into view with the mouse wheel, a click on its toggle flips `ClientConfig` Gameplay `balancedBreakingEnabled` (label On/Off follows) and `BalancedBreaking.isEnabled` on the server follows, a second click flips it back, Done closes the screen. Screenshot `settings_balanced_row` |
 | `client.randomizer_bag_screens` | For each of the 4 bags (randomizer, golden, diamond, omega): sneak + use (looking at the sky) opens its screen class; mouse clicks pick up the stone, drop one into bag slot 0 and put the rest back; Escape closes it (the server closes the menu too); the server's bag holds 1 stone and the player 63; reopening shows the stone in slot 0. Omega: the mouse wheel over slot 0 raises its weight 1 -> 2 and the Reset button sets it back to 1, both checked in the server's bag data. Screenshots `randomizer_bag`, `golden_randomizer_bag`, `diamond_randomizer_bag`, `omega_randomizer_bag`, `omega_randomizer_bag_weights`. Every bag title fits its texture (`BagTitle`/`TitleFit`: scaled, at most to 0.6, then cut with "..."); a bag renamed in an anvil to a 59 character name shows that name, cut, and the full name as tooltip on hover. Screenshot `renamed_bag_title` |
-| `client.player_settings_gui` | The radial menu's player settings button (above Modifier Settings) opens `PlayerSettingsGui`; a click flips `onlyShowBlockPreviewsWhenBuilding`, a drag sets the Appear Animation slider 5 -> 20 ticks, Done closes it; the loader's client config holds both values in memory and in its file (`config/effortlessbuildingremastered-client.json` on Fabric, `.toml` on NeoForge/Forge). The "Open Player Settings" key (unbound by default, bound to F7 for the test) reopens it showing the saved value, Reset to Defaults and the key again restore and save the defaults. Screenshots `radial_player_settings`, `player_settings` |
-| `client.modifier_entry_widgets` | The mod's checkbox and number widgets where a player uses them: in the modifier screen "Add Array" adds an array, a click on the entry's enable checkbox switches it off, the mouse wheel on its Count input raises 5 -> 6, the close button closes the screen, and the server stores the array with these values (`ModifierSettingsPacket`, player data `effortlessbuildingremastered:buildModifiers`). Screenshot `modifier_widgets` |
+| `client.player_settings_gui` | The radial menu's player settings button (above Modifier Settings) opens `PlayerSettingsGui`; a click flips `onlyShowBlockPreviewsWhenBuilding`, a drag sets the Appear Animation slider 5 -> 20 ticks, Done closes it; the loader's client config holds both values in memory and in its file (`config/effortlessbuildingexpanded-client.json` on Fabric, `.toml` on NeoForge/Forge). The "Open Player Settings" key (unbound by default, bound to F7 for the test) reopens it showing the saved value, Reset to Defaults and the key again restore and save the defaults. Screenshots `radial_player_settings`, `player_settings` |
+| `client.modifier_entry_widgets` | The mod's checkbox and number widgets where a player uses them: in the modifier screen "Add Array" adds an array, a click on the entry's enable checkbox switches it off, the mouse wheel on its Count input raises 5 -> 6, the close button closes the screen, and the server stores the array with these values (`ModifierSettingsPacket`, player data `effortlessbuildingexpanded:buildModifiers`). Screenshot `modifier_widgets` |
 | `client.radial_option_icons` | Every icon the radial menu draws (15 build modes, 33 actions and options) has pixels in `textures/gui/icons.png` (read from the resource manager, cell position from `AllIcons`); Terrain Mound selected in the radial menu shows its Natural Variation and Terrain Shape option buttons (all 7 hovered, the active ones highlighted), the active shape is clicked again and the previous build mode restored. With the menu open every build mode is switched to and all side buttons (actions and that mode's options, as the menu drew them: `RadialMenu#sideButtons()`) must lie fully inside the window, clear of the ring and without overlapping each other. Screenshots `radial_terrain_options`, `radial_terrain_mountain` |
 | `sb.hud_count_synced` | The client caches (`ClientBuildingUpgradeState`, `ClientBackpackItemCache` via `BuildingUpgradeStatePacket` / `BackpackItemCountPacket`) show tier 1 / 32 blocks and the backpack's 64 stone |
 | `sb.upgrade_supplies_blocks` | Holding 1 stone with a tier 1 Building Upgrade backpack: a 5 block line is placed from the backpack (64 -> 59), the held stone stays, the HUD count follows |
@@ -109,9 +112,10 @@ The `sb.*` rows run on NeoForge only.
 
 ### Server (`runSmokeServer`, all loaders)
 
-Game tests with a fake survival player (the loader's fake player, or `VanillaFakePlayers` on Forge, which has none).
-The block sets are encoded and decoded with the packets' stream codecs and handed to the packets' server handlers,
-exactly what arrives from a client.
+Game tests with a fake survival player (the loader's fake player, or `VanillaFakePlayers` on Forge 52 which has none).
+`server.place_line_survival` sends a Line as a build request through the packet's stream codec and server handler,
+exactly what arrives from a client; the other checks hand their block sets to the server's placing and breaking that a
+build request ends in.
 
 | Check | Asserts |
 |---|---|
@@ -119,16 +123,17 @@ exactly what arrives from a client.
 | `server.undo_redo` | Undo/redo packets restore the inventory counts |
 | `server.merge_undo_refund` | Survival merges (+1 snow layer, +1 candle) cost one item each; undo puts both blocks back without mining and gives the items back, redo charges them again |
 | `server.refused_place_not_charged` | The loader's block place event refuses 2 of a 5 block line (as a protection mod would): only the 3 placed planks are charged and undo gives back exactly those. Skipped on Fabric (no place event; `ChargeGameTest` covers refused placements) |
-| `server.balanced_breaking` | Balanced breaking switched on in the server config: a 3 stone break costs the iron pickaxe 3 x the durability multiplier and starts a cooldown in the persistent data, a second break during it is refused (`cooldownBaseSeconds` 60 for the scenario); the cooldown comes back after a save/load into a new player object and after `restoreFrom` (respawn, the loader's clone event) |
-| `server.legacy_ids` | Old mod id (Sophisticated Building up to 6.0.0): item stacks saved as `sophisticatedbuilding:<item>` (randomizer bag, omega bag, reach upgrade 3, compressed dirt, building upgrade 1) decode to the renamed items; a player saved with every key of the new id renamed to the old one (power level: NeoForge attachment, Forge capability, Fabric player tag; persistent data keys) gets power level 2 back on load and its balance cooldown under the new key after the login migration (`LegacyIds.renameKeys`) |
+| `server.config_command` | The in-game config command on the real server: `/ebr config set`, `get` and `reset` of `Validation.maxRequestsPerSecond` work (saved through the loader config), a value out of range and a source with permission level 1 change nothing |
+| `server.balanced_breaking` | Balanced breaking switched on in the server config: a 3 stone break runs as a progressive job (first block at once), costs the iron pickaxe 3 x the durability multiplier, and a second break while the job runs is refused (its blocks stay) |
+| `server.legacy_ids` | Old mod id (Sophisticated Building up to 6.0.0): item stacks saved as `sophisticatedbuilding:<item>` (randomizer bag, omega bag, reach upgrade 3, compressed dirt, building upgrade 1) decode to the renamed items; a player saved with every key of the new id renamed to the old one (power level: NeoForge attachment, Forge capability, Fabric player tag; persistent data keys) gets power level 2 back on load and its old balance cooldown key (`LEGACY_DATA_KEY`) under the new id after the login migration (`LegacyIds.renameKeys`) |
 | `server.drops_event_add`, `server.drops_event_remove`, `server.drops_event_cancel` | NeoForge only: a build-mode break (`BlockHelper.destroyBlockAs` as a survival player) posts `BlockDropsEvent` with the real drops as a mutable list; a listener adding a diamond item entity (the Apothic Enchanting Boon crash), removing all drops or cancelling the event decides what the drop callback receives |
 | `sb.upgrade_supplies_blocks`, `sb.disabled_upgrade_ignored`, `sb.tier_cap`, `sb.tool_swapper_tools`, `sb.worn_backpack_chest`, `sb.worn_backpack` | As on the client, server side (NeoForge only) |
 | `server.no_mod_errors` | As on the client |
 
 Since Minecraft 1.21.5 a game test is a test function (code) plus a test instance (data). The scenarios are registered
-as test functions `effortlessbuildingremastered_smoketest:<name>` by the loader glue (`SmokeServerTests#functions`); the
-instances that run them are data in the harness resources: `data/effortlessbuildingremastered/test_instance/<name>.json`
-(template `effortlessbuildingremastered:smoketest_empty`, 400 ticks) with one `test_environment` `smoke_<n>` each, so every
+as test functions `effortlessbuildingexpanded_smoketest:<name>` by the loader glue (`SmokeServerTests#functions`); the
+instances that run them are data in the harness resources: `data/effortlessbuildingexpanded/test_instance/<name>.json`
+(template `effortlessbuildingexpanded:smoketest_empty`, 400 ticks) with one `test_environment` `smoke_<n>` each, so every
 test is its own batch and they run one after the other, as on 1.21.1. The `sb_` instances live in
 `common/src/smoketestBackpacks/resources`, so only loaders with SB run them. The reporter turns only this mod's
 instances into checks (the game test server also runs vanilla's optional `minecraft:always_pass`).
@@ -147,16 +152,15 @@ common/src/smoketest/java              loader-neutral harness (vanilla + mod API
     client/SmokeClient, ClientDriver, ClientScenarios, GuiScenarios, RadialMenuDriver, ClientWindow, SmokeClientPlatform
     server/SmokeServer, ServerScenarios, SmokeServerTests, SmokeServerPlatform, VanillaFakePlayers
     backpack/SmokeBackpacks, SmokeBackpackScreens, SmokeAccessorySlots   service interfaces for the SB fixture
-common/src/smoketest/resources         data/effortlessbuildingremastered/structure/smoketest_empty.nbt (empty 8x8x8 game test template),
-                                       test_instance/server_*.json, test_environment/smoke_1..2.json
+common/src/smoketest/resources         data/effortlessbuildingexpanded/structure/smoketest_empty.nbt (empty game test template)
 common/src/smoketestBackpacks          SB fixture (SophisticatedBackpacksFixture; SophisticatedBackpacksScreens, client only;
                                        net.p3pp3rf1y API) and the sb_* test
                                        instances (smoke_3..8), only for loaders with SB (NeoForge)
 <loader>/src/smoketest                 loader glue: mod metadata, entry points, test function registration, fake players, accessory slots
 ```
 
-The harness is enabled only by the system properties the smoke tasks set (`effortlessbuildingremastered.smoketest.out`,
-`effortlessbuildingremastered.smoketest.mode`); its classes do nothing in any other run.
+The harness is enabled only by the system properties the smoke tasks set (`effortlessbuildingexpanded.smoketest.out`,
+`effortlessbuildingexpanded.smoketest.mode`); its classes do nothing in any other run.
 
 How it drives the client: `SmokeClient.init()` starts a harness thread, which first waits for the `Minecraft` instance
 (NeoForge 21.5 constructs mods before it exists); `ClientDriver` submits every action to the client thread
@@ -177,8 +181,7 @@ Loader glue per build:
 |---|---|---|---|
 | Harness mod | `fabric.mod.json`, entrypoints `main`/`client` | `neoforge.mods.toml`, `@Mod` | `mods.toml` + `pack.mcmeta`, `@Mod` |
 | Source set wiring | Loom runs `smokeClient`/`smokeServer` (`source sourceSets.smoketest`) | MDG runs `smokeClient`/`smokeServer` (`loadedMods` main + harness) | ForgeGradle 7 creates `runSmoketestClient`/`runSmoketestGameTestServer`; `runSmokeClient`/`runSmokeServer` depend on them |
-| Test functions | `Registry.register(BuiltInRegistries.TEST_FUNCTION, ...)` | `DeferredRegister` on `Registries.TEST_FUNCTION` | `DeferredRegister` on `Registries.TEST_FUNCTION` |
-| Test runner | Fabric API game test server (`-Dfabric-api.gametest`) | NeoForge game test server | Forge game test server (Forge 58+; Forge 55 had none) |
+| Game tests | `FabricGameTest`, `EMPTY_STRUCTURE` | `@GameTestHolder`, template `smoketest_empty` | `@GameTestHolder`, template `effortlessbuildingexpanded:smoketest_empty` |
 | Fake player | Fabric API `FakePlayer` | `FakePlayerFactory` | `VanillaFakePlayers` |
 | Held key in screens | nothing | `NeoForgeSmokeClientPlatform` (key conflict context) | `ForgeSmokeClientPlatform` |
 | SB fixture | - | `common/src/smoketestBackpacks` | - |
@@ -187,10 +190,10 @@ Loader glue per build:
 Forge's world previews and outlines were drawn in a frame pass added through `AddFramePassEvent` (Forge 58 to 64); on
 Forge 65 (26.2) they are submitted by the Forge mixin config (`LevelRendererMixin`, end of
 `LevelRenderer#submitFeatures`). The GUI quads need the common mixin config (`GuiGraphicsAccessor`); the Forge smoke
-runs inherit both `--mixin.config` arguments (`effortlessbuildingremastered.mixins.json`,
-`effortlessbuildingremastered.forge.mixins.json`) from `minecraft.runs.configureEach` (log: "Mixing GuiGraphicsAccessor from
-effortlessbuildingremastered.mixins.json into net.minecraft.client.gui.GuiGraphicsExtractor", "Mixing LevelRendererMixin from
-effortlessbuildingremastered.forge.mixins.json into net.minecraft.client.renderer.LevelRenderer"); the `line_preview`,
+runs inherit both `--mixin.config` arguments (`effortlessbuildingexpanded.mixins.json`,
+`effortlessbuildingexpanded.forge.mixins.json`) from `minecraft.runs.configureEach` (log: "Mixing GuiGraphicsAccessor from
+effortlessbuildingexpanded.mixins.json into net.minecraft.client.gui.GuiGraphicsExtractor", "Mixing LevelRendererMixin from
+effortlessbuildingexpanded.forge.mixins.json into net.minecraft.client.renderer.LevelRenderer"); the `line_preview`,
 `mirror_placed` and `radial_menu` screenshots are the runtime proof that the previews, the mirror plane and lines and
 the radial menu render.
 
@@ -229,57 +232,50 @@ in `ClientDriver`, `SmokeBackpacks#isBuildingUpgradeEnabled`, and the client-onl
 its SB implementation `SophisticatedBackpacksScreens` + `META-INF/services` entry in `common/src/smoketestBackpacks`).
 They came from mc/1.21.1 (H5a). The calls that depend on the Minecraft, loader or SB version, as on this branch:
 
-- Input (`ClientDriver`): `MouseHandler` private fields `xpos`/`ypos` and private methods
-  `onButton(long, MouseButtonInfo, int action)` and `onScroll(long, double, double)`, private
-  `KeyboardHandler#keyPress(long, int action, KeyEvent)` (reflection, Mojang names; before 1.21.9 `onPress(long, int,
-  int, int)` and a public `keyPress(long, int, int, int, int)`), `Window#handle()`,
-  `Window#getScreenWidth/getScreenHeight/getGuiScaledWidth/getGuiScaledHeight`.
-- Screens (`GuiScenarios`): `Screen#children()`, `Screen#renderables` (reflection), `AbstractContainerScreen` fields
-  `leftPos`/`topPos` (reflection), `AbstractContainerScreen#getMenu`, `AbstractContainerMenu#slots/getSlot/getCarried/containerId`,
-  `Slot#x/y/index/container/getContainerSlot`, `AbstractWidget#getX/getY/getWidth/getHeight/isHovered`,
-  `Button#getMessage`, `Player#containerMenu/inventoryMenu/closeContainer`, `Entity#isShiftKeyDown` on the server.
-- NBT: `CompoundTag#getCompoundOrEmpty/getListOrEmpty/getStringOr/getBooleanOr/getIntOr` and
-  `ListTag#getCompoundOrEmpty` (1.21.5+; the getters return `Optional` without a default).
-- Mod internals read by the checks: `AbstractRandomizerBagItem#getBagInventory`, `OmegaRandomizerBagItem#getSlotWeight`,
-  the Omega screen's `Reset` button text, `ModeOptions.ActionEnum.OPEN_PLAYER_SETTINGS`, `ModifiersScreen` fields
-  `addArrayButton`/`closeButton`/`list`, `BaseModifierEntry#modifier` and field `enableButton`, `ArrayEntry` field
-  `countInput`, `Array#enabled/count`, the modifier NBT keys (`modifierSettingsList`, `type`, `enabled`, `count`) and the
-  player data key `effortlessbuildingremastered:buildModifiers`.
+- Input (`ClientDriver`): `MouseHandler` private fields `xpos`/`ypos` and private methods `onPress(long, int, int, int)`
+  and `onScroll(long, double, double)` (reflection, Mojang names), `KeyboardHandler#keyPress(long, int, int, int, int)`
+  (public), `Window#getScreenWidth/getScreenHeight/getGuiScaledWidth/getGuiScaledHeight`. Minecraft 1.21.9 reworked
+  input into event records (`MouseButtonInfo`/`KeyEvent`, `Screen#mouseClicked(MouseButtonEvent, boolean)`): check these
+  signatures with javap there. A branch whose dev runtime is not on Mojang names needs that mapping's field/method names.
+- Screens (`GuiScenarios`): `Screen#children()`, `Screen#renderables` (private in vanilla, public on NeoForge: read by
+  reflection), `AbstractContainerScreen` fields `leftPos`/`topPos` (reflection; Forge/NeoForge also have `getGuiLeft()`),
+  `AbstractContainerScreen#getMenu`, `AbstractContainerMenu#slots/getSlot/getCarried/containerId`, `Slot#x/y/index/container/getContainerSlot`,
+  `AbstractWidget#getX/getY/getWidth/getHeight/isHovered` (before 1.19.4 `x`/`y` are public fields; `isHovered()` was
+  `isHoveredOrFocused()` in some versions), `Button#getMessage`, `LocalPlayer#getInventory()` (1.17+, `player.inventory`
+  before), `Player#containerMenu/inventoryMenu/closeContainer`, `Entity#isShiftKeyDown` on the server (the client sends
+  the sneak state when `keyShift` is held). The harness never renders itself, so `GuiGraphics` (1.20+) vs `PoseStack`
+  only matters in the mod's own screens.
+- Menu opening: a randomizer bag opens with sneak + use (`AbstractRandomizerBagItem#use` -> `player.openMenu`, the
+  harness looks at the sky so no block is targeted); a backpack opens with use (`BackpackItem#use`). Screen classes
+  `RandomizerBagScreen`, `GoldenRandomizerBagScreen`, `DiamondRandomizerBagScreen`, `OmegaRandomizerBagScreen` (registered
+  per loader via `MenuScreens`/`RegisterMenuScreensEvent`), items `SophisticatedBuilding.*RANDOMIZER_BAG_ITEM`.
+- Mod internals read by the checks: `AbstractRandomizerBagItem#getBagInventory`, `OmegaRandomizerBagItem#getSlotWeight`
+  (storage differs per version, the method hides it), the Omega screen's `Reset` button text,
+  `ModeOptions.ActionEnum.OPEN_PLAYER_SETTINGS`, `ModifiersScreen` fields `addArrayButton`/`closeButton`/`list`,
+  `BaseModifierEntry#modifier` and field `enableButton`, `ArrayEntry` field `countInput`, `Array#enabled/count`, the
+  modifier NBT keys (`modifierSettingsList`, `type`, `enabled`, `count`) and the player data key
+  `effortlessbuildingexpanded:buildModifiers` (`ModifierSettingsPacket`, read through `IPlatformHelper#getPersistentData`).
 - SB (`SophisticatedBackpacksScreens`): `StorageScreenBase#getUpgradeSettingsControl()`, `SettingsTabControl#getOpenTab()`,
   `CompositeWidgetBase#children()`, `WidgetBase#getX/getY/getWidth/getHeight`, `ButtonBase` (tab icon), `ToggleButton`,
   the mod's `BuildingUpgradeSettingsTab`, and `IUpgradeWrapper#isEnabled` in the fixture.
 
 What the port from 1.21.1 changed:
 
-- `ClientDriver`: the 1.21.9 input records. A click calls `MouseHandler#onButton(handle, new MouseButtonInfo(button, 0),
-  action)` (was `onPress(handle, button, action, 0)`), a key press the now private
-  `KeyboardHandler#keyPress(handle, action, new KeyEvent(key, scancode, 0))` by reflection, and the GLFW handle is
-  `Window#handle()` (1.21.10; the same signatures on 26.2).
-- `GuiScenarios#modifierEntryWidgets`: the stored modifier is read with the 1.21.5+ NBT getters with defaults
-  (`getCompoundOrEmpty`, `getListOrEmpty`, `getStringOr`, `getBooleanOr`, `getIntOr`).
-- 26.2: `GuiScenarios` reads the open screen with `mc.gui.screen()`, and `ClientScenarios#recover` closes a menu screen
-  through `mc.gui.screen()` / `mc.gui.setScreen(null)` (screens belong to `Minecraft#gui`, see below).
-- Unchanged and working: the rest of `GuiScenarios` (the modifier list reworked on 1.21.10 still exposes its entries
-  through `ModifiersScreenList#children()` and lays them out while rendering; the harness renders nothing itself, so
-  the 26.x render changes only concern the mod's screens) and `SophisticatedBackpacksScreens` (Sophisticated Core 26.2
-  GUI API identical; NeoForge only).
-
-Since R2 (player settings editor, bag title fit, radial layout) the checks also use:
-
-- `client.player_settings_gui`: `RadialMenuDriver#hoverButton(action)` (the side buttons as the menu last drew them,
-  `RadialMenu#sideButtons()`), `ClientDriver#dragTo` (press and release through `MouseHandler`, the move itself through
-  `Screen#mouseMoved` and `Screen#mouseDragged(MouseButtonEvent, double, double)` (1.21.9 input records), because
-  `MouseHandler#handleAccumulatedMovement` only forwards moves for the focused window and the harness window never has
-  focus), `PlayerSettingsGui#settingEntries()` with `SettingEntry#key/widget()` and `NumberEntry#values`
-  (`SliderValues`), the fields `doneButton`/`resetButton`, `AbstractSliderButton` track geometry
-  (`x + 4 .. x + width - 4`), `KeyMapping#setKey` + `KeyMapping.resetMapping()` to bind the unbound key for the test,
-  `ClientConfig` values, and the client config file in `<game dir>/config`: `effortlessbuildingremastered-client.json`
-  (Fabric, section `Visuals`) or `effortlessbuildingremastered-client.toml` (NeoForge/Forge).
+- `client.player_settings_gui`: `RadialMenuDriver#hoverLeftButton` (the menu's `buttonDistance` field; the player
+  settings button sits at `-buttonDistance - 52, -39`), `ClientDriver#dragTo` (press and release through `MouseHandler`,
+  the move itself through `Screen#mouseMoved`/`mouseDragged`, because `MouseHandler#handleAccumulatedMovement` only
+  forwards moves for the focused window and the harness window never has focus), `PlayerSettingsGui#settingEntries()`
+  with `SettingEntry#key/widget()` and `NumberEntry#values` (`SliderValues`), the fields `doneButton`/`resetButton`,
+  `AbstractSliderButton` track geometry (`x + 4 .. x + width - 4`), `KeyMapping#setKey` + `KeyMapping.resetMapping()` to
+  bind the unbound key for the test, `ClientConfig` values, and the client config file in `<game dir>/config`:
+  `effortlessbuildingexpanded-client.json` (Fabric, section `Visuals`) or `effortlessbuildingexpanded-client.toml` (NeoForge/Forge).
 - `client.randomizer_bag_screens`: `BagTitle.fit`/`availableWidth`/`isHovered` and `TitleFit#drawnWidth` (the screens'
   own layout), `AbstractContainerScreen#imageWidth` (reflection), `Screen#getTitle`, and the anvil name of an item:
-  `ItemStack#set(DataComponents.CUSTOM_NAME, ...)`.
-- `client.radial_option_icons`: `NativeImage#getPixel` (ARGB since 1.21.2), `ResourceManager#open`, the `AllIcons`
-  fields `iconX/iconY`, `RadialMenu#sideButtons()`.
+  `ItemStack#set(DataComponents.CUSTOM_NAME, ...)` (1.20.5+; before: `ItemStack#setHoverName`).
+- `client.balanced_breaking`: `ClientBalanceState`, `ClientBreakProgress` (state of the last `BreakProgressPacket`),
+  `BalancedBreaking#isEnabled` and the `ClientConfig` / `ServerConfig` balanced breaking values.
+  `client.balanced_settings_toggle` uses `PlayerSettingsGui#settingEntries()`
+  (row key `balancedBreaking`), the fields `list`/`doneButton` and `CommonComponents#optionStatus` for the toggle label.
 
 ### What the 1.21.1 -> 1.21.4 adoption changed
 
@@ -301,12 +297,12 @@ Since R2 (player settings editor, bag title fit, radial layout) the checks also 
 - Game test rework: the class/annotation based tests (`FabricSmokeServerTests`, `NeoForgeSmokeServerTests` with
   `@GameTestHolder`, `ForgeSmokeServerTests`) are gone. New `SmokeServerTests` (test functions by name, registered by
   each loader's glue in `Registries.TEST_FUNCTION`) plus data: `test_instance/<name>.json` (`minecraft:function`,
-  template `effortlessbuildingremastered:smoketest_empty`, `max_ticks` 400) and one `test_environment/smoke_<n>.json`
+  template `effortlessbuildingexpanded:smoketest_empty`, `max_ticks` 400) and one `test_environment/smoke_<n>.json`
   (`minecraft:all_of`, empty) per test to keep one batch per test. `ServerScenarios.TIMEOUT_TICKS` moved into the JSON.
   NeoForge 21.5 has no `@GameTestHolder`/`@PrefixGameTestTemplate` and no namespace filter any more; Fabric's own
   `@GameTest` annotation (used by `fabric/src/gametest`) would work for Fabric only, the data approach works on all three.
 - `SmokeServer`: the check name comes from `GameTestInfo#id().getPath()` (was `getTestName()`); tests outside the
-  `effortlessbuildingremastered` namespace (vanilla's `minecraft:always_pass`) are not checks.
+  `effortlessbuildingexpanded` namespace (vanilla's `minecraft:always_pass`) are not checks.
 - `ServerScenarios`: `GameTestHelper#fail` and `#assertTrue` take a `Component` (`Component.literal(...)`).
 - Forge 55: no game test server; `SmokeServerRunner` runs the instances on the dedicated server the game test launch
   target starts (hooked on `ServerStartedEvent` and `TickEvent.ServerTickEvent.Post`). The dedicated server pauses
@@ -425,7 +421,7 @@ Since R2 (player settings editor, bag title fit, radial layout) the checks also 
   - Harness: `MouseButtonInfo(0)` -> `InputConstants.MOUSE_BUTTON_LEFT` (SDL left button is 1) in `ClientScenarios`
     and `RadialMenuDriver`; Forge `SmokeWindowMixin` targets the explicit 8-arg `Window` `<init>` descriptor (plain
     `<init>` matched 0 targets on Forge 66).
-- NeoForge 26.3 writes `config/effortlessbuildingremastered-synced.toml` and `-local.toml` (global `config/`, no per-world
+- NeoForge 26.3 writes `config/effortlessbuildingexpanded-synced.toml` and `-local.toml` (global `config/`, no per-world
   `serverconfig/` like 26.2's `-server.toml`).
 - 2026-12-05, after merging mc/26.2 (radial: no mode description line), JDK 25: `gradlew build` Fabric 162 /
   NeoForge 147 / Forge 147 tests, 0 failures; Fabric `runGametest` "All 49 required tests passed".
@@ -483,8 +479,8 @@ branch against 26.1.2) in a 26.1 and a 26.1.1 runtime with the smoke harness:
   `--mixin.config` argument: the jar declares its mixin config in its manifest, as for a player). The harness is
   compiled against the jar.
 - Fabric keeps Fabric API 0.155.3+26.1.2 (it declares `minecraft` `~26.1-`), so the declared floor is the tested one.
-- Jars run: `effortlessbuildingremastered-fabric-26.1.2-4.3.0.jar` (SHA-256 `44a369e7...`) and
-  `effortlessbuildingremastered-forge-26.1.2-4.3.0.jar` (`37ce896f...`), byte-identical to `<loader>/release/`.
+- Jars run: `effortlessbuildingexpanded-fabric-26.1.2-4.3.0.jar` (SHA-256 `44a369e7...`) and
+  `effortlessbuildingexpanded-forge-26.1.2-4.3.0.jar` (`37ce896f...`), byte-identical to `<loader>/release/`.
 
 | Runtime | runSmokeServer | runSmokeClient |
 |---|---|---|
@@ -508,7 +504,9 @@ Sophisticated Backpacks/Core API).
 - As on 1.21.11, NeoForge lists the Sophisticated Backpacks, Core and Curios data packs as `TOO_OLD`; the mod's own data
   pack is compatible (`client.mod_data_pack_compatible`).
 
-## Findings (1.21.11)
+`forge-1.21/` builds `effortlessbuildingexpanded-forge-1.21-6.0.0.jar` (Minecraft `[1.21]`, Forge `[51.0.33,)`) from
+`../forge` with the classes Forge 51 cannot run replaced (README.md, "Forge 1.21"). Its smoke runs use the same
+scenarios and check names as `forge/` (no `sb.*`: no Sophisticated Backpacks for Forge 1.21):
 
 - Results of the 1.21.11 runs: `runSmokeServer` 3 / 9 (1 skipped: `sb.worn_backpack`, see above) / 3 checks,
   `runSmokeClient` 10 / 17 (7 `sb.*`) / 10 checks on Fabric / NeoForge / Forge, all passing; Fabric `runGametest`
@@ -549,8 +547,8 @@ proves the mod works without Sophisticated Backpacks and Sophisticated Core: `gr
 dependency of the `localRuntime`, `modLocalRuntime`, `smoketestLocalRuntime`, `modSmoketestLocalRuntime` and
 `modSmoketestRuntimeOnly` configurations (Sophisticated Backpacks and Core, their Fabric port libraries, Curios,
 Trinkets), leaves the backpack fixture (every file under a `smoketestBackpacks` folder) out of the smoke source set
-and passes `-Deffortlessbuildingremastered.smoketest.noSb=true` to the run.
-The `sb.*` scenarios do not run: their test instances are part of the fixture, so they are not registered (a registered one would report "skipped", or fail if the backpack integration were active anyway).
+and passes `-Deffortlessbuildingexpanded.smoketest.noSb=true` to the run.
+The `sb.*` scenarios report "skipped" (and fail instead if the backpack integration is active anyway).
 `server.place_line_survival`, `server.undo_redo`, `server.merge_undo_refund`, `server.refused_place_not_charged`
 (skipped on Fabric: no place event there) and `server.no_mod_errors` must pass. The main code still compiles against
 Sophisticated Backpacks (compile-only), so only the runtime changes. On the hub,

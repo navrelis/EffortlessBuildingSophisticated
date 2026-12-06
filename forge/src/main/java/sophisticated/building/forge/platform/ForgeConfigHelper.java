@@ -1,6 +1,7 @@
 package sophisticated.building.forge.platform;
 
 import net.minecraftforge.common.ForgeConfigSpec;
+import sophisticated.building.config.ChoiceConfigValue;
 import sophisticated.building.config.ConfigType;
 import sophisticated.building.config.ConfigValue;
 import sophisticated.building.config.IConfigBuilder;
@@ -83,7 +84,17 @@ public final class ForgeConfigHelper implements IConfigHelper {
                 public List<String> getDefault() {
                     return (List<String>) value.getDefault();
                 }
+
+                @Override
+                public String getPath() {
+                    return String.join(".", value.getPath());
+                }
             };
+        }
+
+        @Override
+        public ChoiceConfigValue defineChoice(String key, String defaultValue, List<String> choices) {
+            return new ChoiceValue(builder.defineInList(key, defaultValue, choices), List.copyOf(choices));
         }
 
         @Override
@@ -123,6 +134,25 @@ public final class ForgeConfigHelper implements IConfigHelper {
         @Override
         public T getDefault() {
             return value.getDefault();
+        }
+
+        @Override
+        public String getPath() {
+            return String.join(".", value.getPath());
+        }
+    }
+
+    private static final class ChoiceValue extends Value<String> implements ChoiceConfigValue {
+        private final List<String> choices;
+
+        ChoiceValue(ForgeConfigSpec.ConfigValue<String> value, List<String> choices) {
+            super(value);
+            this.choices = choices;
+        }
+
+        @Override
+        public List<String> getChoices() {
+            return choices;
         }
     }
 
