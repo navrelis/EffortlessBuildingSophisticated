@@ -26,3 +26,13 @@
   - Removed the "Effortless Building Expanded" watermark in the wheel (clutter) - say if it should stay.
   - HUD text/world previews show through the hub (base alpha 70 %), e.g. the mode message under the ring.
   - Not pushed, other mc/* branches not ported. No background tasks left running.
+
+## Task 2: screenshots for picking the look
+- screenshots/: 29 full-window PNGs (854x480, GUI scale 2, Spiral Staircase hovered, Cylinder active), preset-<id>.png
+  for the 5 presets and <part>-<choice>.png for every choice of background, shape, icons, labels, highlight (each on
+  the Modern preset with the other parts at "preset"), plus contact-sheet.png (2400 px wide, labelled, wheel cropped).
+  The old wheel_mix_* / *_button shots were replaced. Same files copied to the shared notes folder wheel-screenshots/.
+- GuiScenarios.wheelStyles now makes exactly these shots; fabric runSmokeClient "PASSED (28 checks, 0 failed)".
+- Everything renders and hit-tests. Weak spots seen: background solid on the Modern palette leaves the dark segments
+  barely visible (High Contrast uses black buttons on it instead); the outside label of a bottom mode sits over the
+  hotbar; minimal shape + flat icons has little contrast on a bright sky (the Minimal preset uses outlined icons).

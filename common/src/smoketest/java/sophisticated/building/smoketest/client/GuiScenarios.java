@@ -321,42 +321,35 @@ final class GuiScenarios {
     }
 
     /**
-     * The wheel's look: every preset, then mixes that between them use every choice of every part, each drawn with a
-     * mode hovered (screenshots wheel_*). The style is set the way the client config editor does, on
-     * {@link ClientConfig#wheel}, and reset afterwards.
+     * The wheel's look: every preset, then every choice of every part on the default preset, each drawn with a mode
+     * hovered (screenshots wheel_preset-*, wheel_<part>-<choice>). The style is set the way the client config editor
+     * does, on {@link ClientConfig#wheel}, and reset afterwards.
      */
     String wheelStyles() {
         var wheel = ClientConfig.wheel;
         List<sophisticated.building.config.ChoiceConfigValue> parts = List.of(wheel.preset, wheel.background, wheel.shape, wheel.icons, wheel.labels, wheel.highlight);
-        // preset, background, shape, icons, labels, highlight
-        String[][] looks = {
-                {"modern", "preset", "preset", "preset", "preset", "preset"},
-                {"classic", "preset", "preset", "preset", "preset", "preset"},
-                {"minimal", "preset", "preset", "preset", "preset", "preset"},
-                {"glass", "preset", "preset", "preset", "preset", "preset"},
-                {"high_contrast", "preset", "preset", "preset", "preset", "preset"},
-                {"modern", "vanilla", "hexagons", "filled", "outside", "pop"},
-                {"modern", "solid", "rounded", "outlined", "tooltip", "underline"},
-                {"modern", "none", "circles", "monochrome", "none", "fill"},
-                {"modern", "glass", "segments", "classic", "center", "ring"},
-                {"classic", "dim", "minimal", "flat", "center", "glow"}};
+        String[] partNames = {"preset", "background", "shape", "icons", "labels", "highlight"};
         BuildModeEnum before = d.client(SophisticatedBuildingClient.BUILD_MODES::getBuildMode);
         d.clientRun(() -> SophisticatedBuildingClient.BUILD_MODES.setBuildMode(BuildModeEnum.CYLINDER));
+        int looks = 0;
         try {
-            for (int i = 0; i < looks.length; i++) {
-                String[] look = looks[i];
-                d.clientRun(() -> {
-                    for (int part = 0; part < parts.size(); part++) parts.get(part).set(look[part]);
-                });
-                radial.open();
-                radial.hover(BuildModeEnum.SPIRAL_STAIRCASE);
-                d.waitTicks(6);
-                d.screenshot(i < 5 ? "wheel_preset_" + look[0] : "wheel_mix_" + String.join("_", look));
-                radial.hoverButton(ModeOptions.ActionEnum.UNDO);
-                d.waitTicks(6);
-                if (i < 5) d.screenshot("wheel_preset_" + look[0] + "_button");
-                radial.hoverNothing();
-                radial.clickAndRelease();
+            for (int part = 0; part < parts.size(); part++) {
+                var value = parts.get(part);
+                for (String choice : value.getChoices()) {
+                    if (choice.equals("preset")) continue;
+                    d.clientRun(() -> {
+                        for (var other : parts) other.set(other.getDefault());
+                        value.set(choice);
+                    });
+                    radial.open();
+                    radial.hover(BuildModeEnum.SPIRAL_STAIRCASE);
+                    d.waitTicks(6);
+                    d.screenshot("wheel_" + partNames[part] + "-" + choice);
+                    radial.hoverButton(ModeOptions.ActionEnum.UNDO);
+                    radial.hoverNothing();
+                    radial.clickAndRelease();
+                    looks++;
+                }
             }
         } finally {
             if (d.client(() -> d.mc.screen instanceof RadialMenu)) {
@@ -368,7 +361,7 @@ final class GuiScenarios {
                 SophisticatedBuildingClient.BUILD_MODES.setBuildMode(before);
             });
         }
-        return "The wheel drew and hit-tested a mode and a side button in all 5 presets and 5 mixes covering every choice of every part";
+        return "The wheel drew and hit-tested a mode and a side button in every preset and every choice of every part (" + looks + " looks)";
     }
 
     /**
