@@ -6,9 +6,9 @@ import net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase;
 import javax.annotation.Nullable;
 
 /**
- * {@link SmokeBackpackScreens} against the Sophisticated Core GUI API (same on the official NeoForge builds and the
- * Fabric port for 1.21.1): the storage screen's menu holds one upgrade container per upgrade with a settings tab, and
- * {@code setUpgradeEnabled} is what the on/off switch next to an upgrade slot calls.
+ * {@link SmokeBackpackScreens} against the Sophisticated Core GUI API: the storage screen's menu holds one upgrade
+ * container per upgrade with a settings tab, and {@code setUpgradeEnabled} is what the on/off switch next to an upgrade
+ * slot calls.
  */
 public final class SophisticatedBackpacksScreens implements SmokeBackpackScreens {
 
@@ -24,9 +24,9 @@ public final class SophisticatedBackpacksScreens implements SmokeBackpackScreens
 
     @Override
     public boolean switchOffUpgrade(Screen screen, int slot) {
-        var menu = ((StorageScreenBase<?>) screen).getMenu();
-        if (!menu.canDisableUpgrade(slot)) return false;
-        menu.setUpgradeEnabled(slot, false);
+        StorageScreenBase<?> storage = (StorageScreenBase<?>) screen;
+        if (!storage.getMenu().canDisableUpgrade(slot)) return false;
+        storage.getMenu().setUpgradeEnabled(slot, false);
         return true;
     }
 }
