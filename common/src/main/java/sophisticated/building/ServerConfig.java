@@ -15,6 +15,7 @@ public class ServerConfig {
     public static final SurvivalBreaking survivalBreaking = new SurvivalBreaking(builder);
     public static final SurvivalReplace survivalReplace = new SurvivalReplace(builder);
     public static final BalancedBreaking balancedBreaking = new BalancedBreaking(builder);
+    public static final Admin admin = new Admin(builder);
     // The loader's spec object (Fabric ConfigSpec, NeoForge ModConfigSpec), registered by the loader project.
     public static final Object spec = builder.build();
 
@@ -49,6 +50,22 @@ public class ServerConfig {
                     .comment("Maximum number of build, break, undo and redo requests one player may send per second. More are dropped.",
                             "Normal building sends a handful per second; this only stops modified clients from flooding the server.")
                     .defineInRange("maxRequestsPerSecond", 30, 1, 1000);
+
+            builder.pop();
+        }
+    }
+
+    public static class Admin {
+        public final ConfigValue<Integer> configPermissionLevel;
+
+        public Admin(IConfigBuilder builder) {
+            builder.push("Admin");
+
+            configPermissionLevel = builder
+                    .comment("Permission level (0-4, 2 = operators) a player needs to change the server config in game: with /ebr config and the Server Settings screen.",
+                            "This option itself can only be changed by level 4 or from the server console.")
+                    .notSynced()
+                    .defineInRange("configPermissionLevel", 2, 0, 4);
 
             builder.pop();
         }

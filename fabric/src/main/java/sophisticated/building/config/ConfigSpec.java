@@ -263,6 +263,7 @@ public final class ConfigSpec {
                 value.markNotSynced();
                 pendingNotSynced = false;
             }
+            value.setSection(current.name);
             current.values.add(value);
             return value;
         }

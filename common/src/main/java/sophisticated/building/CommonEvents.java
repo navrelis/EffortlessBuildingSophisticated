@@ -25,6 +25,7 @@ import sophisticated.building.platform.Services;
 import sophisticated.building.systems.BalancedBreaking;
 import sophisticated.building.systems.ServerBuildState;
 import sophisticated.building.utilities.BreakToolHelper;
+import sophisticated.building.utilities.ConfigCommand;
 import sophisticated.building.utilities.PowerLevelCommand;
 
 import java.util.ArrayList;
@@ -50,6 +51,7 @@ public final class CommonEvents {
 
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         PowerLevelCommand.register(dispatcher);
+        ConfigCommand.register(dispatcher);
     }
 
     /** Once per server tick, for the overworld only. */
