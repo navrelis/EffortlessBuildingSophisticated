@@ -207,3 +207,5 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | I6 | New shapes (e.g. Dome, Arch, Torus) with icons | modes + options + icons + tests | I2 | Sonnet | medium | buildmode/*, icons, lang | 2 | in progress |
 | I7 | P2 spread builds over ticks, P3, 8.1 per-dimension list, B7/B8 check | config, tests | I4 | Sonnet | medium | ServerBlockPlacer, config | 3 | open |
 | I8 | Port I1-I7 to 17 branches, test-all-versions, bump 6.1.0, changelog | all branches green | I1-I7 | Sonnet x3 | long | versions/* | 4 | open |
+| R1 | Rebrand art: logo/banner/title + all CF cards with "Effortless Building Expanded"; then "why Expanded is better" card (V4) | renders 880 px, preview checked | - | Sonnet | medium | `release/curseforge-design/**`, `release/curseforge-header/**`, `docs/art-final/**` | 2 | in progress |
+| R2 | Rebrand text on main: README, docs, wiki, site (URLs, name), CF description/summary, changelog 6.1.0 draft | no "Remastered" except "formerly" lines; site builds; links ok | - | Sonnet | medium | `README.md`, `CHANGELOG.md`, `docs/**` (not comparison/art-final), `site/**`, `release/*.md`, `release/*.txt` | 2 | in progress |
