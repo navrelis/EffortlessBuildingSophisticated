@@ -92,3 +92,4 @@
 - 2026-12-06 CurseForge description redesign (image cards + renders) via worker cf-design on Opus 5.5: design-heavy art direction across 3 reference projects. Reason: user request, design task.
 - Wiki site: static Python generator in `site/` (no Node, no new dependency), deployed with wrangler direct upload; reason: reuses the cf-design renders and CSS, wrangler is already logged in.
 - wiki-site worker on Sonnet: design system already exists, clear spec.
+- Pages project `effortlessbuilding` created with `wrangler pages project create --force` (wrangler 4.171 otherwise delegates new static projects to Workers, which gives no pages.dev address).
