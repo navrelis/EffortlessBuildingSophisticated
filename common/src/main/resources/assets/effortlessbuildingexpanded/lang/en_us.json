@@ -154,7 +154,7 @@ Range: %s",
   "effortlessbuildingexpanded.commands.powerlevel": "[Effortless Building Expanded] %s's Building Power Level is: %s",
   "effortlessbuildingexpanded.commands.powerlevel.success": "[Effortless Building Expanded] Set %s's Building Power Level to: %s",
 
-  "effortlessbuildingexpanded.commands.config.list.header": "[Effortless Building Expanded] Server config (/ebr config get <key> for details):",
+  "effortlessbuildingexpanded.commands.config.list.header": "[Effortless Building Expanded] Server config (/ebe config get <key> for details):",
   "effortlessbuildingexpanded.commands.config.list.entry": "%s = %s",
   "effortlessbuildingexpanded.commands.config.get": "[Effortless Building Expanded] %s = %s (default %s, range %s)",
   "effortlessbuildingexpanded.commands.config.changed": "[Effortless Building Expanded] Server config %s is now %s",

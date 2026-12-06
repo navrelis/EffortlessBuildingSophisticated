@@ -32,7 +32,7 @@ import java.util.List;
 /**
  * The server's config for players the server allows to edit it (see {@link ServerSettingsState}): the options grouped by
  * section, switches as toggle buttons and numbers as text fields. Every change is one {@link SetServerConfigValuePacket}; the
- * server checks it like the {@code /ebr config} command and sends the new values to everyone, which this screen then shows.
+ * server checks it like the {@code /ebe config} command and sends the new values to everyone, which this screen then shows.
  * Opened from the Player Settings screen.
  */
 @ParametersAreNonnullByDefault
