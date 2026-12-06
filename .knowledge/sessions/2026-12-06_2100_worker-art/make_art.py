@@ -676,17 +676,13 @@ def compressed(name):
     return img
 
 
-def items():
+def items():  # the 4 randomizer bag items keep their 7.0.0 art (user decision), bag() is unused
     d = os.path.join(OUT, 'item')
     for n, tier in enumerate(('iron', 'gold', 'diamond', 'emerald'), start=1):
         building_upgrade(tier, n).save(os.path.join(d, 'building_upgrade_%d.png' % n))
     building_upgrade('omega', 5).save(os.path.join(d, 'building_upgrade_omega.png'))
     for n, tier in enumerate(('iron', 'gold', 'diamond'), start=1):
         reach_upgrade(tier, n).save(os.path.join(d, 'reachupgrade%d.png' % n))
-    bag(LEATHER, 'iron').save(os.path.join(d, 'randomizerbag.png'))
-    bag(LEATHER, 'gold').save(os.path.join(d, 'goldenrandomizerbag.png'))
-    bag(LEATHER, 'diamond').save(os.path.join(d, 'diamondrandomizerbag.png'))
-    bag(OMEGA_BODY, 'omega').save(os.path.join(d, 'omegarandomizerbag.png'))
     for name in MATERIALS:
         compressed(name).save(os.path.join(d, 'compressed_%s.png' % name))
 

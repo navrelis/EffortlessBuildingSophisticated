@@ -43,3 +43,10 @@
 - Evidence: fabric `gradlew test runSmokeClient` rc=0, "PASSED (30 checks, 0 failed)"; screenshots/new/wheel_icons-classic.png
   re-taken and looked at (old mode art in the ring). NeoForge not rebuilt (common code only, one blit added).
 - Dark bag screens: unchanged, waiting for the user's decision. No background tasks running.
+
+## Task 3: user decisions
+- Kept: dark bag screens, new modifiers art. Restored from mc/1.21.1: item/randomizerbag.png, goldenrandomizerbag.png,
+  diamondrandomizerbag.png, omegarandomizerbag.png (git diff mc/1.21.1 on these 4 is empty); make_art.py no longer writes them.
+- gui/icons.png and gui/widgets.png not touched in this task (another worker redesigns them).
+- Evidence: fabric `gradlew test` rc=0. Smoke client not rerun; screenshots/new and the contact sheet still show the
+  replaced bag items (inventory, hotbar, item row). No background tasks running.
