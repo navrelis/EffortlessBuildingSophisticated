@@ -63,8 +63,8 @@ public class OmegaRandomizerBagScreen extends AbstractContainerScreen<OmegaRando
 
 	@Override
 	protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-		BagTitle.draw(guiGraphics, this.font, this.title, imageWidth, 0xFF404040);
-		guiGraphics.drawString(this.font, this.playerInventoryTitle, 8, imageHeight - 94, 0xFF404040, false);
+		BagTitle.draw(guiGraphics, this.font, this.title, imageWidth, 0xFFF2F5FA);
+		guiGraphics.drawString(this.font, this.playerInventoryTitle, 8, imageHeight - 94, 0xFFAEB6C2, false);
 	}
 
 	@Override
