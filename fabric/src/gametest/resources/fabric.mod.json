@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "effortlessbuildingremastered-gametest",
+  "version": "1.0.0",
+  "name": "Effortless Building Remastered Game Tests",
+  "description": "In-world tests of the server-side building rules. Only loaded by the runGametest task.",
+  "license": "LGPL-3.0-only",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "sophisticated.building.gametest.LegacyIdsGameTest",
+      "sophisticated.building.gametest.StorageDataGameTest",
+      "sophisticated.building.gametest.SurvivalReplaceGameTest",
+      "sophisticated.building.gametest.MergeGameTest",
+      "sophisticated.building.gametest.UndoGameTest",
+      "sophisticated.building.gametest.SkipFirstGameTest",
+      "sophisticated.building.gametest.ProtectionGameTest",
+      "sophisticated.building.gametest.InventoryHelperGameTest",
+      "sophisticated.building.gametest.MergeUndoGameTest",
+      "sophisticated.building.gametest.ChargeGameTest",
+      "sophisticated.building.gametest.PlayerDataGameTest",
+      "sophisticated.building.gametest.ServerLimitsGameTest",
+      "sophisticated.building.gametest.ProtectionEventsGameTest",
+      "sophisticated.building.gametest.ArrayLimitGameTest",
+      "sophisticated.building.gametest.OffhandBagFilterGameTest",
+      "sophisticated.building.gametest.MaterialCostGameTest",
+      "sophisticated.building.gametest.BalancedBreakingGameTest"
+    ]
+  },
+  "depends": {
+    "effortlessbuildingremastered": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

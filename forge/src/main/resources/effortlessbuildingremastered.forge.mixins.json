@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "sophisticated.building.forge.mixin",
+  "compatibilityLevel": "JAVA_16",
+  "mixins": [
+    "CapabilityDispatcherMixin",
+    "LegacyRegistryNamesMixin",
+    "ServerLifecycleHooksMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
