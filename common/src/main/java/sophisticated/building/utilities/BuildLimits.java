@@ -14,6 +14,11 @@ public final class BuildLimits {
     private BuildLimits() {
     }
 
+    /** The limit an op is offered after a request was too big: twice the current one, at least the request, within the option's maximum. */
+    public static int raisedLimit(int current, int requested, int max) {
+        return (int) Math.min(max, Math.max(2L * current, requested));
+    }
+
     /**
      * Farthest start position (first click) a legit client can send: its placement reach, at least the vanilla block
      * interaction range the client uses when it looks at a nearby block.
