@@ -162,19 +162,53 @@ def stairs():
     return g
 
 
-def spiral_staircase():
-    """Seen from above: treads fanning around the pole, lighter as they rise; the gaps become ink lines."""
+def spiral3d(steps=6, sweep=270, start=135, tilt=0.45, rise=7.5, solid=False, radius=6.5, post=1.0, thick=1.2, stripes=True):
+    """A spiral staircase seen from 3/4 above, drawn by projecting its surfaces with a depth buffer: wedge steps wind
+    up around a round post, lowest in front, highest behind it. Each step has a lit top, a dark riser and an outer
+    rim that is mid on the lit left and shaded on the right. tilt = sine of the view's elevation."""
+    up = math.sqrt(1 - tilt * tilt)
+    buf = {}
+
+    def put(x, y, z, tone, bias=0.0):
+        k = (round(7.5 + x), round(11 - z * up + y * tilt))
+        d = y * up + z * tilt + bias
+        if k not in buf or d > buf[k][0]:
+            buf[k] = (d, tone)
+
+    def span(a, b, n):
+        return [a + (b - a) * i / n for i in range(n + 1)]
+    for z in span(0, min(rise + 1.5, 10.5), 60):   # post
+        for a in span(0, 360, 72):
+            c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+            put(post * c, post * s_, z, 'W' if c < 0.2 else 'F')
+    for k in range(steps):
+        a0, a1 = start - sweep * k / steps, start - sweep * (k + 1) / steps
+        h = rise * (k + 1) / steps
+        low = 0 if solid else h - thick
+        for a in span(a0, a1, 40):
+            c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+            for r in span(post, radius, 30):
+                put(r * c, r * s_, h, 'F' if stripes and k % 2 == 0 else 'T')
+            for z in span(low, h - 0.5, 20):   # outer rim
+                put(radius * c, radius * s_, z, 'S')
+        for a in (a0, a1):   # risers (the two radial faces)
+            c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+            for r in span(post, radius, 30):
+                for z in span(low, h - 0.5, 20):
+                    put(r * c, r * s_, z, 'D', 0.4)
     g = G()
-    for x in range(16):
-        for y in range(16):
-            dx, dy = x - 7.5, y - 7.5
-            r = math.hypot(dx, dy)
-            turn = ((math.atan2(dy, dx) + math.pi / 2) % (2 * math.pi)) / (2 * math.pi) * 7
-            step = int(turn)
-            if 2.4 <= r <= 6.7 and abs(math.sin((turn - step) * math.pi)) * r > 1.1 and step < 6:
-                g.px(x, y, (3, 3, 2, 1, 1, 0)[step])
-    g.where(lambda x, y: math.hypot(x - 7.5, y - 7.5) <= 1.2, 'W')
+    for (x, y), (d, tone) in buf.items():
+        if 1 <= x <= 14 and 1 <= y <= 14:
+            g.px(x, y, tone)
     return g
+
+
+SPIRALS = [dict(), dict(tilt=0.6, rise=6.0, steps=5), dict(solid=True, tilt=0.5, rise=7.0),
+           dict(steps=8, sweep=315, start=150, tilt=0.5, rise=7.0, thick=1.0)]
+
+
+def spiral_staircase(pick=1):
+    return spiral3d(**SPIRALS[pick])
 
 
 def circle():
@@ -295,25 +329,6 @@ def a_stairs():
     return g
 
 
-def a_spiral_staircase():
-    """Side view: twelve one-pixel treads wind one and a half turns up around a centre post, as a screw thread does. Their
-    reach follows the turn (right, left, right); the half in front of the post is lit and striped
-    tread by tread, the half behind it is shaded."""
-    g = G()
-    rows = []
-    for k in range(12):
-        a = math.radians(k * 45)
-        rows.append((13 - k, round(6 * math.cos(a)), math.sin(a), k))
-    for (y, reach, depth, k) in rows:
-        if depth < -0.1:
-            g.rect(min(7, 7 + reach), y, max(8, 8 + reach), y, 'S' if k % 2 else 'D')
-    g.rect(7, 1, 7, 14, 'W'); g.rect(8, 1, 8, 14, 'F')
-    for (y, reach, depth, k) in rows:
-        if depth >= -0.1:
-            g.rect(min(7, 7 + reach), y, max(8, 8 + reach), y, 'T' if k % 2 else 'F')
-    return g
-
-
 def a_dome():
     g = G().where(ball(7.5, 13.4, 6.95, 13))
     return g.retone(lambda x, y: y == 13, 3)
@@ -343,7 +358,7 @@ def a_terrain_mound():
     return g.retone(lambda x, y: (x, y - 2) not in g.p, 0)
 
 
-A_GLYPHS = {disabled: a_disabled, cube: a_cube, stairs: a_stairs, diagonal_line: a_diagonal_line, spiral_staircase: a_spiral_staircase,
+A_GLYPHS = {disabled: a_disabled, cube: a_cube, stairs: a_stairs, diagonal_line: a_diagonal_line,
             dome: a_dome, sphere: a_sphere, arch: a_arch, terrain_mound: a_terrain_mound}
 
 
@@ -381,6 +396,18 @@ def render(g, cat, v):
     return img
 
 
+if OUT == '--spirals':   # py make_mode_icons.py --spirals <out.png>: the candidates at 8x, 2x (hub) and 1x, variant a
+    sheet = Image.new('RGBA', (len(SPIRALS) * 170, 170), (20, 26, 36, 255))
+    for n in range(len(SPIRALS)):
+        cell = Image.new('RGBA', (18, 18), (20, 26, 36, 255)); cell.alpha_composite(render(centred(spiral_staircase(n)), PURPLE, 'a'), (1, 1))
+        sheet.paste(cell.resize((144, 144), Image.NEAREST), (n * 170 + 4, 4))
+        sheet.paste(cell.resize((36, 36), Image.NEAREST), (n * 170 + 150 - 36 + 20, 4)) if False else None
+    strip = Image.new('RGBA', (sheet.width, 170 + 44), (20, 26, 36, 255)); strip.paste(sheet, (0, 0))
+    for n in range(len(SPIRALS)):
+        cell = Image.new('RGBA', (18, 18), (20, 26, 36, 255)); cell.alpha_composite(render(centred(spiral_staircase(n)), PURPLE, 'a'), (1, 1))
+        strip.paste(cell.resize((36, 36), Image.NEAREST), (n * 170 + 4, 172)); strip.paste(cell, (n * 170 + 50, 182))
+    strip.convert('RGB').save(sys.argv[2])
+    sys.exit()
 gui = os.path.join(OUT, 'gui', 'mode_icons')
 os.makedirs(gui, exist_ok=True)
 for v in 'abcd':
