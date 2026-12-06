@@ -2,7 +2,7 @@
 Branch claude/blissful-bassi-ef96cd (cut from claude/fervent-cray-850d0e, port-b WIP 32fc0adb). Nothing pushed.
 ## Method (port-b)
 - Merged mc/1.21.1 (718928f7) with a fake merge base (plain merge = 268 conflicts), renamed ids to effortlessbuildingexpanded, mod_version 7.0.0.
-- Re-added what the fake base lost: BlockSet.markChanged/getChangeCount, MaterialCostOverlay cache, BlockClusterOutline reuse, IBackpackIntegration.getBuildingUpgradeState (default = tier + max, two scans; NeoForge/Forge do not override it, correct but not the 1.21.1 single scan).
+- Re-added what the fake base lost: BlockSet.markChanged/getChangeCount, MaterialCostOverlay cache, BlockClusterOutline reuse, IBackpackIntegration.getBuildingUpgradeState (default = tier + max, two scans; NeoForge now overrides it with the single scan; audit of removed methods vs mc/1.21.1 found no other 7.0.0 loss).
 ## Done by port-b2 (all verified)
 - Test/gametest/smoketest compile on 1.21.8 NBT/GameTest APIs (getXOrEmpty/getXOr, setSelectedSlot, TagValueInput/Output, getBlockEntity(pos, class), recipeAccess()).
 - 7.0.0 recipes lost in the merge restored (reach_upgrade1-3, 4 randomizer bags) in 1.21.8 string-key format.
@@ -15,5 +15,5 @@ Branch claude/blissful-bassi-ef96cd (cut from claude/fervent-cray-850d0e, port-b
 ## Open points
 - Forge/NeoForge have no unit-test or gametest run beyond build + neoforge smoke; Forge smoke server not run (not requested).
 - release/*.jar are still the 6.0.0 remastered-named files (SHA256SUMS not regenerated).
-- Fabric compile of tests from other check: whole `git diff mc/1.21.1 -- common/src/main/java` not re-audited for further 7.0.0 losses beyond recipes.
+- Fabric compile of tests from other check: whole `git diff mc/1.21.1 -- common/src/main/java` audited (only API/render differences).
 - 1.21.10 port not started.
