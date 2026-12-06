@@ -1,6 +1,6 @@
 # Effortless Building Expanded
 
-Formerly **Effortless Building Remastered** (6.0.0 to 6.0.x; renamed in 6.1.0) and, before that, **Sophisticated Building**
+Formerly **Effortless Building Remastered** (6.0.0 to 6.0.x; renamed in 7.0.0) and, before that, **Sophisticated Building**
 (mod id `sophisticatedbuilding` up to 5.2.0). The mod id `effortlessbuildingremastered`, the Java package and the config
 file names stay; old worlds, player data and configs are migrated automatically. Advanced building tools for Minecraft — mirror, array, and shape-based block placement modes
 (line, wall, floor, fill, filter, diagonal line/wall, randomizer bag, ...), with mass survival

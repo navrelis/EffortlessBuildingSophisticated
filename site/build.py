@@ -283,7 +283,7 @@ def render_page(pages, order, name, nav_html_for):
                f'<h1><img src="{prefix}assets/title.png" alt="Effortless Building Expanded" width="832" height="186"></h1></div>'
                f'<div class="stage px" data-r="5"><div><img class="r" src="{prefix}assets/renders/hero.png" alt="Isometric blocks: a stone-brick build, a gold block marking a clicked point and a cyan preview copy"></div></div>'
                '<p class="tagline">Click two or three points. A whole line, wall, sphere or hill is placed at once.</p>'
-               '<ul class="chips"><li class="chip gold">Version 6.1.0</li><li class="chip lime">Minecraft 1.16.3 to 26.3</li><li class="chip">Fabric</li><li class="chip">NeoForge</li><li class="chip">Forge</li><li class="chip glass">Fair in Survival</li></ul>'
+               '<ul class="chips"><li class="chip gold">Version 7.0.0</li><li class="chip lime">Minecraft 1.16.3 to 26.3</li><li class="chip">Fabric</li><li class="chip">NeoForge</li><li class="chip">Forge</li><li class="chip glass">Fair in Survival</li></ul>'
                '</section>')
         page_title = SITE + ' - Wiki'
     else:

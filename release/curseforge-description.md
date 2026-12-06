@@ -4,9 +4,9 @@
 
 [![BisectHosting Game Server](https://media.forgecdn.net/attachments/2340/970/spec_nytheria_promobanner-png.png)](https://www.bisecthosting.com/OBCR)
 
-![Effortless Building Expanded 6.1.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.3](https://media.forgecdn.net/attachments/2344/42/01-hero-png.png)
+![Effortless Building Expanded 7.0.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.3](https://media.forgecdn.net/attachments/2344/42/01-hero-png.png)
 
-**Effortless Building Expanded is a fork of [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building) by Requios, with Sophisticated Backpacks support and balanced survival breaking.** It was formerly called **Effortless Building Remastered** (and before that **Sophisticated Building**; renamed in 6.1.0 and 6.0.0). The mod id `effortlessbuildingremastered`, the Java package and the config file names stay the same, so your worlds, items, player data and configs carry over automatically.
+**Effortless Building Expanded is a fork of [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effortless-building) by Requios, with Sophisticated Backpacks support and balanced survival breaking.** It was formerly called **Effortless Building Remastered** (and before that **Sophisticated Building**; renamed in 7.0.0 and 6.0.0). The mod id `effortlessbuildingremastered`, the Java package and the config file names stay the same, so your worlds, items, player data and configs carry over automatically.
 
 Pick a build mode, click two or three points, check the live preview, and a whole line, wall, floor, cube, circle, sphere, dome, torus, pyramid, cone, arch, staircase or natural-looking hill is placed at once. Mirror, radial-mirror and array your builds, swap blocks with replace modes, and undo anything with Ctrl+Z.
 

@@ -1,8 +1,8 @@
-# Effortless Building Expanded 6.1.0
+# Effortless Building Expanded 7.0.0
 
 **Effortless Building Remastered is now Effortless Building Expanded.** It is the same mod (a fork of Effortless
 Building by Requios), with five new build modes, a rewritten Terrain Mound, many shape fixes, a much tougher server
-side and a cheaper preview. All files of every Minecraft version and loader are now 6.1.0.
+side and a cheaper preview. All files of every Minecraft version and loader are now 7.0.0.
 
 ## Changes
 
@@ -28,14 +28,14 @@ side and a cheaper preview. All files of every Minecraft version and loader are 
   ice works; a new build clears the redo stack; creative undo keeps chest and sign contents.
 - **Faster preview.** The preview is recalculated only when something changes, about twice as cheap.
 
-## More to come in 6.1.0
+## More to come in 7.0.0
 
 Still in progress and not in the first files: a compact, secure build packet and in-game server config (`/ebr config`).
 
 ## Good to know
 
-- Install 6.1.0 on the client and the server.
-- Jar names keep the mod id: `effortlessbuildingremastered-<loader>-<minecraft>-6.1.0.jar`.
+- **Clients and servers must both run 7.0.0 (new network protocol).**
+- Jar names keep the mod id: `effortlessbuildingremastered-<loader>-<minecraft>-7.0.0.jar`.
 - Wiki: https://effortlessbuilding-expanded.pages.dev (the old address redirects).
 
 Full changelog: https://github.com/navrelis/EffortlessBuildingSophisticated/blob/main/CHANGELOG.md

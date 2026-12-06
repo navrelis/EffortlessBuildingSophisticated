@@ -8,11 +8,13 @@ version. This file summarises them; `README.md`'s support matrix lists every jar
 range, minimum loader version and Sophisticated Backpacks support. (4.3.0 was the working name of this
 release while it was built; it was never published, so everything since 4.2.1 is 5.0.0.)
 
-## 6.1.0 — Renamed to Effortless Building Expanded, five new build modes, security hardening
+## 7.0.0 — Renamed to Effortless Building Expanded, five new build modes, security hardening
+
+**Clients and servers must both run 7.0.0 (new network protocol).**
 
 Effortless Building Remastered is now **Effortless Building Expanded**. The mod id `effortlessbuildingremastered`, the
 Java package and the config file names do not change, so worlds, player data and configs work as before. Every jar of
-every Minecraft version and loader is now 6.1.0. Install it on the client and the server.
+every Minecraft version and loader is now 7.0.0. Install it on the client and the server.
 
 ### New
 
@@ -36,7 +38,7 @@ every Minecraft version and loader is now 6.1.0. Install it on the client and th
 * Randomizer bag charged twice. Delayed builds could land in another dimension. Ice breaking. A new build now clears
   redo. Creative undo keeps chest and sign data.
 
-### More to come in 6.1.0
+### More to come in 7.0.0
 
 * Compact, secure build packet and in-game server config (`/ebr config`): still in progress.
 
