@@ -20,11 +20,18 @@ public final class SophisticatedBackpacksScreens implements SmokeBackpackScreens
 
     @Override
     public int upgradeSettingsTabs(Screen screen) {
-        return ((BackpackScreen) screen).getUpgradeSettingsControl().children().size();
+        return (int) ((BackpackScreen) screen).getUpgradeSettingsControl().children().stream()
+                // the backpack's own settings tab is always there; only tabs of upgrades count
+                .filter(tab -> !tab.getClass().getSimpleName().equals("BackpackSettingsTab")).count();
     }
 
     @Override
     public boolean switchOffUpgrade(Screen screen, int slot) {
+        return false;
+    }
+
+    @Override
+    public boolean hasUpgradeSwitch() {
         return false;
     }
 }
