@@ -23,3 +23,4 @@ Smoke: wheelfix fabric 1.16.3/1.16.5/1.17.1 and forge-1.16.4 pass; forge 1.16.3/
 ## bench: 97k cube and 1-run check (lead #10)
 - `cube_97k` (46^3) replaces the 100k cube; ours at its 100,000 default, original raised to its max 100,000 (`Set-OriginalLimits`). Both harnesses compile (gradle build exit 0).
 - 1-run check on fabric (floor_1k_place, cube_97k_place, both mods): exit 0, both suites in summary.md. Its data is committed as an interim state; the full run (-Suite all) is still in progress in the background and will overwrite it. Final numbers follow in a later section.
+- Interim: full run (-Suite all) in progress; neoforge/startup data committed as written so far, still not final (benchmark.md and card 13 follow after EXIT).
