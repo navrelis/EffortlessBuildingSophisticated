@@ -9,6 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 EDGE = os.environ.get('EDGE_PATH', r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')
 W, MAXH, MAXBYTES = 880, 3000, 1_000_000
+S = 2  # device scale factor: the PNGs are W*S px wide
 
 SCRIPT = """
 const U = 3;
@@ -42,7 +43,7 @@ def page(frag):
 
 def shoot(html, png):
     with tempfile.TemporaryDirectory() as prof:
-        subprocess.run([EDGE, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
+        subprocess.run([EDGE, '--headless=new', '--disable-gpu', '--hide-scrollbars', f'--force-device-scale-factor={S}',
                         f'--user-data-dir={prof}', '--default-background-color=00000000', '--virtual-time-budget=4000',
                         f'--window-size={W},{MAXH}', f'--screenshot={png}', pathlib.Path(html).as_uri()],
                        check=True, capture_output=True, timeout=120)
@@ -64,20 +65,23 @@ def main(only):
         shoot(html, raw)
         im = Image.open(raw).convert('RGBA')
         box = im.getbbox()
-        assert box and box[0] == 0 and box[2] == W and box[3] < MAXH, (name, box)
+        assert box and box[0] == 0 and box[2] == W * S and box[3] < MAXH * S, (name, box)
         out = os.path.join(ROOT, 'out', name + '.png')
         im.crop(box).save(out, optimize=True)
         size = os.path.getsize(out)
-        print(f'{name}.png  {W}x{box[3] - box[1]}  {size // 1024} KB' + ('  TOO BIG' if size > MAXBYTES else ''))
-    # preview: all cards stacked on the CurseForge page colour, at half size
+        if size > MAXBYTES:  # photo-heavy card: fall back to a 256-colour palette (keeps alpha)
+            im.crop(box).quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(out, optimize=True)
+            size = os.path.getsize(out)
+        print(f'{name}.png  {W * S}x{box[3] - box[1]}  {size // 1024} KB' + ('  TOO BIG' if size > MAXBYTES else ''))
+    # preview: all cards stacked on the CurseForge page colour, full 2x size (1760 px wide)
     ims = [Image.open(p).convert('RGBA') for p in sorted(glob.glob(os.path.join(ROOT, 'out', '[0-9]*.png')))]
-    gap = 28
-    sheet = Image.new('RGBA', (W + 2 * gap, sum(i.height + gap for i in ims) + gap), (13, 13, 13, 255))
+    gap = 28 * S
+    sheet = Image.new('RGBA', (W * S, sum(i.height + gap for i in ims) + gap), (13, 13, 13, 255))
     y = gap
     for i in ims:
-        sheet.alpha_composite(i, (gap, y))
+        sheet.alpha_composite(i, (0, y))
         y += i.height + gap
-    sheet.resize((sheet.width // 2, sheet.height // 2), Image.LANCZOS).convert('RGB').quantize(255, dither=Image.Dither.NONE).save(
+    sheet.convert('RGB').quantize(255, dither=Image.Dither.NONE).save(
         os.path.join(ROOT, 'out', 'preview.png'), optimize=True)
 
 
