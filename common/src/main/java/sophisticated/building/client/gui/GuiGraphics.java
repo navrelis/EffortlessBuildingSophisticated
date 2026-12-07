@@ -84,7 +84,8 @@ public final class GuiGraphics {
     public void blit(ResourceLocation atlas, int x, int y, int blitOffset, float uOffset, float vOffset, int width,
                      int height, int textureWidth, int textureHeight) {
         RenderSystem.setShaderTexture(0, atlas);
-        GuiComponent.blit(pose, x, y, blitOffset, uOffset, vOffset, width, height, textureWidth, textureHeight);
+        //Before 1.18 the vanilla blit takes the texture height before its width
+        GuiComponent.blit(pose, x, y, blitOffset, uOffset, vOffset, width, height, textureHeight, textureWidth);
     }
 
     public void blit(ResourceLocation atlas, int x, int y, float uOffset, float vOffset, int width, int height,
