@@ -49,4 +49,9 @@ public interface SmokeBackpackScreens {
      * backpack offers no switch for that upgrade.
      */
     boolean switchOffUpgrade(Screen screen, int slot);
+
+    /** False when this Sophisticated Backpacks build has no on/off switch next to the upgrade slots (before Sophisticated Core). */
+    default boolean hasUpgradeSwitch() {
+        return true;
+    }
 }
