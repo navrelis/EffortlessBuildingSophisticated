@@ -7,6 +7,8 @@ Reproduce with [`scripts/bench/`](../../scripts/bench/README.md); raw data is in
 
 ## Result in short
 
+**All measured categories** (each has its own table below, for every scenario, both loaders, ours and the original): server tick (peak, mean, work, tick interval), time until the build is complete on the server and visible on the client, network (client-to-server and server-to-client bytes and packets), client frames (idle, preview and placing FPS, p99 and worst frame), server heap after a full GC, startup time, jar size and a feature checklist. The preview FPS figures are *not like-for-like*, see [Preview with the cap raised](#preview-with-the-cap-raised-fair-preview-run).
+
 **Normal test (1k floors, 8k cube)**
 - Ours has the lower server peak tick on cubes (4 ms vs 13-15 ms for 8k); on floors both are under 4 ms.
 - Preview FPS is not comparable: ours caps ghost blocks at 4,096 (an outline or bounding box above 4,096 / 16,384), the original draws every block.
@@ -191,6 +193,31 @@ Reading: preview FPS is not comparable: ours caps ghost blocks at 4,096 (outline
 | Fabric | cube 97k break | 242.1 | 311.6 |
 
 Ours is 40-70 MiB lower on both loaders and does not grow with the build; the original grows by 8-9 MiB per 97k operation.
+
+# Preview with the cap raised (fair-preview run)
+
+The preview FPS of ours is **not like-for-like** with the original: ours draws at most `GHOST_LIMIT = 4096` ghost blocks (`PreviewRules.java`) and an outline or bounding box above that (`CLUSTER_LIMIT = 16384`); the original draws every ghost block. To check whether the cap was the only reason, the cube scenarios were run again with ours at `maxBlockPreviews = 100000` (raw summary: [`data-fairpreview/summary.md`](data-fairpreview/summary.md), ours only). **The raised setting changed nothing:** the hard limits 4,096 and 16,384 stay in force, so ours still shows an outline above those sizes. The differences between the two ours columns are run-to-run noise (about 10 %).
+
+Each cell: idle FPS / preview FPS / preview p99 (ms) / placing FPS / placing max (ms). Medians of 5 runs.
+
+| Scenario | Loader | Ours, default cap | Ours, cap 100000 | Original |
+|---|---|---|---|---|
+| cube_8k_place | fabric | 6209 / 1912 / 1.6 / 5140 / 2.3 | 5837 / 1843 / 1.7 / 4593 / 2.8 | 6630 / 189 / 6.8 / 5772 / 5.7 |
+| cube_8k_place | neoforge | 6146 / 1832 / 1.6 / 5047 / 2.2 | 4938 / 1749 / 1.7 / 4290 / 3.4 | 6660 / 173 / 7.2 / 5693 / 6 |
+| cube_8k_break | fabric | 5451 / 1029 / 2.3 / 5499 / 2.9 | 5041 / 1001 / 2.4 / 4915 / 3 | 5711 / 224 / 5.5 / 1539 / 128 |
+| cube_8k_break | neoforge | 5355 / 1000 / 2.3 / 5334 / 2.8 | 4481 / 892 / 2.7 / 4647 / 3.4 | 5561 / 208 / 5.8 / 1371 / 135 |
+| cube_30k_place | fabric | 5817 / 5391 / 0.3 / 5491 / 2.5 | 5204 / 4810 / 0.4 / 4948 / 2.4 | 5977 / 73.5 / 15.8 / 5343 / 22.5 |
+| cube_30k_place | neoforge | 5410 / 5151 / 0.3 / 5368 / 2.4 | 5179 / 4745 / 0.5 / 4724 / 3.1 | 5932 / 67.1 / 16.5 / 5387 / 21.1 |
+| cube_30k_break | fabric | 5558 / 4909 / 0.3 / 5049 / 2.6 | 4908 / 4393 / 0.5 / 4476 / 3 | 5567 / 68.8 / 16.6 / 1081 / 474 |
+| cube_30k_break | neoforge | 5359 / 4757 / 0.4 / 4776 / 3.4 | 4382 / 3899 / 0.7 / 3996 / 3.7 | 5675 / 63.6 / 17.8 / 1025 / 487 |
+| cube_97k_place | fabric | 5449 / 5089 / 0.3 / 5840 / 6 | 4804 / 4534 / 0.5 / 4925 / 5.7 | 5738 / 21.4 / 51.5 / 5213 / 70.5 |
+| cube_97k_place | neoforge | 5320 / 5174 / 0.3 / 5704 / 5.5 | 4732 / 4205 / 0.5 / 4937 / 6.6 | 5613 / 19.3 / 56 / 5208 / 70.8 |
+| cube_97k_break | fabric | 5999 / 4151 / 0.4 / 4650 / 5.1 | 5454 / 4055 / 0.5 / 4403 / 5.7 | 6443 / 19.3 / 59.2 / 399 / 1806 |
+| cube_97k_break | neoforge | 6084 / 4129 / 0.4 / 4435 / 5.1 | 5291 / 3878 / 0.5 / 4085 / 6.2 | 6523 / 16.8 / 64.8 / 367 / 1868 |
+
+- Preview FPS of ours is about 1,000-1,900 at 8k and 3,900-5,200 at 30k and 97k, against 17-224 for the original. **Not like-for-like: ours draws an outline, the original draws every ghost block.** The original's number falls because it recomputes and draws the whole preview every frame.
+- **Like-for-like** (1k floor, under 4,096, so both draw all ghost blocks): ours is about 1.5x the preview FPS on a floor place (687 vs 441 Fabric, 611 vs 399 NeoForge) and a tie to slightly lower on a floor break (1,140 vs 1,380 Fabric, 1,111 vs 1,304 NeoForge).
+- Not affected by the cap: placing FPS and worst frame after a place or break (ours 2-7 ms, the original up to 1.9 s after a 97k break).
 
 # Startup and size
 
