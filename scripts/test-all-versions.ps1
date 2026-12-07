@@ -716,6 +716,8 @@ function Invoke-ClientStage {
     }
     if ($badLines.Count -gt 0) { $problems.Add("$($badLines.Count) ERROR/Exception line(s) mentioning the mod") }
     if ($unclassifiedCrashFiles.Count -gt 0) { $problems.Add("$($unclassifiedCrashFiles.Count) new crash report(s)") }
+    $missingAssets = @(Get-MissingAssetLines -LogContent $fullLog)
+    if ($missingAssets.Count -gt 0) { $problems.Add("$($missingAssets.Count) missing model/texture line(s), e.g. $($missingAssets[0].Trim())") }
     if ($knownUpstreamCrashes.Count -gt 0) {
         $warnings.Add("$($knownUpstreamCrashes.Count) known-upstream crash report(s) (LootModifierManager race, no mod frames): $($knownUpstreamCrashes -join ', ')")
     }
@@ -751,7 +753,7 @@ function Invoke-SmokeStageWithRetry {
     $final = [System.Collections.Generic.List[object]]::new()
     foreach ($row in $rows) {
         $target = $Targets | Where-Object { $row.stage -eq "smoke ($_)" -or ($_ -eq 'runSmokeServerNoSb' -and $row.stage -eq 'smoke (runSmokeServer, standalone)') } | Select-Object -First 1
-        if ($row.result -ne 'fail' -or -not $target -or $row.detail -like 'game window lock*') { $final.Add($row); continue }
+        if ($row.result -ne 'fail' -or -not $target -or $row.detail -like 'game window lock*' -or $row.detail -like '*missing model/texture*') { $final.Add($row); continue }
         Write-Host "    [$Mc/$LoaderName] $($row.stage) failed ($($row.detail)); retrying once" -ForegroundColor Yellow
         if ($row.logPath) { Copy-IfExists -Path $row.logPath -Destination "$($row.logPath).attempt1" | Out-Null }
         $second = @(Invoke-SmokeStage -Mc $Mc -LoaderName $LoaderName -LoaderDir $LoaderDir -StageLogDir $StageLogDir -TimeoutMinutes $TimeoutMinutes -HasSB $HasSB -Targets @($target))
@@ -867,6 +869,10 @@ function Invoke-SmokeStage {
         if (-not $overallPassed -or $failedChecks.Count -gt 0) {
             $names = ($failedChecks | Select-Object -First 5 | ForEach-Object { Get-JsonProp -Obj $_ -Name 'name' -Default '?' }) -join ', '
             $problems.Add("$($failedChecks.Count)/$($allChecks.Count) check(s) failed: $names")
+        }
+        if ($target -eq 'runSmokeClient') {
+            $missingAssets = @(Get-MissingAssetLines -LogContent $logContent)
+            if ($missingAssets.Count -gt 0) { $problems.Add("$($missingAssets.Count) missing model/texture line(s), e.g. $($missingAssets[0].Trim())") }
         }
         if ($standalone) {
             # Nothing of Sophisticated Backpacks may run here: every sb.* check is skipped (or not registered at all)

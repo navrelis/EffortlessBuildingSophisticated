@@ -725,6 +725,19 @@ if (-not $gitBash) {
 }
 
 Write-Host ''
+Write-Host 'Missing model/texture lines (client stages)' -ForegroundColor Cyan
+$missingFixture = @(
+    "[03:08:26] [resourceLoad/WARN] [minecraft/ModelDiscovery]: Missing block model: 'effortlessbuildingremastered:item/omega_randomizer_bag'"
+    "[03:08:26] [Render thread/WARN] [minecraft/ModelBakery]: Unable to load model: 'effortlessbuildingexpanded:block/x#inventory' referenced from: y"
+    "[03:08:27] [Render thread/WARN] [minecraft/ModelBakery]: Missing textures in model sophisticatedbackpacks:item/backpack"
+    "[03:08:27] [resourceLoad/WARN] [minecraft/ModelDiscovery]: Missing block model: 'minecraft:item/other_mod_thing'"
+    "[03:08:28] [main/INFO] [effortlessbuildingexpanded/]: all models fine"
+) -join "`n"
+$missingFound = @(Get-MissingAssetLines -LogContent $missingFixture)
+Assert-True -Condition ($missingFound.Count -eq 3) -Message "Get-MissingAssetLines finds the 3 lines of this mod's/SB's namespaces, not other mods' or plain info lines (got $($missingFound.Count))"
+Assert-True -Condition (@(Get-MissingAssetLines -LogContent '').Count -eq 0) -Message 'Get-MissingAssetLines of an empty log is empty'
+
+Write-Host ''
 if ($script:TestsFailed -gt 0) {
     Write-Host "$($script:TestsFailed) of $($script:TestsRun) offline test(s) FAILED" -ForegroundColor Red
     exit 1
