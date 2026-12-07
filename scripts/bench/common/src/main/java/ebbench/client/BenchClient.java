@@ -117,9 +117,7 @@ public final class BenchClient {
             if (mc.screen != null) mc.setScreen(null);
             mc.player.getInventory().selected = 0;
         });
-        // beyond the original's limits it is expected to build nothing: a short timeout instead of the full minute
-        boolean refused = s.kind() == Scenario.Kind.OURS_ONLY && adapter.mod.equals("original");
-        command(refused ? s.beginCommand(id, s.place(), "none", 100) : s.beginCommand(id));
+        command(s.beginCommand(id));
         waitUntil(60_000, () -> ("READY " + id).equals(serverLine));
         serverLine = null;
         run(() -> {
@@ -186,7 +184,7 @@ public final class BenchClient {
         long pressedAt = ticks;
         waitUntil(5_000, () -> ticks > pressedAt);
         if (!undo) run(() -> KeyMapping.set(InputConstants.getKey(key.saveString()), false));
-        boolean visible = waitUntilQuietly(refused ? 5_000 : 60_000, () -> visibleEpochMs != 0);
+        boolean visible = waitUntilQuietly(60_000, () -> visibleEpochMs != 0);
         waitTicks(20);
         run(placing::stop);
         watching = null;

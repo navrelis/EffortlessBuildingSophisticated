@@ -15,10 +15,9 @@ record Scenario(String name, String mode, boolean place, boolean survival, Block
 
     /**
      * NORMAL: one click sequence, measured. UNDO: the box is built first (place, not measured), then the mod's own undo
-     * action is run and measured (the box has to become empty again). OURS_ONLY: normal, but beyond the original's
-     * limits: the original is run with a short timeout to show that it builds nothing.
+     * action is run and measured (the box has to become empty again).
      */
-    enum Kind { NORMAL, UNDO, OURS_ONLY }
+    enum Kind { NORMAL, UNDO }
 
     Scenario(String name, String mode, boolean place, boolean survival, BlockPos min, BlockPos max, Vec3 feet) {
         this(name, mode, place, survival, min, max, feet, Kind.NORMAL);
@@ -32,14 +31,14 @@ record Scenario(String name, String mode, boolean place, boolean survival, Block
             new Scenario("cube_30k_place", "CUBE", true, false, new BlockPos(0, -60, 0), new BlockPos(30, -30, 30), new Vec3(15.5, -18, 15.5)),
             new Scenario("cube_30k_break", "CUBE", false, false, new BlockPos(0, -60, 0), new BlockPos(30, -30, 30), new Vec3(15.5, -18, 15.5)),
             new Scenario("floor_1k_place_survival", "FLOOR", true, true, new BlockPos(0, -60, 0), new BlockPos(31, -60, 31), new Vec3(16, -46, 16)),
-            // 47^3 = 103,823 blocks: over the original's hard cap of 100,000 (ServerConfig clamps creativeMaxBlocksPlaced), inside ours when raised
-            new Scenario("cube_100k_place", "CUBE", true, false, new BlockPos(0, -60, 0), new BlockPos(46, -14, 46), new Vec3(23.5, -7, 23.5), Kind.OURS_ONLY),
-            new Scenario("cube_100k_break", "CUBE", false, false, new BlockPos(0, -60, 0), new BlockPos(46, -14, 46), new Vec3(23.5, -7, 23.5), Kind.OURS_ONLY),
+            // 46^3 = 97,336 blocks: under the 100,000 limit of both mods (the original's is a hard cap, ours the default)
+            new Scenario("cube_97k_place", "CUBE", true, false, new BlockPos(0, -60, 0), new BlockPos(45, -15, 45), new Vec3(22.5, -10, 22.5)),
+            new Scenario("cube_97k_break", "CUBE", false, false, new BlockPos(0, -60, 0), new BlockPos(45, -15, 45), new Vec3(22.5, -10, 22.5)),
             new Scenario("cube_30k_undo", "CUBE", true, false, new BlockPos(0, -60, 0), new BlockPos(30, -30, 30), new Vec3(15.5, -18, 15.5), Kind.UNDO));
 
-    /** "normal" (1k floors, 8k cube) or "extreme" (30k and 100k cubes, 30k undo). */
+    /** "normal" (1k floors, 8k cube) or "extreme" (30k and 97k cubes, 30k undo). */
     String suite() {
-        return name.startsWith("cube_30k") || name.startsWith("cube_100k") ? "extreme" : "normal";
+        return name.startsWith("cube_30k") || name.startsWith("cube_97k") ? "extreme" : "normal";
     }
 
     int total() {

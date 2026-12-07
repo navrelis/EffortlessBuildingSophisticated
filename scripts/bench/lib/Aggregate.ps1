@@ -35,7 +35,7 @@ $rows = foreach ($file in Get-ChildItem $DataDir -Filter 'building-*.jsonl') {
             $sum
         }
         [pscustomobject][ordered]@{
-            loader = $loader; mod = $mod; scenario = $g.Name; suite = $(if ($g.Name -match '^cube_(30k|100k)') { 'extreme' } else { 'normal' }); blocks = $runs[0].blocks
+            loader = $loader; mod = $mod; scenario = $g.Name; suite = $(if ($g.Name -match '^cube_(30k|97k)') { 'extreme' } else { 'normal' }); blocks = $runs[0].blocks
             runs = $runs.Count; placed = Get-Median ($runs | ForEach-Object { $_.server.placed }); complete = @($runs | Where-Object { $_.server.complete }).Count
             serverCompleteMs = Get-Median ($runs | Where-Object { $_.serverCompleteMs -ge 0 } | ForEach-Object serverCompleteMs)
             clientVisibleMs = Get-Median ($runs | Where-Object { $_.clientVisibleMs -ge 0 } | ForEach-Object clientVisibleMs)
@@ -66,14 +66,12 @@ $rows = foreach ($file in Get-ChildItem $DataDir -Filter 'building-*.jsonl') {
 $rows = @($rows | Sort-Object suite, loader, scenario, mod)
 $rows | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $DataDir 'summary-building.csv')
 
-# a build over the original's hard cap (100,000, ServerConfig.java) is refused: no number, the reason instead
-function Test-Capped($r) { $r.mod -eq 'original' -and $r.scenario -like 'cube_100k*' -and [double]$r.placed -eq 0 }
 function Add-Table([string]$Title, [string[]]$Columns, [scriptblock[]]$Cells, $Rows) {
     $md.Add("#### $Title"); $md.Add('')
     $md.Add('| Loader | Scenario | Mod | ' + ($Columns -join ' | ') + ' |')
     $md.Add('|---|---|---|' + ('---:|' * $Columns.Count))
     foreach ($r in $Rows) {
-        $vals = if (Test-Capped $r) { @('not possible (cap 100,000)') + @('-') * ($Columns.Count - 1) } else { $Cells | ForEach-Object { & $_ $r } }
+        $vals = $Cells | ForEach-Object { & $_ $r }
         $md.Add("| $($r.loader) | $($r.scenario) | $($r.mod) | " + ($vals -join ' | ') + ' |')
     }
     $md.Add('')

@@ -20,7 +20,7 @@ param(
     [int]$Runs = 5,
     [int]$StartupRuns = 5,
     [string]$Scenarios = 'all',
-    # normal (1k floors, 8k cube), extreme (30k and 100k cubes, 30k undo) or all; -Scenarios (names) overrides it
+    # normal (1k floors, 8k cube), extreme (30k and 97k cubes, 30k undo) or all; -Scenarios (names) overrides it
     [ValidateSet('normal', 'extreme', 'all')][string]$Suite = 'all',
     [switch]$SkipStartup,
     [switch]$SkipBuilding,
@@ -75,16 +75,8 @@ function Clear-ModConfigs([string]$Dir) {
     }
 }
 
-# The extreme suite builds 103,823 blocks. Ours: creative limit 100,000 by default, raised to 110,000 (a minimal config
-# file, the mod fills in the other defaults; server and client dir). The original clamps its creative limit to 100,000
-# (ServerConfig.java) and defaults to 50,000: set to its maximum in the world's server_config.json, so the 103,823 build
-# is refused by the cap itself. Both must be called before the start that reads them.
-function Set-OursLimits([string]$Dir, [string]$Loader) {
-    $cfg = Join-Path $Dir 'config'
-    New-Item -ItemType Directory -Force $cfg | Out-Null
-    if ($Loader -eq 'fabric') { Set-Content -Encoding ascii (Join-Path $cfg 'effortlessbuildingexpanded-common.json') '{"MaxBlocksPlacedAtOnce":{"maxBlocksPlacedAtOnceCreative":110000}}' }
-    else { Set-Content -Encoding ascii (Join-Path $cfg 'effortlessbuildingexpanded-common.toml') "[MaxBlocksPlacedAtOnce]`n`tmaxBlocksPlacedAtOnceCreative = 110000" }
-}
+# The extreme suite builds 97,336 blocks. Ours allows 100,000 creative blocks by default. The original defaults to 50,000 and clamps
+# at 100,000 (ServerConfig.java): set to that maximum in the world server_config.json, before the start that reads it.
 function Set-OriginalLimits([string]$World) {
     $dir = Join-Path $World 'effortlessbuilding'
     New-Item -ItemType Directory -Force $dir | Out-Null
@@ -212,7 +204,7 @@ if (-not $SkipBuilding) {
             $p = Start-Server $loader $log @("-Debbench.out=$out")
             $null = Wait-ServerDone $p $log
             Stop-Server $p
-            if ($mod -eq 'ours') { Set-OursLimits $serverDir $loader } else { Set-OriginalLimits (Join-Path $serverDir "bench-$mod") }
+            if ($mod -eq 'original') { Set-OriginalLimits (Join-Path $serverDir "bench-$mod") }
 
             $log = Join-Path $Logs "bench-$label-server.log"
             $server = Start-Server $loader $log @("-Debbench.out=$out")
@@ -223,7 +215,6 @@ if (-not $SkipBuilding) {
             Get-ChildItem (Join-Path $clientDir 'mods') -File | Remove-Item -Force
             Copy-Item $ModJars["$loader/$mod"] (Join-Path $clientDir 'mods')
             Clear-ModConfigs $clientDir
-            if ($mod -eq 'ours') { Set-OursLimits $clientDir $loader }
             Set-Content -Encoding ascii (Join-Path $clientDir 'options.txt') @(
                 'onboardAccessibility:false', 'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'tutorialStep:none',
                 'pauseOnLostFocus:false', 'maxFps:260', 'enableVsync:false', 'renderDistance:8', 'simulationDistance:8',
