@@ -136,3 +136,4 @@
 - 2026-12-07: Benchmark re-run on 7.1.0 vs original 4.2 for card 13 (user request), worker bench (Sonnet).
 - 2026-12-07: 7.1.0 crashes on NeoForge/Forge when an old client config lacks new defineInList choice keys (immutable List.contains(null) NPE); fix in the config helpers on all mc/* (worker cfgfix, Sonnet), re-released as 7.1.0 (user: archive old CF files, re-upload).
 - 2026-12-07: All 51 CurseForge 7.1.0 files archived (user request) before the fixed 7.1.0 re-upload; CF description replaced with the 7.1.0 template (saved).
+- (2026-12-07) Every release run gets a lead screenshot sweep (outlier detection across all 51 loaders + log grep for missing models) before publishing; passing smoke checks alone missed broken wheel icons (1.16/1.17) and missing item models (1.21.4).
