@@ -27,4 +27,9 @@ public final class SophisticatedBackpacksScreens implements SmokeBackpackScreens
     public boolean switchOffUpgrade(Screen screen, int slot) {
         return false;
     }
+
+    @Override
+    public boolean hasUpgradeSwitch() {
+        return false;
+    }
 }
