@@ -58,8 +58,5 @@ The run also writes these, plus CPU, RAM, GPU, OS and Java, to `docs/comparison/
 | `lib/Aggregate.ps1` | Medians, CSV and the markdown tables |
 | `common/src/main/java/ebbench/client/Scenario.java` | The scenarios (boxes, player positions, click targets) |
 
-Besides the 6.0.0 set the scenarios include `cube_97k_place` (97,336 blocks: inside our creative limit of 100,000, over the
-original's 50,000, so the original is expected to build nothing; it is run with a 5 s timeout) and `cube_30k_undo` (builds a
-30k cube, then runs the mod's own undo action and measures it; the Ctrl+Z key itself needs the Ctrl key held, so the harness
-calls `ModeOptions.performAction(player, UNDO)` of each mod). Since 7.0.0 builds above `Memory.maxBlocksPerTick` (2048) are
+Scenarios are in two suites, `-Suite normal|extreme|all` (default all): normal = floor_1k place/break/survival, cube_8k place/break; extreme = cube_30k place/break/undo, cube_100k place/break. `cube_100k_*` (47^3 = 103,823 blocks) is over the original's hard cap of 100,000 (it clamps `creativeMaxBlocksPlaced`), so the original builds nothing (run with a 5 s timeout, reported as "not possible (cap 100,000)"); ours is raised to 110,000 by `Set-OursLimits`, the original to its maximum 100,000 by `Set-OriginalLimits`. `cube_30k_undo` builds a 30k cube, then runs the mod's own undo action and measures it (Ctrl+Z needs the Ctrl key held, so the harness calls `ModeOptions.performAction(player, UNDO)` of each mod). Re-running one suite keeps the other suite's records in `docs/comparison/data`. Since 7.0.0 builds above `Memory.maxBlocksPerTick` (2048) are
 applied over several ticks; "server done" and "visible" are still detected from the world, so they include that time.

@@ -20,6 +20,8 @@ param(
     [int]$Runs = 5,
     [int]$StartupRuns = 5,
     [string]$Scenarios = 'all',
+    # normal (1k floors, 8k cube), extreme (30k and 100k cubes, 30k undo) or all; -Scenarios (names) overrides it
+    [ValidateSet('normal', 'extreme', 'all')][string]$Suite = 'all',
     [switch]$SkipStartup,
     [switch]$SkipBuilding,
     # feature checklist instead of the building benchmark (implies -SkipStartup)
@@ -71,6 +73,22 @@ function Clear-ModConfigs([string]$Dir) {
         Remove-Item -Force $_.FullName
         Write-Host "  removed stale config: $($_.FullName)"
     }
+}
+
+# The extreme suite builds 103,823 blocks. Ours: creative limit 100,000 by default, raised to 110,000 (a minimal config
+# file, the mod fills in the other defaults; server and client dir). The original clamps its creative limit to 100,000
+# (ServerConfig.java) and defaults to 50,000: set to its maximum in the world's server_config.json, so the 103,823 build
+# is refused by the cap itself. Both must be called before the start that reads them.
+function Set-OursLimits([string]$Dir, [string]$Loader) {
+    $cfg = Join-Path $Dir 'config'
+    New-Item -ItemType Directory -Force $cfg | Out-Null
+    if ($Loader -eq 'fabric') { Set-Content -Encoding ascii (Join-Path $cfg 'effortlessbuildingexpanded-common.json') '{"MaxBlocksPlacedAtOnce":{"maxBlocksPlacedAtOnceCreative":110000}}' }
+    else { Set-Content -Encoding ascii (Join-Path $cfg 'effortlessbuildingexpanded-common.toml') "[MaxBlocksPlacedAtOnce]`n`tmaxBlocksPlacedAtOnceCreative = 110000" }
+}
+function Set-OriginalLimits([string]$World) {
+    $dir = Join-Path $World 'effortlessbuilding'
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    Set-Content -Encoding ascii (Join-Path $dir 'server_config.json') '{"creativeMaxBlocksPlaced":100000}'
 }
 
 # Starts a production server; stdout/stderr are copied to $Log. Returns the process.
@@ -194,6 +212,7 @@ if (-not $SkipBuilding) {
             $p = Start-Server $loader $log @("-Debbench.out=$out")
             $null = Wait-ServerDone $p $log
             Stop-Server $p
+            if ($mod -eq 'ours') { Set-OursLimits $serverDir $loader } else { Set-OriginalLimits (Join-Path $serverDir "bench-$mod") }
 
             $log = Join-Path $Logs "bench-$label-server.log"
             $server = Start-Server $loader $log @("-Debbench.out=$out")
@@ -204,6 +223,7 @@ if (-not $SkipBuilding) {
             Get-ChildItem (Join-Path $clientDir 'mods') -File | Remove-Item -Force
             Copy-Item $ModJars["$loader/$mod"] (Join-Path $clientDir 'mods')
             Clear-ModConfigs $clientDir
+            if ($mod -eq 'ours') { Set-OursLimits $clientDir $loader }
             Set-Content -Encoding ascii (Join-Path $clientDir 'options.txt') @(
                 'onboardAccessibility:false', 'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'tutorialStep:none',
                 'pauseOnLostFocus:false', 'maxFps:260', 'enableVsync:false', 'renderDistance:8', 'simulationDistance:8',
@@ -212,13 +232,20 @@ if (-not $SkipBuilding) {
 
             $clientLog = Join-Path $Logs "bench-$label-client.log"
             & (Get-Gradlew $loader) -p (Join-Path $PSScriptRoot $loader) runClient --no-daemon `
-                "-PbenchClientDir=$clientDir" "-PbenchOut=$out" "-PbenchLabel=$label" "-PbenchRuns=$Runs" "-PbenchScenarios=$Scenarios" "-PbenchChecklist=$($Checklist.IsPresent.ToString().ToLower())" *> $clientLog
+                "-PbenchClientDir=$clientDir" "-PbenchOut=$out" "-PbenchLabel=$label" "-PbenchRuns=$Runs" "-PbenchScenarios=$(if ($Scenarios -ne 'all') { $Scenarios } else { $Suite })" "-PbenchChecklist=$($Checklist.IsPresent.ToString().ToLower())" *> $clientLog
             Write-Host "  client exited ($LASTEXITCODE)"
             if (-not $server.WaitForExit(60000)) { Stop-Server $server } else { $server.LogStream.Dispose() }
 
             $results = Join-Path $out $(if ($Checklist) { 'checklist.jsonl' } else { 'client-results.jsonl' })
             if (-not (Test-Path $results)) { throw "No results for $label, see $clientLog" }
-            Copy-Item $results (Join-Path $DataDir "$(if ($Checklist) { 'checklist' } else { 'building' })-$label.jsonl")
+            $dest = Join-Path $DataDir "$(if ($Checklist) { 'checklist' } else { 'building' })-$label.jsonl"
+            if (-not $Checklist -and $Suite -ne 'all' -and (Test-Path $dest)) {
+                # one suite re-run: keep the other suite's records of an earlier run
+                $new = @(Get-Content $results | Where-Object { $_ })
+                $names = $new | ForEach-Object { ($_ | ConvertFrom-Json).scenario }
+                $keep = @(Get-Content $dest | Where-Object { $_ -and (($_ | ConvertFrom-Json).scenario -notin $names) })
+                Set-Content -Encoding utf8 $dest ($keep + $new)
+            } else { Copy-Item $results $dest }
         }
     }
 }

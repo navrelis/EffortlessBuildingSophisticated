@@ -32,9 +32,15 @@ record Scenario(String name, String mode, boolean place, boolean survival, Block
             new Scenario("cube_30k_place", "CUBE", true, false, new BlockPos(0, -60, 0), new BlockPos(30, -30, 30), new Vec3(15.5, -18, 15.5)),
             new Scenario("cube_30k_break", "CUBE", false, false, new BlockPos(0, -60, 0), new BlockPos(30, -30, 30), new Vec3(15.5, -18, 15.5)),
             new Scenario("floor_1k_place_survival", "FLOOR", true, true, new BlockPos(0, -60, 0), new BlockPos(31, -60, 31), new Vec3(16, -46, 16)),
-            // 46^3 = 97,336 blocks: inside our creative limit (100,000), over the original's (50,000)
-            new Scenario("cube_97k_place", "CUBE", true, false, new BlockPos(0, -60, 0), new BlockPos(45, -15, 45), new Vec3(22.5, -10, 22.5), Kind.OURS_ONLY),
+            // 47^3 = 103,823 blocks: over the original's hard cap of 100,000 (ServerConfig clamps creativeMaxBlocksPlaced), inside ours when raised
+            new Scenario("cube_100k_place", "CUBE", true, false, new BlockPos(0, -60, 0), new BlockPos(46, -14, 46), new Vec3(23.5, -7, 23.5), Kind.OURS_ONLY),
+            new Scenario("cube_100k_break", "CUBE", false, false, new BlockPos(0, -60, 0), new BlockPos(46, -14, 46), new Vec3(23.5, -7, 23.5), Kind.OURS_ONLY),
             new Scenario("cube_30k_undo", "CUBE", true, false, new BlockPos(0, -60, 0), new BlockPos(30, -30, 30), new Vec3(15.5, -18, 15.5), Kind.UNDO));
+
+    /** "normal" (1k floors, 8k cube) or "extreme" (30k and 100k cubes, 30k undo). */
+    String suite() {
+        return name.startsWith("cube_30k") || name.startsWith("cube_100k") ? "extreme" : "normal";
+    }
 
     int total() {
         return (max.getX() - min.getX() + 1) * (max.getY() - min.getY() + 1) * (max.getZ() - min.getZ() + 1);
