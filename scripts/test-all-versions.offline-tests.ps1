@@ -525,7 +525,6 @@ $neo204Console = @(
 $forge201Latest = @(
     '[25Sept.2026 09:10:39.510] [main/INFO] [mixin/]: Remapping refMap sophisticatedcore.refmap.json using C:\\x\\intermediateToNamed.srg'
     '[25Sept.2026 09:10:39.532] [main/INFO] [mixin/]: Remapping refMap sophisticatedbackpacks.refmap.json using C:\\x\\intermediateToNamed.srg'
-    '[25Sept.2026 09:17:21.036] [main/INFO] [sophisticated.building.SophisticatedBuilding/]: Registered Sophisticated Backpacks upgrade containers'
 ) -join "`n"
 $forge201Console = @(
     '[09:10:36] [main/DEBUG] [ne.mi.fm.lo.mo.ModFileInfo/LOADING]: Found valid mod file sophisticated-backpacks-422301-8845923.jar with {sophisticatedbackpacks} mods - versions {3.26.3.2157}'
@@ -724,6 +723,19 @@ if (-not $gitBash) {
         Remove-Item -LiteralPath $dir23 -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
+
+Write-Host ''
+Write-Host 'Missing model/texture lines (client stages)' -ForegroundColor Cyan
+$missingFixture = @(
+    "[03:08:26] [resourceLoad/WARN] [minecraft/ModelDiscovery]: Missing block model: 'effortlessbuildingremastered:item/omega_randomizer_bag'"
+    "[03:08:26] [Render thread/WARN] [minecraft/ModelBakery]: Unable to load model: 'effortlessbuildingexpanded:block/x#inventory' referenced from: y"
+    "[03:08:27] [Render thread/WARN] [minecraft/ModelBakery]: Missing textures in model sophisticatedbackpacks:item/backpack"
+    "[03:08:27] [resourceLoad/WARN] [minecraft/ModelDiscovery]: Missing block model: 'minecraft:item/other_mod_thing'"
+    "[03:08:28] [main/INFO] [effortlessbuildingexpanded/]: all models fine"
+) -join "`n"
+$missingFound = @(Get-MissingAssetLines -LogContent $missingFixture)
+Assert-True -Condition ($missingFound.Count -eq 3) -Message "Get-MissingAssetLines finds the 3 lines of this mod's/SB's namespaces, not other mods' or plain info lines (got $($missingFound.Count))"
+Assert-True -Condition (@(Get-MissingAssetLines -LogContent '').Count -eq 0) -Message 'Get-MissingAssetLines of an empty log is empty'
 
 Write-Host ''
 if ($script:TestsFailed -gt 0) {

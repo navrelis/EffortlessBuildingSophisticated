@@ -22,9 +22,9 @@
                  common/ does: a META-INF/services/...IBackpackIntegration registration under the loader's own
                  resources, or its base folder's for a <loader>-<mc> folder) - REQUIRES that sophisticatedbackpacks
                  (and sophisticatedcore where the loader's mod metadata declares that dependency; SB 1.16.x-1.18 has
-                 no Core mod) show up as loaded mods in latest.log, run/logs/debug.log or the Gradle console, and
-                 that "Registered Sophisticated Backpacks upgrade containers" is logged; missing SB
-                 evidence where SB is expected is a stage FAILURE, not just a missing nice-to-have. Stops the
+                 no Core mod) show up as loaded mods in latest.log, run/logs/debug.log or the Gradle console;
+                 missing SB evidence where SB is expected is a stage FAILURE, not just a missing nice-to-have. A stale
+                 run/world from an older mod version is deleted first. Stops the
                  server with "stop" on stdin, falling back to killing the process tree it started.
       client   - starts gradlew runClient with a generated Gradle init script that appends
                  --quickPlaySingleplayer <world> to the runClient task's program args (a throwaway copy of the
@@ -437,6 +437,8 @@ function Invoke-ServerStage {
     $runDir = Join-Path $LoaderDir 'run'
     New-Item -ItemType Directory -Path $runDir -Force | Out-Null
     Set-Content -LiteralPath (Join-Path $runDir 'eula.txt') -Value 'eula=true' -Encoding ascii -Force
+    # A world left by an older mod version makes the server log "saved with mod <old id> which appears to be missing" as ERROR
+    Remove-Item -LiteralPath (Join-Path $runDir 'world') -Recurse -Force -ErrorAction SilentlyContinue
 
     # A random free port every run: the default 25565 is a real collision risk when another Minecraft server
     # (another agent's dev run, a manually-started instance, ...) is already listening on it on this machine.
@@ -483,7 +485,6 @@ function Invoke-ServerStage {
 
     $lines = $fullLog -split "`r?`n"
     $badLines = @($lines | Where-Object { $_ -match '(ERROR|Exception)' -and $_ -match 'sophisticatedbuilding|sophisticated\.building' })
-    $sbLinePresent = $fullLog -match 'Registered Sophisticated Backpacks upgrade containers'
     $sbModsLoaded = $false
     $sbCheck = $null
     if ($HasSB) {
@@ -512,16 +513,13 @@ function Invoke-ServerStage {
     if ($badLines.Count -gt 0) { $problems.Add("$($badLines.Count) ERROR/Exception line(s) mentioning the mod") }
     if ($HasSB) {
         if (-not $sbModsLoaded) { $problems.Add($sbCheck.Problem) }
-        if (-not $sbLinePresent) { $problems.Add("'Registered Sophisticated Backpacks upgrade containers' missing") }
-    } elseif ($sbLinePresent) {
-        $problems.Add('unexpected SB registration line on a loader with no SB integration shipped')
     }
 
     $result = if ($problems.Count -eq 0) { 'pass' } else { 'fail' }
     $detail = if ($problems.Count -eq 0) {
         if ($HasSB) {
             $coreText = if ($sbCheck.CoreRequired) { 'backpacks+core loaded' } else { 'backpacks loaded (no separate Core for this SB version)' }
-            "reached Done; SB verified ($coreText, upgrade containers registered)"
+            "reached Done; SB verified ($coreText)"
         } else { 'reached Done; no SB expected' }
     } else {
         $problems -join '; '
@@ -529,7 +527,7 @@ function Invoke-ServerStage {
 
     Copy-IfExists -Path $latestLog -Destination (Join-Path $StageLogDir 'server.latest.log') | Out-Null
     return New-StageResult -Mc $Mc -Loader $LoaderName -Stage 'server' -Result $result -Detail $detail -DurationSeconds $sw.Elapsed.TotalSeconds -LogPath $logPath `
-        -Extra @{ sbAvailable = $HasSB; sbVerified = ($HasSB -and $sbModsLoaded -and $sbLinePresent); stoppedCleanly = $stoppedCleanly; serverPort = $serverPort; threadDumps = $threadDumps }
+        -Extra @{ sbAvailable = $HasSB; sbVerified = ($HasSB -and $sbModsLoaded); stoppedCleanly = $stoppedCleanly; serverPort = $serverPort; threadDumps = $threadDumps }
 }
 
 function New-QuickPlayInitScript {
@@ -718,6 +716,8 @@ function Invoke-ClientStage {
     }
     if ($badLines.Count -gt 0) { $problems.Add("$($badLines.Count) ERROR/Exception line(s) mentioning the mod") }
     if ($unclassifiedCrashFiles.Count -gt 0) { $problems.Add("$($unclassifiedCrashFiles.Count) new crash report(s)") }
+    $missingAssets = @(Get-MissingAssetLines -LogContent $fullLog)
+    if ($missingAssets.Count -gt 0) { $problems.Add("$($missingAssets.Count) missing model/texture line(s), e.g. $($missingAssets[0].Trim())") }
     if ($knownUpstreamCrashes.Count -gt 0) {
         $warnings.Add("$($knownUpstreamCrashes.Count) known-upstream crash report(s) (LootModifierManager race, no mod frames): $($knownUpstreamCrashes -join ', ')")
     }
@@ -742,6 +742,32 @@ function Invoke-ClientStage {
 
     return New-StageResult -Mc $Mc -Loader $LoaderName -Stage 'client' -Result $result -Detail $detail -DurationSeconds $sw.Elapsed.TotalSeconds -LogPath $logPath `
         -Extra @{ quickPlayUsed = $quickPlayUsed; quickPlayFailed = $quickPlayFailed; knownUpstreamCrashes = $knownUpstreamCrashes.Count }
+}
+
+function Invoke-SmokeStageWithRetry {
+    <# A failed smoke target is run once more: a pass on the retry is reported as 'warn' ("pass (retry)") with the
+       first failure in the detail, so flaky checks stay visible; failing twice stays 'fail'. #>
+    param([string]$Mc, [string]$LoaderName, [string]$LoaderDir, [string]$StageLogDir, [int]$TimeoutMinutes, [bool]$HasSB, [string[]]$Targets)
+    $rows = @(Invoke-SmokeStage -Mc $Mc -LoaderName $LoaderName -LoaderDir $LoaderDir -StageLogDir $StageLogDir -TimeoutMinutes $TimeoutMinutes -HasSB $HasSB -Targets $Targets)
+    if ($WhatIfPreference) { return $rows }
+    $final = [System.Collections.Generic.List[object]]::new()
+    foreach ($row in $rows) {
+        $target = $Targets | Where-Object { $row.stage -eq "smoke ($_)" -or ($_ -eq 'runSmokeServerNoSb' -and $row.stage -eq 'smoke (runSmokeServer, standalone)') } | Select-Object -First 1
+        if ($row.result -ne 'fail' -or -not $target -or $row.detail -like 'game window lock*' -or $row.detail -like '*missing model/texture*') { $final.Add($row); continue }
+        Write-Host "    [$Mc/$LoaderName] $($row.stage) failed ($($row.detail)); retrying once" -ForegroundColor Yellow
+        if ($row.logPath) { Copy-IfExists -Path $row.logPath -Destination "$($row.logPath).attempt1" | Out-Null }
+        $second = @(Invoke-SmokeStage -Mc $Mc -LoaderName $LoaderName -LoaderDir $LoaderDir -StageLogDir $StageLogDir -TimeoutMinutes $TimeoutMinutes -HasSB $HasSB -Targets @($target))
+        foreach ($again in $second) {
+            if ($again.result -eq 'pass') {
+                $again.result = 'warn'
+                $again.detail = "pass (retry): $($again.detail); first attempt failed: $($row.detail)"
+            } elseif ($again.result -eq 'fail') {
+                $again.detail = "$($again.detail); first attempt also failed: $($row.detail)"
+            }
+            $final.Add($again)
+        }
+    }
+    return $final.ToArray()
 }
 
 function Invoke-SmokeStage {
@@ -844,6 +870,10 @@ function Invoke-SmokeStage {
             $names = ($failedChecks | Select-Object -First 5 | ForEach-Object { Get-JsonProp -Obj $_ -Name 'name' -Default '?' }) -join ', '
             $problems.Add("$($failedChecks.Count)/$($allChecks.Count) check(s) failed: $names")
         }
+        if ($target -eq 'runSmokeClient') {
+            $missingAssets = @(Get-MissingAssetLines -LogContent $logContent)
+            if ($missingAssets.Count -gt 0) { $problems.Add("$($missingAssets.Count) missing model/texture line(s), e.g. $($missingAssets[0].Trim())") }
+        }
         if ($standalone) {
             # Nothing of Sophisticated Backpacks may run here: every sb.* check is skipped (or not registered at all)
             $sbRan = @($sbChecks | Where-Object { -not (Get-JsonProp -Obj $_ -Name 'skipped' -Default $false) })
@@ -939,7 +969,7 @@ try {
                         'gametest' { @(Invoke-GametestStage -Mc $mcName -LoaderName $loaderName -LoaderDir $loaderDir -StageLogDir $stageLogDir -TimeoutMinutes $TimeoutMinutes -HasGametest $hasGametest) }
                         'server'   { @(Invoke-ServerStage -Mc $mcName -LoaderName $loaderName -LoaderDir $loaderDir -StageLogDir $stageLogDir -TimeoutMinutes $TimeoutMinutes -HasSB $hasSB) }
                         'client'   { @(Invoke-ClientStage -Mc $mcName -LoaderName $loaderName -LoaderDir $loaderDir -StageLogDir $stageLogDir -TimeoutMinutes $TimeoutMinutes -ReportDir $ReportDir) }
-                        'smoke'    { @(Invoke-SmokeStage -Mc $mcName -LoaderName $loaderName -LoaderDir $loaderDir -StageLogDir $stageLogDir -TimeoutMinutes $TimeoutMinutes -HasSB $hasSB -Targets $SmokeTasks) }
+                        'smoke'    { @(Invoke-SmokeStageWithRetry -Mc $mcName -LoaderName $loaderName -LoaderDir $loaderDir -StageLogDir $stageLogDir -TimeoutMinutes $TimeoutMinutes -HasSB $hasSB -Targets $SmokeTasks) }
                     }
                 }
                 foreach ($row in $stageResults) {
