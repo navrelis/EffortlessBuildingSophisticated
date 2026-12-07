@@ -25,7 +25,11 @@ param(
     [switch]$SkipStartup,
     [switch]$SkipBuilding,
     # feature checklist instead of the building benchmark (implies -SkipStartup)
-    [switch]$Checklist
+    [switch]$Checklist,
+    # Raises ours' client maxBlockPreviews (default 4096) so ours draws every preview block like the original; 0 = default
+    [int]$OursMaxBlockPreviews = 0,
+    # Writes the data to local/bench-data-<tag> instead of docs/comparison/data
+    [string]$DataTag = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -39,7 +43,7 @@ $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $MainRoot = Split-Path -Parent (Resolve-Path (git -C $RepoRoot rev-parse --git-common-dir)).Path
 $Bench = Join-Path $MainRoot 'local/bench'
 $VersionDir = Join-Path $MainRoot 'versions/1.21.1'
-$DataDir = Join-Path $RepoRoot 'docs/comparison/data'
+$DataDir = if ($DataTag) { Join-Path $MainRoot "local/bench-data-$DataTag" } else { Join-Path $RepoRoot 'docs/comparison/data' }
 $Logs = Join-Path $Bench 'logs'
 New-Item -ItemType Directory -Force $Bench, $DataDir, $Logs | Out-Null
 
@@ -220,6 +224,14 @@ if (-not $SkipBuilding) {
                 'pauseOnLostFocus:false', 'maxFps:260', 'enableVsync:false', 'renderDistance:8', 'simulationDistance:8',
                 'soundCategory_master:0.0', 'narrator:0', 'fullscreen:false', 'guiScale:2', 'fov:0.0')
             if ($loader -eq 'neoforge') { Set-Content -Encoding ascii (Join-Path $clientDir 'config/fml.toml') 'earlyWindowControl = false' }
+            if ($mod -eq 'ours' -and $OursMaxBlockPreviews -gt 0) {
+                # Partial client config: the mod fills in every other value with its default
+                if ($loader -eq 'neoforge') {
+                    Set-Content -Encoding ascii (Join-Path $clientDir 'config/effortlessbuildingexpanded-client.toml') @('[Visuals]', "maxBlockPreviews = $OursMaxBlockPreviews")
+                } else {
+                    Set-Content -Encoding ascii (Join-Path $clientDir 'config/effortlessbuildingexpanded-client.json') "{`"Visuals`":{`"maxBlockPreviews`":$OursMaxBlockPreviews}}"
+                }
+            }
 
             $clientLog = Join-Path $Logs "bench-$label-client.log"
             & (Get-Gradlew $loader) -p (Join-Path $PSScriptRoot $loader) runClient --no-daemon `
