@@ -1,0 +1,6 @@
+# cards2x report
+Changed (release/curseforge-design): tools/build.py (S=2, crop assert W*S, >1MB fallback to 256-colour palette, preview at 1760 wide no margins), src/style.css (pixel sizes 42->40, 30->32, 18->16 px for Pixelify; td caps 14->16 for Silkscreen; smoothing none group; removed .01em letter-spacing on banner h2), README/PLAN text, all out/*.png + preview.png (1760x26791).
+Evidence: `py tools/build.py` builds all 13 at 1760 px wide, all < 1 MB (card 02 only after palette fallback: 1003 KB -> 191 KB, checked visually OK).
+Sharpness: Pixelify stems are exactly 10 device px (80 px font = 8 px/em grid). Residual: ~1 device px faint edge on stems (font outlines not exactly on grid; -webkit-font-smoothing has no effect on Windows Edge; geometricPrecision made it worse). Not fully hard, but no half-pixel blur anymore. Silkscreen/Pixel Digits sizes (12/16) verified visually only; Pixel Digits grid not measured.
+Not done: `image-rendering: pixelated` was already set on img. 13-why-expanded.html untouched.
+CF downscaling: unverified (cannot test a live upload). Suggest `<img src="..." width="880">` (CF description HTML allows width attr); markdown ![]() has no width control, so the template needs HTML img for 2x cards. If CF re-encodes, check the live page.

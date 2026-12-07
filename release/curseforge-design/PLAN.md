@@ -8,7 +8,7 @@ language of the lime logo (`docs/art-final/logo/logo.py`) and the pixel header (
 - Cards: HTML/CSS fragments rendered in headless Edge and cropped to PNG, like FramedBlocks Fabric's
   `docs/curseforge/` (same idea: one fragment per card, shared stylesheet, pixel fonts Pixelify Sans and
   Silkscreen, kicker + pixel title + accent underline, stat tiles, captioned picture panels, chips).
-  880 px wide, transparent outside the rounded panel, each under 1 MB.
+  1760 px wide (880 CSS px at 2x; shown at width 880), transparent outside the rounded panel, each under 1 MB.
 - Look: rounded panels with stepped pixel corners and the logo's ring colours (outline #123004, lime
   #72d41e ... #2a7406), dark green body, gold for kickers and click points, cyan glass for previews.
 - Renders: `tools/render.py` draws isometric pixel scenes with the logo's own cube code (imported from
