@@ -29,3 +29,4 @@ Smoke: wheelfix fabric 1.16.3/1.16.5/1.17.1 and forge-1.16.4 pass; forge 1.16.3/
 - Full run -Suite all done (both loaders, 5 runs + warm-up, 5/5 complete everywhere); data in docs/comparison/data. Aggregate.ps1 now writes CSV with invariant decimals.
 - Card 13 rebuilt (Normal/Extreme stats, trade-off note, grouped list); description.template.md alt text updated. No wiki page quotes numbers.
 - In progress: checklist re-run (-Checklist, interim data committed), then benchmark.md (draft done, checklist section pending).
+- Done: checklist re-run (original fails Pyramid/Cone/Mound/thickness/adventure/break+place veto; survival undo inconclusive for all); docs/comparison/benchmark.md rewritten with Normal test and Extreme test sections (tables generated from summary-building.csv), original's wins listed. Unverified: Fabric config-file name only mattered for the dropped 110k limit (no longer used).
