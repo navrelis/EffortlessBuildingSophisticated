@@ -74,6 +74,14 @@ public class BuildRequestGameTest {
         return count;
     }
 
+    // the placer is shared by all tests that run at the same time: only this player's entry counts
+    private static ServerBlockPlacer.DelayedEntry entryOf(ServerPlayer player) {
+        for (ServerBlockPlacer.DelayedEntry entry : SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries()) {
+            if (entry.player() == player) return entry;
+        }
+        throw new IllegalStateException("no queued entry of the player");
+    }
+
     private static void expectRefused(GameTestHelper helper, ServerPlayer player, String what, Status expected, BuildRequestPacket request) {
         expectEquals(helper, what, expected, BuildRequests.handle(player, request));
         expectEquals(helper, "queued requests after " + what, 0, pending(player));
@@ -94,7 +102,7 @@ public class BuildRequestGameTest {
             expectEquals(helper, "decoded request", request, decoded);
             expectEquals(helper, "status", Status.ACCEPTED, BuildRequests.handle(player, decoded));
             expectEquals(helper, "queued requests", 1, pending(player));
-            ServerBlockPlacer.DelayedEntry entry = SophisticatedBuilding.SERVER_BLOCK_PLACER.getDelayedEntries().iterator().next();
+            ServerBlockPlacer.DelayedEntry entry = entryOf(player);
             expectEquals(helper, "queued blocks", 4, entry.blocks().size());
             for (BlockEntry block : entry.blocks()) expectEquals(helper, "state", Blocks.STONE.defaultBlockState(), block.newBlockState);
         } finally {
