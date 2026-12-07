@@ -94,7 +94,7 @@ public final class BenchClient {
             int runs = Integer.parseInt(System.getProperty("ebbench.runs", "5"));
             String only = System.getProperty("ebbench.scenarios", "all");
             List<Scenario> scenarios = new ArrayList<>();
-            for (Scenario s : Scenario.ALL) if (only.equals("all") || List.of(only.split("[,; ]+")).contains(s.name())) scenarios.add(s);
+            for (Scenario s : Scenario.ALL) if (only.equals("all") || only.equals(s.suite()) || List.of(only.split("[,; ]+")).contains(s.name())) scenarios.add(s);
             Bench.LOGGER.info("ebbench: mod {}, {} scenarios, 1 warm-up + {} runs", adapter.mod, scenarios.size(), runs);
             if (Boolean.getBoolean("ebbench.checklist")) Checklist.run(adapter);
             else for (int r = 0; r <= runs; r++) {
@@ -130,32 +130,60 @@ public final class BenchClient {
         waitTicks(10);
         List<Vec3> targets = s.targets();
         KeyMapping key = s.place() ? mc.options.keyUse : mc.options.keyAttack;
+        boolean undo = s.kind() == Scenario.Kind.UNDO;
+        Scenario m = s; // what is measured: the scenario itself, or for UNDO its removal after it was built
 
         Map<String, Object> frames = new LinkedHashMap<>();
         aim(targets.get(0));
         waitTicks(5);
-        frames.put("idle", record(20));
-        for (int i = 0; i < targets.size() - 1; i++) {
-            click(key);
-            waitTicks(5);
-            aim(targets.get(i + 1));
-            waitTicks(5);
+        if (undo) {
+            // build first (not measured), then measure the mod's own undo of it
+            for (int i = 0; i < targets.size(); i++) {
+                if (i > 0) {
+                    aim(targets.get(i));
+                    waitTicks(5);
+                }
+                click(key);
+                waitTicks(5);
+            }
+            waitUntil(120_000, () -> serverLine != null && serverLine.startsWith("DONE "));
+            serverLine = null;
+            m = new Scenario(s.name(), s.mode(), false, false, s.min(), s.max(), s.feet());
+            command(m.beginCommand(id + "-undo", false, "keep", 0));
+            waitUntil(60_000, () -> ("READY " + id + "-undo").equals(serverLine));
+            serverLine = null;
+            frames.put("idle", record(20));
+        } else {
+            frames.put("idle", record(20));
+            for (int i = 0; i < targets.size() - 1; i++) {
+                click(key);
+                waitTicks(5);
+                aim(targets.get(i + 1));
+                waitTicks(5);
+            }
+            frames.put("preview", record(40));
         }
-        frames.put("preview", record(40));
+        final Scenario measured = m;
 
         FrameRecorder placing = new FrameRecorder();
         visibleEpochMs = 0;
         long clickEpochMs = get(() -> {
-            watching = s;
+            watching = measured;
             recorder = placing;
             placing.start();
             long now = System.currentTimeMillis();
-            pressKey(key);
+            if (undo) {
+                try {
+                    adapter.undo(mc.player);
+                } catch (ReflectiveOperationException e) {
+                    throw new RuntimeException(e);
+                }
+            } else pressKey(key);
             return now;
         });
         long pressedAt = ticks;
         waitUntil(5_000, () -> ticks > pressedAt);
-        run(() -> KeyMapping.set(InputConstants.getKey(key.saveString()), false));
+        if (!undo) run(() -> KeyMapping.set(InputConstants.getKey(key.saveString()), false));
         boolean visible = waitUntilQuietly(60_000, () -> visibleEpochMs != 0);
         waitTicks(20);
         run(placing::stop);

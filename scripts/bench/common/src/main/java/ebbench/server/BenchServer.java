@@ -120,6 +120,14 @@ public final class BenchServer {
         BlockPos max = new BlockPos(Integer.parseInt(a[6]), Integer.parseInt(a[7]), Integer.parseInt(a[8]));
         boolean survival = a[9].equals("survival");
         double fx = Double.parseDouble(a[10]), fy = Double.parseDouble(a[11]), fz = Double.parseDouble(a[12]);
+        // optional (checklist, undo): flags (protect, keep), timeout in ticks
+        String flags = a.length > 13 ? a[13] : "";
+        timeoutTicks = a.length > 14 ? Integer.parseInt(a[14]) : TIMEOUT_TICKS;
+        if (flags.contains("keep")) {
+            // measure only (the undo of an earlier build): world, player and the mod's state stay as they are
+            run = new Run(id, place, min, max, player, survival);
+            return;
+        }
 
         for (String rule : List.of("doDaylightCycle false", "doWeatherCycle false", "doMobSpawning false", "randomTickSpeed 0", "doTileDrops false"))
             command("gamerule " + rule);
@@ -127,14 +135,11 @@ public final class BenchServer {
 
         ServerLevel level = player.serverLevel();
         // every scenario starts from the same empty area (leftovers of the previous one removed), break scenarios with the box filled
-        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(-4, -60, -4), new BlockPos(36, -10, 36))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(-4, -60, -4), new BlockPos(50, -10, 50))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
         if (!place) for (BlockPos pos : BlockPos.betweenClosed(min, max)) level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2 | 16);
 
         player.setGameMode(a[9].equals("adventure") ? GameType.ADVENTURE : survival ? GameType.SURVIVAL : GameType.CREATIVE);
-        // optional (checklist): flags (protect), timeout in ticks
-        String flags = a.length > 13 ? a[13] : "";
         protectedBox = flags.contains("protect") ? net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(min, max) : null;
-        timeoutTicks = a.length > 14 ? Integer.parseInt(a[14]) : TIMEOUT_TICKS;
         if (survival && server.getCommands().getDispatcher().getRoot().getChild("powerlevel") != null) {
             // Effortless Building Remastered: survival building needs power level 3 for a 32 x 32 floor (2048 blocks, 32 per axis)
             command("powerlevel set " + player.getGameProfile().getName() + " 3");

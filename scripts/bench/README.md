@@ -1,4 +1,4 @@
-# Benchmark: Effortless Building Remastered vs the original Effortless Building
+# Benchmark: Effortless Building Expanded vs the original Effortless Building
 
 Reproduces every number in [docs/comparison/benchmark.md](../../docs/comparison/benchmark.md).
 
@@ -19,8 +19,8 @@ Everything downloaded or installed goes to `local/bench/` (git-ignored, never co
 
 | What | Version | SHA-256 | Bytes |
 |---|---|---|---:|
-| Effortless Building Remastered, NeoForge | 6.0.0 (`versions/1.21.1/neoforge/release`) | `4c249e356a2ab23732c53e97cd982f9abfe6bae5bf1510328756ce37b9955b0e` | 951018 |
-| Effortless Building Remastered, Fabric | 6.0.0 (`versions/1.21.1/fabric/release`) | `d99fa8f6ea2e3e808854944438f60da7412c25e806f1c665dadb787af8ca7d61` | 970663 |
+| Effortless Building Expanded, NeoForge | 7.1.0 (`versions/1.21.1/neoforge/release`) | `535fb4dc0891657754162d3d55d180333221ea8cf1cee8de802349fdfaeec707` | 1198935 |
+| Effortless Building Expanded, Fabric | 7.1.0 (`versions/1.21.1/fabric/release`) | `cca5d9ebdc3e6b0a6e9177f1e26506e08d5d84dc624efdec67656c5735664199` | 1222235 |
 | Effortless Building (Requios), one jar for NeoForge and Fabric | 4.2+1.21.1, newest 1.21.1 release on Modrinth (2026-07-26) | `1fedbc3f6866541a96da24e75649ca5f9599b37e15a0b32a9c920ac3dbcf5f90` | 958842 |
 | Fabric API (the only dependency of both mods on Fabric; none on NeoForge) | 0.116.19+1.21.1 | `45eaea339da225d036151f1781566fd57359679f565e4677e040e448617db86d` | 2453994 |
 | NeoForge server installer | 21.1.251 | `f63d9011b89aa5db0f5cbe437bb21b2f8c2182ff0c6ac329b7bbf6c9b19bc741` | 6972016 |
@@ -57,3 +57,6 @@ The run also writes these, plus CPU, RAM, GPU, OS and Java, to `docs/comparison/
 | `lib/Setup.ps1` | Downloads (with SHA-1 checks), server installs, `server.properties` |
 | `lib/Aggregate.ps1` | Medians, CSV and the markdown tables |
 | `common/src/main/java/ebbench/client/Scenario.java` | The scenarios (boxes, player positions, click targets) |
+
+Scenarios are in two suites, `-Suite normal|extreme|all` (default all): normal = floor_1k place/break/survival, cube_8k place/break; extreme = cube_30k place/break/undo, cube_97k place/break. `cube_97k_*` (46^3 = 97,336 blocks) fits under the original's hard cap of 100,000 (it clamps `creativeMaxBlocksPlaced`, default 50,000, raised to 100,000 by `Set-OriginalLimits`) and ours' default of 100,000, so both mods get a number. `cube_30k_undo` builds a 30k cube, then runs the mod's own undo action and measures it (Ctrl+Z needs the Ctrl key held, so the harness calls `ModeOptions.performAction(player, UNDO)` of each mod). Re-running one suite keeps the other suite's records in `docs/comparison/data`. Since 7.0.0 builds above `Memory.maxBlocksPerTick` (2048) are
+applied over several ticks; "server done" and "visible" are still detected from the world, so they include that time.

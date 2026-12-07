@@ -3,7 +3,7 @@
 
 ![Effortless Building Expanded 7.1.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.3](IMAGE: out/01-hero.png)
 
-![Why Expanded is better: measured on 6.0.0 against the original Effortless Building](IMAGE: out/13-why-expanded.png)
+![Why Expanded is better: measured on 7.1.0, Minecraft 1.21.1, against the original Effortless Building](IMAGE: out/13-why-expanded.png)
 
 **A building QoL mod that makes building faster and easier: 20 build modes, mirror, array and radial copies, undo/redo, survival mass breaking and Sophisticated Backpacks support.**
 

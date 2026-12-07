@@ -2,6 +2,8 @@
 # and summary.md (the tables of benchmark.md).
 param([Parameter(Mandatory)][string]$DataDir)
 $ErrorActionPreference = 'Stop'
+# CSV decimals must not depend on the machine's culture
+[System.Threading.Thread]::CurrentThread.CurrentCulture = [cultureinfo]::InvariantCulture
 
 function Get-Median([double[]]$Values) {
     $v = @($Values | Sort-Object)
@@ -35,8 +37,8 @@ $rows = foreach ($file in Get-ChildItem $DataDir -Filter 'building-*.jsonl') {
             $sum
         }
         [pscustomobject][ordered]@{
-            loader = $loader; mod = $mod; scenario = $g.Name; blocks = $runs[0].blocks
-            runs = $runs.Count; complete = @($runs | Where-Object { $_.server.complete }).Count
+            loader = $loader; mod = $mod; scenario = $g.Name; suite = $(if ($g.Name -match '^cube_(30k|97k)') { 'extreme' } else { 'normal' }); blocks = $runs[0].blocks
+            runs = $runs.Count; placed = Get-Median ($runs | ForEach-Object { $_.server.placed }); complete = @($runs | Where-Object { $_.server.complete }).Count
             serverCompleteMs = Get-Median ($runs | Where-Object { $_.serverCompleteMs -ge 0 } | ForEach-Object serverCompleteMs)
             clientVisibleMs = Get-Median ($runs | Where-Object { $_.clientVisibleMs -ge 0 } | ForEach-Object clientVisibleMs)
             peakTickMs = Get-Median ($runs | ForEach-Object { $_.server.peakTickMs })
@@ -63,29 +65,34 @@ $rows = foreach ($file in Get-ChildItem $DataDir -Filter 'building-*.jsonl') {
         }
     }
 }
-$rows = @($rows | Sort-Object loader, scenario, mod)
+$rows = @($rows | Sort-Object suite, loader, scenario, mod)
 $rows | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $DataDir 'summary-building.csv')
 
-function Add-Table([string]$Title, [string[]]$Columns, [scriptblock[]]$Cells) {
-    $md.Add("### $Title"); $md.Add('')
+function Add-Table([string]$Title, [string[]]$Columns, [scriptblock[]]$Cells, $Rows) {
+    $md.Add("#### $Title"); $md.Add('')
     $md.Add('| Loader | Scenario | Mod | ' + ($Columns -join ' | ') + ' |')
     $md.Add('|---|---|---|' + ('---:|' * $Columns.Count))
-    foreach ($r in $rows) { $md.Add("| $($r.loader) | $($r.scenario) | $($r.mod) | " + (($Cells | ForEach-Object { & $_ $r }) -join ' | ') + ' |') }
+    foreach ($r in $Rows) {
+        $vals = $Cells | ForEach-Object { & $_ $r }
+        $md.Add("| $($r.loader) | $($r.scenario) | $($r.mod) | " + ($vals -join ' | ') + ' |')
+    }
     $md.Add('')
 }
-if ($rows.Count) {
-    Add-Table 'Speed and server lag' @('Complete', 'Server done (ms)', 'Visible on client (ms)', 'Peak tick (ms)', 'Mean tick (ms)', 'Server work (ms)', 'Ticks', 'Max tick interval (ms)') @(
-        { param($r) "$($r.complete)/$($r.runs)" }, { param($r) Format-Num $r.serverCompleteMs 0 }, { param($r) Format-Num $r.clientVisibleMs 0 },
-        { param($r) Format-Num $r.peakTickMs }, { param($r) Format-Num $r.meanTickMs }, { param($r) Format-Num $r.workMs }, { param($r) Format-Num $r.windowTicks 0 }, { param($r) Format-Num $r.maxTickIntervalMs })
+foreach ($suite in 'normal', 'extreme') {
+    $sr = @($rows | Where-Object suite -eq $suite)
+    if (-not $sr.Count) { continue }
+    $md.Add($(if ($suite -eq 'normal') { '## Normal test' } else { '## Extreme test' })); $md.Add('')
+    Add-Table 'Speed and server lag' @('Complete', 'Blocks changed', 'Server done (ms)', 'Visible on client (ms)', 'Peak tick (ms)', 'Mean tick (ms)', 'Server work (ms)', 'Ticks', 'Max tick interval (ms)') @(
+        { param($r) "$($r.complete)/$($r.runs)" }, { param($r) Format-Num $r.placed 0 }, { param($r) Format-Num $r.serverCompleteMs 0 }, { param($r) Format-Num $r.clientVisibleMs 0 },
+        { param($r) Format-Num $r.peakTickMs }, { param($r) Format-Num $r.meanTickMs }, { param($r) Format-Num $r.workMs }, { param($r) Format-Num $r.windowTicks 0 }, { param($r) Format-Num $r.maxTickIntervalMs }) $sr
     Add-Table 'Network (whole operation window, wire bytes after compression)' @('C2S bytes', 'C2S packets', 'C2S mod bytes', 'C2S mod packets', 'S2C bytes', 'S2C packets', 'S2C mod packets') @(
         { param($r) Format-Num $r.c2sBytes 0 }, { param($r) Format-Num $r.c2sPackets 0 }, { param($r) Format-Num $r.c2sModBytes 0 }, { param($r) Format-Num $r.c2sModPackets 0 },
-        { param($r) Format-Num $r.s2cBytes 0 }, { param($r) Format-Num $r.s2cPackets 0 }, { param($r) Format-Num $r.s2cModPackets 0 })
+        { param($r) Format-Num $r.s2cBytes 0 }, { param($r) Format-Num $r.s2cPackets 0 }, { param($r) Format-Num $r.s2cModPackets 0 }) $sr
     Add-Table 'Client frames' @('Idle FPS', 'Preview FPS', 'Preview p99 (ms)', 'Placing FPS', 'Placing p99 (ms)', 'Placing max (ms)') @(
         { param($r) Format-Num $r.idleFps 0 }, { param($r) Format-Num $r.previewFps 0 }, { param($r) Format-Num $r.previewP99Ms }, { param($r) Format-Num $r.placingFps 0 },
-        { param($r) Format-Num $r.placingP99Ms }, { param($r) Format-Num $r.placingMaxMs })
-    Add-Table 'Server heap (after full GC)' @('Before op (MiB)', 'After op (MiB)') @({ param($r) Format-Num $r.heapBeforeMiB }, { param($r) Format-Num $r.heapAfterMiB })
+        { param($r) Format-Num $r.placingP99Ms }, { param($r) Format-Num $r.placingMaxMs }) $sr
+    Add-Table 'Server heap (after full GC)' @('Before op (MiB)', 'After op (MiB)') @({ param($r) Format-Num $r.heapBeforeMiB }, { param($r) Format-Num $r.heapAfterMiB }) $sr
 }
-
 # ---- startup ----
 $startupFile = Join-Path $DataDir 'startup.jsonl'
 if (Test-Path $startupFile) {
@@ -99,7 +106,7 @@ if (Test-Path $startupFile) {
         }
     }
     $srows | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $DataDir 'summary-startup.csv')
-    $md.Add('### Dedicated server startup'); $md.Add('')
+    $md.Add('## Startup'); $md.Add('')
     $md.Add('| Loader | Mods | Runs | Process start to "Done" (ms) | Server "Done (s)" | Heap after startup (MiB) |')
     $md.Add('|---|---|---:|---:|---:|---:|')
     foreach ($r in $srows) { $md.Add("| $($r.loader) | $($r.mod) | $($r.runs) | $(Format-Num $r.wallToDoneMs 0) | $(Format-Num $r.doneSeconds 2) | $(Format-Num $r.heapAfterStartupMiB) |") }
@@ -113,7 +120,7 @@ $checks = foreach ($file in Get-ChildItem $DataDir -Filter 'checklist-*.jsonl') 
 }
 if ($checks) {
     $labels = @($checks.label | Sort-Object -Unique)
-    $md.Add('### Feature checklist'); $md.Add('')
+    $md.Add('## Feature checklist'); $md.Add('')
     $md.Add('| Check | ' + ($labels -join ' | ') + ' |')
     $md.Add('|---|' + ('---|' * $labels.Count))
     foreach ($name in $checks.check | Select-Object -Unique) {
