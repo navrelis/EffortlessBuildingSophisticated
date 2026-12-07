@@ -12,7 +12,7 @@
 - Benchmark (HF17, bench worker): normal and extreme suites, 5 runs each, merged into main. Card 13 rebuilt.
 
 ## Open
-- The user re-uploads release/curseforge-design/out/13-why-expanded.png; the lead then swaps its URL and alt text in the CF description.
+- Card 13 re-uploaded by the user; CF description URL + alt text swapped and verified after reload.
 - Worker/worktree cleanup: `cleanup --all` was denied by the auto-mode classifier. bench, cfgfix and the other idle workers plus the gtfix/smokefix/wheelfix/itemfix/fix711 branches remain.
 
 ## Manual checks
