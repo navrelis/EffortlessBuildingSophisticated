@@ -115,11 +115,15 @@ All keys are in Options, Controls, category **Effortless Building Expanded**.
 
 Config files: `WORLD_FOLDER` is the folder of the world (the server's world folder on a dedicated server). The Client options are also in the Player Settings screen.
 
-| File | Fabric | NeoForge / Forge | Scope |
-|---|---|---|---|
-| Client | `config/effortlessbuildingexpanded-client.json` | `config/effortlessbuildingexpanded-client.toml` | Your previews and wheel look |
-| Common | `config/effortlessbuildingexpanded-common.json` | `config/effortlessbuildingexpanded-common.toml` | Power level limits |
-| Server | `config/effortlessbuildingexpanded-server.json` | `WORLD_FOLDER/serverconfig/effortlessbuildingexpanded-server.toml` | Rules the server enforces |
+- **Client** (your own previews and wheel look):
+  - Fabric: `config/effortlessbuildingexpanded-client.json`
+  - NeoForge / Forge: `config/effortlessbuildingexpanded-client.toml`
+- **Common** (power level limits):
+  - Fabric: `config/effortlessbuildingexpanded-common.json`
+  - NeoForge / Forge: `config/effortlessbuildingexpanded-common.toml`
+- **Server** (rules the server enforces):
+  - Fabric: `config/effortlessbuildingexpanded-server.json`
+  - NeoForge / Forge: `WORLD_FOLDER/serverconfig/effortlessbuildingexpanded-server.toml`
 
 | Server option | Default | Meaning |
 |---|---|---|
