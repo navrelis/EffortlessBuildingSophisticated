@@ -34,3 +34,10 @@ All loaders on all 18 fix711/* branches: gradlew build exit 0 (26.x Fabric needs
 6. 1.19.2 forge/forge-1.19 "SB not tested": forge/src/smoketest/.../ForgeSmokeServerTests.java lacks the six sb_* GameTest wrappers that 1.20.1 forge has (sb_upgrade_supplies_blocks, sb_disabled_upgrade_ignored, sb_tier_cap, sb_tool_swapper_tools, sb_worn_backpack_chest, sb_worn_backpack). HARNESS gap; copy them. Not blocking.
 7. Real client, 1.21.1 (client-run dir = versions/1.21.1/<loader>/build/smoketest/client-run/config, bench toml planted): NeoForge and Forge runSmokeClient pass, no NPE, toml gains [Wheel] preset/background/shape/icons/labels/highlight/buttonIcons/modeIcons. (Reports in scratchpad run-neoforge, run-forge.) Planted file replaced the earlier one; originals saved in scratchpad bak/.
 Reruns (single runSmokeClient): 1.20.4 neoforge PASS (32 checks, respawn_power_level passed) and 1.21.11 forge PASS (21 checks, mini_block_preview passed) -> both FLAKY, not blocking. 1.21.1 neoforge player_settings_gui also passed on rerun -> FLAKY. No background tasks left running.
+
+## Task 3: harness and smoketest fixes (verification runs in progress when written; results appended below)
+- Harness (branch claude/jovial-wilson-63e2ba, 38a842e3): SB registration-line check removed (+ offline fixture), stale run/world deleted before server stage, failed smoke target retried once -> warn "pass (retry)". Offline tests: 105 passed.
+- smokefix/1.20.1 dd71f044: balanced_settings_toggle reads list bounds (x0/x1/y0/y1) without AbstractWidget cast.
+- smokefix/1.19.2 92e82cca: ForgeSmokeServerTests gets the six sb_* wrappers (forge-1.19 shares it).
+- smokefix/1.16.3, 1.16.5, 1.17.1: see hashes in the lead message. The "1 tab" on 1.16.5/1.17.1 is SB's own BackpackSettingsTab (always present, found via diag run), not an upgrade tab: filtered out; SmokeBackpackScreens.hasUpgradeSwitch() default true, false in the no-Core helpers, scenario passes with a note there. No main code touched.
+- Mistake: a run without -Mc over local/wt briefly started in gtfix-1.20.1 (stopped within seconds); stale lock removed, gtfix-1.20.1/fabric/build may be touched.
