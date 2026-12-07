@@ -525,7 +525,6 @@ $neo204Console = @(
 $forge201Latest = @(
     '[25Sept.2026 09:10:39.510] [main/INFO] [mixin/]: Remapping refMap sophisticatedcore.refmap.json using C:\\x\\intermediateToNamed.srg'
     '[25Sept.2026 09:10:39.532] [main/INFO] [mixin/]: Remapping refMap sophisticatedbackpacks.refmap.json using C:\\x\\intermediateToNamed.srg'
-    '[25Sept.2026 09:17:21.036] [main/INFO] [sophisticated.building.SophisticatedBuilding/]: Registered Sophisticated Backpacks upgrade containers'
 ) -join "`n"
 $forge201Console = @(
     '[09:10:36] [main/DEBUG] [ne.mi.fm.lo.mo.ModFileInfo/LOADING]: Found valid mod file sophisticated-backpacks-422301-8845923.jar with {sophisticatedbackpacks} mods - versions {3.26.3.2157}'
