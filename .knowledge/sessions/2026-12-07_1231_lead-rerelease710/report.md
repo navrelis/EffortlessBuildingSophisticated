@@ -17,3 +17,8 @@
 
 ## Manual checks
 - In game on 1.20.4 NeoForge: die and respawn in survival; the power level HUD keeps its level without a relog.
+
+## Cleanup (2026-12-07, after the release)
+- All team workers marked cleaned; bench and cfgfix sessions archived. The merged gtfix/smokefix/wheelfix/itemfix/fix711/port71/shots71 branches and their worktrees were removed (core.longpaths enabled for that).
+- Kept: notes71/cf and notes71/main (no mc/* counterpart), and claude/elated-visvesvaraya-b1e210, claude/nifty-lederberg-d3aca0 and claude/youthful-gauss-475f86 (commits not contained in any mc/* branch; they need a look before deleting).
+- CF recheck: 51/51 display names Approved, no duplicates. Fabric 26.2 needed a second restore.
