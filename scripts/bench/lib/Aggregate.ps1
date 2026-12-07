@@ -2,6 +2,8 @@
 # and summary.md (the tables of benchmark.md).
 param([Parameter(Mandatory)][string]$DataDir)
 $ErrorActionPreference = 'Stop'
+# CSV decimals must not depend on the machine's culture
+[System.Threading.Thread]::CurrentThread.CurrentCulture = [cultureinfo]::InvariantCulture
 
 function Get-Median([double[]]$Values) {
     $v = @($Values | Sort-Object)
