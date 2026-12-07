@@ -651,9 +651,10 @@ final class GuiScenarios {
             PlayerSettingsGui screen = waitForSettingsScreen("the radial menu's player settings button");
 
             PlayerSettingsGui.SettingEntry<?> row = settingRow(screen, "balancedBreaking");
-            AbstractWidget list = widget(screen, "list", AbstractWidget.class);
+            // Before 1.20.2 the list is no AbstractWidget: its bounds are the (protected) x0/x1/y0/y1 of AbstractSelectionList
+            Object list = widget(screen, "list", Object.class);
             for (int i = 0; i < 20 && !d.client(() -> rowVisible(row, list)); i++) {
-                Point middle = d.client(() -> new Point(list.getX() + list.getWidth() / 2.0, list.getY() + list.getHeight() / 2.0));
+                Point middle = d.client(() -> new Point((bound(list, "x0") + bound(list, "x1")) / 2.0, (bound(list, "y0") + bound(list, "y1")) / 2.0));
                 d.scrollAt(middle.x(), middle.y(), -3);
                 d.waitTicks(2);
             }
@@ -692,9 +693,13 @@ final class GuiScenarios {
     }
 
     /** Client thread: the row's control was laid out (rendered) inside the list's visible area. */
-    private static boolean rowVisible(PlayerSettingsGui.SettingEntry<?> row, AbstractWidget list) {
+    private static boolean rowVisible(PlayerSettingsGui.SettingEntry<?> row, Object list) {
         AbstractWidget control = row.widget();
-        return control.getY() >= list.getY() && control.getY() + control.getHeight() <= list.getY() + list.getHeight();
+        return control.getY() >= bound(list, "y0") && control.getY() + control.getHeight() <= bound(list, "y1");
+    }
+
+    private static int bound(Object list, String name) {
+        return widget(list, name, Integer.class);
     }
 
     private PlayerSettingsGui waitForSettingsScreen(String how) {
