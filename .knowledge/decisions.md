@@ -139,3 +139,4 @@
 - (2026-12-07) Every release run gets a lead screenshot sweep (outlier detection across all 51 loaders + log grep for missing models) before publishing; passing smoke checks alone missed broken wheel icons (1.16/1.17) and missing item models (1.21.4).
 - 2026-12-07: NeoForge 1.20.4 client-bound payloads use Minecraft.player on the main thread, because the 20.4 PlayPayloadContext captures the player on the netty thread, so after a respawn the power level landed on the old player. This was a real bug; the earlier triage had called it flaky. The 1.20.4 neoforge jar was rebuilt and stays 7.1.0.
 - 2026-12-07: The 1.21.4 forge smoke failure came from stale build/sourceSets assets (the old namespace); the release jars were clean, so only the build output was deleted.
+- 2026-12-07: CF rejects a re-upload that is byte-identical to an existing file, even an archived one. In that case restore the archived file instead of uploading it again (done for 14 Fabric 7.1.0 jars).
