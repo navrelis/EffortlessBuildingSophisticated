@@ -107,6 +107,8 @@ public class ServerConfigEditGameTest {
             //Other tests may leave the preset on custom (their baseline); the default is what this checks
             GameTestSupport.fabricValue(sophisticated.building.ServerConfig.preset.preset).set("balanced");
         try (var snapshot = new Snapshot()) {
+            //other tests may leave the preset on custom (ConfigScope), so start from the default
+            run(helper, 4, "ebe config reset Preset.preset");
             expectEquals(helper, "default preset", "balanced", value("Preset.preset"));
             expectEquals(helper, "balanced level 0 reach", 8, CommonConfig.reach.level0.get());
             expectEquals(helper, "hardcore", 1, run(helper, 4, "ebe config set Preset.preset hardcore"));
