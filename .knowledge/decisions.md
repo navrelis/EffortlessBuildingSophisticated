@@ -141,3 +141,4 @@
 - 2026-12-07: The 1.21.4 forge smoke failure came from stale build/sourceSets assets (the old namespace); the release jars were clean, so only the build output was deleted.
 - 2026-12-07: CF rejects a re-upload that is byte-identical to an existing file, even an archived one. In that case restore the archived file instead of uploading it again (done for 14 Fabric 7.1.0 jars).
 - 2026-12-07: CF description Configuration file table (1201 px, cut off in the 836 px column) replaced live by the list version from release/curseforge-design/description.final.md; nothing else changed.
+- 2026-12-07: CF gallery images unfeatured (no carousel above the description, logo on top, user request). Pitfall: the CF author editor turns the HTML header (title + Discord/Wiki buttons) into escaped markdown when it loads; after any editor save, restore the first 2 lines as raw HTML from description.template.md.
