@@ -855,6 +855,12 @@ final class GuiScenarios {
         int tabs = d.client(() -> screens.upgradeSettingsTabs(d.mc.screen));
         if (tabs != 0) throw new AssertionError(screenName + " shows " + tabs + " upgrade settings tab(s), the Building Upgrade must add none");
         d.screenshot("sb_backpack_upgrade_switch");
+        if (!screens.hasUpgradeSwitch()) {
+            // Sophisticated Backpacks before Sophisticated Core has no on/off switch next to the upgrade slots
+            closeScreen("backpack screen");
+            return "Using the backpack opened " + screenName + " with no upgrade settings tab (this Sophisticated Backpacks build has no on/off"
+                    + " switch for upgrades, so the switch itself is not tested)";
+        }
         boolean switched = d.client(() -> screens.switchOffUpgrade(d.mc.screen, 0));
         if (!switched) throw new AssertionError(screenName + " offers no on/off switch for the Building Upgrade in upgrade slot 0");
         d.waitUntilServer("the server's Building Upgrade to be disabled", 40,
