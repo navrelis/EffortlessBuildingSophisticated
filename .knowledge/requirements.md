@@ -111,3 +111,4 @@ for the version. Backpacks integration only where SB exists for that loader+vers
 - 2026-12-06: Too-many-blocks message gets a SUGGEST_COMMAND [Raise limit] for ops (user choice); wheel styles per part plus presets (user choice). Hotfix collects all user-reported problems before upload.
 - (2026-12-07) User: ship the config-upgrade crash fix as 7.1.0 again: archive the 51 uploaded 7.1.0 files on CurseForge, rebuild 7.1.0 jars with the fix, re-upload as 7.1.0; GitHub releases v7.1.0+<mc> with the fixed jars. User accepted the Minecraft EULA for the local bench servers. CF description via Claude in Chrome.
 - 2026-12-07: user chose to fix the smoke harness and rerun green before publishing 7.1.0 (triage: 46 fails = harness/flaky/test isolation, none release-blocking; crash fix verified in real client).
+- 2026-12-07: Benchmark is reported as two tests: a normal test (floor 1k, cube 8k) and an extreme test (cube 30k, cube ~100k).
