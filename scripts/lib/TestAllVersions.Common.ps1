@@ -597,6 +597,17 @@ function Test-ModListedInLog {
     return $false
 }
 
+function Get-MissingAssetLines {
+    <# Client log lines about a model or texture that could not be loaded for one of this mod's namespaces
+       (effortlessbuilding*) or Sophisticated Backpacks' (sophisticated*): the game keeps running with the purple
+       placeholder, so only the log shows the broken visuals. #>
+    param([string]$LogContent)
+    if (-not $LogContent) { return @() }
+    return @(($LogContent -split "`r?`n") | Where-Object {
+        $_ -match "(?i)Missing (block|item) model|Unable to load model|missing textures?\b" -and $_ -match "(?i)effortlessbuilding\w*|sophisticated\w*"
+    })
+}
+
 function Test-SbModsLoaded {
     <# The server stage's "SB is loaded" evidence: sophisticatedbackpacks listed, and sophisticatedcore listed when
        -RequireCore (Test-SbCoreRequired). Returns { Backpacks; Core; CoreRequired; Ok; Problem }. #>

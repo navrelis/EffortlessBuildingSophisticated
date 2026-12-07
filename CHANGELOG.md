@@ -36,6 +36,7 @@ Every jar of every Minecraft version and loader is now 7.1.0.
   longer leave floating blocks.
 * **Sophisticated Backpacks.** The Building Upgrade no longer adds its own settings tab to the backpack screen (the upgrade
   itself is unchanged). Versions and loaders without Sophisticated Backpacks support have nothing to remove.
+* Fixed a crash on NeoForge and Forge when starting with a config file from an older version (new wheel and icon options were missing).
 
 ### Per Minecraft version
 

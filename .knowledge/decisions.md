@@ -133,3 +133,9 @@
 - 2026-12-06: Release version 7.1.0 (new features + fixes). User tests Fabric 1.21.1 in game before porting to the other 17 branches.
 - 2026-12-06: Compressed block textures revert to old art (user). Spiral audit 'ok' was wrong: in-game gaps/floating blocks; HF8 on Fable.
 - 2026-12-06: User asked to re-render all CF description images with the new art, then fix the CF description, then the wiki (HF13, HF14).
+- 2026-12-07: Benchmark re-run on 7.1.0 vs original 4.2 for card 13 (user request), worker bench (Sonnet).
+- 2026-12-07: 7.1.0 crashes on NeoForge/Forge when an old client config lacks new defineInList choice keys (immutable List.contains(null) NPE); fix in the config helpers on all mc/* (worker cfgfix, Sonnet), re-released as 7.1.0 (user: archive old CF files, re-upload).
+- 2026-12-07: All 51 CurseForge 7.1.0 files archived (user request) before the fixed 7.1.0 re-upload; CF description replaced with the 7.1.0 template (saved).
+- (2026-12-07) Every release run gets a lead screenshot sweep (outlier detection across all 51 loaders + log grep for missing models) before publishing; passing smoke checks alone missed broken wheel icons (1.16/1.17) and missing item models (1.21.4).
+- 2026-12-07: NeoForge 1.20.4 client-bound payloads use Minecraft.player on the main thread, because the 20.4 PlayPayloadContext captures the player on the netty thread, so after a respawn the power level landed on the old player. This was a real bug; the earlier triage had called it flaky. The 1.20.4 neoforge jar was rebuilt and stays 7.1.0.
+- 2026-12-07: The 1.21.4 forge smoke failure came from stale build/sourceSets assets (the old namespace); the release jars were clean, so only the build output was deleted.
