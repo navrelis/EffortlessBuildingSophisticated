@@ -9,13 +9,13 @@ Reproduce with [`scripts/bench/`](../../scripts/bench/README.md); raw data is in
 
 **Normal test (1k floors, 8k cube)**
 - Ours has the lower server peak tick on cubes (4 ms vs 13-15 ms for 8k); on floors both are under 4 ms.
-- Ours shows a build preview at 5-10x the FPS on cubes (about 1,900 vs 190 for 8k place on Fabric) and 1.5x on a floor place.
+- Preview FPS is not comparable: ours caps ghost blocks at 4,096 (an outline or bounding box above 4,096 / 16,384), the original draws every block.
 - Breaking an 8k cube sends 13 KB to the client with ours, 173 KB with the original (13x).
 - **The original is faster to finish a placed build:** 71-72 ms vs 408-467 ms for 8k, 75-77 ms vs 256-312 ms for a 1k floor. It also sends fewer bytes to the server (about 0.3 KB vs 0.4-0.5 KB per build) and breaks a 1k floor slightly slower than ours (79-82 ms vs 55-63 ms).
 
 **Extreme test (30k and 97k cubes, 30k undo)**
 - Ours has a peak tick of 3.5-6 ms (30k) and 4-16 ms (97k). The original does the whole build in one tick: 37-51 ms at 30k and **148-169 ms at 97k** (over three 50 ms ticks; the next tick starts up to 187 ms late).
-- Preview FPS: about 5,000 with ours, 64-73 (30k) and 17-21 (97k) with the original.
+- Preview FPS is not comparable (ours shows an outline above 4,096 blocks instead of ghost blocks). After a 97k break the worst client frame is 5 ms with ours, about 1.8 s with the original.
 - Breaking sends 148 KB (97k) with ours, 2.1 MB with the original (14x). The original's client drops to about 400 FPS after a 97k break with a worst frame of about 1.8 s; ours stays at about 4,400-4,650 FPS and 5 ms.
 - **The original is faster to finish:** 156-177 ms vs 2.4-2.7 s for 97k, and 30-33 ms vs 709-717 ms for a 30k undo. A 30k or 97k *break* also becomes visible on the client sooner with the original (533-543 ms vs 798-849 ms at 30k, 1.9-2.0 s vs 2.4-2.5 s at 97k).
 - Memory: server heap after the operation is 40-70 MiB lower with ours (about 224-244 MiB vs 267-315 MiB).
@@ -103,7 +103,7 @@ Median FPS in the dev client (uncapped, tiny scene: compare ratios, not absolute
 | Fabric | cube 8k place | 1,912 | 189 | 5,140 | 5,772 | 2.3 / 5.7 |
 | Fabric | cube 8k break | 1,029 | 224 | 5,499 | 1,539 | 2.9 / 128.3 |
 
-Reading: preview FPS is higher with ours on cubes (about 10x for 8k) and on 1k floor place (1.5x); a 1k floor break preview is a tie to slightly lower (1,140 vs 1,380 on Fabric). Placing FPS is higher with the original on floor places (about 1.3x on both loaders) and much higher with ours after an 8k break on NeoForge and Fabric (5,300-5,500 vs 1,370-1,540). The idle FPS (no build visible) differs by under 10 % in every pair.
+Reading: preview FPS is not comparable, because ours caps ghost blocks at 4,096 (outline or bounding box above 4,096 / 16,384) while the original draws every block; the preview columns only show how each mod behaves. Placing FPS is higher with the original on floor places (about 1.3x on both loaders) and much higher with ours after an 8k break on NeoForge and Fabric (5,300-5,500 vs 1,370-1,540). The idle FPS (no build visible) differs by under 10 % in every pair.
 
 ## Server heap (after a full GC)
 
@@ -173,7 +173,7 @@ Reading: a 97k break is 2.1 MB and 97,381 packets with the original and 148 KB, 
 | Fabric | cube 97k place | 5,089 | 21 | 5,840 | 5,213 | 6.0 / 70.5 |
 | Fabric | cube 97k break | 4,151 | 19 | 4,650 | 399 | 5.1 / 1,806.5 |
 
-Reading: preview FPS is about 5,000 with ours against 17-73 with the original (70x at 30k, 250x at 97k): the original recomputes the whole preview every frame. The 30k undo has no preview (it is not a click sequence). After a 97k break the original's client drops to 370-400 FPS with a worst frame of about 1.8 s; ours stays at about 4,400-4,650 FPS, worst frame 5 ms.
+Reading: preview FPS is not comparable: ours caps ghost blocks at 4,096 (outline or bounding box above 4,096 / 16,384), so its preview is far cheaper by design than the original's full ghost preview. The 30k undo has no preview (it is not a click sequence). After a 97k break the original's client drops to 370-400 FPS with a worst frame of about 1.8 s; ours stays at about 4,400-4,650 FPS, worst frame 5 ms.
 
 ## Server heap (after a full GC)
 
