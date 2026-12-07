@@ -598,6 +598,8 @@ final class GuiScenarios {
             d.clickAt(done.x(), done.y());
             d.waitUntil("Done to close the player settings", 40, () -> d.mc.gui.screen() == null);
             String file = expectOnDisk(String.valueOf(!flagBefore), String.valueOf(appearTarget));
+            // NeoForge reloads the config file about a second after a save; reopening the screen sooner races that reload
+            d.waitTicks(40);
 
             // The key (unbound by default; bound for the test) opens the screen, Reset restores the defaults, the key closes it
             bindKey(settingsKey, InputConstants.KEY_F7);
