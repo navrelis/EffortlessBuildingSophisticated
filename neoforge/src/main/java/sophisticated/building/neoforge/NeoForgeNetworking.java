@@ -1,6 +1,9 @@
 package sophisticated.building.neoforge;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.network.handling.PlayPayloadContext;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlerEvent;
@@ -65,12 +68,25 @@ public final class NeoForgeNetworking {
 	}
 
 	private static <T extends CustomPacketPayload> IPlayPayloadHandler<T> handler(PacketHandler.Payload<T> payload) {
-		return (packet, context) -> context.workHandler().submitAsync(() -> payload.handler().accept(packet, context.player().orElse(null)))
+		return (packet, context) -> context.workHandler().submitAsync(() -> payload.handler().accept(packet, player(context)))
 				.exceptionally(e -> {
 					if (payload.failureKey() != null) {
 						context.packetHandler().disconnect(Component.translatable("effortlessbuildingexpanded.networking." + payload.failureKey() + ".failed", e.getMessage()));
 					}
 					return null;
 				});
+	}
+
+	/**
+	 * The player a handler acts on. On 20.4 the context captures the client player when the packet arrives on the
+	 * network thread, so a packet sent right after a respawn would still name the old, removed player (the power level
+	 * would land on it and the new player would show 0 until a relog). Client-bound handlers therefore take the
+	 * current client player on the main thread.
+	 */
+	private static Player player(PlayPayloadContext context) {
+		if (context.flow() == PacketFlow.CLIENTBOUND) {
+			return NeoForgeClientPlayer.get();
+		}
+		return context.player().orElse(null);
 	}
 }
