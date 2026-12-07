@@ -5,9 +5,10 @@
   <img class="art" src="build/renders/block_ghost.png" alt="">
 </div></header>
 <h3>Extreme test: a 97,336 block cube</h3>
-<div class="grid g3">
+<div class="grid g2">
 <div class="stat px"><div><p class="v">5 ms</p><p class="l">longest server tick placing it (Fabric 4.3, NeoForge 4.6). The original: 148-149 ms</p></div></div>
 <div class="stat px"><div><p class="v">5 ms</p><p class="l">worst client frame after breaking a 97k cube. The original: about 1.8 s</p></div></div>
+<div class="stat px"><div><p class="v">4,500 FPS</p><p class="l">about, for the preview on a 97k cube (the original: 17-21). Above 4,096 blocks Expanded draws an outline instead of ghost blocks, so this is not like-for-like</p></div></div>
 <div class="stat px"><div><p class="v">148 KB</p><p class="l">server traffic of breaking it. The original: 2.1 MB (14x more)</p></div></div>
 </div>
 <h3>Normal test: 1,024 to 8,000 blocks</h3>
