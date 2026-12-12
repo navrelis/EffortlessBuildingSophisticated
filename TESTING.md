@@ -1,4 +1,4 @@
-# Testing Effortless Building Expanded 26.3
+# Testing Effortless Building Expanded 26.4
 
 Three layers, from fast to real:
 
@@ -6,13 +6,14 @@ Three layers, from fast to real:
 |---|---|---|
 | Unit tests | `gradlew build` | Pure logic in `common/src/test` (162 tests on Fabric incl. its config tests, 147 on NeoForge and Forge) |
 | Fabric GameTests | `gradlew runGametest` | 48 server-side building rules (`fabric/src/gametest`; the run reports 49 with vanilla's `minecraft:always_pass`), incl. balanced survival breaking (`BalancedBreakingGameTest`) |
-| **In-game smoke tests** | `gradlew runSmokeClient` / `gradlew runSmokeServer` | The mod works in a real game on this loader, including the Sophisticated Backpacks (SB) integration on NeoForge |
+| **In-game smoke tests** | `gradlew runSmokeClient` / `gradlew runSmokeServer` | The mod works in a real game on this loader, including the Sophisticated Backpacks (SB) integration where a build ships it |
 
 `gradlew build` compiles the smoke harness (so it cannot rot) but never runs it. The harness is dev-only: it lives in
 its own source set, is loaded only by the smoke runs, and never ends up in the mod jar.
 
-On Minecraft 26.3 only NeoForge has Sophisticated Backpacks (official build); Fabric and Forge have none, so their
-smoke runs have no `sb.*` checks and do not compile the SB fixture.
+Minecraft 26.4 has no Sophisticated Backpacks build for any loader, so no smoke run has passing `sb.*` checks: Fabric and
+Forge have none at all, NeoForge reports them as skipped and does not compile the SB fixture
+(`sophisticated_integration=false` in `neoforge/gradle.properties`).
 
 ## Running the smoke tests
 
@@ -65,7 +66,7 @@ deleted when the task starts.
 - A skipped check has `"passed": true`, `"skipped": true` and a detail starting with `SKIPPED:`.
 - Checks named `sb.*` are Sophisticated Backpacks checks. A loader build that ships the SB integration
   (`META-INF/services/sophisticated.building.platform.services.IBackpackIntegration`) must report passing `sb.*` checks;
-  on 26.3 that is NeoForge only. Fabric and Forge 26.3 have no SB and report none.
+  on 26.4 no loader build ships it.
 - The file is rewritten after every check (atomically), so a crash or a kill still leaves the checks done so far.
 
 ## Scenarios

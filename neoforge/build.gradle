@@ -4,6 +4,13 @@ plugins {
     id 'idea'
 }
 
+// Sophisticated Backpacks integration (gradle.properties): off while there is no SB build for this Minecraft version.
+// Off, the runs and the smoke harness behave as with -PsmokeNoSb=true (gradle/smoketest.gradle).
+def sophisticated = sophisticated_integration.toBoolean()
+if (!sophisticated) {
+    ext.smokeNoSb = true
+}
+
 apply from: '../gradle/smoketest.gradle'
 
 version = mod_version
@@ -44,6 +51,15 @@ sourceSets {
         compileClasspath += main.output
         runtimeClasspath += main.output
     }
+}
+
+if (!sophisticated) {
+    // Everything that imports net.p3pp3rf1y.* or Curios, and the service files naming those classes
+    sourceSets.main.java.exclude 'sophisticated/building/integration/**', 'sophisticated/building/item/upgrade/**',
+            'sophisticated/building/compatibility/CuriosCompatHelper.java'
+    sourceSets.main.resources.exclude 'META-INF/services/sophisticated.building.platform.services.IBackpackIntegration'
+    sourceSets.smoketest.java.exclude 'sophisticated/building/smoketest/neoforge/CuriosAccessorySlots.java'
+    sourceSets.smoketest.resources.exclude 'META-INF/services/sophisticated.building.smoketest.backpack.SmokeAccessorySlots'
 }
 
 repositories {
@@ -152,14 +168,16 @@ configurations {
 }
 
 dependencies {
-    // Sophisticated Core/Backpacks: compiled against, and present in the dev runs (same versions, see
-    // gradle.properties) so runClient/runServer start with the backpack integration active. Optional for players.
-    compileOnly "maven.modrinth:sophisticated-core:${sophisticatedcore_version}"
-    compileOnly "maven.modrinth:sophisticated-backpacks:${sophisticatedbackpacks_version}"
-    localRuntime "maven.modrinth:sophisticated-core:${sophisticatedcore_version}"
-    localRuntime "maven.modrinth:sophisticated-backpacks:${sophisticatedbackpacks_version}"
-    compileOnly "maven.modrinth:curios:${curios_version}"
-    smoketestLocalRuntime "maven.modrinth:curios:${curios_version}"
+    if (sophisticated) {
+        // Sophisticated Core/Backpacks: compiled against, and present in the dev runs (same versions, see
+        // gradle.properties) so runClient/runServer start with the backpack integration active. Optional for players.
+        compileOnly "maven.modrinth:sophisticated-core:${sophisticatedcore_version}"
+        compileOnly "maven.modrinth:sophisticated-backpacks:${sophisticatedbackpacks_version}"
+        localRuntime "maven.modrinth:sophisticated-core:${sophisticatedcore_version}"
+        localRuntime "maven.modrinth:sophisticated-backpacks:${sophisticatedbackpacks_version}"
+        compileOnly "maven.modrinth:curios:${curios_version}"
+        smoketestLocalRuntime "maven.modrinth:curios:${curios_version}"
+    }
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
