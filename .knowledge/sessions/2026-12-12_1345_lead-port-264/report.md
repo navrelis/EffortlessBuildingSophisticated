@@ -29,4 +29,5 @@
 ## Workers not cleaned up
 - port-264, fabric-264: merged into mc/26.4, but the cleanup command compares with main.
 - hub-264: old build folders in its worktree (`interesting-tu-1c2555`); deleting them needs the user's OK.
-- Image cards 01, 11 and 13 redrawn for 26.4 (merged 2026-12-12). Open: the user uploads the 3 PNGs to CurseForge, then the lead swaps the URLs in the CF description (surgical edit, raw HTML header restored).
+- Image cards 01, 11 and 13 redrawn for 26.4, uploaded and live in the CF description (attachments 2385/938, 939, 940; checked on the public page 2026-12-12). The old three images are still in the Media tab, unused. Worker hub-264 updates the URLs in description.final.md (Q5): merge its branch and push.
+- Upload without the native file dialog: patch HTMLInputElement.prototype.click so the file input is appended to the page, then use file_upload on it.
