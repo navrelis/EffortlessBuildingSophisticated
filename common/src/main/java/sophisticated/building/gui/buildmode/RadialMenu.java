@@ -19,7 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
 import sophisticated.building.ClientConfig;
@@ -207,11 +207,14 @@ public class RadialMenu extends Screen {
 	// Minecraft 1.21.6 draws the screen background (blur and menu background) before render; the radial menu only has its
 	// own fading gradient, drawn in render.
 	@Override
-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		int mouseX = guiGraphics.mouseX();
+		int mouseY = guiGraphics.mouseY();
+		float partialTicks = guiGraphics.partialTicks();
 		BuildModeEnum currentBuildMode = SophisticatedBuildingClient.BUILD_MODES.getBuildMode();
 		WheelStyle style = ClientConfig.wheel.style();
 
@@ -353,7 +356,7 @@ public class RadialMenu extends Screen {
 				guiGraphics.fill(0, 0, width, height, argb(0x1C2434, visibility * 0.25f));
 			}
 			case SOLID -> guiGraphics.fill(0, 0, width, height, argb(0x0C0E12, visibility * 0.94f));
-			case VANILLA -> super.extractBackground(guiGraphics, mouseX, mouseY, partialTicks);
+			case VANILLA -> super.extractBackground(guiGraphics);
 		}
 	}
 
@@ -547,7 +550,7 @@ public class RadialMenu extends Screen {
 		}
 		String shaded = ClientConfig.wheel.modeIcons.get();
 		if (style.icons() == WheelStyle.Icons.FLAT && !shaded.equals("glyphs")) {
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, SophisticatedBuilding.asResource("textures/gui/mode_icons/" + shaded + ".png"), x, y, mode.ordinal() * 16, 0, 16, 16, 512, 16);
+			guiGraphics.blit(GuiPipeline.TEXTURED, SophisticatedBuilding.asResource("textures/gui/mode_icons/" + shaded + ".png"), x, y, mode.ordinal() * 16, 0, 16, 16, 512, 16);
 			return;
 		}
 		WheelStyle.Palette palette = style.palette();
@@ -577,7 +580,7 @@ public class RadialMenu extends Screen {
 	}
 
 	private static void drawGlyphLayer(GuiGraphicsExtractor guiGraphics, int x, int y, int u, int v, int argb) {
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, WHEEL_ICONS, x, y, u, v, 16, 16, 512, 32, argb);
+		guiGraphics.blit(GuiPipeline.TEXTURED, WHEEL_ICONS, x, y, u, v, 16, 16, 512, 32, argb);
 	}
 
 	private static int mix(int rgb1, int rgb2, float ratio) {

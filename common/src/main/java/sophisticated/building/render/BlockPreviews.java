@@ -272,7 +272,7 @@ public class BlockPreviews {
 			place *= 1f - animationLength;
 			float diff = dissolve - (float) place;
 			float t = diff / animationLength;
-			t = Mth.clamp(t, 0, 1);
+			t = Math.clamp(t, 0, 1);
 			//Now we got a usable t value for this block
 
 //			t = (float) Mth.smoothstep(t);
@@ -286,7 +286,7 @@ public class BlockPreviews {
 				scale = baseScale + (t * 0.5f);
 				alpha = 0.7f + (t * 0.3f);
 			}
-			alpha = Mth.clamp(alpha, 0, 1);
+			alpha = Math.clamp(alpha, 0, 1);
 		}
 
 		// Use blockPos.toShortString() as slot key like effortless-building does

@@ -106,7 +106,10 @@ public abstract class AbstractSimiScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		float partialTicks = graphics.partialTicks();
 		partialTicks = AnimationTickHolder.getPartialTicksUI();
 		Matrix3x2fStack ms = graphics.pose();
 		
@@ -115,7 +118,7 @@ public abstract class AbstractSimiScreen extends Screen {
 		prepareFrame();
 
 		renderWindowBackground(graphics, mouseX, mouseY, partialTicks);
-		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		super.extractRenderState(graphics);
 		renderWindow(graphics, mouseX, mouseY, partialTicks);
 		renderWindowForeground(graphics, mouseX, mouseY, partialTicks);
 
@@ -125,8 +128,8 @@ public abstract class AbstractSimiScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-//		super.extractBackground(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+	public void extractBackground(GuiGraphicsExtractor pGuiGraphics) {
+//		super.extractBackground(pGuiGraphics);
 	}
 
 	@Override

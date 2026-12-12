@@ -103,13 +103,16 @@ public abstract class AbstractSimiWidget extends AbstractWidget implements Ticka
 	// Catnip overrides the final AbstractWidget.render through an access widener; the vanilla render
 	// only calls renderWidget while visible, so the same steps run here instead.
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		float partialTicks = graphics.partialTicks();
 		isHovered = isMouseOver(mouseX, mouseY);
 		beforeRender(graphics, mouseX, mouseY, partialTicks);
 		doRender(graphics, mouseX, mouseY, partialTicks);
 		afterRender(graphics, mouseX, mouseY, partialTicks);
 		renderTooltip(graphics, mouseX, mouseY, partialTicks);
-		wasHovered = isHoveredOrFocused();
+		wasHovered = isHovered() || isFocused();
 	}
 
 	protected void renderTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {

@@ -14,7 +14,6 @@ import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPosition
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import com.mojang.blaze3d.platform.InputConstants;
 import sophisticated.building.ClientConfig;
 import sophisticated.building.ClientEvents;
@@ -145,8 +144,8 @@ public class PlayerSettingsGui extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		super.extractRenderState(guiGraphics);
 		guiGraphics.centeredText(font, title, width / 2, 12, 0xFFFFFFFF);
 	}
 
@@ -203,11 +202,11 @@ public class PlayerSettingsGui extends Screen {
 		}
 
 		@Override
-		public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+		public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
 			Color shadow = new Color(0x60_000000);
 			UIRenderHelper.angledGradient(guiGraphics, 90, getX() + width / 2, getY(), width, 5, shadow, Color.TRANSPARENT_BLACK);
 			UIRenderHelper.angledGradient(guiGraphics, -90, getX() + width / 2, getY() + getHeight(), width, 5, shadow, Color.TRANSPARENT_BLACK);
-			super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+			super.extractWidgetRenderState(guiGraphics);
 		}
 	}
 
@@ -222,7 +221,7 @@ public class PlayerSettingsGui extends Screen {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+		public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovering) {
 			guiGraphics.centeredText(font, text, getContentXMiddle(), getContentY() + (getContentHeight() - font.lineHeight) / 2 + 1, 0xFFFFAA00);
 		}
 
@@ -260,7 +259,9 @@ public class PlayerSettingsGui extends Screen {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+		public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovering) {
+			int mouseX = guiGraphics.mouseX();
+			int mouseY = guiGraphics.mouseY();
 			int left = getContentX();
 			int top = getContentY();
 			int width = getContentWidth();
@@ -270,7 +271,7 @@ public class PlayerSettingsGui extends Screen {
 			widget.setWidth(controlWidth);
 			widget.setX(left + width - controlWidth);
 			widget.setY(top + (height - 20) / 2);
-			widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+			widget.extractRenderState(guiGraphics);
 
 			int labelWidth = width - controlWidth - 6;
 			int labelY = top + (height - font.lineHeight) / 2 + 1;
@@ -423,7 +424,7 @@ public class PlayerSettingsGui extends Screen {
 				if (keyCode == InputConstants.KEY_LEFT || keyCode == InputConstants.KEY_RIGHT) {
 					double current = config.get().doubleValue();
 					double next = values.snap(current + (keyCode == InputConstants.KEY_LEFT ? -values.step() : values.step()));
-					value = Mth.clamp(values.positionOf(next), 0, 1);
+					value = Math.clamp(values.positionOf(next), 0, 1);
 					applyValue();
 					return true;
 				}

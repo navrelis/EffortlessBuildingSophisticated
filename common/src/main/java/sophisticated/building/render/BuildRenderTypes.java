@@ -1,8 +1,12 @@
 package sophisticated.building.render;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -25,28 +29,39 @@ public final class BuildRenderTypes {
 	public static final float LINE_WIDTH = 2.0F;
 
 	/** Lines of the vanilla line shader (camera-facing quads); every vertex needs the line direction as normal. */
-	private static final RenderPipeline LINES_PIPELINE = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+	private static final RenderPipeline LINES_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
 			.withLocation(Identifier.fromNamespaceAndPath(SophisticatedBuilding.MODID, "pipeline/lines"))
-			// 26.3: the lines snippet has no colour target any more (vanilla LINES adds the default one)
+			// 26.4 has no lines snippet any more: its state is spelled out here
+			.withVertexShader("core/rendertype_lines")
+			.withFragmentShader("core/rendertype_lines")
+			.withCull(false)
+			.withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
+			.withPrimitiveTopology(PrimitiveTopology.LINES)
 			.withColorTargetState(ColorTargetState.DEFAULT)
 			.withDepthStencilState(Optional.empty())
 			.build();
 
 	/**
-	 * Translucent planes as quads (position, colour; the snippet's format and topology), visible from both sides,
-	 * without depth writes.
+	 * Translucent planes as quads (position, colour), visible from both sides, without depth writes.
 	 */
-	private static final RenderPipeline PLANES_PIPELINE = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+	private static final RenderPipeline PLANES_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
 			.withLocation(Identifier.fromNamespaceAndPath(SophisticatedBuilding.MODID, "pipeline/planes"))
+			.withBindGroupLayout(BindGroupLayouts.PROJECTION)
+			.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+			.withVertexShader("core/position_color")
+			.withFragmentShader("core/position_color")
+			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+			.withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+			.withPrimitiveTopology(PrimitiveTopology.QUADS)
 			.withDepthStencilState(Optional.empty())
 			.withCull(false)
 			.build();
 
-	public static final RenderType LINES = RenderType.create("sb_lines", RenderSetup.builder(LINES_PIPELINE)
+	public static final RenderType LINES = RenderType.create("sb_lines", RenderSetup.nonOitBuilder(LINES_PIPELINE)
 			.setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
 			.createRenderSetup());
 
-	public static final RenderType PLANES = RenderType.create("sb_planes", RenderSetup.builder(PLANES_PIPELINE)
+	public static final RenderType PLANES = RenderType.create("sb_planes", RenderSetup.nonOitBuilder(PLANES_PIPELINE)
 			.setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
 			.createRenderSetup());
 

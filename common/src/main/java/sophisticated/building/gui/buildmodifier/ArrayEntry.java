@@ -56,25 +56,25 @@ public class ArrayEntry extends BaseModifierEntry<Array> {
 	}
 
 	@Override
-	public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovering, float partialTicks) {
-		super.extractContent(guiGraphics, mouseX, mouseY, hovering, partialTicks);
+	public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovering) {
+		super.extractContent(guiGraphics, hovering);
 
 		//draw offset inputs
 		for (int i = 0; i < 3; i++) {
 			offsetInputs.get(i).setX(left + 49 + 20 * i);
 			offsetInputs.get(i).setY(top + 19);
-			offsetInputs.get(i).extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+			offsetInputs.get(i).extractRenderState(guiGraphics);
 		}
 		
 		//draw count input
 		countInput.setX(left + 49);
 		countInput.setY(top + 41);
-		countInput.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		countInput.extractRenderState(guiGraphics);
 		
 		//draw reach label
 		reachLabel.setX(right - 8 - getFont().width(reachLabel.text));
 		reachLabel.setY(top + 24);
-		reachLabel.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		reachLabel.extractRenderState(guiGraphics);
 	}
 
 	@Override

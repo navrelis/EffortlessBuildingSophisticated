@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -79,8 +79,8 @@ public interface IBlockEventHelper {
     /** Whether the player can harvest the block (NeoForge fires its harvest check event). */
     boolean canHarvestBlock(Player player, BlockState state, Level level, BlockPos pos);
 
-    /** The block's sound type (NeoForge's position/entity aware variant). */
-    SoundType getSoundType(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity);
+    /** The block's sound set (NeoForge's position/entity aware variant). */
+    BlockSoundSet getSounds(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity);
 
     /** Rotates a block state (NeoForge's level/position aware variant). */
     BlockState rotate(BlockState state, LevelAccessor level, BlockPos pos, Rotation rotation);

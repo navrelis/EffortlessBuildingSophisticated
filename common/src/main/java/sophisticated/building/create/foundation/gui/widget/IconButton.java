@@ -2,7 +2,7 @@ package sophisticated.building.create.foundation.gui.widget;
 
 import sophisticated.building.gui.ScreenElement;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import sophisticated.building.create.foundation.gui.AllGuiTextures;
 
@@ -33,7 +33,7 @@ public class IconButton extends AbstractSimiWidget {
 	}
 
 	protected void drawBg(GuiGraphicsExtractor graphics, AllGuiTextures button) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, button.location, getX(), getY(), button.startX, button.startY, button.width, button.height, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, button.location, getX(), getY(), button.startX, button.startY, button.width, button.height, 256, 256);
 	}
 
 	public void setToolTip(Component text) {

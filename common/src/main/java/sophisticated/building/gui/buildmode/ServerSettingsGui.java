@@ -92,8 +92,8 @@ public class ServerSettingsGui extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		super.extractRenderState(guiGraphics);
 		guiGraphics.centeredText(font, title, width / 2, 12, 0xFFFFFFFF);
 	}
 
@@ -135,11 +135,11 @@ public class ServerSettingsGui extends Screen {
 		}
 
 		@Override
-		public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+		public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
 			Color shadow = new Color(0x60_000000);
 			UIRenderHelper.angledGradient(guiGraphics, 90, getX() + width / 2, getY(), width, 5, shadow, Color.TRANSPARENT_BLACK);
 			UIRenderHelper.angledGradient(guiGraphics, -90, getX() + width / 2, getY() + getHeight(), width, 5, shadow, Color.TRANSPARENT_BLACK);
-			super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+			super.extractWidgetRenderState(guiGraphics);
 		}
 	}
 
@@ -154,7 +154,7 @@ public class ServerSettingsGui extends Screen {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+		public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovering) {
 			guiGraphics.centeredText(font, text, getContentXMiddle(), getContentY() + (getContentHeight() - font.lineHeight) / 2 + 1, 0xFFFFAA00);
 		}
 
@@ -192,7 +192,9 @@ public class ServerSettingsGui extends Screen {
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+		public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovering) {
+			int mouseX = guiGraphics.mouseX();
+			int mouseY = guiGraphics.mouseY();
 			int left = getContentX();
 			int top = getContentY();
 			int width = getContentWidth();
@@ -203,7 +205,7 @@ public class ServerSettingsGui extends Screen {
 			widget.setX(left + width - controlWidth);
 			widget.setY(top + (height - 20) / 2);
 			widget.active = editable();
-			widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+			widget.extractRenderState(guiGraphics);
 
 			Font font = ServerSettingsGui.this.font;
 			String text = font.plainSubstrByWidth(key, width - controlWidth - 6);

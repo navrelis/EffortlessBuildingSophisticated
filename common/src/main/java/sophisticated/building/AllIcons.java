@@ -2,7 +2,7 @@ package sophisticated.building;
 
 import sophisticated.building.gui.ScreenElement;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -120,10 +120,10 @@ public class AllIcons implements ScreenElement {
     }
 
     public void render(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, variant("icons"), x, y, iconX, iconY, 16, 16, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, variant("icons"), x, y, iconX, iconY, 16, 16, 256, 256);
     }
 
     public void renderClassic(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, CLASSIC_ICON_ATLAS, x, y, iconX, iconY, 16, 16, 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, CLASSIC_ICON_ATLAS, x, y, iconX, iconY, 16, 16, 256, 256);
     }
 }

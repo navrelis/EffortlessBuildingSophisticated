@@ -1,13 +1,15 @@
 package sophisticated.building.create.catnip.render;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.BlendFactor;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -36,21 +38,34 @@ public final class OutlineRenderTypes {
 	 * outline edges stay in the translucent custom geometry, in the order of their submits (after the ghost blocks, as
 	 * on earlier versions).
 	 */
-	private static final RenderPipeline SOLID_PIPELINE = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+	private static final RenderPipeline SOLID_PIPELINE = entityPipeline()
 		.withLocation(Identifier.fromNamespaceAndPath(SophisticatedBuilding.MODID, "pipeline/outline_solid"))
 		.withBindGroupLayout(BindGroupLayouts.SAMPLER1)
 		.withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.ONE, BlendFactor.ZERO)))
 		.build();
 
+	/** The entity shader with lightmap and lights, as the entity snippet of 26.3 (gone in 26.4) set it up. */
+	private static RenderPipeline.Builder entityPipeline() {
+		return RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+			.withVertexShader("core/entity")
+			.withFragmentShader("core/entity")
+			.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+			.withVertexBinding(0, DefaultVertexFormat.ENTITY)
+			.withPrimitiveTopology(PrimitiveTopology.QUADS)
+			.withDepthStencilState(DepthStencilState.DEFAULT)
+			.withBindGroupLayout(BindGroupLayouts.LIGHTING)
+			.withBindGroupLayout(BindGroupLayouts.SAMPLER2);
+	}
+
 	private static final RenderType OUTLINE_SOLID =
-		RenderType.create(createLayerName("outline_solid"), RenderSetup.builder(SOLID_PIPELINE)
+		RenderType.create(createLayerName("outline_solid"), RenderSetup.nonOitBuilder(SOLID_PIPELINE)
 			.withTexture("Sampler0", AllSpecialTextures.BLANK.getLocation())
 			.useLightmap()
 			.useOverlay()
 			.createRenderSetup());
 
 	private static final Function<Boolean, RenderPipeline> TRANSLUCENT_PIPELINE = Util.memoize(cull ->
-		RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+		entityPipeline()
 			.withLocation(Identifier.fromNamespaceAndPath(SophisticatedBuilding.MODID, "pipeline/outline_translucent" + (cull ? "_cull" : "")))
 			.withShaderDefine("ALPHA_CUTOUT", 0.1F)
 			.withBindGroupLayout(BindGroupLayouts.SAMPLER1)
@@ -60,7 +75,7 @@ public final class OutlineRenderTypes {
 			.build());
 
 	private static final BiFunction<Identifier, Boolean, RenderType> OUTLINE_TRANSLUCENT = Util.memoize((texture, cull) ->
-		RenderType.create(createLayerName("outline_translucent" + (cull ? "_cull" : "")), RenderSetup.builder(TRANSLUCENT_PIPELINE.apply(cull))
+		RenderType.create(createLayerName("outline_translucent" + (cull ? "_cull" : "")), RenderSetup.nonOitBuilder(TRANSLUCENT_PIPELINE.apply(cull))
 			.withTexture("Sampler0", texture)
 			.useLightmap()
 			.useOverlay()
@@ -69,7 +84,7 @@ public final class OutlineRenderTypes {
 
 	//Translucent, no depth test and no depth write: draws through terrain (break preview, occluded part)
 	private static final Function<Boolean, RenderPipeline> XRAY_PIPELINE = Util.memoize(cull ->
-		RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+		entityPipeline()
 			.withLocation(Identifier.fromNamespaceAndPath(SophisticatedBuilding.MODID, "pipeline/outline_xray" + (cull ? "_cull" : "")))
 			.withShaderDefine("ALPHA_CUTOUT", 0.1F)
 			.withBindGroupLayout(BindGroupLayouts.SAMPLER1)
@@ -79,7 +94,7 @@ public final class OutlineRenderTypes {
 			.build());
 
 	private static final BiFunction<Identifier, Boolean, RenderType> OUTLINE_XRAY_TEXTURED = Util.memoize((texture, cull) ->
-		RenderType.create(createLayerName("outline_xray" + (cull ? "_faces" : "")), RenderSetup.builder(XRAY_PIPELINE.apply(cull))
+		RenderType.create(createLayerName("outline_xray" + (cull ? "_faces" : "")), RenderSetup.nonOitBuilder(XRAY_PIPELINE.apply(cull))
 			.withTexture("Sampler0", texture)
 			.useLightmap()
 			.useOverlay()

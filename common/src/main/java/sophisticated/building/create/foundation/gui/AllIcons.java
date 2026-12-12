@@ -2,7 +2,7 @@ package sophisticated.building.create.foundation.gui;
 
 import sophisticated.building.gui.ScreenElement;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import sophisticated.building.create.Create;
 import sophisticated.building.create.catnip.gui.UIRenderHelper;
@@ -158,7 +158,7 @@ public class AllIcons implements ScreenElement {
 
 	@Override
 	public void render(GuiGraphicsExtractor graphics, int x, int y) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, sophisticated.building.AllIcons.variant("create_icons"), x, y, iconX, iconY, 16, 16, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, sophisticated.building.AllIcons.variant("create_icons"), x, y, iconX, iconY, 16, 16, 256, 256);
 	}
 
 	public sophisticated.building.create.catnip.gui.element.DelegatedStencilElement asStencil() {

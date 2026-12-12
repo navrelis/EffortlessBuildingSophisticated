@@ -154,7 +154,7 @@ public class BlockHelper {
 				return true;
 			}
 
-			state.spawnAfterBreak((ServerLevel) world, pos, Services.BLOCK_EVENTS.getSpawnAfterBreakTool(usedTool), true);
+			state.spawnAfterBreak((ServerLevel) world, pos, Services.BLOCK_EVENTS.getSpawnAfterBreakTool(usedTool), true, player);
 		}
 
 		world.setBlockAndUpdate(pos, fluidState.createLegacyBlock());

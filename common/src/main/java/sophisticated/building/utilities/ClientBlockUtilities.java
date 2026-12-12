@@ -1,12 +1,11 @@
 package sophisticated.building.utilities;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -40,9 +39,9 @@ public class ClientBlockUtilities {
         if (blockEntry == null || blockEntry.newBlockState == null)
             return;
 
-        SoundType soundType = Services.BLOCK_EVENTS.getSoundType(blockEntry.newBlockState, player.level(), blockEntry.blockPos, player);
-        SoundEvent soundEvent = breaking ? soundType.getBreakSound() : soundType.getPlaceSound();
-        player.level().playSound(player, player.blockPosition(), soundEvent, SoundSource.BLOCKS, 0.6f, soundType.getPitch());
+        BlockSoundSet soundType = Services.BLOCK_EVENTS.getSounds(blockEntry.newBlockState, player.level(), blockEntry.blockPos, player);
+        var soundEvent = breaking ? soundType.breakSound() : soundType.placeSound();
+        soundEvent.ifPresent(sound -> player.level().playSound(player, player.blockPosition(), sound.value(), SoundSource.BLOCKS, 0.6f, soundType.pitch()));
     }
 
     public static BlockHitResult getLookingAtFar(Player player) {

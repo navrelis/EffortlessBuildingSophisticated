@@ -138,51 +138,51 @@ public class RadialMirrorEntry extends BaseModifierEntry<RadialMirror> {
 	}
 
 	@Override
-	public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovering, float partialTicks) {
-		super.extractContent(guiGraphics, mouseX, mouseY, hovering, partialTicks);
+	public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovering) {
+		super.extractContent(guiGraphics, hovering);
 
 		//draw position inputs
 		for (int i = 0; i < 3; i++) {
 			ScrollInput input = positionInputs.get(i);
 			input.setX(left + 49 + 38 * i);
 			input.setY(top + 19);
-			input.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+			input.extractRenderState(guiGraphics);
 		}
 
 		//draw player position button
 		playerPositionButton.setX(left + 163);
 		playerPositionButton.setY(top + 19);
-		playerPositionButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		playerPositionButton.extractRenderState(guiGraphics);
 
 		//draw toggle offset button
 		toggleOffsetButton.setX(left + 183);
 		toggleOffsetButton.setY(top + 19);
-		toggleOffsetButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		toggleOffsetButton.extractRenderState(guiGraphics);
 
 		//draw slices input
 		slicesInput.setX(left + 49);
 		slicesInput.setY(top + 41);
-		slicesInput.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		slicesInput.extractRenderState(guiGraphics);
 
 		//draw alternate button
 		alternateButton.setX(left + 78);
 		alternateButton.setY(top + 41);
-		alternateButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		alternateButton.extractRenderState(guiGraphics);
 
 		//draw radius input
 		radiusInput.setX(left + 134);
 		radiusInput.setY(top + 41);
-		radiusInput.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		radiusInput.extractRenderState(guiGraphics);
 
 		//draw show lines button
 		showLinesButton.setX(left + 163);
 		showLinesButton.setY(top + 41);
-		showLinesButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		showLinesButton.extractRenderState(guiGraphics);
 
 		//draw show areas button
 		showAreasButton.setX(left + 183);
 		showAreasButton.setY(top + 41);
-		showAreasButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		showAreasButton.extractRenderState(guiGraphics);
 	}
 
 	@Override

@@ -1,7 +1,13 @@
 package sophisticated.building.create.catnip.render;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import sophisticated.building.SophisticatedBuilding;
 
@@ -14,9 +20,19 @@ import sophisticated.building.SophisticatedBuilding;
 public final class GuiPipelines {
 
 	/** Quads (position, UV, colour) that show only their vertex colour, where the bound texture is not transparent. */
-	public static final RenderPipeline STENCIL_GRADIENT = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
+	public static final GuiPipeline STENCIL_GRADIENT = GuiPipeline.of(() -> STENCIL_GRADIENT_PIPELINE);
+
+	/** The state of the textured GUI pipeline (a snippet until 26.3) with its own fragment shader. */
+	private static final RenderPipeline STENCIL_GRADIENT_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
 		.withLocation(Identifier.fromNamespaceAndPath(SophisticatedBuilding.MODID, "pipeline/gui_stencil_gradient"))
+		.withBindGroupLayout(BindGroupLayouts.PROJECTION)
+		.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+		.withVertexShader("core/position_tex_color")
 		.withFragmentShader(Identifier.fromNamespaceAndPath(SophisticatedBuilding.MODID, "core/gui_stencil_gradient"))
+		.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+		.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+		.withPrimitiveTopology(PrimitiveTopology.QUADS)
 		.build();
 
 	private GuiPipelines() {

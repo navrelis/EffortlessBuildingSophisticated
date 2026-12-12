@@ -32,14 +32,14 @@ public class ModifiersScreenList extends ObjectSelectionList<ModifiersScreenList
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         Color c = new Color(0x60_000000);
         UIRenderHelper.angledGradient(guiGraphics, 90, getX() + width / 2, getY(), width, 5, c, Color.TRANSPARENT_BLACK);
         UIRenderHelper.angledGradient(guiGraphics, -90, getX() + width / 2, getY() + getHeight(), width, 5, c, Color.TRANSPARENT_BLACK);
         UIRenderHelper.angledGradient(guiGraphics, 0, getX(), getY() + height / 2, height, 5, c, Color.TRANSPARENT_BLACK);
         UIRenderHelper.angledGradient(guiGraphics, 180, getX() + getWidth(), getY() + height / 2, height, 5, c, Color.TRANSPARENT_BLACK);
 
-        super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        super.extractWidgetRenderState(guiGraphics);
     }
     
     public void renderWindowForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
@@ -149,7 +149,7 @@ public class ModifiersScreenList extends ObjectSelectionList<ModifiersScreenList
         }
     
         @Override
-        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+        public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovering) {
     
 //            UIRenderHelper.streak(guiGraphics, 0, x - 10, y + height / 2, height - 6, width, 0xdd_000000);
 //            UIRenderHelper.streak(guiGraphics, 180, x + (int) (width * 1.35f) + 10, y + height / 2, height - 6, width / 8 * 7, 0xdd_000000);
@@ -158,7 +158,7 @@ public class ModifiersScreenList extends ObjectSelectionList<ModifiersScreenList
 
         public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean p_230432_9_, float partialTicks) {
             for (var listener : listeners) {
-                if (listener instanceof AbstractSimiWidget simiWidget && simiWidget.isHoveredOrFocused()
+                if (listener instanceof AbstractSimiWidget simiWidget && (simiWidget.isHovered() || simiWidget.isFocused())
                     && simiWidget.visible) {
                     List<Component> tooltip = simiWidget.getToolTip();
                     if (tooltip.isEmpty())

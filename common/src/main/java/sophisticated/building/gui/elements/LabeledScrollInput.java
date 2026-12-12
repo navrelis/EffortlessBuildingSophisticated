@@ -59,7 +59,7 @@ public class LabeledScrollInput extends ScrollInput {
         if (textWidth <= room) {
             label.setX(getX() + width / 2 - textWidth / 2);
             label.setY(getY() + height / 2 - font.lineHeight / 2);
-            label.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            label.extractRenderState(guiGraphics);
         } else {
             // A long number (e.g. a coordinate far from spawn) is drawn smaller instead of running out of the field
             float scale = room / (float) textWidth;

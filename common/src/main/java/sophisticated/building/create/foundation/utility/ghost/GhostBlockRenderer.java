@@ -15,7 +15,6 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import sophisticated.building.platform.ClientServices;
@@ -48,8 +47,8 @@ public abstract class GhostBlockRenderer {
 	protected static void renderModel(PoseStack.Pose pose, VertexConsumer consumer, BlockState state, BlockStateModel model,
 		float red, float green, float blue, float alpha, int packedLight, int packedOverlay) {
 		QuadInstance instance = new QuadInstance();
-		instance.setColor(ARGB.colorFromFloat(Mth.clamp(alpha, 0.0F, 1.0F), Mth.clamp(red, 0.0F, 1.0F),
-			Mth.clamp(green, 0.0F, 1.0F), Mth.clamp(blue, 0.0F, 1.0F)));
+		instance.setColor(ARGB.colorFromFloat(Math.clamp(alpha, 0.0F, 1.0F), Math.clamp(red, 0.0F, 1.0F),
+			Math.clamp(green, 0.0F, 1.0F), Math.clamp(blue, 0.0F, 1.0F)));
 		instance.setLightCoords(packedLight);
 		instance.setOverlayCoords(packedOverlay);
 		for (BlockStateModelPart part : ClientServices.CLIENT.collectModelParts(model, state, RandomSource.create(42L))) {

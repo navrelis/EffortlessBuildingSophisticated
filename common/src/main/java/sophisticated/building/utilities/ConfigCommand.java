@@ -1,11 +1,16 @@
 package sophisticated.building.utilities;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.PermissionSet;
+import com.mojang.serialization.MapCodec;
 import sophisticated.building.config.ConfigEditing;
 import sophisticated.building.config.ConfigValue;
 import sophisticated.building.config.ServerConfigEditor;
@@ -27,25 +32,38 @@ public final class ConfigCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("ebe")
                 .then(Commands.literal("config")
-                        .requires(source -> ServerConfigEditor.canEdit(ServerConfigEditor.levelCheck(source.permissions())))
+                        .requires(new PermissionProviderCheck<>(new EditCheck()))
                         .then(Commands.literal("list").executes(context -> list(context.getSource())))
                         .then(Commands.literal("get")
-                                .then(Commands.argument("key", StringArgumentType.word())
-                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(keys(), builder))
-                                        .executes(context -> get(context.getSource(), StringArgumentType.getString(context, "key")))))
+                                .then(Commands.argument("key", StringArgument.word())
+                                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(keys(), builder)))
+                                        .executes(context -> get(context.getSource(), StringArgument.getString(context, "key")))))
                         .then(Commands.literal("set")
-                                .then(Commands.argument("key", StringArgumentType.word())
-                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(keys(), builder))
-                                        .then(Commands.argument("value", StringArgumentType.greedyString())
-                                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                                        valueSuggestions(StringArgumentType.getString(context, "key")), builder))
+                                .then(Commands.argument("key", StringArgument.word())
+                                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(keys(), builder)))
+                                        .then(Commands.argument("value", StringArgument.greedyString())
+                                                .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(
+                                                        valueSuggestions(StringArgument.getString(context, "key")), builder)))
                                                 .executes(context -> set(context.getSource(),
-                                                        StringArgumentType.getString(context, "key"),
-                                                        StringArgumentType.getString(context, "value"))))))
+                                                        StringArgument.getString(context, "key"),
+                                                        StringArgument.getString(context, "value"))))))
                         .then(Commands.literal("reset")
-                                .then(Commands.argument("key", StringArgumentType.word())
-                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(keys(), builder))
-                                        .executes(context -> reset(context.getSource(), StringArgumentType.getString(context, "key")))))));
+                                .then(Commands.argument("key", StringArgument.word())
+                                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(keys(), builder)))
+                                        .executes(context -> reset(context.getSource(), StringArgument.getString(context, "key")))))));
+    }
+
+    /** 26.4 only takes {@link PermissionProviderCheck} requirements; the level is read from the config at every check. */
+    private record EditCheck() implements PermissionCheck {
+        @Override
+        public boolean check(PermissionSet permissions) {
+            return ServerConfigEditor.canEdit(ServerConfigEditor.levelCheck(permissions));
+        }
+
+        @Override
+        public MapCodec<EditCheck> codec() {
+            return MapCodec.unit(this);
+        }
     }
 
     private static Stream<String> keys() {

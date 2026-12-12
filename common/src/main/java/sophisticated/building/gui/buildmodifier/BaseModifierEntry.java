@@ -80,7 +80,7 @@ public abstract class BaseModifierEntry<T extends BaseModifier> extends Modifier
     }
 
     @Override
-    public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovering, float partialTicks) {
+    public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovering) {
 
         left = getX() + getWidth() / 2 - BACKGROUND_WIDTH / 2;
         right = getX() + getWidth() / 2 + BACKGROUND_WIDTH / 2;
@@ -91,28 +91,28 @@ public abstract class BaseModifierEntry<T extends BaseModifier> extends Modifier
         
         enableButton.setX(left + 4);
         enableButton.setY(top + 3);
-        enableButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        enableButton.extractRenderState(guiGraphics);
         if (modifier.enabled)
             AllGuiTextures.CHECKMARK.render(guiGraphics, left + 5, top + 3);
         
         nameLabel.setX(left + 18);
         nameLabel.setY(top + 4);
-        nameLabel.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        nameLabel.extractRenderState(guiGraphics);
     
         moveUpButton.visible = screen.canMoveUp(this);
         moveDownButton.visible = screen.canMoveDown(this);
         
         moveUpButton.setX(right - 31);
         moveUpButton.setY(top + 3);
-        moveUpButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        moveUpButton.extractRenderState(guiGraphics);
         
         moveDownButton.setX(right - 22);
         moveDownButton.setY(top + 3);
-        moveDownButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        moveDownButton.extractRenderState(guiGraphics);
         
         removeButton.setX(right - 13);
         removeButton.setY(top + 3);
-        removeButton.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        removeButton.extractRenderState(guiGraphics);
     }
 
     public void onValueChanged() {

@@ -1,14 +1,13 @@
 package sophisticated.building.client.gui;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import net.minecraft.client.renderer.RenderPipelines;
 import org.joml.Matrix3x2f;
 import sophisticated.building.mixin.GuiGraphicsAccessor;
 
@@ -23,7 +22,7 @@ import javax.annotation.Nullable;
  */
 public final class GuiQuads implements GuiElementRenderState {
 
-	private final RenderPipeline pipeline;
+	private final GuiPipeline pipeline;
 	private final TextureSetup textureSetup;
 	private final boolean textured;
 	private final Matrix3x2f pose;
@@ -33,7 +32,7 @@ public final class GuiQuads implements GuiElementRenderState {
 	@Nullable
 	private ScreenRectangle bounds;
 
-	private GuiQuads(GuiGraphicsExtractor graphics, RenderPipeline pipeline, TextureSetup textureSetup, boolean textured) {
+	private GuiQuads(GuiGraphicsExtractor graphics, GuiPipeline pipeline, TextureSetup textureSetup, boolean textured) {
 		this.pipeline = pipeline;
 		this.textureSetup = textureSetup;
 		this.textured = textured;
@@ -42,11 +41,11 @@ public final class GuiQuads implements GuiElementRenderState {
 
 	/** Untextured quads (position and colour, the vanilla GUI pipeline); the pose is the current one of {@code graphics}. */
 	public static GuiQuads colored(GuiGraphicsExtractor graphics) {
-		return new GuiQuads(graphics, RenderPipelines.GUI, TextureSetup.noTexture(), false);
+		return new GuiQuads(graphics, GuiPipeline.DEFAULT, TextureSetup.noTexture(), false);
 	}
 
 	/** Quads with position, UV and colour drawn by {@code pipeline} with {@code textureSetup}. */
-	public static GuiQuads textured(GuiGraphicsExtractor graphics, RenderPipeline pipeline, TextureSetup textureSetup) {
+	public static GuiQuads textured(GuiGraphicsExtractor graphics, GuiPipeline pipeline, TextureSetup textureSetup) {
 		return new GuiQuads(graphics, pipeline, textureSetup, true);
 	}
 
@@ -100,7 +99,7 @@ public final class GuiQuads implements GuiElementRenderState {
 	}
 
 	@Override
-	public RenderPipeline pipeline() {
+	public GuiPipeline pipeline() {
 		return pipeline;
 	}
 

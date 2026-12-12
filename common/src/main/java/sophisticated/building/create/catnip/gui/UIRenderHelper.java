@@ -3,9 +3,8 @@ package sophisticated.building.create.catnip.gui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.joml.Matrix3x2fStack;
 import sophisticated.building.client.gui.GuiQuads;
 import sophisticated.building.create.catnip.data.Couple;
@@ -66,8 +65,8 @@ public class UIRenderHelper {
 		float v0 = stencil.v() / (float) stencil.textureHeight();
 		float u1 = (stencil.u() + stencil.width()) / (float) stencil.textureWidth();
 		float v1 = (stencil.v() + stencil.height()) / (float) stencil.textureHeight();
-		AbstractTexture stencilTexture = Minecraft.getInstance().getTextureManager().getTexture(stencil.texture());
-		TextureSetup texture = TextureSetup.singleTexture(stencilTexture.getTextureView(), stencilTexture.getSampler());
+		TextureHandle stencilTexture = Minecraft.getInstance().getTextureManager().getTexture(stencil.texture());
+		TextureSetup texture = TextureSetup.singleTexture(stencilTexture.textureView(), stencilTexture.sampler());
 		GuiQuads.textured(graphics, GuiPipelines.STENCIL_GRADIENT, texture)
 			.vertex(x0, y0, u0, v0, gradient.colorAt(x0, y0))
 			.vertex(x0, y1, u0, v1, gradient.colorAt(x0, y1))
@@ -90,7 +89,7 @@ public class UIRenderHelper {
 		public int colorAt(float px, float py) {
 			double radians = Math.toRadians(angle);
 			float along = (float) ((px - x) * Math.cos(radians) + (py - y) * Math.sin(radians));
-			return Color.mixColors(startColor, endColor, Mth.clamp(along / length, 0, 1)).getRGB();
+			return Color.mixColors(startColor, endColor, Math.clamp(along / length, 0, 1)).getRGB();
 		}
 	}
 }

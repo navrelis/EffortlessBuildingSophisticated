@@ -2,7 +2,6 @@ package sophisticated.building.systems;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -10,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -613,9 +612,9 @@ public class BuilderChain {
 
             if (blocks.getLastBlockEntry() != null && blocks.getLastBlockEntry().newBlockState != null) {
                 var lastBlockState = blocks.getLastBlockEntry().newBlockState;
-                SoundType soundType = Services.BLOCK_EVENTS.getSoundType(lastBlockState, player.level(), blocks.lastPos, player);
-                SoundEvent soundEvent = buildingState == BuildingState.BREAKING ? soundType.getBreakSound() : soundType.getPlaceSound();
-                player.level().playSound(player, player.blockPosition(), soundEvent, SoundSource.BLOCKS, 0.3f, 0.8f);
+                BlockSoundSet soundType = Services.BLOCK_EVENTS.getSounds(lastBlockState, player.level(), blocks.lastPos, player);
+                var soundEvent = buildingState == BuildingState.BREAKING ? soundType.breakSound() : soundType.placeSound();
+                soundEvent.ifPresent(sound -> player.level().playSound(player, player.blockPosition(), sound.value(), SoundSource.BLOCKS, 0.3f, 0.8f));
             }
         }
     }
