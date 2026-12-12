@@ -240,19 +240,18 @@ public final class ServerScenarios {
     public static void server_config_command(GameTestHelper helper) {
         String check = "server.config_command";
         var server = helper.getLevel().getServer();
-        var dispatcher = server.getCommands().getDispatcher();
         var console = server.createCommandSourceStack();
         var value = sophisticated.building.ServerConfig.validation.maxRequestsPerSecond;
         int old = value.get();
         try {
-            expectEquals(helper, "set", 1, runCommand(dispatcher, console, "ebe config set Validation.maxRequestsPerSecond 77"));
+            expectEquals(helper, "set", 1, runCommand(server, console, "ebe config set Validation.maxRequestsPerSecond 77"));
             expectEquals(helper, "value after set", 77, value.get());
-            expectEquals(helper, "get", 1, runCommand(dispatcher, console, "ebe config get Validation.maxRequestsPerSecond"));
-            expectEquals(helper, "refused value", 0, runCommand(dispatcher, console, "ebe config set Validation.maxRequestsPerSecond 5000"));
+            expectEquals(helper, "get", 1, runCommand(server, console, "ebe config get Validation.maxRequestsPerSecond"));
+            expectEquals(helper, "refused value", 0, runCommand(server, console, "ebe config set Validation.maxRequestsPerSecond 5000"));
             expectEquals(helper, "value after a refused one", 77, value.get());
-            expectEquals(helper, "no permission", -1, runCommand(dispatcher, console.withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.MODERATOR), "ebe config set Validation.maxRequestsPerSecond 5"));
+            expectEquals(helper, "no permission", -1, runCommand(server, console.withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.MODERATOR), "ebe config set Validation.maxRequestsPerSecond 5"));
             expectEquals(helper, "value without permission", 77, value.get());
-            expectEquals(helper, "reset", 1, runCommand(dispatcher, console, "ebe config reset Validation.maxRequestsPerSecond"));
+            expectEquals(helper, "reset", 1, runCommand(server, console, "ebe config reset Validation.maxRequestsPerSecond"));
             expectEquals(helper, "value after reset", value.getDefault(), value.get());
         } finally {
             value.set(old);
@@ -262,13 +261,12 @@ public final class ServerScenarios {
         helper.succeed();
     }
 
-    private static int runCommand(com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher,
+    /** The command's result, or -1 if it did not run (not a known command for the source). */
+    private static int runCommand(net.minecraft.server.MinecraftServer server,
                                   net.minecraft.commands.CommandSourceStack source, String command) {
-        try {
-            return dispatcher.execute(command, source);
-        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
-            return -1;
-        }
+        int[] result = {-1};
+        server.getCommands().performPrefixedCommand(source.withCallback((success, value) -> result[0] = value), command);
+        return result[0];
     }
 
     /**

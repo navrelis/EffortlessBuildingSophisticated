@@ -364,7 +364,7 @@ public final class ClientDriver {
      * 1.21.9 input records until 26.2: {@code keyPress(long window, int action, KeyEvent)}; the key is an SDL scancode).
      */
     public void pressKey(int scancode) {
-        KeyEvent event = new KeyEvent(scancode, SDLKeyboard.SDL_GetKeyFromScancode(scancode, (short) 0, false), 0);
+        KeyEvent event = new KeyEvent(scancode, SDLKeyboard.SDL_GetKeyFromScancode(scancode, (short) 0, false), 0, false);
         clientRun(() -> keyboardKey(InputConstants.PRESS, event));
         clientRun(() -> keyboardKey(InputConstants.RELEASE, event));
     }

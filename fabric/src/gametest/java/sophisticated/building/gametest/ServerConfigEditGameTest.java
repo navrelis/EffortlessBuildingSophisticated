@@ -1,6 +1,5 @@
 package sophisticated.building.gametest;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.commands.CommandSourceStack;
@@ -68,11 +67,10 @@ public class ServerConfigEditGameTest {
 
     /** The command's result, or -1 if the source may not use it (not a known command for it). */
     private static int run(GameTestHelper helper, int level, String command) {
-        try {
-            return helper.getLevel().getServer().getCommands().getDispatcher().execute(command, source(helper, level));
-        } catch (CommandSyntaxException e) {
-            return -1;
-        }
+        int[] result = {-1};
+        helper.getLevel().getServer().getCommands()
+                .performPrefixedCommand(source(helper, level).withCallback((success, value) -> result[0] = value), command);
+        return result[0];
     }
 
     private static Object value(String path) {
