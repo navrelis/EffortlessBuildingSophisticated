@@ -159,7 +159,7 @@ public class ModifiersScreenList extends ObjectSelectionList<ModifiersScreenList
         public void renderForeground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean p_230432_9_, float partialTicks) {
             for (var listener : listeners) {
                 if (listener instanceof AbstractSimiWidget simiWidget && (simiWidget.isHovered() || simiWidget.isFocused())
-                    && simiWidget.visible) {
+                    && simiWidget.isVisible()) {
                     List<Component> tooltip = simiWidget.getToolTip();
                     if (tooltip.isEmpty())
                         continue;

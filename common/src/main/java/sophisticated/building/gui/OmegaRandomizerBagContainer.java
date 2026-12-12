@@ -50,13 +50,13 @@ public class OmegaRandomizerBagContainer extends AbstractContainerMenu {
 		// add player inventory slots (starts at y=139, after 6 rows + gap)
 		for (int i = 0; i < 3; ++i) {
 			for (int j = 0; j < 9; ++j) {
-				addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 139 + i * 18));
+				addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 139 + i * 18, Slot.Section.INVENTORY));
 			}
 		}
 
 		// add hotbar slots
 		for (int i = 0; i < 9; ++i) {
-			addSlot(new Slot(playerInventory, i, 8 + i * 18, 197));
+			addSlot(new Slot(playerInventory, i, 8 + i * 18, 197, Slot.Section.HOTBAR));
 		}
 	}
 

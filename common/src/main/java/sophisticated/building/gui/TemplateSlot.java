@@ -15,7 +15,7 @@ public class TemplateSlot extends Slot {
     private final int bagSize;
 
     public TemplateSlot(IItemHandler itemHandler, int index, int xPosition, int yPosition, int totalBagSize) {
-        super(new TemplateSlotContainer(itemHandler), index, xPosition, yPosition);
+        super(new TemplateSlotContainer(itemHandler), index, xPosition, yPosition, Slot.Section.CONTAINER);
         this.bagInventory = itemHandler;
         this.bagSize = totalBagSize;
     }

@@ -99,8 +99,8 @@ public abstract class BaseModifierEntry<T extends BaseModifier> extends Modifier
         nameLabel.setY(top + 4);
         nameLabel.extractRenderState(guiGraphics);
     
-        moveUpButton.visible = screen.canMoveUp(this);
-        moveDownButton.visible = screen.canMoveDown(this);
+        moveUpButton.setVisible(screen.canMoveUp(this));
+        moveDownButton.setVisible(screen.canMoveDown(this));
         
         moveUpButton.setX(right - 31);
         moveUpButton.setY(top + 3);

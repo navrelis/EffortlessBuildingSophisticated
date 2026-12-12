@@ -241,8 +241,8 @@ public class RadialMenu extends Screen {
 		if (!mouseInitialized) {
 			accumulatedMouseX = mouseX - middleX;
 			accumulatedMouseY = mouseY - middleY;
-			lastRawMouseX = minecraft.mouseHandler.xpos();
-			lastRawMouseY = minecraft.mouseHandler.ypos();
+			lastRawMouseX = minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+			lastRawMouseY = minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
 			mouseInitialized = true;
 		}
 
@@ -743,10 +743,10 @@ public class RadialMenu extends Screen {
 	@Override
 	public void mouseMoved(double xpos, double ypos) {
 		if (!mouseInitialized) return;
-		double rawX = minecraft.mouseHandler.xpos();
-		double rawY = minecraft.mouseHandler.ypos();
-		double dx = (rawX - lastRawMouseX) * minecraft.getWindow().getGuiScaledWidth() / minecraft.getWindow().getScreenWidth();
-		double dy = (rawY - lastRawMouseY) * minecraft.getWindow().getGuiScaledHeight() / minecraft.getWindow().getScreenHeight();
+		double rawX = minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+		double rawY = minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+		double dx = rawX - lastRawMouseX;
+		double dy = rawY - lastRawMouseY;
 		lastRawMouseX = rawX;
 		lastRawMouseY = rawY;
 		accumulatedMouseX += dx;

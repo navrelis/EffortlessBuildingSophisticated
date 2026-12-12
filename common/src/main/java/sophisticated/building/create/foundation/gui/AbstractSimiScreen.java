@@ -158,7 +158,7 @@ public abstract class AbstractSimiScreen extends Screen {
 		for (GuiEventListener listener : children()) {
 			if (listener instanceof Renderable widget) {
 				if (widget instanceof AbstractSimiWidget simiWidget && simiWidget.isMouseOver(mouseX, mouseY)
-					&& simiWidget.visible) {
+					&& simiWidget.isVisible()) {
 					List<Component> tooltip = simiWidget.getToolTip();
 					if (tooltip.isEmpty()) {
 						continue;

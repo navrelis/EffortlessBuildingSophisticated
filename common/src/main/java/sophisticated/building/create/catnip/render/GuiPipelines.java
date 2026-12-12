@@ -19,9 +19,6 @@ import sophisticated.building.SophisticatedBuilding;
  */
 public final class GuiPipelines {
 
-	/** Quads (position, UV, colour) that show only their vertex colour, where the bound texture is not transparent. */
-	public static final GuiPipeline STENCIL_GRADIENT = GuiPipeline.of(() -> STENCIL_GRADIENT_PIPELINE);
-
 	/** The state of the textured GUI pipeline (a snippet until 26.3) with its own fragment shader. */
 	private static final RenderPipeline STENCIL_GRADIENT_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
 		.withLocation(Identifier.fromNamespaceAndPath(SophisticatedBuilding.MODID, "pipeline/gui_stencil_gradient"))
@@ -34,6 +31,9 @@ public final class GuiPipelines {
 		.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
 		.withPrimitiveTopology(PrimitiveTopology.QUADS)
 		.build();
+
+	/** Quads (position, UV, colour) that show only their vertex colour, where the bound texture is not transparent. */
+	public static final GuiPipeline STENCIL_GRADIENT = GuiPipeline.of(() -> STENCIL_GRADIENT_PIPELINE);
 
 	private GuiPipelines() {
 	}

@@ -6,7 +6,16 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import sophisticated.building.ClientEvents;
@@ -49,10 +58,17 @@ public final class FabricClientEvents {
     }
 
     private static void registerMenuScreens() {
-        MenuScreens.register(SophisticatedBuilding.RANDOMIZER_BAG_CONTAINER.get(), RandomizerBagScreen::new);
-        MenuScreens.register(SophisticatedBuilding.GOLDEN_RANDOMIZER_BAG_CONTAINER.get(), GoldenRandomizerBagScreen::new);
-        MenuScreens.register(SophisticatedBuilding.DIAMOND_RANDOMIZER_BAG_CONTAINER.get(), DiamondRandomizerBagScreen::new);
-        MenuScreens.register(SophisticatedBuilding.OMEGA_RANDOMIZER_BAG_CONTAINER.get(), OmegaRandomizerBagScreen::new);
+        registerMenuScreen(SophisticatedBuilding.RANDOMIZER_BAG_CONTAINER.get(), RandomizerBagScreen::new);
+        registerMenuScreen(SophisticatedBuilding.GOLDEN_RANDOMIZER_BAG_CONTAINER.get(), GoldenRandomizerBagScreen::new);
+        registerMenuScreen(SophisticatedBuilding.DIAMOND_RANDOMIZER_BAG_CONTAINER.get(), DiamondRandomizerBagScreen::new);
+        registerMenuScreen(SophisticatedBuilding.OMEGA_RANDOMIZER_BAG_CONTAINER.get(), OmegaRandomizerBagScreen::new);
+    }
+
+    // MenuScreens.register is private since 26.4; screens are entries of a client registry.
+    private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void registerMenuScreen(
+            MenuType<M> type, MenuScreens.ScreenConstructor<M, U> factory) {
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN,
+                ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type)), factory);
     }
 
     private static void registerLifecycleEvents() {
@@ -92,9 +108,9 @@ public final class FabricClientEvents {
                 RenderHandler.onSubmitLevel(context.poseStack(), context.submitNodeCollector()));
 
         // Last HUD element, where the deprecated HudRenderCallback drew (Fabric API for 1.21.6+).
-        HudElementRegistry.addLast(SophisticatedBuilding.asResource("hud"), (guiGraphics, deltaTracker) -> {
+        HudElementRegistry.addLast(SophisticatedBuilding.asResource("hud"), guiGraphics -> {
             RenderHandler.onRenderGui(guiGraphics);
-            MATERIAL_COST_OVERLAY.extractRenderState(guiGraphics, deltaTracker);
+            MATERIAL_COST_OVERLAY.extractRenderState(guiGraphics, DeltaTracker.ZERO);
         });
     }
 }
