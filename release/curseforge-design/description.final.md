@@ -1,9 +1,9 @@
 <p style="text-align:center"><img src="https://media.forgecdn.net/attachments/2347/50/title-png.png" alt="Effortless Building Expanded"></p>
 <p style="text-align:center"><a href="https://discord.gg/VtxfC6mAq9"><img src="https://media.forgecdn.net/attachments/2347/51/button-discord-png.png" alt="Discord"></a> <a href="https://effortlessbuilding-expanded.pages.dev/"><img src="https://media.forgecdn.net/attachments/2347/49/button-wiki-png.png" alt="Wiki Page"></a></p>
 
-![Effortless Building Expanded 7.1.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.4](https://media.forgecdn.net/attachments/2353/180/01-hero-png.png)
+![Effortless Building Expanded 7.1.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.4](https://media.forgecdn.net/attachments/2385/938/01-hero-png.png)
 
-![Why Expanded is better: measured on 7.1.0, Minecraft 1.21.1, against the original Effortless Building](https://media.forgecdn.net/attachments/2353/189/13-why-expanded-png.png)
+![Why Expanded is better: measured on 7.1.0, Minecraft 1.21.1, against the original Effortless Building](https://media.forgecdn.net/attachments/2385/940/13-why-expanded-png.png)
 
 [![BisectHosting Game Server](https://media.forgecdn.net/attachments/2353/226/promo-png.png)](https://www.bisecthosting.com/OBCR)
 
@@ -150,7 +150,7 @@ The common config holds `Reach`, `MaxBlocksPlacedAtOnce`, `MaxBlocksPerAxis` and
 
 </div>
 
-![Supported versions: Minecraft 1.16.3 to 26.4 on Fabric, NeoForge and Forge](https://media.forgecdn.net/attachments/2353/191/11-versions-png.png)
+![Supported versions: Minecraft 1.16.3 to 26.4 on Fabric, NeoForge and Forge](https://media.forgecdn.net/attachments/2385/939/11-versions-png.png)
 
 **Version and install notes**
 
