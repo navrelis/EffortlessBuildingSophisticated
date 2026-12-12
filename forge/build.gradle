@@ -4,6 +4,8 @@ plugins {
     id 'net.minecraftforge.gradle' version '7.0.41'
 }
 
+// No Sophisticated Backpacks for Forge on 26.4: the smoke runs report the sb.* checks as skipped (gradle/smoketest.gradle).
+ext.smokeNoSb = true
 apply from: '../gradle/smoketest.gradle'
 
 version = mod_version
