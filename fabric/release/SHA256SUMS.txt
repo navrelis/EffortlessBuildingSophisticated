@@ -1,1 +1,1 @@
-e8006d8db1c5105175dd5c76faf2c91f32c7c2ffa2da7ccf2c6510fabd113deb  effortlessbuildingexpanded-fabric-26.4-7.1.0.jar
+d06f806de2d823342b2c4a6bb9be0e64765f94c5dfa9fd23049e65a06d2f65a4  effortlessbuildingexpanded-fabric-26.4-7.1.0.jar
