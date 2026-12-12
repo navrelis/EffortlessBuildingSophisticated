@@ -188,6 +188,7 @@ dependencies {
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     var replaceProperties = [
             minecraft_version_range      : minecraft_version_range,
+            sophisticated_integration    : sophisticated,
             neo_version                  : neo_version,
             neoforge_version_range_min   : neoforge_version_range_min,
             neoforge_loader_version_range: neoforge_loader_version_range,

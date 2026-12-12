@@ -92,6 +92,7 @@ config="${mod_id}.neoforge.mixins.json"
 # Sophisticated Backpacks/Core: the builds this code was compiled and run against (Backpacks 3.26.23, Core 1.5.44; see
 # gradle.properties), not an assumption about the oldest that would work. An installed build outside the range stops
 # the game from loading.
+<% if (sophisticated_integration) { %>
 [[dependencies.${mod_id}]]
     modId="sophisticatedbackpacks"
     type="optional"
@@ -114,3 +115,4 @@ config="${mod_id}.neoforge.mixins.json"
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+<% } %>
