@@ -33,3 +33,9 @@ The dry run overwrites local/curseforge-plan-7.1.0.json; check that the plan lis
 Changed: docs/PORTING.md (13-line 26.4 entry, NeoForge and Fabric toolchain lines). Merged main first (cff5f9e0).
 Evidence: notes taken from the fabric-264 report and `git diff mc/26.3 mc/26.4`; docs only, no tests run.
 No background task running. Untracked fabric/, forge/, neoforge/ left alone (deletion was denied earlier).
+
+# Task Q4: image cards to 26.4
+
+Changed: src/cards/{01-hero,11-versions,13-why-expanded}.html, their PNGs and out/preview.png (989046b7). Main merged first.
+Evidence: `py tools/build.py 01 11 13`: 01 1760x1840 (unchanged), 11 1760x1847 (was 1757), 13 1760x2577 (unchanged); all three viewed.
+Open: live description and image URLs not changed. No background task running; old build folders not staged.
