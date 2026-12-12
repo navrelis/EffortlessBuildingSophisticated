@@ -142,3 +142,4 @@
 - 2026-12-07: CF rejects a re-upload that is byte-identical to an existing file, even an archived one. In that case restore the archived file instead of uploading it again (done for 14 Fabric 7.1.0 jars).
 - 2026-12-07: CF description Configuration file table (1201 px, cut off in the 836 px column) replaced live by the list version from release/curseforge-design/description.final.md; nothing else changed.
 - 2026-12-07: CF gallery images unfeatured (no carousel above the description, logo on top, user request). Pitfall: the CF author editor turns the HTML header (title + Discord/Wiki buttons) into escaped markdown when it loads; after any editor save, restore the first 2 lines as raw HTML from description.template.md.
+- 2026-12-12: mc/26.4 is cut from mc/26.3 and ships as 7.1.0. Sophisticated Backpacks/Core have no 26.4 build yet, so the NeoForge 26.4 jar is built without the Backpacks integration (same pattern as Forge 26.3); add it once SB releases for 26.4.

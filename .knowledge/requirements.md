@@ -113,3 +113,6 @@ for the version. Backpacks integration only where SB exists for that loader+vers
 - 2026-12-07: user chose to fix the smoke harness and rerun green before publishing 7.1.0 (triage: 46 fails = harness/flaky/test isolation, none release-blocking; crash fix verified in real client).
 - 2026-12-07: Benchmark is reported as two tests: a normal test (floor 1k, cube 8k) and an extreme test (cube 30k, cube ~100k).
 - 2026-12-07: Card 13 shows fair FPS numbers (ours with maxBlockPreviews raised so both mods draw every preview block; bench data in local/bench-data-fairpreview). All curseforge-design cards are re-rendered at 2x, with pixel-font sizes on whole multiples and no smoothing (feedback: text looked blurry/upscaled).
+
+## Session 2026-12-12: port to 26.4
+- Port the mod to 26.4 for NeoForge, Forge and Fabric (all three loaders have 26.4 builds), quick test, upload to CurseForge (requested by the user in the task).

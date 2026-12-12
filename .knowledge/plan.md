@@ -271,3 +271,10 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | HF22 | Wheel draws no mode icons on 1.16.3, 1.16.5 (+1.16.4), 1.17.1 fabric+forge (user report, lead screenshot sweep): fix, rebuild 7.1.0 jars on affected branches | icons visible in smoke screenshots on every loader | HF15 | Sonnet (bench) | M | wheel render code on wheelfix/<mc> | 8 | done 2026-12-07 (merged, screenshots checked) |
 | HF23 | 1.21.4 all loaders: mod item models missing (missing-texture items): fix, rebuild 7.1.0 jars | no Missing model lines, items visible | HF15 | Sonnet (bench) | S | resources on itemfix/1.21.4 | 8 | done 2026-12-07 (merged, screenshots checked) |
 | HF21 | Full smoke rerun with fixed harness, then HF16 publish | report all pass/warn | HF19, HF20, HF22, HF23 | lead | S | - | 9 | done 2026-12-07 (710b + reruns 710c/710d green, screenshot sweep ok) |
+
+## 26.4 port (2026-12-12, lead #13)
+| # | Task | Definition of done | Depends | Model | Size | Files | Wave | Status |
+|---|---|---|---|---|---|---|---|---|
+| Q1 | mc/26.4 port (Fabric, NeoForge, Forge), 7.1.0 | three loaders build, unit tests, gametests, server + client smoke green, jars in release/ | - | Sonnet | long | `versions/26.4/**` (branch mc/26.4) | 1 | in progress |
+| Q2 | Hub support for 26.4 | scripts know 26.4, offline tests green, docs/site matrix list it | - | Sonnet | short | `scripts/lib/CurseForgeRelease.ps1`, `README.md`, `docs/PORTING.md`, `CHANGELOG.md`, `site/build.py`, `release/` | 1 | in progress |
+| Q3 | Screenshot check, CurseForge upload, push | 3 files live | Q1, Q2 | lead | short | - | 2 | open |
