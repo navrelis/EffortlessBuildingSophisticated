@@ -1,7 +1,7 @@
 # Effortless Building Expanded - Minecraft 26.4
 
-This branch (`mc/1.21.1`) holds Effortless Building Expanded for Minecraft 1.21.1 and 1.21 on Fabric, NeoForge and Forge.
-It is the reference layout for the other Minecraft versions: loader-neutral code lives once in `common/`, and every
+This branch (`mc/26.4`) holds Effortless Building Expanded for Minecraft 26.4 on Fabric, NeoForge and Forge.
+Loader-neutral code lives once in `common/`, and every
 loader folder is a standalone Gradle build that compiles `common/` together with its own sources into one mod jar.
 
 The jars declare exactly Minecraft 26.4, the only version they were run on (26.4 changed the render pass, texture,

@@ -4,8 +4,8 @@ Three layers, from fast to real:
 
 | Layer | Command (in a loader folder) | What it proves |
 |---|---|---|
-| Unit tests | `gradlew build` | Pure logic in `common/src/test` (162 tests on Fabric incl. its config tests, 147 on NeoForge and Forge) |
-| Fabric GameTests | `gradlew runGametest` | 48 server-side building rules (`fabric/src/gametest`; the run reports 49 with vanilla's `minecraft:always_pass`), incl. balanced survival breaking (`BalancedBreakingGameTest`) |
+| Unit tests | `gradlew build` | Pure logic in `common/src/test` (on 26.4: 323 tests on Fabric incl. its config tests, 301 on NeoForge) |
+| Fabric GameTests | `gradlew runGametest` | Server-side building rules (`fabric/src/gametest`; on 26.4 the run reports 99 tests), incl. balanced survival breaking (`BalancedBreakingGameTest`) |
 | **In-game smoke tests** | `gradlew runSmokeClient` / `gradlew runSmokeServer` | The mod works in a real game on this loader, including the Sophisticated Backpacks (SB) integration where a build ships it |
 
 `gradlew build` compiles the smoke harness (so it cannot rot) but never runs it. The harness is dev-only: it lives in
@@ -409,6 +409,19 @@ What the port from 1.21.1 changed:
 - Forge harness mod: `loaderVersion="[66,)"`, `pack.mcmeta` `min_format` .. `max_format` 121 (26.3 data packs are 121.0).
 - `SophisticatedBackpacksFixture` unchanged against SB 26.3-3.26.23.2266 / Core 26.3-1.5.44.2512, Curios 17.0.2+26.3.
 
+## What the 26.3 -> 26.4 adoption changed (Fabric, NeoForge)
+
+- `CommandPermissionLevels` moved to `net.minecraft.commands`; `Commands` has no `getDispatcher()`: the tests run a command with
+  `performPrefixedCommand(source.withCallback(..), command)`.
+- `Slot` takes a `Slot.Section`, `AbstractWidget.visible` is behind `isVisible()`/`setVisible()`, `MouseHandler.xpos()/ypos()`
+  are gone (`getScaledXPos/YPos(window)`), `MenuScreens.register` is private (client registry `menu_screen`).
+- Harness: `KeyEvent` has a `repeat` component; a run without Sophisticated Backpacks reports the `sb.*` checks as skipped.
+- NeoForge: `RenderGuiEvent` -> `RenderHudEvent`, `RegisterGuiLayersEvent`/`VanillaGuiLayers` -> `RegisterHudLayersEvent`/
+  `VanillaHudLayers`, `RegisterMenuScreensEvent` -> `RegisterEvent` for `ClientRegistries.MENU_SCREEN`.
+- Results (2026-12-12): `gradlew build` Fabric 323 / NeoForge 301 tests, 0 failures; Fabric `runGametest` "All 99 required
+  tests passed"; `runSmokeServer` Fabric 9 (1 skipped) / NeoForge 18 (6 `sb.*` skipped) checks; `runSmokeClient` Fabric 21 /
+  NeoForge 29 (8 `sb.*` skipped) checks, all passing.
+
 ## Findings (26.3)
 
 - 2026-12-05, Gradle on JDK 25: `gradlew build` Fabric 162 / NeoForge 147 / Forge 147 tests, 0 failures; Fabric
@@ -552,5 +565,6 @@ and passes `-Deffortlessbuildingexpanded.smoketest.noSb=true` to the run.
 The `sb.*` scenarios report "skipped" (and fail instead if the backpack integration is active anyway).
 `server.place_line_survival`, `server.undo_redo`, `server.merge_undo_refund`, `server.refused_place_not_charged`
 (skipped on Fabric: no place event there) and `server.no_mod_errors` must pass. The main code still compiles against
-Sophisticated Backpacks (compile-only), so only the runtime changes. On the hub,
+Sophisticated Backpacks (compile-only), so only the runtime changes (not on 26.4, where NeoForge leaves the integration out
+of the build altogether, see above). On the hub,
 `scripts/test-all-versions.ps1 -SmokeTasks runSmokeServerNoSb` runs it for every loader folder with the integration.
