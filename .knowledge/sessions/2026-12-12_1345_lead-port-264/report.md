@@ -16,7 +16,7 @@
 - NeoForge 26.4 is a beta; the jar declares [26.4.0.21-beta,).
 - Minecraft 26.4.1 is at rc-1; the jars declare 26.4 only.
 - Wiki deployed and live CF description updated for 26.4 on 2026-12-12 (user request; checked on the public pages). Only the two alt texts, one 26.4 bullet and the raw HTML header changed.
-- Not done: image cards (hero and versions still say 26.3), GitHub release v7.1.0+26.4.
+- Not done: GitHub release v7.1.0+26.4.
 - The release jars were not started in a normal launcher; all runs were dev runs.
 
 ## Manual checks
@@ -29,3 +29,4 @@
 ## Workers not cleaned up
 - port-264, fabric-264: merged into mc/26.4, but the cleanup command compares with main.
 - hub-264: old build folders in its worktree (`interesting-tu-1c2555`); deleting them needs the user's OK.
+- Image cards 01, 11 and 13 redrawn for 26.4 (merged 2026-12-12). Open: the user uploads the 3 PNGs to CurseForge, then the lead swaps the URLs in the CF description (surgical edit, raw HTML header restored).
