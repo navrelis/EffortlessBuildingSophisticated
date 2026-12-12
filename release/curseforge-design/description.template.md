@@ -1,7 +1,7 @@
 <p style="text-align: center;"><img src="IMAGE: title.png" alt="Effortless Building Expanded" width="832"></p>
 <p style="text-align: center;"><a href="https://discord.gg/VtxfC6mAq9"><img src="IMAGE: button-discord.png" alt="Discord" width="256"></a> <a href="https://effortlessbuilding-expanded.pages.dev"><img src="IMAGE: button-wiki.png" alt="Wiki Page" width="256"></a></p>
 
-![Effortless Building Expanded 7.1.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.3](IMAGE: out/01-hero.png)
+![Effortless Building Expanded 7.1.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.4](IMAGE: out/01-hero.png)
 
 ![Why Expanded is better: measured on 7.1.0, Minecraft 1.21.1, against the original Effortless Building](IMAGE: out/13-why-expanded.png)
 
@@ -118,10 +118,11 @@ All keys are in Options > Controls, category **Effortless Building Expanded**.
 
 The common config holds `Reach`, `MaxBlocksPlacedAtOnce`, `MaxBlocksPerAxis` and `MaxMirrorRadius` for Creative and levels 0 to 3; keep the client's and the server's copy the same. Worlds, items, player data and configs of 6.x are migrated automatically. **Upgrading from Sophisticated Building (5.2.0 and older):** each old `sophisticatedbuilding-<type>` config file is copied once to the new name on the first start.
 
-![Supported versions: Minecraft 1.16.3 to 26.3 on Fabric, NeoForge and Forge](IMAGE: out/11-versions.png)
+![Supported versions: Minecraft 1.16.3 to 26.4 on Fabric, NeoForge and Forge](IMAGE: out/11-versions.png)
 
 One jar per Minecraft version and loader: `effortlessbuildingexpanded-<loader>-<minecraft>-7.1.0.jar`. Install it on the client **and** the server (7.x clients and servers must match). Remove the old `effortlessbuildingremastered` or `sophisticatedbuilding` jar when you install 7.1.0.
 
+- **Minecraft 26.4:** Sophisticated Backpacks: not yet, on any loader (Backpacks has no 26.4 build).
 - **NeoForge 26.1 / 26.1.1:** needs NeoForge 26.1.0.19-beta or newer; with Sophisticated Backpacks use Backpacks 26.1-3.25.48 with Core 26.1-1.4.26.
 - **Forge 1.16.3 and 1.16.4 servers:** Forge 34 and 35 do not start on Java 8u321 or newer; use an older Java 8 for the dedicated server.
 - **Minecraft 1.19.4 (Fabric):** the Sophisticated Backpacks Fabric port only has beta builds. **Minecraft 1.21 (Fabric):** the integration works on 1.21.1.

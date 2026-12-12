@@ -146,7 +146,7 @@ try {
         Assert-Equal $c.Rel $rel "$label relations"
         $entry = New-ReleasePlanEntry -Info $info -Environment
         $mcLabel = if ($info.McVersions.Count -eq 1) { $info.McVersions[0] } else { "$($info.McVersions[0])-$($info.McVersions[-1])" }
-        Assert-Equal "Effortless Building Remastered $($info.ModVersion) - $($c.Loaders -replace '\|', '/') $mcLabel" $entry.DisplayName "$label display name"
+        Assert-Equal "Effortless Building Expanded $($info.ModVersion) - $($c.Loaders -replace '\|', '/') $mcLabel" $entry.DisplayName "$label display name"
         Assert-Equal (@($info.McVersions) + @($info.Loaders) + @("Java $($c.Java)", 'Client', 'Server')) $entry.GameVersionNames "$label game version names"
         Assert-Equal $true ($info.ModVersion -match '^\d+\.\d+\.\d+$') "$label mod version read from the jar"
     }
