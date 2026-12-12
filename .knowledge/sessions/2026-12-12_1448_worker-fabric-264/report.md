@@ -54,3 +54,27 @@ Branch claude/modest-blackburn-768ce1 (reset to 54cc75af first). Forge/NeoForge 
 - `forge/` not touched. `mod_description` (gradle/shared.properties) not checked for Backpacks wording.
 - README's "Differences to mc/1.21.1" sections are older text and were not reviewed.
 - No background task left running.
+
+# Q1c-2: forge/ on 26.4 (done)
+
+Forge 26.4-67.0.4, ForgeGradle 7.0.41 (both unchanged, no upgrade needed).
+
+## Results as run
+- forge `gradlew build`: 300 unit tests, 0 failures/errors. No GameTest suite in forge/.
+- forge `runSmokeServer`: 15 checks, 0 failed, 6 `sb.*` skipped. `runSmokeClient`: 29 checks, 0 failed, 8 `sb.*` skipped.
+- Temporary server probe (removed): powerlevel query/set 0 -> 2, set 99 refused; `ebe config set` and `powerlevel` suggestions returned.
+- After the common change: fabric and neoforge `build` + `runSmokeClient` green (21 / 29 checks), fabric `runGametest` "All 99 required tests passed". Their smoke servers were not rerun.
+- Screenshots (subset viewed; previews, outlines, planes fine): C:\Users\nikol\AppData\Roaming\Claude\side-session-notes\local_22f33e51-a14c-4fa6-8094-05113b27c24b\fabric-264-fg-smoke-client\screenshots
+- Release jars (sha256): forge 4a5f9ff5..., fabric d06f806d..., neoforge 1c1339e0... (the last two replaced).
+
+## Forge API changes
+- `getSoundType(level, pos, entity)` -> `getSounds(level, pos, entity)` returning `BlockSoundSet`
+- `BlockStateModel.collectParts(random, parts, ModelData)` -> `collectParts(random, parts)`
+- `MenuScreens.register` private -> `RegisterEvent` with `ClientRegistries.MENU_SCREEN` (guard on the registry key)
+- `RenderPipelines.MATRICES_FOG_SNIPPET` private on Forge -> common builds it from `GLOBALS_SNIPPET` + PROJECTION, DYNAMIC_TRANSFORMS, FOG
+- HUD layers (`ForgeLayer.extract(graphics, delta)`), key mappings, networking, commands: unchanged
+
+## Other changes and open points
+- forge/build.gradle sets `smokeNoSb = true` so the smoke runs report `sb.*` as skipped.
+- Forge client smoke log not scanned for warnings beyond the harness's own error check.
+- Nothing known broken. No background task left running.
