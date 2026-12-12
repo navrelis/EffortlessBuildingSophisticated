@@ -39,3 +39,8 @@ No background task running. Untracked fabric/, forge/, neoforge/ left alone (del
 Changed: src/cards/{01-hero,11-versions,13-why-expanded}.html, their PNGs and out/preview.png (989046b7). Main merged first.
 Evidence: `py tools/build.py 01 11 13`: 01 1760x1840 (unchanged), 11 1760x1847 (was 1757), 13 1760x2577 (unchanged); all three viewed.
 Open: live description and image URLs not changed. No background task running; old build folders not staged.
+
+# Task Q5: new card URLs
+
+Changed: release/curseforge-design/description.final.md, 3 URLs (a68a75ae). Main merged first.
+Evidence: search for the three old paths under release/ finds nothing. No background task running.
