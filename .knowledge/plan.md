@@ -277,6 +277,6 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 |---|---|---|---|---|---|---|---|---|
 | Q1 | mc/26.4 versions, metadata, first half of the common port | committed, reviewed with Q1b | - | Sonnet | long | `versions/26.4/**` | 1 | stopped at context limit (54cc75af, does not compile) |
 | Q1b | `common/` + `fabric/` on 26.4 | Fabric builds, unit tests, gametests, server + client smoke green | Q1 | Sonnet | long | `common/**`, `fabric/**` | 2 | open |
-| Q1c | `neoforge/` without Backpacks, then `forge/` | both build, tests and smoke green, 3 jars in release/ | Q1b | Sonnet | long | `neoforge/**`, `forge/**`, `*/release/` | 3 | open |
+| Q1c | `neoforge/` without Backpacks, then `forge/` | both build, tests and smoke green, 3 jars in release/ | Q1b | Sonnet | long | `neoforge/**`, `forge/**`, `*/release/` | 3 | NeoForge in progress (fabric-264), Forge open |
 | Q2 | Hub support for 26.4 | scripts know 26.4, offline tests green, docs/site matrix list it | - | Sonnet | short | `scripts/lib/CurseForgeRelease.ps1`, `README.md`, `docs/PORTING.md`, `CHANGELOG.md`, `site/build.py`, `release/` | 1 | merged, not pushed; PORTING API notes follow after Q1 |
-| Q3 | Screenshot check, CurseForge upload, push | 3 files live | Q1, Q2 | lead | short | - | 2 | open |
+| Q3 | Screenshot check, CurseForge upload, push | 3 files live | Q1, Q2 | lead | short | - | 2 | done, merged (1445e80d): 323 unit, 99 gametests, smoke 9/0 + 21/0 |
