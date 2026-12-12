@@ -77,6 +77,13 @@ public final class SmokeServer {
         @Override
         public void finish() {
             log.finish();
+            // A build or run without Sophisticated Backpacks registers no sb_ test instances: report them as skipped.
+            if (Boolean.getBoolean(ServerScenarios.NO_SB_PROPERTY)) {
+                for (String check : new String[] {"sb.upgrade_supplies_blocks", "sb.disabled_upgrade_ignored", "sb.tier_cap",
+                        "sb.tool_swapper_tools", "sb.worn_backpack_chest", "sb.worn_backpack"}) {
+                    SmokeReport.get().skip(check, "No Sophisticated Backpacks in this run");
+                }
+            }
             ModErrorLogCapture.report("server.no_mod_errors");
             SmokeReport.get().finish();
         }

@@ -777,6 +777,13 @@ final class ClientScenarios {
         IBackpackIntegration integration = Services.backpacks();
         if (integration == IBackpackIntegration.NONE) {
             SmokeTest.LOGGER.info("No Sophisticated Backpacks integration in this loader build: no sb.* scenarios");
+            if (Boolean.getBoolean("effortlessbuildingexpanded.smoketest.noSb")) {
+                for (String name : new String[] {"sb.hud_count_synced", "sb.upgrade_supplies_blocks", "sb.tier_cap",
+                        "sb.disabled_upgrade_ignored", "sb.tool_swapper_tools", "sb.worn_backpack_chest", "sb.worn_backpack",
+                        "sb.backpack_upgrade_switch"}) {
+                    report.skip(name, "No Sophisticated Backpacks in this run");
+                }
+            }
             return;
         }
         Optional<SmokeBackpacks> fixture = SmokeBackpacks.find();
