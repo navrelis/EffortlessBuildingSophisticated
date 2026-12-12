@@ -29,7 +29,11 @@ public final class BuildRenderTypes {
 	public static final float LINE_WIDTH = 2.0F;
 
 	/** Lines of the vanilla line shader (camera-facing quads); every vertex needs the line direction as normal. */
-	private static final RenderPipeline LINES_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+	private static final RenderPipeline LINES_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+			// vanilla's MATRICES_FOG_SNIPPET, private on Forge
+			.withBindGroupLayout(BindGroupLayouts.PROJECTION)
+			.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+			.withBindGroupLayout(BindGroupLayouts.FOG)
 			.withLocation(Identifier.fromNamespaceAndPath(SophisticatedBuilding.MODID, "pipeline/lines"))
 			// 26.4 has no lines snippet any more: its state is spelled out here
 			.withVertexShader("core/rendertype_lines")

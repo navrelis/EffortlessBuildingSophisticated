@@ -46,7 +46,11 @@ public final class OutlineRenderTypes {
 
 	/** The entity shader with lightmap and lights, as the entity snippet of 26.3 (gone in 26.4) set it up. */
 	private static RenderPipeline.Builder entityPipeline() {
-		return RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+		return RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+				// vanilla's MATRICES_FOG_SNIPPET, private on Forge
+				.withBindGroupLayout(BindGroupLayouts.PROJECTION)
+				.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+				.withBindGroupLayout(BindGroupLayouts.FOG)
 			.withVertexShader("core/entity")
 			.withFragmentShader("core/entity")
 			.withBindGroupLayout(BindGroupLayouts.SAMPLER0)

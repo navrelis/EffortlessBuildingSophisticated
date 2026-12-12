@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -135,8 +135,8 @@ public final class ForgeBlockEventHelper implements IBlockEventHelper {
     }
 
     @Override
-    public SoundType getSoundType(BlockState state, LevelReader level, BlockPos pos, Entity entity) {
-        return state.getSoundType(level, pos, entity);
+    public BlockSoundSet getSounds(BlockState state, LevelReader level, BlockPos pos, Entity entity) {
+        return state.getSounds(level, pos, entity);
     }
 
     @Override

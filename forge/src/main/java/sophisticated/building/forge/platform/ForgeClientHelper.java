@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.client.settings.KeyModifier;
 import sophisticated.building.platform.services.IClientHelper;
@@ -63,7 +62,7 @@ public final class ForgeClientHelper implements IClientHelper {
     @Override
     public List<BlockStateModelPart> collectModelParts(BlockStateModel model, BlockState state, RandomSource random) {
         List<BlockStateModelPart> parts = new ArrayList<>();
-        model.collectParts(random, parts, ModelData.EMPTY);
+        model.collectParts(random, parts);
         return parts;
     }
 }
