@@ -4,7 +4,7 @@ Three layers, from fast to real:
 
 | Layer | Command (in a loader folder) | What it proves |
 |---|---|---|
-| Unit tests | `gradlew build` | Pure logic in `common/src/test` (on 26.4: 323 tests on Fabric incl. its config tests, 301 on NeoForge) |
+| Unit tests | `gradlew build` | Pure logic in `common/src/test` (on 26.4: 323 tests on Fabric incl. its config tests, 301 on NeoForge, 300 on Forge) |
 | Fabric GameTests | `gradlew runGametest` | Server-side building rules (`fabric/src/gametest`; on 26.4 the run reports 99 tests), incl. balanced survival breaking (`BalancedBreakingGameTest`) |
 | **In-game smoke tests** | `gradlew runSmokeClient` / `gradlew runSmokeServer` | The mod works in a real game on this loader, including the Sophisticated Backpacks (SB) integration where a build ships it |
 
@@ -12,8 +12,8 @@ Three layers, from fast to real:
 its own source set, is loaded only by the smoke runs, and never ends up in the mod jar.
 
 Minecraft 26.4 has no Sophisticated Backpacks build for any loader, so no smoke run has passing `sb.*` checks: Fabric and
-Forge have none at all, NeoForge reports them as skipped and does not compile the SB fixture
-(`sophisticated_integration=false` in `neoforge/gradle.properties`).
+Forge do not ship the integration, NeoForge does not compile the SB fixture (`sophisticated_integration=false`); the
+NeoForge and Forge smoke runs report the checks as skipped.
 
 ## Running the smoke tests
 
@@ -409,7 +409,7 @@ What the port from 1.21.1 changed:
 - Forge harness mod: `loaderVersion="[66,)"`, `pack.mcmeta` `min_format` .. `max_format` 121 (26.3 data packs are 121.0).
 - `SophisticatedBackpacksFixture` unchanged against SB 26.3-3.26.23.2266 / Core 26.3-1.5.44.2512, Curios 17.0.2+26.3.
 
-## What the 26.3 -> 26.4 adoption changed (Fabric, NeoForge)
+## What the 26.3 -> 26.4 adoption changed
 
 - `CommandPermissionLevels` moved to `net.minecraft.commands`; `Commands` has no `getDispatcher()`: the tests run a command with
   `performPrefixedCommand(source.withCallback(..), command)`.
@@ -418,9 +418,12 @@ What the port from 1.21.1 changed:
 - Harness: `KeyEvent` has a `repeat` component; a run without Sophisticated Backpacks reports the `sb.*` checks as skipped.
 - NeoForge: `RenderGuiEvent` -> `RenderHudEvent`, `RegisterGuiLayersEvent`/`VanillaGuiLayers` -> `RegisterHudLayersEvent`/
   `VanillaHudLayers`, `RegisterMenuScreensEvent` -> `RegisterEvent` for `ClientRegistries.MENU_SCREEN`.
+- Forge 67 (ForgeGradle 7.0.41): `MenuScreens.register` as above (`RegisterEvent` for `ClientRegistries.MENU_SCREEN`);
+  `BlockStateModel#collectParts` without `ModelData`; `RenderPipelines.MATRICES_FOG_SNIPPET` is private, so common spells it out.
 - Results (2026-12-12): `gradlew build` Fabric 323 / NeoForge 301 tests, 0 failures; Fabric `runGametest` "All 99 required
   tests passed"; `runSmokeServer` Fabric 9 (1 skipped) / NeoForge 18 (6 `sb.*` skipped) checks; `runSmokeClient` Fabric 21 /
-  NeoForge 29 (8 `sb.*` skipped) checks, all passing.
+  NeoForge 29 (8 `sb.*` skipped) checks, all passing. Forge: `gradlew build` 300 tests, 0 failures; `runSmokeServer` 15
+  (6 `sb.*` skipped) and `runSmokeClient` 29 (8 `sb.*` skipped) checks, all passing.
 
 ## Findings (26.3)
 
