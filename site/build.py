@@ -63,7 +63,7 @@ TILES = {  # page -> (kind, file, short line)
     'Survival-Rules': ('r', 'block_brick', 'Costs, mass breaking, undo'), 'Items-and-Recipes': ('i', 'omegarandomizerbag', 'Bags, upgrades, compressed blocks'),
     'Sophisticated-Backpacks': ('i', 'building_upgrade_omega', 'Building Upgrade and Tool Swapper'), 'Player-Settings-and-HUD': ('r', 'block_ghost', 'Player Settings screen and HUD'),
     'Configuration': ('r', 'block_stone', 'Server, common and client config'), 'Controls-and-Commands': ('r', 'mode_single', 'Keys and commands'),
-    'Supported-Versions': ('r', 'block_grass', 'Minecraft 1.16.3 to 26.3'), 'Whats-New-in-7.1.0': ('r', 'mode_spiral_staircase', 'Changes since 7.0.0'), 'FAQ': ('r', 'block_gold', 'Answers and bug reports'),
+    'Supported-Versions': ('r', 'block_grass', 'Minecraft 1.16.3 to 26.4'), 'Whats-New-in-7.1.0': ('r', 'mode_spiral_staircase', 'Changes since 7.0.0'), 'FAQ': ('r', 'block_gold', 'Answers and bug reports'),
 }
 
 
@@ -285,7 +285,7 @@ def render_page(pages, order, name, nav_html_for):
                f'<h1><img src="{prefix}assets/title.png" alt="Effortless Building Expanded" width="832" height="186"></h1></div>'
                f'<div class="stage px" data-r="5"><div><img class="r" src="{prefix}assets/renders/hero.png" alt="Isometric blocks: a stone-brick build, a gold block marking a clicked point and a cyan preview copy"></div></div>'
                '<p class="tagline">Click two or three points. A whole line, wall, sphere or hill is placed at once.</p>'
-               '<ul class="chips"><li class="chip gold">Version 7.1.0</li><li class="chip lime">Minecraft 1.16.3 to 26.3</li><li class="chip">Fabric</li><li class="chip">NeoForge</li><li class="chip">Forge</li><li class="chip glass">Fair in Survival</li></ul>'
+               '<ul class="chips"><li class="chip gold">Version 7.1.0</li><li class="chip lime">Minecraft 1.16.3 to 26.4</li><li class="chip">Fabric</li><li class="chip">NeoForge</li><li class="chip">Forge</li><li class="chip glass">Fair in Survival</li></ul>'
                '</section>')
         page_title = SITE + ' - Wiki'
     else:

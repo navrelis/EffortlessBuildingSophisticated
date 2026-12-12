@@ -12,6 +12,9 @@ release while it was built; it was never published, so everything since 4.2.1 is
 
 Every jar of every Minecraft version and loader is now 7.1.0.
 
+Also new: Minecraft 26.4 (Fabric, NeoForge, Forge), branch `mc/26.4`, for now without the Sophisticated Backpacks
+integration (Backpacks has no 26.4 build yet).
+
 ### Changes
 
 * **New build mode wheel ("Modern").** The radial wheel has a new default look with category colours, segment hairlines

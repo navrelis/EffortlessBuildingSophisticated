@@ -10,7 +10,7 @@ Based on [Effortless Building](https://www.curseforge.com/minecraft/mc-mods/effo
 
 It is a stability-focused, feature-rich fork tailored for large-scale survival builds. Pick a build mode, click two or three points, check the live preview, and a whole line, wall, floor, cube, circle, sphere, dome, torus, pyramid, cone, arch, staircase or natural-looking hill is placed at once. Mirror, radial-mirror and array your builds, swap blocks with replace modes, and undo anything with Ctrl+Z.
 
-It runs on **every Minecraft version from 1.16.3 to 26.3**, on **Fabric, NeoForge and Forge** wherever the loader exists for that version, and it is fair in Survival: every block costs its item, mass breaking uses your tools, durability and hunger, and undo refunds exactly what it should. With the optional **[Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks)** integration, a Building Upgrade feeds your builds straight from your backpacks.
+It runs on **every Minecraft version from 1.16.3 to 26.4**, on **Fabric, NeoForge and Forge** wherever the loader exists for that version, and it is fair in Survival: every block costs its item, mass breaking uses your tools, durability and hunger, and undo refunds exactly what it should. With the optional **[Sophisticated Backpacks](https://www.curseforge.com/minecraft/mc-mods/sophisticated-backpacks)** integration, a Building Upgrade feeds your builds straight from your backpacks.
 
 ![Radial menu with all build modes](https://media.forgecdn.net/attachments/2343/776/01-radial-menu-png.png)
 
