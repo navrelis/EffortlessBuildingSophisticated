@@ -3,7 +3,7 @@
 Hard fork of Requios' Effortless Building (upstream: https://github.com/Requios/effortless-building-multi,
 CF: curseforge.com/minecraft/mc-mods/effortless-building). Formerly Sophisticated Building; mod id
 `effortlessbuildingremastered`, Java package `sophisticated.building`, license LGPL-3.0-only. Current release 6.0.0.
-Public repo: github.com/navrelis/EffortlessBuildingSophisticated. CF slug `effortlessbuilding-remastered`.
+Public repo: github.com/navrelis/EffortlessBuildingSophisticated. CF slug `effortlessbuilding-expanded`.
 
 ## Structure
 - `main` = hub, no game code: README, CHANGELOG, `docs/` (ARCHITECTURE, PORTING, RELEASING, TESTING, art-final, wiki),

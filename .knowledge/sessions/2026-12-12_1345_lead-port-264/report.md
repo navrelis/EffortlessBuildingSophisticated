@@ -15,7 +15,8 @@
 - No Sophisticated Backpacks integration on 26.4 until Backpacks/Core release for it. Then set `sophisticated_integration` in `neoforge/gradle.properties`, add the versions and rerun the sb.* checks.
 - NeoForge 26.4 is a beta; the jar declares [26.4.0.21-beta,).
 - Minecraft 26.4.1 is at rc-1; the jars declare 26.4 only.
-- Not done: live CF description, wiki deploy, image cards (still say 26.3), GitHub release v7.1.0+26.4.
+- Wiki deployed and live CF description updated for 26.4 on 2026-12-12 (user request; checked on the public pages). Only the two alt texts, one 26.4 bullet and the raw HTML header changed.
+- Not done: image cards (hero and versions still say 26.3), GitHub release v7.1.0+26.4.
 - The release jars were not started in a normal launcher; all runs were dev runs.
 
 ## Manual checks
