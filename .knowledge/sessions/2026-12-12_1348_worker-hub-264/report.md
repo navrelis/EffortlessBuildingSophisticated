@@ -27,3 +27,9 @@ is on main and versions/26.4/*/release/ holds the three 7.1.0 jars:
 
 The dry run overwrites local/curseforge-plan-7.1.0.json; check that the plan lists exactly three files.
 -Upload asks to type UPLOAD (add -Yes to skip).
+
+# Follow-up: 26.4 API notes in docs/PORTING.md
+
+Changed: docs/PORTING.md (13-line 26.4 entry, NeoForge and Fabric toolchain lines). Merged main first (cff5f9e0).
+Evidence: notes taken from the fabric-264 report and `git diff mc/26.3 mc/26.4`; docs only, no tests run.
+No background task running. Untracked fabric/, forge/, neoforge/ left alone (deletion was denied earlier).
