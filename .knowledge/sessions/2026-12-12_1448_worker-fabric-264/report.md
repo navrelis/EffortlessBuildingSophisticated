@@ -28,3 +28,29 @@ Branch claude/modest-blackburn-768ce1 (reset to 54cc75af first). Forge/NeoForge 
 - No Fabric test or smoke check for `powerlevel` or suggestions exists; only the temporary probe above.
 - README/TESTING adoption notes not written.
 - No background task left running.
+
+# Q1c-1: neoforge/ on 26.4 (done)
+
+## Results as run
+- `gradlew build` (neoforge): 301 unit tests, 0 failures/errors/skips. NeoForge has no own GameTest suite (Fabric only).
+- `runSmokeServer`: 18 checks, 0 failed, 6 `sb.*` skipped. `runSmokeClient`: 29 checks, 0 failed, 8 `sb.*` skipped.
+- Temporary server probe (removed): powerlevel query/set 0 -> 2, set 99 refused; `ebe config set` and `powerlevel` suggestions returned.
+- After the smoketest change: Fabric `compileSmoketestJava test` green (Fabric smoke runs not repeated).
+- Screenshots (subset viewed; previews, outlines, planes fine): C:\Users\nikol\AppData\Roaming\Claude\side-session-notes\local_22f33e51-a14c-4fa6-8094-05113b27c24b\fabric-264-nf-smoke-client\screenshots
+- Jar: neoforge/release/ (sha256 647cd2e2...); no p3pp3rf1y/Curios reference in its classes, no Backpacks entries in mods.toml.
+
+## NeoForge API changes ([F] = Forge probably needs it too)
+- `RenderGuiEvent` -> `RenderHudEvent`
+- `RegisterGuiLayersEvent` / `VanillaGuiLayers` -> `RegisterHudLayersEvent` / `VanillaHudLayers`; `HudLayer.render(graphics)` has no DeltaTracker [F: check Forge's layer signature]
+- `RegisterMenuScreensEvent` -> gone; `RegisterEvent` with `ClientRegistries.MENU_SCREEN` (guard on the registry key before `.get()`) [F: needs some replacement for private `MenuScreens.register`]
+- `getSounds(level, pos, entity)` position/entity variant still exists, unchanged [F: check Forge]
+- [F]: everything marked [NF] in the Q1b list above.
+
+## Changes outside neoforge/
+- common smoketest: `SmokeServer`/`ClientScenarios` report `sb.*` as skipped when `smoketest.noSb` is set (before, they were not registered at all).
+- README.md (branch line), TESTING.md (26.4 counts and adoption notes).
+
+## Open points
+- `forge/` not touched. `mod_description` (gradle/shared.properties) not checked for Backpacks wording.
+- README's "Differences to mc/1.21.1" sections are older text and were not reviewed.
+- No background task left running.
