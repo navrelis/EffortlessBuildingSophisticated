@@ -27,3 +27,43 @@
 ## Open points
 - neoforge.mods.toml still declares the optional sophisticatedbackpacks/core dependencies.
 - No background task left running except possibly a finished scratchpad unzip.
+
+## Stopped at the limit (2026-12-12T12:59:14.519Z)
+
+Reason: early | branch claude/sweet-meninsky-62d0eb | context 276,758 tokens
+
+**Git status**
+
+clean
+
+**Last commits**
+
+```
+dd4d4253 wip: 26.4 port of common code (does not compile yet), handover report
+8b6dd5c6 port: 26.4 versions and metadata, NeoForge without Backpacks integration
+cf4d26a4 smoketest: player_settings_gui waits for the NeoForge config reload before reopening
+3b7d81ad Merge gtfix/26.3: smoke/gametest test fixes
+cdb8d0bd gametest: BuildRequest picks its own player's queued entry; preset test starts from the default preset
+```
+
+**Diff stat**
+
+no changes
+
+**Progress**
+
+1/6, about 90 calls left
+
+### Done
+
+- Step 1 of 6 (versions and metadata), commit 8b6dd5c6. The NeoForge `sophisticated_integration=false` switch is not yet verified by a build.
+- Part of step 2: common non-GUI ports and the GUI mouse/partialTick signatures, commit dd4d4253 (does not compile). Details in the top part of this report.
+
+### Left
+
+- Step 2: fix the 34 listed Fabric compile errors and whatever surfaces after them, then unit tests, GameTests, server and client smoke.
+- Steps 3 to 6: NeoForge, Forge, full test run and screenshots, release jars. README/TESTING adoption notes. No tests run yet on any loader.
+
+### State of the files
+
+All work is committed. `mc/26.4` does not build on any loader; the three 26.3 release jars are removed and no 26.4 jars exist. Nothing pushed. Helper scripts are in the shared notes folder under `port-264-tools/`. The scratchpad unzip that was moved to the background (b08cpmddx) may have finished on its own; no Gradle build or game client is running from this session.
