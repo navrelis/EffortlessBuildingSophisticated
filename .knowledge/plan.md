@@ -276,5 +276,5 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | # | Task | Definition of done | Depends | Model | Size | Files | Wave | Status |
 |---|---|---|---|---|---|---|---|---|
 | Q1 | mc/26.4 port (Fabric, NeoForge, Forge), 7.1.0 | three loaders build, unit tests, gametests, server + client smoke green, jars in release/ | - | Sonnet | long | `versions/26.4/**` (branch mc/26.4) | 1 | in progress |
-| Q2 | Hub support for 26.4 | scripts know 26.4, offline tests green, docs/site matrix list it | - | Sonnet | short | `scripts/lib/CurseForgeRelease.ps1`, `README.md`, `docs/PORTING.md`, `CHANGELOG.md`, `site/build.py`, `release/` | 1 | in progress |
+| Q2 | Hub support for 26.4 | scripts know 26.4, offline tests green, docs/site matrix list it | - | Sonnet | short | `scripts/lib/CurseForgeRelease.ps1`, `README.md`, `docs/PORTING.md`, `CHANGELOG.md`, `site/build.py`, `release/` | 1 | merged, not pushed; PORTING API notes follow after Q1 |
 | Q3 | Screenshot check, CurseForge upload, push | 3 files live | Q1, Q2 | lead | short | - | 2 | open |
