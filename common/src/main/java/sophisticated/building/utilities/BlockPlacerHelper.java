@@ -103,6 +103,9 @@ public class BlockPlacerHelper {
         boolean[] placed = {false};
         boolean allowed = Services.BLOCK_EVENTS.placeBlock(player, level, blockEntry.blockPos,
                 () -> placed[0] = BlockHelper.placeSchematicBlock(level, blockEntry.newBlockState, blockEntry.blockPos, itemStack, null, player));
-        return allowed && placed[0];
+        if (!allowed || !placed[0]) return false;
+        //After the place events: the neighbours are not part of the placement
+        ConnectingBlocks.updateNeighbours(level, blockEntry.blockPos);
+        return true;
     }
 }
