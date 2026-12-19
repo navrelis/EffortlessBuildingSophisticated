@@ -17,6 +17,7 @@ import sophisticated.building.client.ClientBreakCountdown;
 import sophisticated.building.systems.BuilderChain;
 import sophisticated.building.utilities.BlockEntry;
 import sophisticated.building.utilities.BlockSet;
+import sophisticated.building.utilities.ConnectingBlocks;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -242,11 +243,12 @@ public class BlockPreviews {
 					blockEntry.blockPos.getY() + 0.5, blockEntry.blockPos.getZ() + 0.5);
 			if (distSq > cachedMaxRenderDistSq) continue;
 			
-			renderBlockPreview(blockEntry, breaking, dissolve, blocks.firstPos, blocks.lastPos);
+			renderBlockPreview(blockEntry, breaking, dissolve, blocks);
 		}
 	}
 
-	protected void renderBlockPreview(BlockEntry blockEntry, boolean breaking, float dissolve, BlockPos firstPos, BlockPos lastPos) {
+	protected void renderBlockPreview(BlockEntry blockEntry, boolean breaking, float dissolve, BlockSet blocks) {
+		BlockPos firstPos = blocks.firstPos, lastPos = blocks.lastPos;
 		// Early null check
 		if (blockEntry.newBlockState == null) return;
 		
@@ -254,7 +256,7 @@ public class BlockPreviews {
 		if (blockEntry.newBlockState.isAir()) return;
 
 		var blockPos = blockEntry.blockPos;
-		var blockState = blockEntry.newBlockState;
+		var blockState = ConnectingBlocks.preview(blockEntry, blocks, Minecraft.getInstance().level);
 
 		float baseScale = ClientConfig.visuals.previewScale.get().floatValue();
 		float scale = baseScale;
