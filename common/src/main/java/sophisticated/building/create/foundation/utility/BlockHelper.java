@@ -41,6 +41,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.material.FluidState;
 import sophisticated.building.SophisticatedBuilding;
 import sophisticated.building.platform.Services;
+import sophisticated.building.utilities.ConnectingBlocks;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -258,6 +259,9 @@ public class BlockHelper {
 		} else if (state.getBlock() instanceof BaseRailBlock) {
 			placed = placeRailWithoutUpdate(world, state, target);
 		} else {
+			//No shape updates, to keep the planned state; panes, fences and walls connect to what is there now
+			if (ConnectingBlocks.connects(state))
+				state = Block.updateFromNeighbourShapes(state, world, target);
 			placed = world.setBlock(target, state, 18);
 		}
 		if (!placed)
