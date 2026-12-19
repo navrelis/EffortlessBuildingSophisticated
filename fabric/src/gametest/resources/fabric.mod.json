@@ -34,7 +34,8 @@
       "sophisticated.building.gametest.LargeBuildGameTest",
       "sophisticated.building.gametest.HostilePacketGameTest",
       "sophisticated.building.gametest.BuildRequestGameTest",
-      "sophisticated.building.gametest.BalancePresetGameTest"
+      "sophisticated.building.gametest.BalancePresetGameTest",
+      "sophisticated.building.gametest.ConnectingBlocksGameTest"
     ]
   },
   "depends": {
