@@ -116,3 +116,7 @@ for the version. Backpacks integration only where SB exists for that loader+vers
 
 ## Session 2026-12-12: port to 26.4
 - Port the mod to 26.4 for NeoForge, Forge and Fabric (all three loaders have 26.4 builds), quick test, upload to CurseForge (requested by the user in the task).
+
+## 2026-12-19: issue 8 (batch-placed panes do not connect), release 7.1.1
+- User approved: fix on all 19 versions, all always carry the same mod version and fix; release as 7.1.1 (CurseForge upload + GitHub releases, push).
+- Not approved: posting on / closing the GitHub issue (offer a draft).
