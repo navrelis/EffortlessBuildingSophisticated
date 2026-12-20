@@ -8,6 +8,12 @@ version. This file summarises them; `README.md`'s support matrix lists every jar
 range, minimum loader version and Sophisticated Backpacks support. (4.3.0 was the working name of this
 release while it was built; it was never published, so everything since 4.2.1 is 5.0.0.)
 
+## 7.1.1 — Panes, fences and walls connect
+
+### Fixes
+
+* Glass panes, iron bars, fences and walls placed with a build mode now connect to each other and to their neighbours, in the world and in the placement preview (issue #8).
+
 ## 7.1.0 — New build mode wheel, new art, build mode fixes
 
 Every jar of every Minecraft version and loader is now 7.1.0.
