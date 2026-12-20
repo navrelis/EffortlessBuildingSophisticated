@@ -284,7 +284,7 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 ## 7.1.1: issue 8 (2026-12-19, lead #16)
 | # | Task | Definition of done | Depends | Model | Size | Files | Wave | Status |
 |---|---|---|---|---|---|---|---|---|
-| P1 | Connect panes/bars/fences/walls in batch place, break and preview on mc/1.21.1 | gametest + unit tests green, reviewed | - | Sonnet (pane-fix) | M | `common/**`, `fabric/src/gametest/**` | 1 | in progress |
-| P2 | Port P1 to the other 18 mc/* branches | all loaders build, tests green | P1 | Sonnet | long | `versions/**` | 2 | open |
-| P3 | Version 7.1.1, jars, changelogs, smoke run, screenshot sweep | 51+ jars, run green | P2 | Sonnet + lead | long | `*/release/`, `release/`, `CHANGELOG.md` | 3 | open |
-| P4 | Push, CurseForge upload, GitHub releases | files live | P3 | lead | M | - | 4 | open |
+| P1 | Connect panes/bars/fences/walls in batch place, break and preview on mc/1.21.1 | gametest + unit tests green, reviewed | - | Sonnet (pane-fix) | M | `common/**`, `fabric/src/gametest/**` | 1 | done (2026-12-20) |
+| P2 | Port P1 to the other 18 mc/* branches | all loaders build, tests green | P1 | Sonnet | long | `versions/**` | 2 | done (2026-12-20) |
+| P3 | Version 7.1.1, jars, changelogs, smoke run, screenshot sweep | 51+ jars, run green | P2 | Sonnet + lead | long | `*/release/`, `release/`, `CHANGELOG.md` | 3 | done (2026-12-20) |
+| P4 | Push, CurseForge upload, GitHub releases | files live | P3 | lead | M | - | 4 | done (2026-12-20) |
