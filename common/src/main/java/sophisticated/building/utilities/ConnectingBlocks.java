@@ -34,7 +34,7 @@ public final class ConnectingBlocks {
         BlockState state = level.getBlockState(pos);
         if (!connects(state)) return;
         BlockPos changed = pos.relative(towardsChange);
-        BlockState updated = state.updateShape(towardsChange, level.getBlockState(changed), level, pos, changed);
+        BlockState updated = state.updateShape(level, level, pos, towardsChange, changed, level.getBlockState(changed), level.getRandom());
         if (updated == state) return;
         level.setBlock(pos, updated, 18);
         //A wall's post and height also depend on the wall above it
@@ -54,7 +54,7 @@ public final class ConnectingBlocks {
             boolean willBePlaced = neighbour != null && !neighbour.invalid && neighbour.newBlockState != null
                     && !planned.isSkipped(neighbour);
             BlockState neighbourState = willBePlaced ? neighbour.newBlockState : level.getBlockState(pos);
-            state = state.updateShape(direction, neighbourState, level, entry.blockPos, pos);
+            state = state.updateShape(level, level, entry.blockPos, direction, pos, neighbourState, level.getRandom());
         }
         return state;
     }

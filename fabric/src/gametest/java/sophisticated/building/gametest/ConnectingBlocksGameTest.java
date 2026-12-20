@@ -1,9 +1,8 @@
 package sophisticated.building.gametest;
 
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
@@ -25,9 +24,9 @@ import java.util.Arrays;
 import static sophisticated.building.gametest.GameTestSupport.*;
 
 /** Panes, fences and walls placed in a batch connect like hand placed ones; other blocks keep the planned state. */
-public class ConnectingBlocksGameTest implements FabricGameTest {
+public class ConnectingBlocksGameTest {
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void paneRowConnectsAndGapStaysOpen(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         try (var config = ConfigScope.baseline()) {
@@ -42,7 +41,7 @@ public class ConnectingBlocksGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void paneCornerConnectsReplacingAndUndoUpdateNeighbours(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         try (var config = ConfigScope.baseline()) {
@@ -56,12 +55,12 @@ public class ConnectingBlocksGameTest implements FabricGameTest {
             expectSides(helper, at(2, 2));
             expectSides(helper, at(3, 3));
 
-            helper.assertTrue(SophisticatedBuilding.UNDO_REDO.undo(player), "undo() should find the set");
+            expectTrue(helper, SophisticatedBuilding.UNDO_REDO.undo(player), "undo() should find the set");
             expectSides(helper, at(2, 2), Direction.EAST);
             expectSides(helper, at(3, 2), Direction.WEST, Direction.SOUTH);
             expectSides(helper, at(3, 3), Direction.NORTH);
 
-            helper.assertTrue(SophisticatedBuilding.UNDO_REDO.redo(player), "redo() should find the set");
+            expectTrue(helper, SophisticatedBuilding.UNDO_REDO.redo(player), "redo() should find the set");
             expectSides(helper, at(2, 2));
         } finally {
             removePlayer(player);
@@ -70,7 +69,7 @@ public class ConnectingBlocksGameTest implements FabricGameTest {
     }
 
     //A full block placed later in the batch (random bag) is connected to as well
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void paneConnectsToAFullBlockPlacedLater(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         try (var config = ConfigScope.baseline()) {
@@ -84,7 +83,7 @@ public class ConnectingBlocksGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
+    @GameTest(maxTicks = 200)
     public void breakingAPaneDisconnectsTheNeighbours(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         var config = ConfigScope.baseline();
@@ -102,7 +101,7 @@ public class ConnectingBlocksGameTest implements FabricGameTest {
                 .thenSucceed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void fenceRowConnects(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         try (var config = ConfigScope.baseline()) {
@@ -116,7 +115,7 @@ public class ConnectingBlocksGameTest implements FabricGameTest {
     }
 
     //Placed layer by layer: the lower walls follow the ones above them (tall sides)
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void twoHighWallRowConnects(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         try (var config = ConfigScope.baseline()) {
@@ -131,7 +130,7 @@ public class ConnectingBlocksGameTest implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void otherBlocksKeepThePlannedState(GameTestHelper helper) {
         ServerPlayer player = spawnPlayer(helper, GameType.CREATIVE);
         try (var config = ConfigScope.baseline()) {
@@ -148,7 +147,7 @@ public class ConnectingBlocksGameTest implements FabricGameTest {
     }
 
     //What the placement preview draws: planned neighbours count, rejected ones do not
-    @GameTest(template = EMPTY_STRUCTURE)
+    @GameTest
     public void previewJoinsValidPlannedBlocks(GameTestHelper helper) {
         BlockState pane = Blocks.GLASS_PANE.defaultBlockState();
         BlockEntry corner = place(helper.absolutePos(at(3, 2)), pane);
@@ -189,14 +188,14 @@ public class ConnectingBlocksGameTest implements FabricGameTest {
                 case SOUTH -> BlockStateProperties.SOUTH;
                 default -> BlockStateProperties.WEST;
             };
-            helper.assertTrue(state.hasProperty(property) && state.getValue(property) == Arrays.asList(connected).contains(side),
+            expectTrue(helper, state.hasProperty(property) && state.getValue(property) == Arrays.asList(connected).contains(side),
                     "Block at " + relative + " should connect exactly to " + Arrays.toString(connected) + " but was " + state);
         }
     }
 
     private static void expectWall(GameTestHelper helper, BlockPos relative, WallSide east, WallSide west) {
         BlockState state = helper.getBlockState(relative);
-        helper.assertTrue(state.getValue(WallBlock.EAST_WALL) == east && state.getValue(WallBlock.WEST_WALL) == west,
+        expectTrue(helper, state.getValue(BlockStateProperties.EAST_WALL) == east && state.getValue(BlockStateProperties.WEST_WALL) == west,
                 "Wall at " + relative + " should have east=" + east + " west=" + west + " but was " + state);
     }
 }
