@@ -288,3 +288,14 @@ Reference branch mc/1.21.1 first (workers cut from mc/1.21.1), then ported to th
 | P2 | Port P1 to the other 18 mc/* branches | all loaders build, tests green | P1 | Sonnet | long | `versions/**` | 2 | done (2026-12-20) |
 | P3 | Version 7.1.1, jars, changelogs, smoke run, screenshot sweep | 51+ jars, run green | P2 | Sonnet + lead | long | `*/release/`, `release/`, `CHANGELOG.md` | 3 | done (2026-12-20) |
 | P4 | Push, CurseForge upload, GitHub releases | files live | P3 | lead | M | - | 4 | done (2026-12-20) |
+
+## 7.1.2: Minecraft 26.4.1 (2026-12-26, lead #18)
+| # | Task | Definition of done | Depends | Model | Size | Files | Wave | Status |
+|---|---|---|---|---|---|---|---|---|
+| R1 | Port mc/26.4.1 (3 loaders), hub support, changelog | 3 jars 7.1.2, full test script green | - | Sonnet (port-2641) | long | `versions/26.4.1/**`, `scripts/**`, `README.md`, `CHANGELOG.md`, `docs/**`, `site/**`, `release/*.md` | 1 | in progress |
+| R2 | Bump 19 branches to 7.1.2, build jars | only 7.1.2 jars, committed | - | Sonnet (bump-712) | long | `versions/**` except 26.4.1 | 1 | in progress |
+| R3 | Test run, push, CurseForge upload, GitHub releases | files live | R1, R2 | lead | M | - | 2 | open |
+
+State 2026-12-26: R2 done (19 mc/* committed, 54 jars 7.1.2 verified; 1.19.2/1.20.1/1.20.4 worktrees show one uncommitted entry each, check). R1: mc/26.4.1 f1c89704 green, hub 31b46568 on claude/cool-austin-e7f580; port-2641 now enabling NeoForge Backpacks.
+R3 left: review+merge hub into main, push main + mc/*, `scripts/curseforge-upload.ps1 -ExpectVersion 7.1.2` (dry run, then -Upload), GitHub releases v7.1.2+<mc> x20, site/CF description only if wanted, cleanup workers.
+R1-R3 done 2026-12-26: 57 files on CurseForge (ids ..10630213), 20 GitHub releases v7.1.2+<mc>, main and mc/* pushed. Not done: site deploy, live CurseForge description/images.

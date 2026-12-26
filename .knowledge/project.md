@@ -2,7 +2,7 @@
 
 Hard fork of Requios' Effortless Building (upstream: https://github.com/Requios/effortless-building-multi,
 CF: curseforge.com/minecraft/mc-mods/effortless-building). Formerly Sophisticated Building; mod id
-`effortlessbuildingremastered`, Java package `sophisticated.building`, license LGPL-3.0-only. Current release 7.1.1.
+`effortlessbuildingexpanded`, Java package `sophisticated.building`, license LGPL-3.0-only. Current release 7.1.2.
 Public repo: github.com/navrelis/EffortlessBuildingSophisticated. CF slug `effortlessbuilding-expanded`.
 
 ## Structure
@@ -11,7 +11,7 @@ Public repo: github.com/navrelis/EffortlessBuildingSophisticated. CF slug `effor
   `upstream/` (Sophisticated Backpacks jar manifest + fetch script), `release/` (CF changelogs, description,
   `curseforge-design/` image cards: `py tools/build.py` renders HTML/CSS cards via headless Edge to `out/*.png`, 880 px),
   `site/` (static wiki, `py build.py`, Cloudflare Pages project `effortlessbuilding`), `local/` (ignored scratch).
-- One branch per MC version `mc/<ver>` (19: 1.16.3 .. 26.4), checked out as git worktrees in `versions/<ver>/`
+- One branch per MC version `mc/<ver>` (20: 1.16.3 .. 26.4.1), checked out as git worktrees in `versions/<ver>/`
   (ignored on main). Each: `common/`, `fabric/`, `neoforge/`, `forge/` (+ `forge-<mc>/` extras), `<loader>/release/*.jar`.
 - Reference branch: `mc/1.21.1` (Fabric unit tests + GameTests; `runSmokeServer`/`runSmokeClient` harness, see docs/TESTING.md).
 
