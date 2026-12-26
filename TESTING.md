@@ -1,17 +1,17 @@
-# Testing Effortless Building Expanded 26.4
+# Testing Effortless Building Expanded 26.4.1
 
 Three layers, from fast to real:
 
 | Layer | Command (in a loader folder) | What it proves |
 |---|---|---|
-| Unit tests | `gradlew build` | Pure logic in `common/src/test` (on 26.4: 323 tests on Fabric incl. its config tests, 301 on NeoForge, 300 on Forge) |
-| Fabric GameTests | `gradlew runGametest` | Server-side building rules (`fabric/src/gametest`; on 26.4 the run reports 99 tests), incl. balanced survival breaking (`BalancedBreakingGameTest`) |
+| Unit tests | `gradlew build` | Pure logic in `common/src/test` (on 26.4.1: 323 tests on Fabric incl. its config tests, 301 on NeoForge, 300 on Forge) |
+| Fabric GameTests | `gradlew runGametest` | Server-side building rules (`fabric/src/gametest`; on 26.4.1 the run reports 107 tests), incl. balanced survival breaking (`BalancedBreakingGameTest`) |
 | **In-game smoke tests** | `gradlew runSmokeClient` / `gradlew runSmokeServer` | The mod works in a real game on this loader, including the Sophisticated Backpacks (SB) integration where a build ships it |
 
 `gradlew build` compiles the smoke harness (so it cannot rot) but never runs it. The harness is dev-only: it lives in
 its own source set, is loaded only by the smoke runs, and never ends up in the mod jar.
 
-Minecraft 26.4 has no Sophisticated Backpacks build for any loader, so no smoke run has passing `sb.*` checks: Fabric and
+On Minecraft 26.4.1 no loader build ships the Sophisticated Backpacks integration (releases exist for NeoForge, not enabled), so no smoke run has passing `sb.*` checks: Fabric and
 Forge do not ship the integration, NeoForge does not compile the SB fixture (`sophisticated_integration=false`); the
 NeoForge and Forge smoke runs report the checks as skipped.
 
@@ -571,3 +571,8 @@ The `sb.*` scenarios report "skipped" (and fail instead if the backpack integrat
 Sophisticated Backpacks (compile-only), so only the runtime changes (not on 26.4, where NeoForge leaves the integration out
 of the build altogether, see above). On the hub,
 `scripts/test-all-versions.ps1 -SmokeTasks runSmokeServerNoSb` runs it for every loader folder with the integration.
+
+## 26.4.1 (7.1.2)
+
+`scripts/test-all-versions.ps1 -Mc 26.4.1`: 13 pass, 0 fail, 5 n/a. Unit tests Fabric 323 / NeoForge 301 / Forge 300, Fabric GameTests
+107, `runSmokeServer` 9 / 18 / 15 checks, `runSmokeClient` 21 / 29 / 29 checks (Fabric / NeoForge / Forge; `sb.*` skipped).
