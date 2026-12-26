@@ -300,3 +300,4 @@ State 2026-12-26: R2 done (19 mc/* committed, 54 jars 7.1.2 verified; 1.19.2/1.2
 R3 left: review+merge hub into main, push main + mc/*, `scripts/curseforge-upload.ps1 -ExpectVersion 7.1.2` (dry run, then -Upload), GitHub releases v7.1.2+<mc> x20, site/CF description only if wanted, cleanup workers.
 R1-R3 done 2026-12-26: 57 files on CurseForge (ids ..10630213), 20 GitHub releases v7.1.2+<mc>, main and mc/* pushed. Not done: site deploy, live CurseForge description/images.
 2026-12-26: site deployed and CF description live for 26.4.1. New card URLs: 2502/656 (01-hero), 2502/657 (11-versions), 2502/658 (13-why). description.final.md still has the 2385/938-940 URLs and '7.1.0.jar' (live says 7.1.2): update with the next hub change.
+CF editor load breaks the raw HTML header: restore description.final.md lines 1-2 before Save, then screenshot the public page.
