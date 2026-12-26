@@ -11,9 +11,8 @@ Three layers, from fast to real:
 `gradlew build` compiles the smoke harness (so it cannot rot) but never runs it. The harness is dev-only: it lives in
 its own source set, is loaded only by the smoke runs, and never ends up in the mod jar.
 
-On Minecraft 26.4.1 no loader build ships the Sophisticated Backpacks integration (releases exist for NeoForge, not enabled), so no smoke run has passing `sb.*` checks: Fabric and
-Forge do not ship the integration, NeoForge does not compile the SB fixture (`sophisticated_integration=false`); the
-NeoForge and Forge smoke runs report the checks as skipped.
+On Minecraft 26.4.1 only the NeoForge build ships the Sophisticated Backpacks integration, so only its smoke runs have
+`sb.*` checks; Fabric and Forge have no Backpacks build and report the checks as skipped.
 
 ## Running the smoke tests
 
@@ -574,5 +573,5 @@ of the build altogether, see above). On the hub,
 
 ## 26.4.1 (7.1.2)
 
-`scripts/test-all-versions.ps1 -Mc 26.4.1`: 13 pass, 0 fail, 5 n/a. Unit tests Fabric 323 / NeoForge 301 / Forge 300, Fabric GameTests
-107, `runSmokeServer` 9 / 18 / 15 checks, `runSmokeClient` 21 / 29 / 29 checks (Fabric / NeoForge / Forge; `sb.*` skipped).
+`scripts/test-all-versions.ps1 -Mc 26.4.1`: 13 stage results pass (NeoForge with Sophisticated Backpacks), 5 n/a. Unit tests Fabric 323 / NeoForge 301 / Forge 300, Fabric GameTests
+107, `runSmokeServer` 9 / 18 / 15 checks, `runSmokeClient` 21 / 29 / 29 checks (Fabric / NeoForge / Forge). On NeoForge the `sb.*` checks run; only `sb.worn_backpack` is skipped (no Curios back slot).

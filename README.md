@@ -5,8 +5,8 @@ Loader-neutral code lives once in `common/`, and every
 loader folder is a standalone Gradle build that compiles `common/` together with its own sources into one mod jar.
 
 The jars declare exactly Minecraft 26.4.1, the only version they were run on (26.4 changed the render pass, texture,
-sound type and command argument APIs, so the 26.3 jars cannot run on it). Sophisticated Backpacks released for NeoForge 26.4.1, but the integration is not enabled
-yet, so no loader ships it.
+sound type and command argument APIs, so the 26.3 jars cannot run on it). The NeoForge jar ships the Sophisticated Backpacks
+integration; there is no Backpacks build for Fabric or Forge 26.4.1.
 
 ## Layout
 
@@ -18,11 +18,11 @@ common/                    loader-neutral code and assets, no build of its own
                              NeoForge and Forge load conditions), mixin config (GuiGraphicsExtractor accessor), GUI stencil shader
   src/test/java              unit tests, run by every loader build
   src/smoketest              in-game smoke test harness (dev only, see TESTING.md)
-  src/smoketestBackpacks     Sophisticated Backpacks fixture of the harness (NeoForge, off on 26.4.1)
+  src/smoketestBackpacks     Sophisticated Backpacks fixture of the harness (NeoForge)
 fabric/                    Fabric build (Loom): entry points, platform services, JSON config backend, GameTests
                            (src/gametest); no backpack integration (no Sophisticated Backpacks for Fabric 26.4.1)
 neoforge/                  NeoForge build (ModDevGradle): entry points, platform services, ModConfigSpec configs,
-                           power level attachment, Sophisticated Backpacks integration with Curios fallback (not built on 26.4.1:
+                           power level attachment, Sophisticated Backpacks integration with Curios fallback (off with
                            `sophisticated_integration=false` in neoforge/gradle.properties)
 forge/                     Forge build (ForgeGradle 7): entry points, platform services, ForgeConfigSpec configs,
                            power level capability, level render mixin (Forge mixin config); no backpack integration
@@ -50,7 +50,7 @@ Since Minecraft 26.2 they record their vertices and submit them to the level's `
 | Minimum declared | Loader 0.20.1, Fabric API 0.170.1 | 26.4.1.5-beta | 68.0.2 |
 | Minecraft declared | 26.4.1 | [26.4.1] | [26.4.1] |
 | Build plugin, Gradle | Loom 1.19.7 (`fabric-loom`, no remapping), Gradle 9.8.0 | ModDevGradle 2.0.149, Gradle 9.2.1 | ForgeGradle 7.0.41, Gradle 9.5.0 |
-| Sophisticated Backpacks | none | none (not enabled) | none |
+| Sophisticated Backpacks | none | Backpacks 26.4.1-3.26.30.2303, Core 26.4.1-1.5.51.2554 (declared 3.26.23+, 1.5.44+) | none |
 
 No mappings: Minecraft ships unobfuscated since 26.1. Java 25 (also the Gradle JVM: `JAVA_HOME` must be a JDK 25).
 
@@ -125,7 +125,7 @@ have no Sophisticated Backpacks and no `runClientExported`.
 ## Run
 
 `runClient`, `runServer` in either folder (plus `runGametest` on Fabric, `runGameTestServer` on NeoForge and Forge).
-No dev runtime has Sophisticated Backpacks/Core on 26.4.1. Accept the EULA in `<loader>/run/eula.txt` for
+The NeoForge dev runs have Sophisticated Backpacks/Core; the Fabric and Forge ones do not. Accept the EULA in `<loader>/run/eula.txt` for
 `runServer`.
 
 `runClientExported` (Fabric, NeoForge) starts a client that loads only the jars in `<loader>/run-exported/mods` (for
