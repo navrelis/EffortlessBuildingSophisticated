@@ -535,8 +535,11 @@ function Get-LoaderSourceDirs {
 function Test-HasBackpackIntegration {
     <# SB availability contract: a META-INF/services registration for IBackpackIntegration in this loader's
        resources - see docs/ARCHITECTURE.md "Optional integration: Sophisticated Backpacks". A <loader>-<mc> folder
-       (forge-1.16.4, forge-1.18, forge-1.19, forge-1.21) ships its base folder's registration (Get-LoaderSourceDirs). #>
+       (forge-1.16.4, forge-1.18, forge-1.19, forge-1.21) ships its base folder's registration (Get-LoaderSourceDirs).
+       A gradle.properties with sophisticated_integration=false leaves the registration out of the build. #>
     param([Parameter(Mandatory)][string]$LoaderDir)
+    $props = Join-Path $LoaderDir 'gradle.properties'
+    if ((Test-Path -LiteralPath $props) -and (Select-String -LiteralPath $props -Pattern '^\s*sophisticated_integration\s*=\s*false\s*$' -Quiet)) { return $false }
     foreach ($dir in (Get-LoaderSourceDirs -LoaderDir $LoaderDir)) {
         $svc = Join-Path $dir 'src/main/resources/META-INF/services/sophisticated.building.platform.services.IBackpackIntegration'
         if (Test-Path -LiteralPath $svc) { return $true }
@@ -600,11 +603,13 @@ function Test-ModListedInLog {
 function Get-MissingAssetLines {
     <# Client log lines about a model or texture that could not be loaded for one of this mod's namespaces
        (effortlessbuilding*) or Sophisticated Backpacks' (sophisticated*): the game keeps running with the purple
-       placeholder, so only the log shows the broken visuals. #>
+       placeholder, so only the log shows the broken visuals. Not counted: Sophisticated Backpacks 26.4.1-3.26.30's own
+       sleeping_bag_preview model, which names no particle texture. #>
     param([string]$LogContent)
     if (-not $LogContent) { return @() }
     return @(($LogContent -split "`r?`n") | Where-Object {
-        $_ -match "(?i)Missing (block|item) model|Unable to load model|missing textures?\b" -and $_ -match "(?i)effortlessbuilding\w*|sophisticated\w*"
+        $_ -match "(?i)Missing (block|item) model|Unable to load model|missing textures?\b" -and $_ -match "(?i)effortlessbuilding\w*|sophisticated\w*" -and
+        $_ -notmatch "sophisticatedbackpacks:item/sleeping_bag_preview:"
     })
 }
 
