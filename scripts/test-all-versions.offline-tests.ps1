@@ -737,6 +737,7 @@ $missingFixture = @(
 ) -join "`n"
 $missingFound = @(Get-MissingAssetLines -LogContent $missingFixture)
 Assert-True -Condition ($missingFound.Count -eq 3) -Message "Get-MissingAssetLines finds the 3 lines of this mod's/SB's namespaces, not other mods' or plain info lines (got $($missingFound.Count))"
+Assert-True -Condition (@(Get-MissingAssetLines -LogContent 'Missing texture references in model sophisticatedbackpacks:item/sleeping_bag_preview:').Count -eq 0) -Message 'Backpacks'' own sleeping_bag_preview line is not counted'
 Assert-True -Condition (@(Get-MissingAssetLines -LogContent '').Count -eq 0) -Message 'Get-MissingAssetLines of an empty log is empty'
 
 Write-Host ''

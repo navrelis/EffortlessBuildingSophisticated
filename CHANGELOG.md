@@ -10,7 +10,7 @@ release while it was built; it was never published, so everything since 4.2.1 is
 
 ## 7.1.2 — Minecraft 26.4.1
 
-* New: Minecraft 26.4.1 (Fabric, NeoForge, Forge), branch `mc/26.4.1`, without the Sophisticated Backpacks integration.
+* New: Minecraft 26.4.1 (Fabric, NeoForge, Forge), branch `mc/26.4.1`, with the Sophisticated Backpacks integration on NeoForge.
   It includes the fixes of 7.1.1.
 * Every other Minecraft version: version number only, no gameplay changes.
 

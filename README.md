@@ -53,7 +53,7 @@ smoke-tests every version branch and loader.
 ## Support matrix
 
 One row per jar. Each branch builds its jars from its loader folders and keeps them in `<folder>/release/`. Jar names
-are `effortlessbuildingexpanded-<loader>-<minecraft>-<mod version>.jar` (for example 7.0.0; 6.x
+are `effortlessbuildingexpanded-<loader>-<minecraft>-<mod version>.jar` (for example 7.1.2; 6.x
 `effortlessbuildingremastered-...`, up to 5.2.0 `sophisticatedbuilding-...`). The Minecraft range, the minimum loader version and the
 optional Sophisticated Backpacks (SB) range are the ones declared in the jar's metadata (`fabric.mod.json`,
 `META-INF/mods.toml` or `META-INF/neoforge.mods.toml`). Every declared version was run with the in-game smoke harness
@@ -71,7 +71,7 @@ SB mean the official builds.
 | | `neoforge` | 26.4 | NeoForge 26.4.0.21-beta | - (not yet: Backpacks has no 26.4 build) |
 | | `forge` | 26.4 | Forge 67.0.4 | - |
 | `mc/26.4.1` | `fabric` | 26.4.1 | Fabric Loader 0.20.1, Fabric API 0.170.1 | - |
-| | `neoforge` | 26.4.1 | NeoForge 26.4.1.5-beta | - (not yet: integration not enabled) |
+| | `neoforge` | 26.4.1 | NeoForge 26.4.1.5-beta | yes (Backpacks 3.26.23+, Core 1.5.44+) |
 | | `forge` | 26.4.1 | Forge 68.0.2 | - |
 | `mc/26.3` | `fabric` | 26.3 | Fabric Loader 0.20.1, Fabric API 0.169.0 | - |
 | | `neoforge` | 26.3 | NeoForge 26.3.0.119 | yes (Backpacks 3.26.23+, Core 1.5.44+) |

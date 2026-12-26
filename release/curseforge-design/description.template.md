@@ -123,7 +123,7 @@ The common config holds `Reach`, `MaxBlocksPlacedAtOnce`, `MaxBlocksPerAxis` and
 One jar per Minecraft version and loader: `effortlessbuildingexpanded-<loader>-<minecraft>-7.1.0.jar`. Install it on the client **and** the server (7.x clients and servers must match). Remove the old `effortlessbuildingremastered` or `sophisticatedbuilding` jar when you install 7.1.0.
 
 - **Minecraft 26.4:** Sophisticated Backpacks: not yet, on any loader (Backpacks has no 26.4 build).
-- **Minecraft 26.4.1:** Sophisticated Backpacks: not yet, on any loader.
+- **Minecraft 26.4.1:** Sophisticated Backpacks: NeoForge.
 - **NeoForge 26.1 / 26.1.1:** needs NeoForge 26.1.0.19-beta or newer; with Sophisticated Backpacks use Backpacks 26.1-3.25.48 with Core 26.1-1.4.26.
 - **Forge 1.16.3 and 1.16.4 servers:** Forge 34 and 35 do not start on Java 8u321 or newer; use an older Java 8 for the dedicated server.
 - **Minecraft 1.19.4 (Fabric):** the Sophisticated Backpacks Fabric port only has beta builds. **Minecraft 1.21 (Fabric):** the integration works on 1.21.1.

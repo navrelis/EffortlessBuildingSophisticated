@@ -115,8 +115,8 @@ ModDevGradle 2.0.147, Gradle 9.2.1 (26.x needs Gradle >=9.1, Java 25; NeoForge n
   both). 1.21.1: 21.1.251. 1.21.4: 21.4.157. 1.21.5: 21.5.98. 1.21.8: 21.8.54. 1.21.10: 21.10.64. 1.21.11: 21.11.45.
 - 26.1 / 26.1.1: beta-only releases (26.1.0.19-beta / 26.1.1.15-beta). 26.1.2: 26.1.2.109.
   26.2: 26.2.0.88. 26.3: 26.3.0.119 (MDG 2.0.149). 26.4: 26.4.0.21-beta (MDG 2.0.149; builds with
-  `sophisticated_integration=false` in `neoforge/gradle.properties` until Backpacks releases for 26.4). 26.4.1: 26.4.1.5-beta (Backpacks/Core have
-  26.4.1 releases; `sophisticated_integration` stays `false` until the integration is enabled and tested).
+  `sophisticated_integration=false` in `neoforge/gradle.properties` until Backpacks releases for 26.4). 26.4.1: 26.4.1.5-beta (with Backpacks
+  26.4.1-3.26.30.2303 / Core 26.4.1-1.5.51.2554, `sophisticated_integration=true`).
 - Parchment in the NeoForge builds: 2024.04.14 (1.20.4), 2024.11.17 (1.21.1), 2025.03.23 (1.21.4), 2025.06.15
   (1.21.5), 2025.09.14 (1.21.8), 2025.10.12 (1.21.10), 2025.12.20 (1.21.11); none for 26.x.
 
