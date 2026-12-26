@@ -535,8 +535,11 @@ function Get-LoaderSourceDirs {
 function Test-HasBackpackIntegration {
     <# SB availability contract: a META-INF/services registration for IBackpackIntegration in this loader's
        resources - see docs/ARCHITECTURE.md "Optional integration: Sophisticated Backpacks". A <loader>-<mc> folder
-       (forge-1.16.4, forge-1.18, forge-1.19, forge-1.21) ships its base folder's registration (Get-LoaderSourceDirs). #>
+       (forge-1.16.4, forge-1.18, forge-1.19, forge-1.21) ships its base folder's registration (Get-LoaderSourceDirs).
+       A gradle.properties with sophisticated_integration=false leaves the registration out of the build. #>
     param([Parameter(Mandatory)][string]$LoaderDir)
+    $props = Join-Path $LoaderDir 'gradle.properties'
+    if ((Test-Path -LiteralPath $props) -and (Select-String -LiteralPath $props -Pattern '^\s*sophisticated_integration\s*=\s*false\s*$' -Quiet)) { return $false }
     foreach ($dir in (Get-LoaderSourceDirs -LoaderDir $LoaderDir)) {
         $svc = Join-Path $dir 'src/main/resources/META-INF/services/sophisticated.building.platform.services.IBackpackIntegration'
         if (Test-Path -LiteralPath $svc) { return $true }

@@ -4,7 +4,7 @@
 
 [![BisectHosting Game Server](https://media.forgecdn.net/attachments/2340/970/spec_nytheria_promobanner-png.png)](https://www.bisecthosting.com/OBCR)
 
-![Effortless Building Expanded 7.0.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.4](https://media.forgecdn.net/attachments/2344/42/01-hero-png.png)
+![Effortless Building Expanded 7.0.0 for Fabric, NeoForge and Forge, Minecraft 1.16.3 to 26.4.1](https://media.forgecdn.net/attachments/2344/42/01-hero-png.png)
 
 ![Why Expanded is better: measured against the original Effortless Building](IMAGE: out/13-why-expanded.png)
 
@@ -115,11 +115,12 @@ All keys are in Options > Controls, category **Effortless Building Expanded**.
 
 The common config holds `Reach`, `MaxBlocksPlacedAtOnce`, `MaxBlocksPerAxis` and `MaxMirrorRadius` for Creative and levels 0 to 3; keep the client's and the server's copy the same. **Upgrading from Sophisticated Building (5.2.0 and older):** each old `sophisticatedbuilding-<type>` config file is copied once to the new name on the first start.
 
-![Supported versions: Minecraft 1.16.3 to 26.4 on Fabric, NeoForge and Forge](https://media.forgecdn.net/attachments/2344/56/11-versions-png.png)
+![Supported versions: Minecraft 1.16.3 to 26.4.1 on Fabric, NeoForge and Forge](https://media.forgecdn.net/attachments/2344/56/11-versions-png.png)
 
 One jar per Minecraft version and loader: `effortlessbuildingexpanded-<loader>-<minecraft>-7.0.0.jar`. Install it on the client **and** the server. Remove the old `effortlessbuildingremastered` and `sophisticatedbuilding` jars when you install 7.0.0.
 
 - **Minecraft 26.4:** Sophisticated Backpacks: not yet, on any loader (Backpacks has no 26.4 build).
+- **Minecraft 26.4.1:** Sophisticated Backpacks: not yet, on any loader.
 - **NeoForge 26.1 / 26.1.1:** needs NeoForge 26.1.0.19-beta or newer; with Sophisticated Backpacks use Backpacks 26.1-3.25.48 with Core 26.1-1.4.26.
 - **Forge 1.16.3 and 1.16.4 servers:** Forge 34 and 35 do not start on Java 8u321 or newer; use an older Java 8 for the dedicated server.
 - **Minecraft 1.19.4 (Fabric):** the Sophisticated Backpacks Fabric port only has beta builds. **Minecraft 1.21 (Fabric):** the integration works on 1.21.1.
@@ -562,11 +563,11 @@ Survival mass breaking also uses the tools stored in a backpack that has an **en
 
 | Loader | Minecraft versions with integration |
 |---|---|
-| NeoForge | every NeoForge version up to 26.3 (not yet 26.4): 1.20.4, 1.21/1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1/26.1.1, 26.1.2, 26.2, 26.3, and 1.20.1 through the Forge jar |
+| NeoForge | every NeoForge version up to 26.3 (not yet 26.4 or 26.4.1): 1.20.4, 1.21/1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1/26.1.1, 26.1.2, 26.2, 26.3, and 1.20.1 through the Forge jar |
 | Forge | 1.16.3, 1.16.4, 1.16.5, 1.17.1, 1.18, 1.18.1, 1.18.2, 1.19/1.19.1, 1.19.2, 1.20.1 |
 | Fabric (unofficial Fabric port of Sophisticated Backpacks) | 1.19.2, 1.19.4 (beta builds), 1.20.1, 1.20.4, 1.21.1 |
 
-Everywhere else (for example Fabric 1.21.4 or Forge 1.20.4 and newer) there is no Sophisticated Backpacks build for that loader, and the mod runs **standalone**. Minecraft 26.4: not yet, on any loader, because Sophisticated Backpacks has no 26.4 build.
+Everywhere else (for example Fabric 1.21.4 or Forge 1.20.4 and newer) there is no Sophisticated Backpacks build for that loader, and the mod runs **standalone**. Minecraft 26.4 and 26.4.1: not yet, on any loader, because Sophisticated Backpacks has no 26.4 build.
 
 #### Without Sophisticated Backpacks
 
@@ -705,6 +706,7 @@ One jar per Minecraft version and loader; the file name says both: `effortlessbu
 
 | Minecraft | Fabric | NeoForge | Forge | Backpacks integration | Java |
 |---|---|---|---|---|---|
+| 26.4.1 | yes | yes | yes | not yet | 25 |
 | 26.4 | yes | yes | yes | not yet | 25 |
 | 26.3 | yes | yes | yes | NeoForge | 25 |
 | 26.2 | yes | yes | yes | NeoForge | 25 |

@@ -582,6 +582,8 @@ try {
     Assert-True -Condition (Test-SbCoreRequired -LoaderDir $fabric18) -Message 'fabric.mod.json "sophisticatedcore": "*" -> Core required'
     Assert-True -Condition ((Test-HasBackpackIntegration -LoaderDir $old18) -and (Test-HasBackpackIntegration -LoaderDir $old19)) -Message 'forge-1.18/forge-1.19 ship ../forge''s IBackpackIntegration registration (SB expected)'
     Assert-True -Condition (-not (Test-HasBackpackIntegration -LoaderDir $fabric18) -and -not (Test-HasBackpackIntegration -LoaderDir $fabric19)) -Message 'no registration in the folder or its base -> no SB'
+    Set-Content -LiteralPath (Join-Path $forge18 'gradle.properties') -Value 'sophisticated_integration=false'
+    Assert-True -Condition (-not (Test-HasBackpackIntegration -LoaderDir $forge18)) -Message 'sophisticated_integration=false -> no SB despite the registration'
 } finally {
     Remove-Item -LiteralPath $dir18 -Recurse -Force -ErrorAction SilentlyContinue
 }

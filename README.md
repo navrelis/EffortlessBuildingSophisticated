@@ -70,6 +70,9 @@ SB mean the official builds.
 | `mc/26.4` | `fabric` | 26.4 | Fabric Loader 0.20.1, Fabric API 0.169.3 | - |
 | | `neoforge` | 26.4 | NeoForge 26.4.0.21-beta | - (not yet: Backpacks has no 26.4 build) |
 | | `forge` | 26.4 | Forge 67.0.4 | - |
+| `mc/26.4.1` | `fabric` | 26.4.1 | Fabric Loader 0.20.1, Fabric API 0.170.1 | - |
+| | `neoforge` | 26.4.1 | NeoForge 26.4.1.5-beta | - (not yet: integration not enabled) |
+| | `forge` | 26.4.1 | Forge 68.0.2 | - |
 | `mc/26.3` | `fabric` | 26.3 | Fabric Loader 0.20.1, Fabric API 0.169.0 | - |
 | | `neoforge` | 26.3 | NeoForge 26.3.0.119 | yes (Backpacks 3.26.23+, Core 1.5.44+) |
 | | `forge` | 26.3 | Forge 66.1.9 | - |

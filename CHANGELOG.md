@@ -8,6 +8,12 @@ version. This file summarises them; `README.md`'s support matrix lists every jar
 range, minimum loader version and Sophisticated Backpacks support. (4.3.0 was the working name of this
 release while it was built; it was never published, so everything since 4.2.1 is 5.0.0.)
 
+## 7.1.2 — Minecraft 26.4.1
+
+* New: Minecraft 26.4.1 (Fabric, NeoForge, Forge), branch `mc/26.4.1`, without the Sophisticated Backpacks integration.
+  It includes the fixes of 7.1.1.
+* Every other Minecraft version: version number only, no gameplay changes.
+
 ## 7.1.1 — Panes, fences and walls connect
 
 ### Fixes

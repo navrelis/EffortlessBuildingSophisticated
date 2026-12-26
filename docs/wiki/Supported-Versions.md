@@ -4,6 +4,7 @@ One jar per Minecraft version and loader; the file name says both: `effortlessbu
 
 | Minecraft | Fabric | NeoForge | Forge | Backpacks integration | Java |
 |---|---|---|---|---|---|
+| 26.4.1 | yes | yes | yes | not yet | 25 |
 | 26.4 | yes | yes | yes | not yet | 25 |
 | 26.3 | yes | yes | yes | NeoForge | 25 |
 | 26.2 | yes | yes | yes | NeoForge | 25 |
